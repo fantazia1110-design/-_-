@@ -188,7 +188,7 @@ function Standings({ engine }: { engine: Engine }) {
             <div className="min-w-0 flex-1 leading-tight">
               <div className="flex items-center gap-2">
                 <span className="text-[22px] font-black text-[#1b1147]">{p.name}</span>
-                {p.human && <span className="rounded-full bg-[#6a3df0] px-2 text-[12px] font-black text-white">أنت</span>}
+                {p.human && <span className="rounded-full bg-[#6a3df0] px-2 text-[12px] font-black text-white">{p.label ?? 'أنت'}</span>}
                 {r === 0 && !p.bankrupt && <span className="text-[16px]">👑</span>}
                 {p.skip > 0 && <span className="text-[14px]">⏳</span>}
               </div>

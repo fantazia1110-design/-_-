@@ -1,5 +1,7 @@
-import { CARDS, CHARS, N, RENT_MULT, SALARY, TILES, buildCost, fmt, groupTiles } from './data';
+import { CARDS, CHARS, N, RENT_MULT, SALARY, TILES, buildCost, charOf, fmt, groupTiles } from './data';
 import type { CardDef, CharId, Mood, Tile } from './data';
+import { BOT_AI } from './modes';
+import type { BotLevel, GameMode, SeatConfig } from './modes';
 import { sfx } from './sfx';
 
 export interface Settings {
@@ -8,6 +10,14 @@ export interface Settings {
   installments: boolean;
   auctions: boolean;
   startCash: number;
+  /** نمط اللعب — افتراضيًا "ضد الكمبيوتر" للحفاظ على السلوك القديم */
+  mode?: GameMode;
+  /** مقاعد اللاعبين (2 إلى 4). لو مش موجودة يتم استخدام الوضع القديم: أنت + 3 بوتات */
+  seats?: SeatConfig[];
+  /** مستوى ذكاء الكمبيوتر الافتراضي */
+  botLevel?: BotLevel;
+  /** كود الغرفة في نمط الأونلاين */
+  roomCode?: string;
 }
 export interface Player {
   idx: number;
@@ -19,6 +29,10 @@ export interface Player {
   pos: number;
   skip: number;
   bankrupt: boolean;
+  /** مستوى ذكاء الكمبيوتر (للاعبين الآليين فقط) */
+  level?: BotLevel;
+  /** وسم يظهر بجانب الاسم (لاعب 2 / كمبيوتر 1 …) */
+  label?: string;
 }
 export interface PropState {
   owner: number | null;
@@ -90,12 +104,36 @@ export class Engine {
   private decisionTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(public settings: Settings) {
-    const hi = CHARS.findIndex((c) => c.id === settings.humanId);
-    const order = [...CHARS.slice(hi), ...CHARS.slice(0, hi)];
-    const players: Player[] = order.map((c, idx) => ({
-      idx, id: c.id, name: c.name, color: c.color, human: c.id === settings.humanId,
-      money: settings.startCash, pos: 0, skip: 0, bankrupt: false,
-    }));
+    const seats = settings.seats && settings.seats.length >= 2 ? settings.seats.slice(0, 4) : null;
+    let players: Player[];
+    if (seats) {
+      const used = new Set<CharId>();
+      players = seats.map((seat, idx) => {
+        // ضمان عدم تكرار الشخصيات داخل المباراة
+        let id = seat.id;
+        if (used.has(id)) {
+          const free = CHARS.map((c) => c.id).find((c) => !used.has(c));
+          if (free) id = free;
+        }
+        used.add(id);
+        const c = charOf(id);
+        return {
+          idx, id: c.id, name: c.name, color: c.color, human: seat.kind === 'human',
+          money: settings.startCash, pos: 0, skip: 0, bankrupt: false,
+          level: seat.kind === 'bot' ? seat.level ?? settings.botLevel ?? 'medium' : undefined,
+          label: seat.label,
+        };
+      });
+    } else {
+      // الوضع القديم: أنت + 3 لاعبين آليين بنفس ترتيب الشخصيات
+      const hi = CHARS.findIndex((c) => c.id === settings.humanId);
+      const order = [...CHARS.slice(hi), ...CHARS.slice(0, hi)];
+      players = order.map((c, idx) => ({
+        idx, id: c.id, name: c.name, color: c.color, human: c.id === settings.humanId,
+        money: settings.startCash, pos: 0, skip: 0, bankrupt: false,
+        level: c.id === settings.humanId ? undefined : settings.botLevel ?? 'medium',
+      }));
+    }
     const props: Record<number, PropState> = {};
     TILES.forEach((t) => { if (t.kind === 'prop') props[t.i] = { owner: null, level: 0, debt: null }; });
     this.s = {
@@ -129,7 +167,19 @@ export class Engine {
     const t = setTimeout(() => { this.timers.delete(t); if (this.alive) fn(); }, ms);
     this.timers.add(t);
   }
-  get human() { return this.s.players.find((p) => p.human)!; }
+  /**
+   * اللاعب البشري صاحب الدور الحالي (للّعب المحلي بأكثر من لاعب).
+   * لو الدور على بوت، بيرجع أول لاعب بشري — وبكده كل واجهات اللعبة تفضل شغالة.
+   */
+  get human() {
+    const cur = this.s.players[this.s.turn];
+    if (cur && cur.human) return cur;
+    return this.s.players.find((p) => p.human) ?? this.s.players[0];
+  }
+  get humans() { return this.s.players.filter((p) => p.human); }
+  get mode(): GameMode { return this.settings.mode ?? 'bots'; }
+  /** مستوى ذكاء البوت المالك للدور/المقعد */
+  private botAI(idx: number) { return BOT_AI[this.P(idx).level ?? this.settings.botLevel ?? 'medium']; }
   private P(i: number) { return this.s.players[i]; }
 
   toast(text: string, kind: ToastItem['kind'] = 'info') {
@@ -400,11 +450,23 @@ export class Engine {
     }
   }
 
+  /** قرار الشراء حسب مستوى ذكاء الكمبيوتر (سهل / متوسط / صعب) */
   private botBuyChoice(p: Player, t: Tile): BuyChoice {
+    const ai = this.botAI(p.idx);
     const { down } = this.installmentPlan(t);
-    if (p.money >= t.price + 1_500_000 && Math.random() < 0.88) return 'cash';
-    if (this.settings.installments && p.money >= down + 1_200_000 && Math.random() < 0.6) return 'install';
-    if (p.money >= t.price + 500_000 && Math.random() < 0.5) return 'cash';
+    // لو العقار ده هيكمّل مجموعة كاملة، البوت بيبقى متحمّس أكتر
+    let nearGroup = false;
+    if (t.group) {
+      const grp = groupTiles(t.group);
+      nearGroup = grp.length > 1 && grp.every((g) => g.i === t.i || this.s.props[g.i]?.owner === p.idx);
+    }
+    const boost = nearGroup ? ai.groupBoost : 0;
+
+    if (p.money >= t.price + ai.cashBuffer && Math.random() < Math.min(1, ai.buyChance + boost)) return 'cash';
+    if (this.settings.installments && p.money >= down + ai.cashBuffer * 0.6 && Math.random() < Math.min(1, ai.installChance + boost)) return 'install';
+    if (p.money >= t.price + 300_000 && Math.random() < ai.buyChance * 0.55) return 'cash';
+    // البوت الصعب بيفضّل المزاد بدل ما يسيب العقار
+    if (this.settings.auctions && ai.auctionFactor >= 1 && p.money > t.price * 0.6 && Math.random() < 0.4) return 'auction';
     return this.settings.auctions ? 'auction' : 'close';
   }
 
@@ -479,8 +541,9 @@ export class Engine {
       const yes = await new Promise<boolean>((res) => { this.res.build = res; });
       if (yes) this.doBuild(idx, t.i);
     } else {
+      const ai = this.botAI(idx);
       await this.wait(700);
-      if (p.money - cost >= 4_000_000 && Math.random() < 0.65) this.doBuild(idx, t.i);
+      if (p.money - cost >= ai.buildReserve && Math.random() < ai.buildChance) this.doBuild(idx, t.i);
     }
     await this.wait(700);
   }
@@ -579,7 +642,7 @@ export class Engine {
     this.s.phase = 'auction';
     sfx.card();
     this.emit();
-    const pers = players.map(() => rnd(0.75, 1.3));
+    const pers = players.map((p) => rnd(0.75, 1.3) * (p.human ? 1 : this.botAI(p.idx).auctionFactor));
     const nextAct = players.map(() => rnd(2.2, 4));
     return new Promise<void>((resolve) => {
       let lastSec = 99;
@@ -657,10 +720,11 @@ export class Engine {
     this.emit();
     return true;
   }
-  raiseBid(delta: number) {
+  raiseBid(delta: number, idx?: number) {
     const a = this.s.auction;
     if (!a) return false;
-    return this.placeBid(this.human.idx, (a.bidder === null ? a.start : a.bid) + delta);
+    const who = idx ?? this.human.idx;
+    return this.placeBid(who, (a.bidder === null ? a.start : a.bid) + delta);
   }
   withdraw(idx: number) {
     const a = this.s.auction;
@@ -700,7 +764,8 @@ export class Engine {
   }
   closeCard() { const r = this.res.card; if (r) { this.res.card = undefined; r(); } }
   buildNow(tile: number): boolean {
-    if (this.s.phase !== 'awaitRoll' || !this.P(this.s.turn).human) return false;
-    return this.doBuild(this.human.idx, tile);
+    const cur = this.P(this.s.turn);
+    if (this.s.phase !== 'awaitRoll' || !cur.human) return false;
+    return this.doBuild(cur.idx, tile);
   }
 }

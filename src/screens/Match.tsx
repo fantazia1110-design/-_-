@@ -34,7 +34,7 @@ function SidePanel({ engine, onTile }: { engine: Engine; onTile: (i: number) => 
         <div className="relative flex items-center gap-2">
           <div className="shrink-0"><Character id={me.id} mood={mood} size={84} /></div>
           <div className="min-w-0 leading-tight">
-            <div className="text-xs font-bold text-white/80">لاعبك</div>
+            <div className="text-xs font-bold text-white/80">{engine.mode === 'local' ? 'صاحب الدور' : engine.mode === 'online' ? 'لاعبك (أونلاين)' : 'لاعبك'}</div>
             <div className="font-display text-[26px] font-extrabold">{me.name}</div>
             <div className="flex items-center gap-1 text-sm font-black text-[#fff2a8]"><Coin size={16} />{fmt(me.money)}</div>
             <div className="mt-0.5 inline-block rounded-full bg-black/25 px-2 text-xs font-black">المركز {rank} من {s.players.length}</div>
@@ -117,7 +117,9 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
         <div key={s.banner!.id} className="pointer-events-none absolute left-1/2 top-[44%] z-30 -translate-x-1/2" dir="rtl">
           <div className="a-slide-down flex items-center gap-3 rounded-full px-5 py-2 text-white shadow-2xl ring-4 ring-white/70" style={{ background: `linear-gradient(135deg, ${banner.color}, #3a1aa0)` }}>
             <Avatar id={banner.id} size={44} ring="#fff" />
-            <span className="font-display text-[28px] font-extrabold">{banner.human ? 'دورك يا ' : 'دور '}{banner.name}!</span>
+            <span className="font-display text-[28px] font-extrabold">
+              {banner.human ? (banner.label && banner.label !== 'أنت' ? `${banner.label}: ` : 'دورك يا ') : 'دور '}{banner.name}!
+            </span>
           </div>
         </div>
       )}

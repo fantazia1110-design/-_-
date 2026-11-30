@@ -5,6 +5,8 @@ import { Avatar, Button, Card, Chip, Coin, Confetti, Currency, Dialog, Die, Icon
 import { CHARS, TILES } from '../game/data';
 import type { CharId, Mood } from '../game/data';
 import type { Settings } from '../game/engine';
+import { BOT_LEVELS, botSeats } from '../game/modes';
+import type { BotLevel, GameMode } from '../game/modes';
 import { sfx } from '../game/sfx';
 
 const MOODS: Mood[] = ['idle', 'cheer', 'wow', 'sad', 'win', 'lose'];
@@ -88,55 +90,159 @@ export function MainMenu({ onPlay, onGallery }: { onPlay: () => void; onGallery:
 }
 
 /* ------------------------------ setup ------------------------------ */
-export function Setup({ onBack, onStart }: { onBack: () => void; onStart: (s: Settings) => void }) {
+export function Setup({ mode, onBack, onStart }: { mode: GameMode; onBack: () => void; onStart: (s: Settings) => void }) {
+  const isLocal = mode === 'local';
+  const allIds = CHARS.map((c) => c.id) as CharId[];
   const [sel, setSel] = useState<CharId>('youssef');
   const [rounds, setRounds] = useState(30);
   const [cash, setCash] = useState(20_000_000);
   const [inst, setInst] = useState(true);
   const [auc, setAuc] = useState(true);
+  const [botCount, setBotCount] = useState(3);
+  const [level, setLevel] = useState<BotLevel>('medium');
+  const [pCount, setPCount] = useState(2);
+  const [localChars, setLocalChars] = useState<CharId[]>(allIds.slice(0, 2));
+
   const chosen = CHARS.find((c) => c.id === sel)!;
+
+  const setPlayers = (n: number) => {
+    sfx.click();
+    setPCount(n);
+    setLocalChars((prev) => {
+      const next = prev.slice(0, n);
+      for (const id of allIds) { if (next.length >= n) break; if (!next.includes(id)) next.push(id); }
+      return next;
+    });
+  };
+  const cycleSeat = (i: number) => {
+    sfx.click();
+    const used = new Set(localChars.filter((_, k) => k !== i));
+    const free = allIds.filter((id) => !used.has(id));
+    const at = free.indexOf(localChars[i]);
+    const nextChar = free[(at + 1) % free.length];
+    setLocalChars((prev) => prev.map((c, k) => (k === i ? nextChar : c)));
+  };
+
+  const start = () => {
+    sfx.click();
+    if (isLocal) {
+      onStart({
+        mode: 'local', humanId: localChars[0], rounds, startCash: cash, installments: inst, auctions: auc,
+        seats: localChars.map((id, i) => ({ id, kind: 'human' as const, label: `لاعب ${i + 1}` })),
+      });
+    } else {
+      onStart({
+        mode: 'bots', humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc,
+        botLevel: level, seats: botSeats(sel, botCount, level, allIds),
+      });
+    }
+  };
+
   const Seg = ({ value, set, opts }: { value: number; set: (n: number) => void; opts: [number, string][] }) => (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0,1fr))` }}>
       {opts.map(([v, l]) => (
         <button key={v} onClick={() => { sfx.click(); set(v); }} className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${value === v ? 'bg-[#FFC928] text-[#3a2200] shadow-[0_4px_0_#b27400]' : 'bg-white/15 text-white ring-1 ring-white/20'}`}>{l}</button>
       ))}
     </div>
   );
+
   return (
     <div className="bg-app scroll-y relative h-full w-full" dir="rtl">
-      <div className="mx-auto flex min-h-full max-w-[1100px] flex-col gap-3 p-4 landscape:flex-row landscape:items-center landscape:gap-6 landscape:px-8">
+      <div className="a-slide-up mx-auto flex min-h-full max-w-[1100px] flex-col gap-3 p-4 landscape:flex-row landscape:items-center landscape:gap-6 landscape:px-8">
         <div className="flex flex-1 flex-col gap-3">
           <div className="flex items-center gap-3">
             <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
-            <h2 className="font-display text-[34px] font-extrabold text-[#FFD23F]">اختار شخصيتك</h2>
-          </div>
-          <div className="grid grid-cols-2 gap-3 landscape:grid-cols-4 sm:grid-cols-4">
-            {CHARS.map((c) => {
-              const on = c.id === sel;
-              return (
-                <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="btn-3d relative flex flex-col items-center rounded-3xl px-2 pb-2 pt-3 text-white transition" style={{ background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px #fff, 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined }}>
-                  {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[#1b1147]">✔ مختار</span>}
-                  <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
-                  <span className="font-display text-xl font-extrabold">{c.name}</span>
-                  <span className="text-[11px] font-bold leading-tight text-white/80">{c.bio}</span>
-                </button>
-              );
-            })}
-          </div>
-          <Card tone="glass" className="flex items-center gap-3 p-3">
-            <Avatar id={sel} size={44} mood="win" still={false} />
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-black">تعبيرات {chosen.name}</div>
-              <div className="mt-1 flex flex-wrap gap-2">
-                {MOODS.filter((m) => m !== 'idle').map((m) => (
-                  <span key={m} className="flex flex-col items-center"><Character id={sel} mood={m} size={40} crop="face" /><span className="text-[10px] font-bold text-white/70">{MOOD_AR[m]}</span></span>
-                ))}
-              </div>
+            <div className="min-w-0">
+              <h2 className="font-display text-[32px] font-extrabold leading-none text-[#FFD23F]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
+              <p className="text-[12px] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته — الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر — اختار شخصيتك ومستوى المنافس'}</p>
             </div>
-          </Card>
+          </div>
+
+          {isLocal ? (
+            <div className="grid grid-cols-2 gap-3">
+              {localChars.map((id, i) => {
+                const c = CHARS.find((x) => x.id === id)!;
+                return (
+                  <button
+                    key={i} onClick={() => cycleSeat(i)}
+                    className="btn-3d relative flex flex-col items-center rounded-3xl px-2 pb-2 pt-3 text-white"
+                    style={{ background: `linear-gradient(160deg, ${c.color}, ${c.dark})`, boxShadow: `0 0 0 4px #fff, 0 8px 0 ${c.dark}` }}
+                  >
+                    <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[#1b1147]">لاعب {i + 1}</span>
+                    <Character id={c.id} mood="cheer" size={80} />
+                    <span className="font-display text-xl font-extrabold">{c.name}</span>
+                    <span className="text-[11px] font-bold text-white/85">↻ اضغط لتغيير الشخصية</span>
+                  </button>
+                );
+              })}
+              {Array.from({ length: 4 - localChars.length }).map((_, i) => (
+                <div key={`empty-${i}`} className="grid place-items-center rounded-3xl border-2 border-dashed border-white/25 px-2 py-6 text-center text-white/45">
+                  <span className="text-[26px]">🪑</span>
+                  <span className="text-[11px] font-black">مقعد فاضي</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-3 landscape:grid-cols-4 sm:grid-cols-4">
+                {CHARS.map((c) => {
+                  const on = c.id === sel;
+                  return (
+                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="btn-3d relative flex flex-col items-center rounded-3xl px-2 pb-2 pt-3 text-white transition" style={{ background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px #fff, 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined }}>
+                      {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[#1b1147]">✔ مختار</span>}
+                      <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
+                      <span className="font-display text-xl font-extrabold">{c.name}</span>
+                      <span className="text-[11px] font-bold leading-tight text-white/80">{c.bio}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <Card tone="glass" className="flex items-center gap-3 p-3">
+                <Avatar id={sel} size={44} mood="win" still={false} />
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-black">تعبيرات {chosen.name}</div>
+                  <div className="mt-1 flex flex-wrap gap-2">
+                    {MOODS.filter((m) => m !== 'idle').map((m) => (
+                      <span key={m} className="flex flex-col items-center"><Character id={sel} mood={m} size={40} crop="face" /><span className="text-[10px] font-bold text-white/70">{MOOD_AR[m]}</span></span>
+                    ))}
+                  </div>
+                </div>
+              </Card>
+            </>
+          )}
         </div>
+
         <div className="flex w-full flex-col gap-3 landscape:w-[360px]">
           <Card tone="glass" className="flex flex-col gap-3 p-4">
+            {isLocal ? (
+              <div>
+                <div className="mb-1.5 text-sm font-black">عدد اللاعبين</div>
+                <Seg value={pCount} set={setPlayers} opts={[[2, '2 لاعبين'], [3, '3 لاعبين'], [4, '4 لاعبين']]} />
+              </div>
+            ) : (
+              <>
+                <div>
+                  <div className="mb-1.5 text-sm font-black">عدد لاعبي الكمبيوتر</div>
+                  <Seg value={botCount} set={(n) => { sfx.click(); setBotCount(n); }} opts={[[1, 'بوت 1'], [2, 'بوت 2'], [3, 'بوت 3']]} />
+                </div>
+                <div>
+                  <div className="mb-1.5 text-sm font-black">مستوى الذكاء</div>
+                  <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))' }}>
+                    {BOT_LEVELS.map((b) => {
+                      const on = b.id === level;
+                      return (
+                        <button key={b.id} onClick={() => { sfx.click(); setLevel(b.id); }} className="btn-3d flex flex-col items-center rounded-xl px-1 py-1.5 text-white"
+                          style={{ background: on ? b.color : 'rgba(255,255,255,.14)', boxShadow: on ? '0 4px 0 rgba(0,0,0,.35)' : 'inset 0 0 0 1px rgba(255,255,255,.2)', color: on ? '#2a1a00' : '#fff' }}>
+                          <span className="text-[18px] leading-none">{b.icon}</span>
+                          <span className="text-[12.5px] font-black">{b.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1 text-[11px] font-bold text-white/60">{BOT_LEVELS.find((b) => b.id === level)!.desc}</p>
+                </div>
+              </>
+            )}
             <div>
               <div className="mb-1.5 text-sm font-black">عدد الجولات</div>
               <Seg value={rounds} set={setRounds} opts={[[15, '15 جولة'], [30, '30 جولة'], [50, '50 جولة']]} />
@@ -148,8 +254,12 @@ export function Setup({ onBack, onStart }: { onBack: () => void; onStart: (s: Se
             <Toggle on={inst} onChange={setInst} label="التقسيط" hint="مقدّم 30% + 4 أقساط مع كل لفة" />
             <Toggle on={auc} onChange={setAuc} label="المزادات" hint="العقار اللي ما اتشتراش بيتباع بالمزاد" />
           </Card>
-          <Button variant="gold" size="xl" glow shine onClick={() => onStart({ humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc })} className="w-full">🎲 ابدأ المباراة</Button>
-          <p className="text-center text-xs font-bold text-white/60">هتلعب ضد 3 لاعبين بذكاء اصطناعي — اللعب بالعرض أفضل 📱↔️</p>
+          <Button variant="gold" size="xl" glow shine onClick={start} className="w-full">🎲 ابدأ المباراة</Button>
+          <p className="text-center text-xs font-bold text-white/60">
+            {isLocal
+              ? `${localChars.length} لاعبين على نفس الجهاز — الدور بيتبدّل تلقائيًا · اللعب بالعرض أفضل 📱↔️`
+              : `أنت + ${botCount} ${botCount === 1 ? 'بوت' : 'بوتات'} (مستوى ${BOT_LEVELS.find((b) => b.id === level)!.name}) — اللعب بالعرض أفضل 📱↔️`}
+          </p>
         </div>
       </div>
     </div>

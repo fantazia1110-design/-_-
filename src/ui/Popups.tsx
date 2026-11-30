@@ -166,7 +166,11 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
   const s = engine.s;
   const a = s.auction!;
   const t = TILES[a.tile];
-  const me = engine.human;
+  const humans = engine.humans;
+  // في اللعب المحلي أكتر من لاعب بشري بيزايدوا من نفس الشاشة — بنختار مين بيزايد الآن
+  const [who, setWho] = useState(() => engine.human.idx);
+  const activeSeat = s.players[who];
+  const me = activeSeat && activeSeat.human ? activeSeat : engine.human;
   const [input, setInput] = useState('');
   const sold = a.status === 'sold';
   const over = a.status !== 'live';
@@ -230,9 +234,22 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
 
             {!over ? (
               <>
+                {humans.length > 1 && (
+                  <div className="flex items-center gap-1.5 rounded-xl bg-[#efe6ff] px-2 py-1">
+                    <span className="text-[11.5px] font-black text-[#6b5fa3]">بيزايد دلوقتي:</span>
+                    {humans.map((h) => (
+                      <button
+                        key={h.idx} onClick={() => setWho(h.idx)}
+                        className={`btn-3d flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11.5px] font-black ${h.idx === me.idx ? 'bg-[#1d2a8a] text-white' : 'bg-white text-[#1b1147] ring-1 ring-[#d9cff2]'}`}
+                      >
+                        <Avatar id={h.id} size={18} />{h.label ?? h.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="grid grid-cols-4 gap-1.5">
                   {bumps.map(([d, label]) => (
-                    <Button key={d} variant="white" size="sm" disabled={!canBid || me.money < cur + d} onClick={() => engine.raiseBid(d)} className="!px-1 !py-1.5 !text-[14px]">{label}</Button>
+                    <Button key={d} variant="white" size="sm" disabled={!canBid || me.money < cur + d} onClick={() => engine.raiseBid(d, me.idx)} className="!px-1 !py-1.5 !text-[14px]">{label}</Button>
                   ))}
                 </div>
                 <div className="flex items-stretch gap-1.5">
@@ -256,7 +273,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                   <div key={p.idx} className={`flex items-center gap-1.5 rounded-xl px-1.5 py-1 transition ${top ? 'bg-[#FFF0B0] ring-2 ring-[#F5B700]' : 'bg-white ring-1 ring-[#e3dcf5]'} ${out ? 'opacity-45 grayscale' : ''}`}>
                     <Avatar id={p.id} size={30} />
                     <div className="min-w-0 leading-tight">
-                      <div className="truncate text-[13px] font-black">{p.name}{p.human ? ' (أنت)' : ''}</div>
+                      <div className="truncate text-[13px] font-black">{p.name}{p.human ? (p.label && p.label !== 'أنت' ? ` (${p.label})` : ' (أنت)') : ''}</div>
                       <div className="truncate text-[11px] font-bold text-[#6b5fa3]">{top ? `أعلى مزايدة` : out ? 'انسحب' : 'بيزايد'}</div>
                     </div>
                   </div>
