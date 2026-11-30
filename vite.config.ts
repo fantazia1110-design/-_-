@@ -8,17 +8,24 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss(), { ...viteSingleFile(), apply: "build" }],
+export default defineConfig(({ command }) => ({
+  // اسم المستودع "-_-" بدون مسافات → المسار الصحيح على GitHub Pages هو "/-_-/"
+  // في وضع التطوير (dev) نرجّع الجذر "/" عشان لوحة المعاينة في Arena تشتغل على الروت مباشرة
+  base: command === "build" ? "/-_-/" : "/",
+  plugins: [
+    react(),
+    tailwindcss(),
+    // دمج كل الملفات في index.html واحد — في البناء فقط
+    ...(command === "build" ? [viteSingleFile()] : []),
+  ],
   server: {
     host: "0.0.0.0",
     port: 7000,
     strictPort: true,
     allowedHosts: true,
     cors: true,
-    // الملفات بتتحدث تلقائياً في المتصفح مع كل تعديل (HMR)
-    hmr: { overlay: false },
+    // تحديث فوري للمتصفح مع كل تعديل React / CSS (Hot Module Replacement)
+    hmr: { overlay: true },
     watch: { usePolling: true, interval: 300 },
   },
   preview: {
@@ -32,4 +39,4 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
     },
   },
-});
+}));
