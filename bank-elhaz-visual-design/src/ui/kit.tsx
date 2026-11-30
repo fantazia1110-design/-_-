@@ -1,0 +1,276 @@
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
+import { Character } from '../art/Characters';
+import { PropertyArt } from '../art/Landmarks';
+import { CHARS, GROUPS, TILES, fmt } from '../game/data';
+import type { CharId, Mood } from '../game/data';
+import type { ToastItem } from '../game/engine';
+
+/* ---------------- stage context (logical screen size) ---------------- */
+export const StageCtx = createContext<{ w: number; h: number }>({ w: 800, h: 400 });
+export const useStage = () => useContext(StageCtx);
+
+/* ---------------- Buttons ---------------- */
+const VARIANTS = {
+  primary: 'bg-gradient-to-b from-[#9b7bff] to-[#6a3df0] text-white shadow-[0_5px_0_#3b1fa6]',
+  gold: 'bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] text-[#3a2200] shadow-[0_5px_0_#b27400]',
+  green: 'bg-gradient-to-b from-[#3acb6b] to-[#1d9a45] text-white shadow-[0_5px_0_#0f6a2d]',
+  red: 'bg-gradient-to-b from-[#ff7a7a] to-[#e03545] text-white shadow-[0_5px_0_#9c1626]',
+  white: 'bg-gradient-to-b from-white to-[#f0eaff] text-[#2b2670] shadow-[0_5px_0_#c3b7e6]',
+  dark: 'bg-gradient-to-b from-[#4a3796] to-[#2f2070] text-white shadow-[0_5px_0_#150c36]',
+} as const;
+const SIZES = {
+  xs: 'px-2.5 py-1 text-xs rounded-lg',
+  sm: 'px-3.5 py-1.5 text-sm rounded-xl',
+  md: 'px-5 py-2.5 text-base rounded-2xl',
+  lg: 'px-8 py-3.5 text-xl rounded-2xl',
+  xl: 'px-10 py-4 text-2xl rounded-3xl',
+} as const;
+
+export function Button({
+  variant = 'primary', size = 'md', glow, shine, className = '', children, ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof VARIANTS; size?: keyof typeof SIZES; glow?: boolean; shine?: boolean }) {
+  return (
+    <button
+      {...rest}
+      className={`btn-3d relative overflow-hidden font-black leading-tight select-none ${VARIANTS[variant]} ${SIZES[size]} ${glow ? 'a-glow' : ''} ${shine ? 'shine' : ''} ${className}`}
+    >
+      <span className="relative z-10 inline-flex items-center justify-center gap-2">{children}</span>
+    </button>
+  );
+}
+
+export function IconButton({ children, className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button {...rest} className={`btn-3d grid h-10 w-10 place-items-center rounded-full bg-white/15 text-lg text-white ring-1 ring-white/25 backdrop-blur hover:bg-white/25 ${className}`}>
+      {children}
+    </button>
+  );
+}
+
+/* ---------------- Cards / panels ---------------- */
+export function Card({ children, className = '', tone = 'cream' }: { children: ReactNode; className?: string; tone?: 'cream' | 'glass' | 'dark' }) {
+  const t = {
+    cream: 'bg-[#FFF8E8] text-[#1b1147] border-[3px] border-[#1d2a8a] shadow-[0_8px_0_rgba(15,10,60,.45),0_20px_40px_rgba(0,0,0,.35)]',
+    glass: 'bg-white/10 text-white border border-white/20 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,.3)]',
+    dark: 'bg-[#241255] text-white border-2 border-[#4b32a0] shadow-[0_8px_0_rgba(10,5,40,.6)]',
+  }[tone];
+  return <div className={`rounded-3xl ${t} ${className}`}>{children}</div>;
+}
+
+export function Chip({ children, color = '#1d2a8a', className = '' }: { children: ReactNode; color?: string; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-extrabold ${className}`} style={{ background: '#fff', color, border: `1.5px solid ${color}33` }}>
+      <i className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: color }} />
+      {children}
+    </span>
+  );
+}
+
+export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+  return (
+    <button onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 rounded-2xl bg-white/10 px-4 py-3 text-right ring-1 ring-white/15 transition hover:bg-white/15">
+      <span>
+        <span className="block text-base font-extrabold">{label}</span>
+        {hint && <span className="block text-xs text-white/60">{hint}</span>}
+      </span>
+      <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? 'bg-[#2fcb64]' : 'bg-white/25'}`}>
+        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? 'right-0.5' : 'right-[1.375rem]'}`} />
+      </span>
+    </button>
+  );
+}
+
+/* ---------------- Avatars & badges ---------------- */
+export function Avatar({ id, size = 40, ring, mood = 'idle', still = true, className = '' }: { id: CharId; size?: number; ring?: string; mood?: Mood; still?: boolean; className?: string }) {
+  const c = CHARS.find((x) => x.id === id)!;
+  return (
+    <span
+      className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full ${className}`}
+      style={{ width: size, height: size, background: `radial-gradient(circle at 30% 25%, #fff 0%, ${c.light} 60%, ${c.color}55 100%)`, boxShadow: `0 0 0 ${Math.max(2, size / 14)}px ${ring ?? c.color}, 0 3px 6px rgba(0,0,0,.35)` }}
+    >
+      <span style={{ marginTop: size * 0.02 }}><Character id={id} crop="face" size={size * 1.02} mood={mood} still={still} /></span>
+    </span>
+  );
+}
+
+export function PlayerBadge({ id, name, money, active, sub }: { id: CharId; name: string; money?: number; active?: boolean; sub?: string }) {
+  const c = CHARS.find((x) => x.id === id)!;
+  return (
+    <div className={`flex items-center gap-2 rounded-2xl px-2.5 py-1.5 ${active ? 'bg-white text-[#1b1147]' : 'bg-white/10 text-white'}`} style={active ? { boxShadow: `0 0 0 3px ${c.color}` } : undefined}>
+      <Avatar id={id} size={34} />
+      <div className="min-w-0 leading-tight">
+        <div className="truncate text-sm font-black">{name}</div>
+        {(money !== undefined || sub) && <div className="text-xs font-bold opacity-80">{sub ?? fmt(money!)}</div>}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Currency / progress / timer ---------------- */
+export function Coin({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className="inline-block shrink-0">
+      <circle cx={12} cy={12} r={11} fill="#F5B700" stroke="#9a6a00" strokeWidth={1.6} />
+      <circle cx={12} cy={12} r={7.6} fill="#FFD84D" stroke="#C48A00" strokeWidth={1} />
+      <path d="M9 8.5 Q12 6 15 8.5 M9 15.5 Q12 18 15 15.5 M12 7.5 V16.5" stroke="#9a6a00" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+export function Currency({ value, className = '', big, unit = true }: { value: number; className?: string; big?: boolean; unit?: boolean }) {
+  const txt = fmt(value);
+  return (
+    <span className={`inline-flex items-center gap-1.5 font-black ${big ? 'text-2xl' : ''} ${className}`}>
+      <Coin size={big ? 24 : 16} />
+      <span dir="rtl">{unit ? txt : txt.replace(/ .*/, '')}</span>
+    </span>
+  );
+}
+
+export function ProgressBar({ value, max, color = '#FF9A1F', track = 'rgba(0,0,0,.12)', h = 8, className = '' }: { value: number; max: number; color?: string; track?: string; h?: number; className?: string }) {
+  const pct = Math.max(0, Math.min(100, (value / max) * 100));
+  return (
+    <div className={`overflow-hidden rounded-full ${className}`} style={{ height: h, background: track }} dir="rtl">
+      <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${color}, ${color}cc)` }} />
+    </div>
+  );
+}
+
+export function TimerBar({ left, max, label = 'فاضل' }: { left: number; max: number; label?: string }) {
+  const urgent = left <= 5;
+  return (
+    <div className="flex items-center gap-2" dir="rtl">
+      <span className={`min-w-[3.4rem] text-xs font-black ${urgent ? 'text-[#e03545]' : 'text-[#1b1147]'}`}>{label} {Math.ceil(left)} ث</span>
+      <ProgressBar value={left} max={max} color={urgent ? '#e03545' : '#FF9A1F'} className="flex-1" h={9} />
+    </div>
+  );
+}
+
+/* ---------------- Notifications ---------------- */
+const TOAST_BG = { info: 'bg-[#3b2a8c]', good: 'bg-[#1c9a49]', bad: 'bg-[#d6334a]', warn: 'bg-[#d98a0b]' };
+export function Toast0({ text, kind = 'info' }: { text: string; kind?: ToastItem['kind'] }) {
+  return <div className={`a-slide-down rounded-full px-4 py-1.5 text-center text-sm font-extrabold text-white shadow-lg ring-2 ring-white/40 ${TOAST_BG[kind]}`}>{text}</div>;
+}
+export function Toasts({ items }: { items: ToastItem[] }) {
+  return (
+    <div className="pointer-events-none absolute left-1/2 top-2 z-30 flex w-[min(92%,520px)] -translate-x-1/2 flex-col items-center gap-1.5">
+      {items.map((t) => <Toast0 key={t.id} text={t.text} kind={t.kind} />)}
+    </div>
+  );
+}
+
+/* ---------------- Dice ---------------- */
+const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const FACE: Record<number, [number, number]> = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
+function DieFace({ n, size, t }: { n: number; size: number; t: string }) {
+  return (
+    <div
+      className="absolute inset-0 grid grid-cols-3 grid-rows-3 place-items-center"
+      style={{
+        transform: `${t} translateZ(${size / 2}px)`, padding: size * 0.14, borderRadius: size * 0.2, backfaceVisibility: 'hidden',
+        background: 'linear-gradient(145deg,#fff 0%,#f2ecff 70%,#ddd2f5 100%)', boxShadow: 'inset 0 0 0 2px #d9cff2, inset 0 -6px 10px rgba(120,90,200,.25)',
+      }}
+    >
+      {Array.from({ length: 9 }).map((_, i) => (
+        <span key={i} className="rounded-full" style={{ width: size * 0.2, height: size * 0.2, background: PIPS[n].includes(i) ? (n === 1 ? '#e8334a' : '#2b1a66') : 'transparent', boxShadow: PIPS[n].includes(i) ? 'inset 0 -2px 3px rgba(0,0,0,.35)' : undefined }} />
+      ))}
+    </div>
+  );
+}
+export function Die({ value, rollKey = 0, size = 64, animate = true }: { value: number; rollKey?: number; size?: number; animate?: boolean }) {
+  const [rot, setRot] = useState<[number, number]>(() => (animate ? [-35, 40] : FACE[value]));
+  const count = useRef(0);
+  useEffect(() => {
+    count.current += 1;
+    const [x, y] = FACE[value];
+    const spin = animate ? 360 * (2 + count.current * 2) : 0;
+    const id = requestAnimationFrame(() => setRot([x + spin + (animate ? 360 : 0), y + spin]));
+    return () => cancelAnimationFrame(id);
+  }, [value, rollKey, animate]);
+  return (
+    <div style={{ width: size, height: size, perspective: size * 8 }}>
+      <div
+        style={{
+          width: size, height: size, position: 'relative', transformStyle: 'preserve-3d',
+          transform: `rotateX(${rot[0]}deg) rotateY(${rot[1]}deg)`,
+          transition: animate ? 'transform 1.55s cubic-bezier(.15,.7,.2,1)' : 'transform .3s',
+        }}
+      >
+        <DieFace n={1} size={size} t="rotateY(0deg)" />
+        <DieFace n={6} size={size} t="rotateY(180deg)" />
+        <DieFace n={3} size={size} t="rotateY(90deg)" />
+        <DieFace n={4} size={size} t="rotateY(-90deg)" />
+        <DieFace n={2} size={size} t="rotateX(90deg)" />
+        <DieFace n={5} size={size} t="rotateX(-90deg)" />
+      </div>
+    </div>
+  );
+}
+/* flat 2D die for compact HUD display */
+export function MiniDie({ value, size = 30 }: { value: number; size?: number }) {
+  return (
+    <span className="inline-grid shrink-0 grid-cols-3 grid-rows-3 place-items-center bg-white" style={{ width: size, height: size, padding: size * 0.12, borderRadius: size * 0.24, boxShadow: '0 2px 0 #b9aee0' }}>
+      {Array.from({ length: 9 }).map((_, i) => (
+        <i key={i} className="block rounded-full" style={{ width: size * 0.2, height: size * 0.2, background: PIPS[value].includes(i) ? '#2b1a66' : 'transparent' }} />
+      ))}
+    </span>
+  );
+}
+
+/* ---------------- Property card ---------------- */
+export function PropertyCard({ tile, owner, onClick, compact }: { tile: number; owner?: string; onClick?: () => void; compact?: boolean }) {
+  const t = TILES[tile];
+  const g = t.group ? GROUPS[t.group] : null;
+  return (
+    <button onClick={onClick} className="relative flex flex-col items-center overflow-hidden rounded-2xl bg-[#FFF8E8] text-[#1b1147] shadow-[0_5px_0_rgba(20,10,70,.5)] transition active:translate-y-0.5" style={{ width: compact ? 104 : 140, border: `3px solid ${owner ?? g?.color ?? '#1d2a8a'}` }}>
+      <span className="h-2 w-full" style={{ background: g?.color }} />
+      <PropertyArt tile={tile} className={compact ? 'h-16 w-16' : 'h-24 w-24'} />
+      <span className="px-1 text-sm font-black leading-tight">{t.name}</span>
+      <span className="mb-1.5 text-xs font-extrabold opacity-70" dir="rtl">{fmt(t.price)}</span>
+    </button>
+  );
+}
+
+/* ---------------- Confetti ---------------- */
+export function Confetti({ count = 70 }: { count?: number }) {
+  const { h } = useStage();
+  const bits = useMemo(
+    () => Array.from({ length: count }, (_, i) => ({
+      left: Math.random() * 100, delay: Math.random() * 1.6, dur: 2.4 + Math.random() * 2.2, size: 6 + Math.random() * 8,
+      color: ['#FFD23F', '#FF5A8C', '#4CC9F0', '#7CFF6B', '#B388FF', '#FF9F2E'][i % 6], round: Math.random() > 0.5,
+    })),
+    [count],
+  );
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[60] overflow-hidden" style={{ ['--sh' as string]: `${h}px` } as CSSProperties}>
+      {bits.map((b, i) => (
+        <i key={i} className="absolute top-0 block" style={{ left: `${b.left}%`, width: b.size, height: b.size * (b.round ? 1 : 0.5), background: b.color, borderRadius: b.round ? '50%' : 2, animation: `confetti ${b.dur}s ${b.delay}s linear infinite` }} />
+      ))}
+    </div>
+  );
+}
+
+/* ---------------- Dialog (scaled to always fit) ---------------- */
+export function Dialog({ children, dw = 720, dh = 420, z = 40, dim = 0.72 }: { children: ReactNode; dw?: number; dh?: number; z?: number; dim?: number }) {
+  const { w, h } = useStage();
+  const k = Math.min((w - 12) / dw, (h - 10) / dh, 1.6);
+  return (
+    <div className="a-fade absolute inset-0 grid place-items-center" style={{ zIndex: z, background: `rgba(14,5,38,${dim})`, backdropFilter: 'blur(3px)' }}>
+      <div style={{ width: dw * k, height: dh * k, position: 'relative' }}>
+        <div style={{ position: 'absolute', left: 0, top: 0, width: dw, height: dh, transform: `scale(${k})`, transformOrigin: '0 0' }}>
+          <div className="a-pop h-full w-full">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Stat({ label, value, tone = 'neutral' }: { label: string; value: ReactNode; tone?: 'neutral' | 'good' | 'warn' }) {
+  const col = tone === 'good' ? '#13803A' : tone === 'warn' ? '#B06A00' : '#1b1147';
+  return (
+    <div className="flex flex-col items-center rounded-xl bg-white px-2 py-1.5 text-center shadow-[inset_0_0_0_1.5px_#e3dcf5]">
+      <span className="text-[11px] font-bold text-[#6b5fa3]">{label}</span>
+      <span className="text-[15px] font-black leading-tight" style={{ color: col }}>{value}</span>
+    </div>
+  );
+}

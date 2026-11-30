@@ -1,0 +1,307 @@
+import { CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
+import { Character } from '../art/Characters';
+import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
+import { GROUPS, TILES, charOf, fmt } from '../game/data';
+import type { Tile } from '../game/data';
+import type { Engine } from '../game/engine';
+
+export const BW = 1100;
+export const BH = 800;
+const T = 100;
+
+const CORNER: Record<string, { label: string; bg: string; top: boolean; kind: 'start' | 'club' | 'monorail' | 'traffic' }> = {
+  start: { label: 'البداية', bg: '#1FA855', top: false, kind: 'start' },
+  club: { label: 'النادي', bg: '#1d2a8a', top: true, kind: 'club' },
+  monorail: { label: 'المونوريل', bg: '#6b3fe0', top: true, kind: 'monorail' },
+  traffic: { label: 'زحمة الدائري', bg: '#d6334a', top: false, kind: 'traffic' },
+};
+
+function bandStyle(side: Tile['side'], color: string) {
+  const th = 11;
+  if (side === 'top') return { left: 0, right: 0, bottom: 0, height: th, background: color };
+  if (side === 'bottom') return { left: 0, right: 0, top: 0, height: th, background: color };
+  if (side === 'left') return { top: 0, bottom: 0, right: 0, width: th, background: color };
+  return { top: 0, bottom: 0, left: 0, width: th, background: color };
+}
+
+function Houses({ level, color }: { level: number; color: string }) {
+  if (!level) return null;
+  const c = level === 3 ? '#FFC928' : color;
+  return (
+    <span className="absolute left-1 top-1 z-10 flex gap-[2px]">
+      {Array.from({ length: level }).map((_, i) => (
+        <svg key={i} width={level === 3 ? 18 : 17} height={17} viewBox="0 0 20 20" className="a-pop" style={{ animationDelay: `${i * 0.08}s` }}>
+          {level === 3 ? <path d="M4 18 V8 L10 2 L16 8 V18Z" fill={c} stroke="#2a1a3a" strokeWidth={1.6} strokeLinejoin="round" /> : <path d="M2 18 V9 L10 2 L18 9 V18Z" fill={c} stroke="#2a1a3a" strokeWidth={1.6} strokeLinejoin="round" />}
+          <rect x={8} y={12} width={4} height={6} fill="#fff" opacity={0.85} />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+function TileView({ t, engine, onClick }: { t: Tile; engine: Engine; onClick: () => void }) {
+  const s = engine.s;
+  const left = t.col * T;
+  const top = t.row * T;
+  const base = { left, top, width: T, height: T, animationDelay: `${t.i * 22}ms` };
+
+  if (t.side === 'corner') {
+    const c = CORNER[t.kind === 'start' ? 'start' : t.kind];
+    return (
+      <button onClick={onClick} className="a-tile absolute overflow-hidden" style={base}>
+        <CornerArt kind={c.kind} className="h-full w-full" />
+        <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[14px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-2 ring-white" style={{ background: c.bg, [c.top ? 'top' : 'bottom']: 5 }}>
+          {c.label}
+        </span>
+      </button>
+    );
+  }
+
+  if (t.kind !== 'prop') {
+    const art = t.kind === 'chance' ? 'chance' : t.kind === 'stamp' ? 'stamp' : t.kind === 'mixed' ? 'mixed' : 'disaster';
+    const tint = t.kind === 'disaster' ? '#ffe3e3' : t.kind === 'stamp' ? '#eef4e2' : '#eceaff';
+    const nameTop = t.side !== 'bottom';
+    return (
+      <button onClick={onClick} className="a-tile absolute flex flex-col items-center justify-center overflow-hidden border border-[#d8cfee]" style={{ ...base, background: `linear-gradient(180deg, ${tint}, #fbf8ff)`, flexDirection: nameTop ? 'column' : 'column-reverse' }}>
+        <span className="absolute inset-x-0 h-[9px]" style={{ [nameTop ? 'top' : 'bottom']: 0, background: 'repeating-linear-gradient(135deg,#e8453c 0 8px,#fff 8px 14px,#3B82F6 14px 22px,#fff 22px 28px)' }} />
+        <span dir="rtl" className="z-10 mt-2 px-1 text-center text-[16px] font-black leading-[1.1] text-[#2b2670]" style={{ marginTop: nameTop ? 11 : 0, marginBottom: nameTop ? 0 : 11 }}>{t.name}</span>
+        <SpecialArt kind={art} className="h-[62px] w-[62px]" />
+      </button>
+    );
+  }
+
+  const st = s.props[t.i];
+  const g = GROUPS[t.group!];
+  const owner = st.owner !== null ? s.players[st.owner] : null;
+  const nameFirst = t.side !== 'bottom';
+  const price = owner ? `إيجار ${fmt(engine.rentOf(t.i))}` : fmt(t.price);
+  return (
+    <button
+      onClick={onClick}
+      className="a-tile absolute flex flex-col items-center overflow-hidden text-[#2a1a3a]"
+      style={{
+        ...base,
+        background: `linear-gradient(180deg, ${g.color}33, #FFF8E6 75%)`,
+        border: owner ? `5px solid ${owner.color}` : '1px solid #e0d2b0',
+        boxShadow: owner ? `inset 0 0 0 2px #fff, 0 0 14px ${owner.color}aa` : undefined,
+        padding: owner ? 0 : 1,
+        flexDirection: nameFirst ? 'column' : 'column-reverse',
+        justifyContent: 'center',
+      }}
+    >
+      <span className="absolute" style={bandStyle(t.side, g.color)} />
+      {owner && <span className="absolute right-1 top-1 z-10"><Avatar id={owner.id} size={22} still /></span>}
+      {owner && <Houses level={st.level} color={owner.color} />}
+      {st.debt && <span className="absolute bottom-[14px] right-1 z-10 text-[11px]">⏳</span>}
+      <span dir="rtl" className="z-10 flex h-[32px] items-center justify-center px-0.5 text-center text-[15px] font-black leading-[1.05]" style={{ marginTop: nameFirst ? (t.side === 'top' ? 0 : 0) : 0 }}>{t.name}</span>
+      <PropertyArt tile={t.i} className="z-0 h-[38px] w-[38px] shrink-0" />
+      <span dir="rtl" className="z-10 -mt-0.5 rounded-md px-1.5 text-[13px] font-extrabold leading-[1.25]" style={{ background: owner ? owner.color : '#fff', color: owner ? '#fff' : '#2b2670', boxShadow: '0 1px 0 rgba(0,0,0,.12)', marginBottom: t.side === 'top' ? 9 : 0, marginTop: t.side === 'bottom' ? 9 : 0 }}>{price}</span>
+    </button>
+  );
+}
+
+const OFFS: [number, number][] = [[-17, -12], [17, -12], [-17, 14], [17, 14]];
+
+function Tokens({ engine }: { engine: Engine }) {
+  const s = engine.s;
+  return (
+    <>
+      {s.players.map((p) => {
+        if (p.bankrupt) return null;
+        const t = TILES[p.pos];
+        const mates = s.players.filter((o) => !o.bankrupt && o.pos === p.pos);
+        const k = mates.findIndex((o) => o.idx === p.idx);
+        const [ox, oy] = mates.length > 1 ? OFFS[k % 4] : [0, 0];
+        const active = s.turn === p.idx && s.phase !== 'over';
+        const moving = s.moving === p.idx;
+        return (
+          <div
+            key={p.idx}
+            className="pointer-events-none absolute z-20"
+            style={{
+              left: t.col * T + T / 2 + ox, top: t.row * T + T / 2 + oy + 10, transition: 'left .25s linear, top .25s linear',
+              transform: 'translate(-50%,-62%)',
+              animation: moving ? 'token-hop .26s ease-in-out infinite' : active ? 'token-idle 1.2s ease-in-out infinite' : undefined,
+              zIndex: active ? 25 : 20,
+            }}
+          >
+            <div className="relative">
+              {active && <span className="absolute -inset-2 rounded-full" style={{ background: `${p.color}66`, animation: 'ring-pulse 1.2s ease-in-out infinite' }} />}
+              <Avatar id={p.id} size={42} ring={p.color} mood={s.mood[p.idx] ?? 'idle'} still={(s.mood[p.idx] ?? 'idle') === 'idle'} />
+              <span className="absolute left-1/2 top-full -mt-[3px] h-0 w-0 -translate-x-1/2" style={{ borderLeft: '7px solid transparent', borderRight: '7px solid transparent', borderTop: `10px solid ${p.color}` }} />
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function Effects({ engine }: { engine: Engine }) {
+  const s = engine.s;
+  return (
+    <>
+      {s.fx.map((f) => {
+        const t = TILES[f.tile];
+        return (
+          <div key={f.id} className="pointer-events-none absolute z-30" style={{ left: t.col * T + 50, top: t.row * T + 50 }}>
+            <span className="absolute -left-12 -top-12 block h-24 w-24 rounded-full" style={{ border: `6px solid ${f.color}`, animation: 'buy-burst .9s ease-out both' }} />
+            <span className="absolute -left-12 -top-12 block h-24 w-24 rounded-full" style={{ background: `${f.color}55`, animation: 'buy-burst .9s .15s ease-out both' }} />
+            {Array.from({ length: 8 }).map((_, i) => {
+              const a = (i / 8) * Math.PI * 2;
+              return <span key={i} className="absolute text-[22px]" style={{ ['--dx' as string]: `${Math.cos(a) * 62}px`, ['--dy' as string]: `${Math.sin(a) * 62}px`, animation: 'star-out .9s ease-out both' }}>{i % 2 ? '⭐' : '🪙'}</span>;
+            })}
+          </div>
+        );
+      })}
+      {s.pops.map((p) => {
+        const t = TILES[p.tile];
+        const pl = s.players[p.pid];
+        return (
+          <div key={p.id} className="pointer-events-none absolute z-40 -mt-6 whitespace-nowrap rounded-full px-3 py-1 text-[22px] font-black text-white shadow-lg ring-2 ring-white" dir="rtl"
+            style={{ left: t.col * T + 50, top: t.row * T + 22, background: p.amount > 0 ? '#1c9a49' : '#d6334a', animation: 'money-rise 2s ease-out both', borderColor: pl.color }}>
+            {p.amount > 0 ? '+' : '−'}{fmt(Math.abs(p.amount))} <Coin size={20} />
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function Standings({ engine }: { engine: Engine }) {
+  const s = engine.s;
+  const rank = engine.ranking();
+  return (
+    <div className="flex flex-col gap-[7px]">
+      {rank.map((idx, r) => {
+        const p = s.players[idx];
+        const active = s.turn === idx && s.phase !== 'over';
+        const owned = engine.ownedTiles(idx);
+        const assets = engine.assets(idx);
+        const c = charOf(p.id);
+        const mood = s.mood[idx] ?? 'idle';
+        return (
+          <div key={idx} dir="rtl" className={`relative flex h-[66px] items-center gap-3 rounded-2xl px-3 ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
+            style={{ background: active ? '#fff' : 'rgba(255,255,255,.72)', border: `3px solid ${active ? c.color : 'transparent'}`, boxShadow: active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)' }}>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[18px] font-black text-white" style={{ background: r === 0 ? '#F5A300' : r === 1 ? '#9aa3b5' : r === 2 ? '#c9803f' : '#8f84c4' }}>{r + 1}</span>
+            <Avatar id={p.id} size={46} mood={mood} still={mood === 'idle'} />
+            <div className="min-w-0 flex-1 leading-tight">
+              <div className="flex items-center gap-2">
+                <span className="text-[22px] font-black text-[#1b1147]">{p.name}</span>
+                {p.human && <span className="rounded-full bg-[#6a3df0] px-2 text-[12px] font-black text-white">أنت</span>}
+                {r === 0 && !p.bankrupt && <span className="text-[16px]">👑</span>}
+                {p.skip > 0 && <span className="text-[14px]">⏳</span>}
+              </div>
+              <div className="flex items-center gap-1 text-[13px] font-bold text-[#6b5fa3]">
+                <span>كاش {fmt(p.money)}</span><span>·</span><span>ممتلكات {fmt(assets)}</span>
+              </div>
+              <div className="mt-[3px] flex gap-[3px]">
+                {owned.slice(0, 12).map((k) => <i key={k} className="block h-[7px] w-[11px] rounded-[2px]" style={{ background: GROUPS[TILES[k].group!].color }} />)}
+              </div>
+            </div>
+            <div className="flex flex-col items-end leading-tight">
+              <span className="text-[11px] font-extrabold text-[#8a7fbb]">الثروة</span>
+              <span className="flex items-center gap-1 text-[24px] font-black text-[#1b1147]"><Coin size={22} />{fmt(engine.net(idx))}</span>
+            </div>
+            {s.pops.filter((q) => q.pid === idx).slice(-1).map((q) => (
+              <span key={q.id} className="pointer-events-none absolute left-16 top-0 z-10 whitespace-nowrap rounded-full px-2.5 text-[18px] font-black text-white" style={{ background: q.amount > 0 ? '#1c9a49' : '#d6334a', animation: 'money-rise 2s ease-out both' }}>
+                {q.amount > 0 ? '+' : '−'}{fmt(Math.abs(q.amount))}
+              </span>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TurnCard({ engine }: { engine: Engine }) {
+  const s = engine.s;
+  const p = s.players[s.turn];
+  const c = charOf(p.id);
+  const mine = p.human && s.phase === 'awaitRoll';
+  const status =
+    s.phase === 'rolling' ? 'بيرمي النرد…' : s.phase === 'moving' ? 'بيتحرك…' : s.phase === 'decision' ? 'بيفكر في القرار…' :
+    s.phase === 'auction' ? '🔨 المزاد شغال!' : s.phase === 'card' ? '🃏 سحب بطاقة' : s.phase === 'over' ? 'خلصت اللعبة' : p.human ? 'جاهز…' : 'بيجهز لدوره…';
+  const total = s.dice ? s.dice[0] + s.dice[1] : 0;
+  return (
+    <div dir="rtl" className="relative overflow-hidden rounded-[28px] p-4 text-white shadow-[0_8px_0_#2a1470,0_14px_24px_rgba(40,10,120,.4)]" style={{ background: 'linear-gradient(135deg,#6a3df0,#4a22c4 60%,#3a1aa0)' }}>
+      <span className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+      <div className="relative flex items-center gap-4">
+        <div className="relative shrink-0" style={{ width: 104, height: 104 }}>
+          <span className="absolute inset-0 rounded-full" style={{ background: `radial-gradient(circle, ${c.color}, ${c.dark})`, boxShadow: '0 0 0 4px #fff' }} />
+          <div className="absolute inset-0 grid place-items-end justify-center overflow-hidden rounded-full">
+            <Character id={p.id} mood={s.mood[p.idx] ?? 'idle'} size={96} />
+          </div>
+        </div>
+        <div className="min-w-0 flex-1 leading-tight">
+          <div className="text-[15px] font-bold text-white/75">الدور على</div>
+          <div className="font-display text-[40px] font-extrabold leading-none">{p.name}</div>
+          <div className="mt-1 flex items-center gap-1.5 text-[18px] font-extrabold text-[#ffe27a]"><Coin size={20} />{fmt(p.money)}</div>
+        </div>
+        <div className="flex flex-col items-center gap-1">
+          <div className="flex items-center gap-2" dir="ltr">
+            {s.dice ? <><MiniDie value={s.dice[0]} size={52} /><MiniDie value={s.dice[1]} size={52} /></> : <><span className="grid h-[52px] w-[52px] place-items-center rounded-xl bg-white/15 text-[26px] font-black">?</span><span className="grid h-[52px] w-[52px] place-items-center rounded-xl bg-white/15 text-[26px] font-black">?</span></>}
+          </div>
+          <div className="text-[22px] font-black text-[#ffe27a]">{s.dice ? `= ${total}` : 'ارمي!'}</div>
+        </div>
+      </div>
+      <div className="relative mt-3">
+        {mine ? (
+          <button onClick={() => engine.roll()} className="btn-3d shine a-glow relative w-full overflow-hidden rounded-2xl bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] py-2.5 text-[26px] font-black text-[#3a2200]">
+            <span className="relative z-10 inline-flex items-center justify-center gap-2"><svg width="30" height="30" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#fff" stroke="#3a2200" strokeWidth="2"/><circle cx="8" cy="8" r="2" fill="#3a2200"/><circle cx="16" cy="16" r="2" fill="#3a2200"/><circle cx="12" cy="12" r="2" fill="#3a2200"/><circle cx="16" cy="8" r="2" fill="#3a2200"/><circle cx="8" cy="16" r="2" fill="#3a2200"/></svg>ارمي النرد</span>
+          </button>
+        ) : (
+          <div className="w-full rounded-2xl bg-black/25 py-2.5 text-center text-[22px] font-extrabold text-white/90">{status}</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Board({ engine, onTile, onSound, onExit, muted }: { engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean }) {
+  const s = engine.s;
+  return (
+    <div dir="ltr" className="relative overflow-hidden rounded-[34px]" style={{ width: BW, height: BH, background: '#F3EEFF', boxShadow: '0 0 0 6px #fff, 0 0 0 10px #2b1b7a, 0 20px 50px rgba(0,0,0,.5)' }}>
+      {/* map-like street texture */}
+      <svg className="absolute inset-0" width={BW} height={BH} aria-hidden>
+        <defs>
+          <pattern id="streets" width="120" height="120" patternUnits="userSpaceOnUse">
+            <path d="M0 30 H120 M0 90 H120 M30 0 V120 M90 0 V120" stroke="#e1d9f7" strokeWidth="6" fill="none" />
+            <path d="M0 0 L120 120" stroke="#e9e3fa" strokeWidth="3" />
+          </pattern>
+        </defs>
+        <rect x={T} y={T} width={BW - 2 * T} height={BH - 2 * T} fill="url(#streets)" />
+        <rect x={T + 3} y={T + 3} width={BW - 2 * T - 6} height={BH - 2 * T - 6} fill="none" stroke="#d3c7f3" strokeWidth={4} rx={14} />
+      </svg>
+
+      {/* centre HUD */}
+      <div className="absolute flex gap-5 p-5" style={{ left: T, top: T, width: BW - 2 * T, height: BH - 2 * T }}>
+        <div className="flex w-[430px] flex-col gap-4">
+          <TurnCard engine={engine} />
+          <Standings engine={engine} />
+        </div>
+        <div className="flex flex-1 flex-col gap-3">
+          <div className="relative overflow-hidden rounded-[26px] border-[5px] border-white shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]" style={{ height: 340 }}>
+            <CityIllustration className="h-full w-full" />
+            <span dir="rtl" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-4 py-0.5 text-[16px] font-black text-[#2b2670] shadow">
+              الجولة {Math.min(s.round, s.total)} من {s.total}
+            </span>
+          </div>
+          <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-[0_3px_0_#cdbff0]">
+            <div className="flex-1">
+              <div className="mb-1 flex justify-between text-[14px] font-black text-[#2b2670]"><span>تقدّم المباراة</span><span>{Math.round((Math.min(s.round, s.total) / s.total) * 100)}%</span></div>
+              <ProgressBar value={Math.min(s.round, s.total)} max={s.total} color="#6a3df0" track="#e4dcfa" h={12} />
+            </div>
+            <IconButton onClick={onSound} aria-label="الصوت" className="!h-12 !w-12 !bg-[#6a3df0] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
+            <IconButton onClick={onExit} aria-label="خروج" className="!h-12 !w-12 !bg-[#d6334a] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></IconButton>
+          </div>
+        </div>
+      </div>
+
+      {TILES.map((t) => <TileView key={t.i} t={t} engine={engine} onClick={() => onTile(t.i)} />)}
+      <Tokens engine={engine} />
+      <Effects engine={engine} />
+    </div>
+  );
+}

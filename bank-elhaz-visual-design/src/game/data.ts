@@ -1,0 +1,167 @@
+export type CharId = 'youssef' | 'layla' | 'karim' | 'mona';
+export type Mood = 'idle' | 'cheer' | 'sad' | 'wow' | 'win' | 'lose';
+
+export interface CharDef {
+  id: CharId;
+  name: string;
+  en: string;
+  color: string;
+  dark: string;
+  light: string;
+  bio: string;
+}
+
+export const CHARS: CharDef[] = [
+  { id: 'youssef', name: 'يوسف', en: 'Youssef', color: '#F5B700', dark: '#B07A00', light: '#FFF1B8', bio: 'مستثمر شاطر وبيحب الأهرامات' },
+  { id: 'layla', name: 'ليلى', en: 'Layla', color: '#22B455', dark: '#13803A', light: '#C9F4D6', bio: 'هادية وذكية وعينها على المعادي' },
+  { id: 'karim', name: 'كريم', en: 'Karim', color: '#EF3E4A', dark: '#B31E2A', light: '#FFD0D4', bio: 'جريء وبيحب المخاطرة والمزادات' },
+  { id: 'mona', name: 'منى', en: 'Mona', color: '#3B82F6', dark: '#1D4FB8', light: '#CFE2FF', bio: 'حاسبة كل قرش وبتبني بسرعة' },
+];
+export const charOf = (id: CharId) => CHARS.find((c) => c.id === id)!;
+
+/* ---------------- board ---------------- */
+export const N = 34;
+export type TileKind = 'start' | 'prop' | 'chance' | 'stamp' | 'mixed' | 'disaster' | 'traffic' | 'monorail' | 'club';
+export type GroupId = 'sky' | 'red' | 'orange' | 'teal' | 'green' | 'pink' | 'gold' | 'brown';
+
+export const GROUPS: Record<GroupId, { name: string; color: string; dark: string }> = {
+  sky: { name: 'النيل والزمالك', color: '#38A8F0', dark: '#1673B5' },
+  red: { name: 'القاهرة الجديدة', color: '#EF4B5B', dark: '#B52235' },
+  orange: { name: 'قلب الجيزة', color: '#FF9A2E', dark: '#C46A06' },
+  teal: { name: 'المدن الغربية', color: '#18B5A5', dark: '#0B8074' },
+  green: { name: 'المعادي الخضراء', color: '#3DBE5C', dark: '#238A3C' },
+  pink: { name: 'شرق القاهرة', color: '#F06AA6', dark: '#BC3A78' },
+  gold: { name: 'هضبة الأهرامات', color: '#F2B90F', dark: '#B58300' },
+  brown: { name: 'القاهرة التاريخية', color: '#A9733F', dark: '#76491F' },
+};
+
+export interface Tile {
+  i: number;
+  kind: TileKind;
+  name: string;
+  col: number;
+  row: number;
+  side: 'top' | 'bottom' | 'left' | 'right' | 'corner';
+  price: number;
+  rent: number;
+  group?: GroupId;
+  tag?: string;
+  desc?: string;
+}
+
+function pos(i: number): Pick<Tile, 'col' | 'row' | 'side'> {
+  if (i === 0) return { col: 0, row: 7, side: 'corner' };
+  if (i <= 9) return { col: i, row: 7, side: 'bottom' };
+  if (i === 10) return { col: 10, row: 7, side: 'corner' };
+  if (i <= 16) return { col: 10, row: 7 - (i - 10), side: 'right' };
+  if (i === 17) return { col: 10, row: 0, side: 'corner' };
+  if (i <= 26) return { col: 10 - (i - 17), row: 0, side: 'top' };
+  if (i === 27) return { col: 0, row: 0, side: 'corner' };
+  return { col: 0, row: i - 27, side: 'left' };
+}
+
+type Raw = [TileKind, string, number?, GroupId?, string?, string?];
+const M = 1_000_000;
+const RAW: Raw[] = [
+  ['start', 'البداية'],
+  ['prop', 'الزمالك', 12 * M, 'sky', 'القاهرة النيلية الفاخرة', 'جزيرة هادية على النيل وبرج القاهرة قدامك.'],
+  ['prop', 'جاردن سيتي', 10 * M, 'sky', 'فيلات الزمن الجميل', 'شوارع متعرجة وفيلات قديمة وأشجار عملاقة.'],
+  ['stamp', 'ختم النسر'],
+  ['prop', 'العجوزة', 9 * M, 'sky', 'كورنيش النيل', 'كباري وكورنيش ومراكب فلوكة على طول النيل.'],
+  ['chance', 'إشعار'],
+  ['prop', 'التجمع الخامس', 8.6 * M, 'red', 'القاهرة الجديدة', 'فيلات عصرية وشوارع واسعة وجامعات.'],
+  ['prop', 'العاصمة الإدارية', 11 * M, 'red', 'مدينة المستقبل', 'الأبراج الأعلى في أفريقيا والحي الحكومي.'],
+  ['prop', 'مدينتي', 7 * M, 'red', 'كمبوند متكامل', 'بوابات ضخمة وخدمات ومساحات خضراء.'],
+  ['prop', 'الرحاب', 6.5 * M, 'red', 'حياة هادية', 'بحيرات وحدائق وحياة أسرية.'],
+  ['traffic', 'زحمة الدائري'],
+  ['prop', 'المهندسين', 7.5 * M, 'orange', 'قلب الجيزة النابض', 'أبراج ومحلات ومطاعم لا تنام.'],
+  ['prop', 'الدقي', 8 * M, 'orange', 'جامعة وحدايق', 'شوارع حيوية وقباب الجامعة الشهيرة.'],
+  ['mixed', 'إشعار أو ختم النسر'],
+  ['prop', 'نيو جيزة', 5 * M, 'teal', 'على حدود الأهرامات', 'فيلات حديثة بإطلالة على الأهرامات.'],
+  ['prop', 'الشيخ زايد', 6 * M, 'teal', 'المول الأكبر', 'مولات ونوادي وحدائق مفتوحة.'],
+  ['prop', '6 أكتوبر', 4.2 * M, 'teal', 'مدينة الترفيه', 'مدينة ملاهي ومصانع ومناطق صناعية.'],
+  ['monorail', 'المونوريل'],
+  ['prop', 'المعادي', 6 * M, 'green', 'ضواحي الخضرة', 'فيلات هادية وشوارع مليانة شجر.'],
+  ['prop', 'زهراء المعادي', 5.2 * M, 'green', 'عمارات ونادي', 'عمارات حديثة وسط الخضرة.'],
+  ['disaster', 'كارثة الدائري'],
+  ['prop', 'حدائق المعادي', 4.4 * M, 'green', 'جنة خضراء', 'نافورات وحدائق ومساحات للأطفال.'],
+  ['chance', 'إشعار'],
+  ['prop', 'مصر الجديدة', 9.5 * M, 'pink', 'قصور هليوبوليس', 'قصور تاريخية وقباب وطراز معماري نادر.'],
+  ['stamp', 'ختم النسر'],
+  ['prop', 'النزهة', 6.8 * M, 'pink', 'نزهة وهدوء', 'حدائق وبحيرة وبالونات في السما.'],
+  ['prop', 'مدينة نصر', 8 * M, 'pink', 'ملعب وأسواق', 'استاد كبير وأحياء حيوية.'],
+  ['club', 'النادي'],
+  ['prop', 'الهرم', 14 * M, 'gold', 'عجائب الدنيا', 'أشهر معلم في العالم تحت إيدك.'],
+  ['prop', 'فيصل', 3 * M, 'gold', 'شعبي وحيوي', 'عمارات وأسواق وزحمة حلوة.'],
+  ['mixed', 'إشعار وختم النسر'],
+  ['prop', 'حلمية الزيتون', 2.2 * M, 'brown', 'مآذن وزيتون', 'مساجد قديمة وأشجار زيتون.'],
+  ['prop', 'عين شمس', 2.4 * M, 'brown', 'مسلة الشمس', 'مسلة قديمة من عصر الفراعنة.'],
+  ['prop', 'المطرية', 1.8 * M, 'brown', 'شجرة العذراء', 'الشجرة الشهيرة وبساطة الحي.'],
+];
+
+export const TILES: Tile[] = RAW.map((r, i) => {
+  const price = r[2] ?? 0;
+  return {
+    i,
+    kind: r[0],
+    name: r[1],
+    group: r[3],
+    tag: r[4],
+    desc: r[5],
+    price,
+    rent: price ? Math.round((price * 0.075) / 10000) * 10000 : 0,
+    ...pos(i),
+  };
+});
+
+export const SALARY = 1_500_000;
+export const RENT_MULT = [1, 2.5, 5, 9];
+export const LEVEL_NAMES = ['أرض فاضية', 'بيت', 'عمارة', 'برج'];
+export const buildCost = (t: Tile) => Math.round((t.price * 0.5) / 10000) * 10000;
+export const groupTiles = (g: GroupId) => TILES.filter((t) => t.group === g);
+
+/* ---------------- money format ---------------- */
+const trim = (x: number) => parseFloat(x.toFixed(2)).toString();
+export function fmt(n: number): string {
+  const a = Math.abs(Math.round(n));
+  let s: string;
+  if (a >= 1_000_000) s = `${trim(a / 1_000_000)} مليون`;
+  else if (a >= 1000) s = `${trim(a / 1000)} ألف`;
+  else s = `${a}`;
+  return n < 0 ? `-${s}` : s;
+}
+export const fmtNum = (n: number) => Math.round(n).toLocaleString('en-US');
+
+/* ---------------- cards ---------------- */
+export type CardFx =
+  | { t: 'gain'; v: number }
+  | { t: 'pay'; v: number }
+  | { t: 'move'; v: number }
+  | { t: 'goto'; v: number }
+  | { t: 'collectAll'; v: number }
+  | { t: 'payAll'; v: number }
+  | { t: 'skip' }
+  | { t: 'propTax'; v: number };
+
+export interface CardDef { id: string; deck: 'chance' | 'stamp'; title: string; text: string; icon: string; fx: CardFx }
+
+export const CARDS: CardDef[] = [
+  { id: 'c1', deck: 'chance', icon: '💸', title: 'تحويل بنكي', text: 'وصلك إشعار تحويل من عميل قديم: 1.5 مليون.', fx: { t: 'gain', v: 1_500_000 } },
+  { id: 'c2', deck: 'chance', icon: '📈', title: 'أسهمك طلعت!', text: 'اشتريت أسهم صح في الوقت الصح: +2 مليون.', fx: { t: 'gain', v: 2_000_000 } },
+  { id: 'c3', deck: 'chance', icon: '💡', title: 'فاتورة الكهرباء', text: 'الفاتورة جت نار الشهر ده: ادفع 600 ألف.', fx: { t: 'pay', v: 600_000 } },
+  { id: 'c4', deck: 'chance', icon: '📸', title: 'رادار الدائري', text: 'غرامة سرعة على الدائري: ادفع 800 ألف.', fx: { t: 'pay', v: 800_000 } },
+  { id: 'c5', deck: 'chance', icon: '⏪', title: 'رجّع 3 خطوات', text: 'سكتك اتغيّرت! ارجع 3 خانات لورا.', fx: { t: 'move', v: -3 } },
+  { id: 'c6', deck: 'chance', icon: '🚀', title: 'اتقدّم 4 خطوات', text: 'مواصلة سريعة: اتقدم 4 خانات.', fx: { t: 'move', v: 4 } },
+  { id: 'c7', deck: 'chance', icon: '🏁', title: 'ارجع البداية', text: 'روح للبداية واقبض مرتبك.', fx: { t: 'goto', v: 0 } },
+  { id: 'c8', deck: 'chance', icon: '🎂', title: 'عيد ميلادك', text: 'كل لاعب يديك 300 ألف هدية!', fx: { t: 'collectAll', v: 300_000 } },
+  { id: 'c9', deck: 'chance', icon: '🍰', title: 'عزومة الشلة', text: 'عزمت الشلة كلها: ادفع 200 ألف لكل لاعب.', fx: { t: 'payAll', v: 200_000 } },
+  { id: 'c10', deck: 'chance', icon: '🚧', title: 'كمين مرور', text: 'وقفوك في كمين: هتفوّت دورك الجاي.', fx: { t: 'skip' } },
+  { id: 's1', deck: 'stamp', icon: '🦅', title: 'رد ضرايب', text: 'ختم النسر: استرديت ضرايب 1 مليون.', fx: { t: 'gain', v: 1_000_000 } },
+  { id: 's2', deck: 'stamp', icon: '📜', title: 'رسوم ترخيص', text: 'ختم النسر: رسوم تسجيل 1.2 مليون.', fx: { t: 'pay', v: 1_200_000 } },
+  { id: 's3', deck: 'stamp', icon: '🏅', title: 'مكافأة حكومية', text: 'ختم النسر: مكافأة استثمار 2.5 مليون.', fx: { t: 'gain', v: 2_500_000 } },
+  { id: 's4', deck: 'stamp', icon: '🏛️', title: 'ضريبة عقارية', text: 'ادفع 150 ألف عن كل عقار تملكه.', fx: { t: 'propTax', v: 150_000 } },
+  { id: 's5', deck: 'stamp', icon: '🛡️', title: 'تعويض تأمين', text: 'شركة التأمين دفعتلك 800 ألف.', fx: { t: 'gain', v: 800_000 } },
+  { id: 's6', deck: 'stamp', icon: '🚝', title: 'تذكرة مونوريل', text: 'اركب المونوريل: روح لمحطة المونوريل.', fx: { t: 'goto', v: 17 } },
+  { id: 's7', deck: 'stamp', icon: '🏊', title: 'عضوية النادي', text: 'اتفضل عالنادي: روح لخانة النادي.', fx: { t: 'goto', v: 27 } },
+  { id: 's8', deck: 'stamp', icon: '🤝', title: 'مناقصة ناجحة', text: 'كل لاعب يدفعلك 250 ألف.', fx: { t: 'collectAll', v: 250_000 } },
+];

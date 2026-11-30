@@ -1,0 +1,238 @@
+import { useEffect, useState } from 'react';
+import { Character, Dallal } from '../art/Characters';
+import { CityIllustration, PropertyArt } from '../art/Landmarks';
+import { Avatar, Button, Card, Chip, Coin, Confetti, Currency, Dialog, Die, IconButton, PlayerBadge, ProgressBar, PropertyCard, Stat, TimerBar, Toast0, Toggle, useStage } from '../ui/kit';
+import { CHARS, TILES } from '../game/data';
+import type { CharId, Mood } from '../game/data';
+import type { Settings } from '../game/engine';
+import { sfx } from '../game/sfx';
+
+const MOODS: Mood[] = ['idle', 'cheer', 'wow', 'sad', 'win', 'lose'];
+const MOOD_AR: Record<Mood, string> = { idle: 'هادي', cheer: 'احتفال', wow: 'دهشة', sad: 'حزن', win: 'فوز', lose: 'خسارة' };
+
+/* ------------------------------ how to play ------------------------------ */
+function HowTo({ onClose }: { onClose: () => void }) {
+  const rules: [string, string][] = [
+    ['🎲', 'ارمي النرد وتحرّك على لوحة القاهرة. الدبل بيديك رمية تانية.'],
+    ['🏠', 'لو وقفت على عقار فاضي: اشتريه كاش أو بالتقسيط، أو سيبه للمزاد.'],
+    ['🔨', 'في المزاد الدلال بيبدأ من نص السعر، واللي يزوّد أكتر ياخد العقار.'],
+    ['💰', 'لو وقفت على عقار حد تاني بتدفع إيجار. اجمع عقارات نفس المنطقة الإيجار يتضاعف.'],
+    ['🏗️', 'لما توصل لعقارك ابنِ بيت ثم عمارة ثم برج لإيجار أعلى.'],
+    ['🏁', 'كل لفة بتعدّي فيها البداية بتقبض مرتب وبتدفع أقساطك.'],
+    ['✉️', 'خانات إشعار وختم النسر بتديك بطاقات حظ مفاجئة.'],
+    ['🏆', 'اللي ثروته (كاش + ممتلكات) أعلى في نهاية الجولات هو الفائز.'],
+  ];
+  return (
+    <Dialog dw={680} dh={420} z={60}>
+      <div dir="rtl" className="flex h-full w-full flex-col rounded-[30px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] p-5 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-[34px] font-extrabold">طريقة اللعب</h2>
+          <button onClick={onClose} className="btn-3d grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white">✕</button>
+        </div>
+        <div className="mt-2 grid flex-1 grid-cols-2 gap-2">
+          {rules.map(([i, t]) => (
+            <div key={t} className="flex items-center gap-3 rounded-2xl bg-white px-3 py-1.5 ring-1 ring-[#e3dcf5]">
+              <span className="text-[30px]">{i}</span>
+              <span className="text-[14px] font-extrabold leading-snug">{t}</span>
+            </div>
+          ))}
+        </div>
+        <Button variant="gold" size="md" onClick={onClose} className="mt-3 w-full">فهمت، يلا نلعب!</Button>
+      </div>
+    </Dialog>
+  );
+}
+
+/* ------------------------------ main menu ------------------------------ */
+export function MainMenu({ onPlay, onGallery }: { onPlay: () => void; onGallery: () => void }) {
+  const [tick, setTick] = useState(0);
+  const [how, setHow] = useState(false);
+  const short = useStage().h < 480;
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 2200);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <div className="bg-app scroll-y relative h-full w-full overflow-x-hidden" dir="rtl">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {[[8, 12], [90, 20], [20, 80], [78, 74], [50, 6]].map(([x, y], i) => <span key={i} className="a-twinkle absolute text-2xl" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.4}s` }}>✨</span>)}
+      </div>
+      <div className="relative mx-auto flex min-h-full max-w-[1100px] flex-col items-center justify-center gap-3 p-3 landscape:flex-row landscape:gap-8 landscape:px-8">
+        <div className="relative w-full max-w-[520px] landscape:w-[48%] landscape:max-w-none">
+          <div className="a-float overflow-hidden rounded-[28px] border-[5px] border-white shadow-[0_10px_0_#2b1b7a,0_24px_40px_rgba(0,0,0,.45)]" style={{ aspectRatio: '3 / 2' }}>
+            <CityIllustration className="h-full w-full" />
+          </div>
+          <span className="absolute -top-3 right-3 rounded-full bg-[#FFC928] px-4 py-1 font-display text-xl font-extrabold text-[#3a2200] shadow-[0_4px_0_#b27400] a-wobble">2027</span>
+        </div>
+        <div className="flex w-full max-w-[460px] flex-col items-center gap-3 text-center landscape:w-[44%]">
+          <h1 className={`font-display font-extrabold leading-none text-[#FFD23F] drop-shadow-[0_4px_0_#7a1fb3] ${short ? 'text-[42px]' : 'text-[56px] sm:text-[72px]'}`}>بنك الحظ</h1>
+          <p className="text-base font-extrabold text-white/85 sm:text-lg">اشتري، زايد، ابنِ… وبقى مليونير القاهرة! 🇪🇬</p>
+          <div className="flex items-end justify-center gap-1 sm:gap-3">
+            {CHARS.map((c, i) => (
+              <div key={c.id} className="flex flex-col items-center">
+                <Character id={c.id} mood={MOODS[(tick + i * 2) % MOODS.length]} size={short ? 52 : 74} />
+                <span className="mt-1 rounded-full px-2 text-xs font-black" style={{ background: c.color }}>{c.name}</span>
+              </div>
+            ))}
+          </div>
+          <Button variant="gold" size={short ? 'lg' : 'xl'} glow shine onClick={() => { sfx.click(); onPlay(); }} className="w-full max-w-[340px]">▶ ابدأ اللعب</Button>
+          <div className="flex w-full max-w-[340px] gap-3">
+            <Button variant="white" size="md" onClick={() => setHow(true)} className="flex-1">📖 طريقة اللعب</Button>
+            <Button variant="dark" size="md" onClick={onGallery} className="flex-1">🧩 العناصر</Button>
+          </div>
+        </div>
+      </div>
+      {how && <HowTo onClose={() => setHow(false)} />}
+    </div>
+  );
+}
+
+/* ------------------------------ setup ------------------------------ */
+export function Setup({ onBack, onStart }: { onBack: () => void; onStart: (s: Settings) => void }) {
+  const [sel, setSel] = useState<CharId>('youssef');
+  const [rounds, setRounds] = useState(30);
+  const [cash, setCash] = useState(20_000_000);
+  const [inst, setInst] = useState(true);
+  const [auc, setAuc] = useState(true);
+  const chosen = CHARS.find((c) => c.id === sel)!;
+  const Seg = ({ value, set, opts }: { value: number; set: (n: number) => void; opts: [number, string][] }) => (
+    <div className="grid grid-cols-3 gap-2">
+      {opts.map(([v, l]) => (
+        <button key={v} onClick={() => { sfx.click(); set(v); }} className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${value === v ? 'bg-[#FFC928] text-[#3a2200] shadow-[0_4px_0_#b27400]' : 'bg-white/15 text-white ring-1 ring-white/20'}`}>{l}</button>
+      ))}
+    </div>
+  );
+  return (
+    <div className="bg-app scroll-y relative h-full w-full" dir="rtl">
+      <div className="mx-auto flex min-h-full max-w-[1100px] flex-col gap-3 p-4 landscape:flex-row landscape:items-center landscape:gap-6 landscape:px-8">
+        <div className="flex flex-1 flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
+            <h2 className="font-display text-[34px] font-extrabold text-[#FFD23F]">اختار شخصيتك</h2>
+          </div>
+          <div className="grid grid-cols-2 gap-3 landscape:grid-cols-4 sm:grid-cols-4">
+            {CHARS.map((c) => {
+              const on = c.id === sel;
+              return (
+                <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="btn-3d relative flex flex-col items-center rounded-3xl px-2 pb-2 pt-3 text-white transition" style={{ background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px #fff, 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined }}>
+                  {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[#1b1147]">✔ مختار</span>}
+                  <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
+                  <span className="font-display text-xl font-extrabold">{c.name}</span>
+                  <span className="text-[11px] font-bold leading-tight text-white/80">{c.bio}</span>
+                </button>
+              );
+            })}
+          </div>
+          <Card tone="glass" className="flex items-center gap-3 p-3">
+            <Avatar id={sel} size={44} mood="win" still={false} />
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-black">تعبيرات {chosen.name}</div>
+              <div className="mt-1 flex flex-wrap gap-2">
+                {MOODS.filter((m) => m !== 'idle').map((m) => (
+                  <span key={m} className="flex flex-col items-center"><Character id={sel} mood={m} size={40} crop="face" /><span className="text-[10px] font-bold text-white/70">{MOOD_AR[m]}</span></span>
+                ))}
+              </div>
+            </div>
+          </Card>
+        </div>
+        <div className="flex w-full flex-col gap-3 landscape:w-[360px]">
+          <Card tone="glass" className="flex flex-col gap-3 p-4">
+            <div>
+              <div className="mb-1.5 text-sm font-black">عدد الجولات</div>
+              <Seg value={rounds} set={setRounds} opts={[[15, '15 جولة'], [30, '30 جولة'], [50, '50 جولة']]} />
+            </div>
+            <div>
+              <div className="mb-1.5 text-sm font-black">الرصيد الابتدائي</div>
+              <Seg value={cash} set={setCash} opts={[[12_000_000, '12 مليون'], [20_000_000, '20 مليون'], [30_000_000, '30 مليون']]} />
+            </div>
+            <Toggle on={inst} onChange={setInst} label="التقسيط" hint="مقدّم 30% + 4 أقساط مع كل لفة" />
+            <Toggle on={auc} onChange={setAuc} label="المزادات" hint="العقار اللي ما اتشتراش بيتباع بالمزاد" />
+          </Card>
+          <Button variant="gold" size="xl" glow shine onClick={() => onStart({ humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc })} className="w-full">🎲 ابدأ المباراة</Button>
+          <p className="text-center text-xs font-bold text-white/60">هتلعب ضد 3 لاعبين بذكاء اصطناعي — اللعب بالعرض أفضل 📱↔️</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------ UI kit gallery ------------------------------ */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-3xl bg-white/8 p-4 ring-1 ring-white/15">
+      <h3 className="mb-3 font-display text-2xl font-extrabold text-[#FFD23F]">{title}</h3>
+      <div className="flex flex-wrap items-center gap-3">{children}</div>
+    </section>
+  );
+}
+
+export function Gallery({ onBack }: { onBack: () => void }) {
+  const [roll, setRoll] = useState(1);
+  const [val, setVal] = useState<[number, number]>([4, 3]);
+  const [t, setT] = useState(12);
+  const [party, setParty] = useState(false);
+  useEffect(() => {
+    const id = setInterval(() => setT((x) => (x <= 0 ? 15 : x - 1)), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <div className="bg-app scroll-y h-full w-full" dir="rtl">
+      {party && <Confetti />}
+      <div className="mx-auto flex max-w-[1000px] flex-col gap-4 p-4">
+        <div className="flex items-center gap-3">
+          <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
+          <h2 className="font-display text-[34px] font-extrabold">مكتبة عناصر الواجهة</h2>
+        </div>
+        <Section title="Buttons – الأزرار">
+          <Button variant="primary">اشتري كاش</Button><Button variant="gold">بالتقسيط</Button><Button variant="green">زوّد</Button>
+          <Button variant="red">انسحب</Button><Button variant="white">سيبها للمزاد</Button><Button variant="dark">خروج</Button><Button disabled>معطّل</Button>
+        </Section>
+        <Section title="Cards & Chips – البطاقات">
+          <Card className="p-4"><b>بطاقة كريمية</b><div className="mt-1 text-sm">للنوافذ والعقارات</div></Card>
+          <Card tone="glass" className="p-4"><b>زجاجية</b><div className="mt-1 text-sm">للوحات الجانبية</div></Card>
+          <Card tone="dark" className="p-4"><b>داكنة</b><div className="mt-1 text-sm">للمزاد</div></Card>
+          <Chip color="#1673B5">القاهرة النيلية</Chip><Chip color="#238A3C">المعادي الخضراء</Chip>
+        </Section>
+        <Section title="Avatars & Player Badges – الشخصيات واللاعبون">
+          {CHARS.map((c) => <PlayerBadge key={c.id} id={c.id} name={c.name} money={12_500_000} active={c.id === 'layla'} />)}
+          {CHARS.map((c) => <Avatar key={c.id} id={c.id} size={52} />)}
+        </Section>
+        <Section title="Characters – التعبيرات والحركات">
+          {CHARS.map((c) => (
+            <div key={c.id} className="flex gap-1 rounded-2xl bg-black/20 p-2">
+              {MOODS.map((m) => <div key={m} className="flex flex-col items-center"><Character id={c.id} mood={m} size={62} /><span className="text-[10px] font-bold text-white/70">{MOOD_AR[m]}</span></div>)}
+            </div>
+          ))}
+        </Section>
+        <Section title="Dallal – شخصية الدلال">
+          <Dallal size={150} /><Dallal size={150} bang />
+        </Section>
+        <Section title="Dice – النرد">
+          <Die value={val[0]} rollKey={roll} size={72} />
+          <Die value={val[1]} rollKey={roll} size={72} />
+          <Button variant="gold" onClick={() => { sfx.dice(); setVal([1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)]); setRoll((r) => r + 1); }}>🎲 ارمي</Button>
+        </Section>
+        <Section title="Progress, Timer & Currency – التقدّم والمؤقت والعملة">
+          <div className="w-64 rounded-2xl bg-[#FFF8E8] p-3 text-[#1b1147]"><TimerBar left={t} max={15} /><ProgressBar value={60} max={100} color="#6a3df0" className="mt-2" /></div>
+          <Currency value={12_000_000} big className="text-[#ffe27a]" /><Currency value={450_000} /><span className="flex items-center gap-1"><Coin size={26} /></span>
+        </Section>
+        <Section title="Notifications – الإشعارات">
+          <Toast0 kind="good" text="يوسف اشترى الزمالك 🎉" /><Toast0 kind="bad" text="ليلى دفعت إيجار 900 ألف" /><Toast0 kind="warn" text="قسط الهرم: 2.3 مليون" /><Toast0 kind="info" text="الجولة 5 من 30" />
+        </Section>
+        <Section title="Property Cards – عقارات">
+          {[1, 7, 28, 23, 15, 33].map((i) => <PropertyCard key={i} tile={i} />)}
+        </Section>
+        <Section title="Stats & Auction Panel – لوحة المزاد">
+          <Stat label="الإيجار" value="900 ألف" /><Stat label="أرباح متوقعة" value="14 مليون" tone="good" /><Stat label="تكلفة البناء" value="6 مليون" tone="warn" />
+          <div className="flex items-center gap-3 rounded-2xl bg-[#1c8a40] px-4 py-2 text-white">
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-white"><Avatar id="youssef" size={40} /></span>
+            <div><div className="text-xl font-black">الزمالك ليوسف</div><div className="text-xs font-bold">اتباعت بـ 8.5 مليون · الفلوس للبنك</div></div>
+          </div>
+          <Button variant="gold" onClick={() => { setParty(true); sfx.win(); setTimeout(() => setParty(false), 4500); }}>🎉 احتفال</Button>
+          <PropertyArt tile={1} className="h-24 w-24" animate />
+        </Section>
+        <div className="flex flex-wrap gap-2 pb-4 text-xs text-white/50">{TILES.filter((x) => x.kind === 'prop').length} عقار · 4 شخصيات · دلال</div>
+      </div>
+    </div>
+  );
+}

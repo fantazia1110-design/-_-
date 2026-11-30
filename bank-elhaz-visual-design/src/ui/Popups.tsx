@@ -1,0 +1,411 @@
+import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { Character, Dallal } from '../art/Characters';
+import { CornerArt, Eagle, PropertyArt, SpecialArt } from '../art/Landmarks';
+import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, TimerBar, useStage } from './kit';
+import { GROUPS, LEVEL_NAMES, RENT_MULT, SALARY, TILES, buildCost, charOf, fmt, fmtNum } from '../game/data';
+import type { Engine } from '../game/engine';
+
+const splitMoney = (n: number) => {
+  const [num, ...rest] = fmt(n).split(' ');
+  return { num, unit: rest.join(' ') };
+};
+
+/* ============================ DICE ============================ */
+export function DiceOverlay({ engine }: { engine: Engine }) {
+  const { w, h } = useStage();
+  const s = engine.s;
+  const p = s.players[s.turn];
+  const [a, b] = s.dice ?? [1, 1];
+  const size = Math.round(Math.min(124, h * 0.27, w * 0.15));
+  return (
+    <div
+      className="a-fade absolute inset-0 z-[35] overflow-hidden"
+      style={{ background: 'radial-gradient(ellipse at 50% 65%, #44197f 0%, #1a0b40 55%, #0c0520 100%)', ['--sw' as string]: `${w}px`, ['--sh' as string]: `${h}px` } as CSSProperties}
+    >
+      <div className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/12 px-4 py-1.5 ring-1 ring-white/25 backdrop-blur" dir="rtl">
+        <Avatar id={p.id} size={38} ring={p.color} />
+        <div className="leading-tight">
+          <div className="text-lg font-black">{p.name}</div>
+          <div className="text-xs font-bold text-[#ffe27a]">سيولة {fmt(p.money)}</div>
+        </div>
+      </div>
+      <div className="absolute left-1/2 top-[22%] -translate-x-1/2 rounded-full bg-black/35 px-5 py-1.5 text-lg font-black a-pop" dir="rtl">{p.human ? 'دورك!' : `${p.name} بيرمي النرد…`}</div>
+
+      <div className="absolute inset-0 flex items-center justify-center" style={{ gap: size * 0.5 }}>
+        {[a, b].map((v, i) => (
+          <div key={i} className="relative" style={{ animation: `${i ? 'throw-b' : 'throw-a'} 1.6s cubic-bezier(.25,.75,.35,1) both` }}>
+            <div style={{ transform: `rotate(${i ? 14 : -10}deg)` }}>
+              <Die value={v} rollKey={s.rollId} size={size} />
+            </div>
+            <span className="absolute left-1/2 rounded-full bg-black" style={{ width: size * 0.9, height: size * 0.18, top: size * 1.05, translate: '-50% 0', filter: 'blur(6px)', animation: 'dice-shadow 1.6s ease-out both' }} />
+          </div>
+        ))}
+      </div>
+
+      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-2xl bg-black/40 px-3 py-2 ring-1 ring-white/15" style={{ animation: 'slide-up .4s 1.55s both' }} dir="ltr">
+        <span className="px-1 text-xl font-black text-[#ffe27a]">{a + b} =</span>
+        {[a, b].map((v, i) => <span key={i} className="grid h-11 w-11 place-items-center rounded-xl bg-white text-2xl font-black text-[#1b1147] shadow-[0_3px_0_#b9aee0]">{v}</span>)}
+        {a === b && <span className="rounded-full bg-[#FFC928] px-3 py-1 text-sm font-black text-[#3a2200]">دبل! 🎉</span>}
+      </div>
+    </div>
+  );
+}
+
+/* ============================ BUY ============================ */
+export function BuyDialog({ engine }: { engine: Engine }) {
+  const s = engine.s;
+  const pop = s.popup as { type: 'buy'; tile: number; deadline: number };
+  const t = TILES[pop.tile];
+  const g = GROUPS[t.group!];
+  const me = engine.human;
+  const plan = engine.installmentPlan(t);
+  const [left, setLeft] = useState(() => Math.max(0, (pop.deadline - Date.now()) / 1000));
+  const [deed, setDeed] = useState(false);
+  useEffect(() => {
+    const id = setInterval(() => setLeft(Math.max(0, (pop.deadline - Date.now()) / 1000)), 250);
+    return () => clearInterval(id);
+  }, [pop.deadline]);
+  const alive = s.players.filter((p) => !p.bankrupt).length;
+  const roundsLeft = Math.max(1, s.total - s.round);
+  const profit = Math.round((t.rent * 0.205 * (alive - 1) * roundsLeft) / 100000) * 100000;
+  const after = me.money - t.price;
+  const pr = splitMoney(t.price);
+  const canCash = me.money >= t.price;
+  const canInst = engine.settings.installments && me.money >= plan.down;
+  return (
+    <Dialog dw={780} dh={440}>
+      <div dir="rtl" className="relative h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+        <button onClick={() => engine.chooseBuy('close')} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
+        <div className="flex h-full">
+          <div className="relative flex w-[270px] shrink-0 flex-col items-center justify-center gap-1.5 px-4" style={{ background: `linear-gradient(180deg, ${g.color}66 0%, #FFF8E8 95%)` }}>
+            <PropertyArt tile={t.i} animate className="h-[190px] w-[190px] drop-shadow-lg" />
+            <Chip color={g.dark}>{t.tag}</Chip>
+            <h2 className="font-display text-[38px] font-extrabold leading-none">{t.name}</h2>
+            <p className="text-center text-[13px] font-bold text-[#6b5fa3]">وقفت عليها وهي فاضية… تشتريها؟</p>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 py-3.5 pl-4 pr-4 pt-10">
+            <div className="flex items-center justify-between rounded-2xl border-2 border-dashed border-[#d6c79d] bg-white px-4 py-1.5">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-display text-[44px] font-extrabold leading-none">{pr.num}</span>
+                <span className="text-[19px] font-black">{pr.unit}</span>
+              </div>
+              <div className="text-left leading-tight">
+                <div className="text-[12px] font-bold text-[#6b5fa3]">رصيدك بعد الشراء</div>
+                <div className="text-[18px] font-black" style={{ color: after >= 0 ? '#13803A' : '#d6334a' }}>{after >= 0 ? fmt(after) : 'مش كفاية'}</div>
+              </div>
+            </div>
+            {deed ? (
+              <div className="grid grid-cols-4 gap-1.5">
+                {LEVEL_NAMES.map((n, i) => <Stat key={n} label={n} value={fmt(Math.round((t.rent * RENT_MULT[i]) / 10000) * 10000)} tone={i === 0 ? 'neutral' : 'good'} />)}
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-1.5">
+                <Stat label="الإيجار" value={fmt(t.rent)} />
+                <Stat label="أرباح متوقعة" value={fmt(profit)} tone="good" />
+                <Stat label="تكلفة البناء" value={fmt(buildCost(t))} tone="warn" />
+              </div>
+            )}
+            {engine.settings.installments && (
+              <div className="rounded-xl border border-[#f0d98a] bg-[#FFF3C4] px-3 py-1.5 text-[13px] font-extrabold leading-snug">
+                أو بالتقسيط: مقدّم {fmt(plan.down)} + {plan.count} أقساط × {fmt(plan.amount)} مع كل لفة
+              </div>
+            )}
+            <TimerBar left={left} max={45} />
+            <Button variant="primary" size="md" disabled={!canCash} onClick={() => engine.chooseBuy('cash')} className="w-full !py-2 !text-xl">اشتري كاش 💰</Button>
+            <div className="flex gap-2">
+              {engine.settings.installments && <Button variant="gold" disabled={!canInst} onClick={() => engine.chooseBuy('install')} className="flex-1 !py-2">بالتقسيط</Button>}
+              {engine.settings.auctions ? (
+                <Button variant="white" onClick={() => engine.chooseBuy('auction')} className="flex-1 !py-2">سيبها للمزاد 🔨</Button>
+              ) : (
+                <Button variant="white" onClick={() => engine.chooseBuy('close')} className="flex-1 !py-2">مش دلوقتي</Button>
+              )}
+            </div>
+            <button onClick={() => setDeed((d) => !d)} className="mx-auto text-[13px] font-black text-[#3b2fd0] underline">{deed ? 'رجوع للتفاصيل' : 'شوف صك الملكية'}</button>
+          </div>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+/* ============================ BUILD ============================ */
+export function BuildDialog({ engine }: { engine: Engine }) {
+  const s = engine.s;
+  const pop = s.popup as { type: 'build'; tile: number };
+  const t = TILES[pop.tile];
+  const st = s.props[t.i];
+  const cost = buildCost(t);
+  const g = GROUPS[t.group!];
+  const nextRent = Math.round((t.rent * RENT_MULT[st.level + 1]) / 10000) * 10000;
+  return (
+    <Dialog dw={600} dh={340}>
+      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+        <div className="flex w-[230px] flex-col items-center justify-center gap-1" style={{ background: `linear-gradient(180deg, ${g.color}66, #FFF8E8)` }}>
+          <PropertyArt tile={t.i} animate className="h-[160px] w-[160px]" />
+          <h2 className="font-display text-[32px] font-extrabold leading-none">{t.name}</h2>
+          <Chip color={g.dark}>{LEVEL_NAMES[st.level]}</Chip>
+        </div>
+        <div className="flex flex-1 flex-col justify-center gap-2.5 p-5">
+          <h3 className="text-[24px] font-black">وصلت لعقارك! 🏗️</h3>
+          <p className="text-[14px] font-bold text-[#6b5fa3]">تبني <b className="text-[#1b1147]">{LEVEL_NAMES[st.level + 1]}</b> وتزوّد الإيجار.</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Stat label="تكلفة البناء" value={fmt(cost)} tone="warn" />
+            <Stat label="الإيجار الجديد" value={fmt(nextRent)} tone="good" />
+          </div>
+          <Button variant="green" size="lg" onClick={() => engine.chooseBuild(true)} className="w-full !py-2.5">ابنِ دلوقتي</Button>
+          <Button variant="white" onClick={() => engine.chooseBuild(false)} className="w-full !py-2">مش دلوقتي</Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+/* ============================ AUCTION ============================ */
+export function AuctionDialog({ engine }: { engine: Engine }) {
+  const s = engine.s;
+  const a = s.auction!;
+  const t = TILES[a.tile];
+  const me = engine.human;
+  const [input, setInput] = useState('');
+  const sold = a.status === 'sold';
+  const over = a.status !== 'live';
+  const bidder = a.bidder !== null ? s.players[a.bidder] : null;
+  const trigger = s.players[a.trigger];
+  const cur = a.bidder === null ? a.start : a.bid;
+  const canBid = !over && !a.withdrawn[me.idx] && a.bidder !== me.idx;
+  const typed = parseInt(input.replace(/[^0-9]/g, ''), 10) || 0;
+  const minNext = a.bidder === null ? a.start : a.bid + 10_000;
+  useEffect(() => { setInput(String(cur + 100_000)); }, [cur]);
+  const bumps: [number, string][] = [[100_000, '+100 ألف'], [500_000, '+500 ألف'], [1_000_000, '+1 مليون'], [5_000_000, '+5 مليون']];
+  const pr = splitMoney(t.price);
+  const bd = bidder ? charOf(bidder.id) : null;
+  return (
+    <Dialog dw={800} dh={450} z={45}>
+      {sold && <Confetti count={60} />}
+      <div className="relative h-full w-full" dir="rtl">
+        <div className="absolute inset-0 overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+          <div className="flex h-[58px] items-center gap-3 bg-[#1d2a8a] pl-[230px] pr-4 text-white">
+            <span className="flex items-center gap-1.5 rounded-full bg-[#FFC928] px-4 py-1 text-[18px] font-black text-[#2a1a3a] shadow-[0_3px_0_#b27400]">🔨 مزاد</span>
+            <span className="min-w-0 truncate text-[15px] font-extrabold">
+              {over ? (sold ? 'المزاد خلص!' : 'المزاد خلص من غير مزايدين') : a.bids === 0 ? `${trigger.name} رفضها · اللي يزوّد أكتر ياخدها` : `آخر مزايدة من ${bidder?.name} · زوّد وخدها!`}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1.5 pb-3 pl-[230px] pr-4">
+            <div className="flex items-center gap-3">
+              <PropertyArt tile={t.i} animate className="-mt-1 h-[92px] w-[92px] shrink-0 drop-shadow-lg" />
+              <div className="min-w-0 flex-1 leading-tight">
+                <h2 className="font-display text-[34px] font-extrabold">{t.name}</h2>
+                <div className="flex flex-wrap items-center gap-2 text-[14px] font-extrabold">
+                  <span>سعرها {pr.num} {pr.unit}</span>
+                  <span className="rounded-lg bg-[#1c8a40] px-2 py-0.5 text-[12px] text-white">المزاد بدأ من {fmt(a.start)}</span>
+                </div>
+              </div>
+            </div>
+
+            {over ? (
+              <div className="relative flex h-[84px] items-center gap-3 rounded-2xl px-4 text-white shadow-[0_5px_0_rgba(0,0,0,.25)]" style={{ background: sold ? 'linear-gradient(180deg,#1f9a46,#157a36)' : 'linear-gradient(180deg,#8d86a8,#6e6788)' }}>
+                {sold && bidder ? <span className="grid h-[58px] w-[58px] place-items-center rounded-full bg-white"><Avatar id={bidder.id} size={50} /></span> : <span className="text-[42px]">🤷</span>}
+                <div className="leading-tight">
+                  <div className="text-[26px] font-black">{sold && bidder ? `${t.name} ل${bidder.name}` : 'محدش اشترى'}</div>
+                  <div className="text-[14px] font-extrabold opacity-90">{sold ? `اتباعت بـ ${fmt(a.bid)} · الفلوس للبنك` : 'العقار فضل مع البنك'}</div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-[84px] items-center justify-between rounded-2xl border-2 border-dashed border-[#d6c79d] bg-white px-4">
+                <div className="leading-tight">
+                  <div className="text-[13px] font-bold text-[#6b5fa3]">{bidder ? 'أعلى مزايدة' : 'سعر الافتتاح'}</div>
+                  <div className="flex items-baseline gap-1.5"><span key={cur} className="a-pop inline-block font-display text-[40px] font-extrabold leading-none">{splitMoney(cur).num}</span><span className="text-[18px] font-black">{splitMoney(cur).unit}</span></div>
+                </div>
+                {bidder && bd ? (
+                  <div key={bidder.idx + '-' + a.bids} className="a-pop flex items-center gap-2">
+                    <div className="text-left leading-tight"><div className="text-[12px] font-bold text-[#6b5fa3]">صاحب العرض</div><div className="text-[20px] font-black" style={{ color: bd.dark }}>{bidder.name}</div></div>
+                    <Avatar id={bidder.id} size={52} mood="cheer" still={false} />
+                  </div>
+                ) : <span className="text-[34px] a-float-sm">🔨</span>}
+              </div>
+            )}
+
+            {!over && <TimerBar left={a.timeLeft} max={a.maxTime} />}
+
+            {!over ? (
+              <>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {bumps.map(([d, label]) => (
+                    <Button key={d} variant="white" size="sm" disabled={!canBid || me.money < cur + d} onClick={() => engine.raiseBid(d)} className="!px-1 !py-1.5 !text-[14px]">{label}</Button>
+                  ))}
+                </div>
+                <div className="flex items-stretch gap-1.5">
+                  <Button variant="green" disabled={!canBid || typed < minNext || typed > me.money} onClick={() => engine.placeBid(me.idx, typed)} className="!px-5 !py-1.5 !text-[18px]">زوّد</Button>
+                  <input
+                    dir="ltr" inputMode="numeric" value={input ? fmtNum(typed) : ''} onChange={(e) => setInput(e.target.value)} disabled={!canBid}
+                    className="min-w-0 flex-1 rounded-xl border-2 border-[#d9cff2] bg-white px-3 text-center text-[18px] font-black text-[#1b1147] outline-none focus:border-[#6a3df0] disabled:opacity-50"
+                  />
+                  <Button variant="red" disabled={a.withdrawn[me.idx] || a.bidder === me.idx} onClick={() => engine.withdraw(me.idx)} className="!px-3 !py-1.5 !text-[14px]">{a.withdrawn[me.idx] ? 'انسحبت' : 'انسحب'}</Button>
+                </div>
+              </>
+            ) : (
+              <Button variant="gold" size="md" onClick={() => engine.skipAuctionResult()} className="w-full !py-2.5 !text-xl">متابعة ▶</Button>
+            )}
+
+            <div className="grid grid-cols-4 gap-1.5">
+              {s.players.map((p) => {
+                const top = a.bidder === p.idx;
+                const out = a.withdrawn[p.idx];
+                return (
+                  <div key={p.idx} className={`flex items-center gap-1.5 rounded-xl px-1.5 py-1 transition ${top ? 'bg-[#FFF0B0] ring-2 ring-[#F5B700]' : 'bg-white ring-1 ring-[#e3dcf5]'} ${out ? 'opacity-45 grayscale' : ''}`}>
+                    <Avatar id={p.id} size={30} />
+                    <div className="min-w-0 leading-tight">
+                      <div className="truncate text-[13px] font-black">{p.name}{p.human ? ' (أنت)' : ''}</div>
+                      <div className="truncate text-[11px] font-bold text-[#6b5fa3]">{top ? `أعلى مزايدة` : out ? 'انسحب' : 'بيزايد'}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          {sold && (
+            <div className="pointer-events-none absolute bottom-10 right-16 z-30 rounded-xl border-[5px] border-[#d6334a] bg-white/70 px-5 py-1 font-display text-[44px] font-extrabold text-[#d6334a]" style={{ animation: 'stamp-in .6s .1s both', boxShadow: '0 0 0 3px #fff inset' }}>اتباعت!</div>
+          )}
+        </div>
+        <div className="pointer-events-none absolute -left-3 bottom-0 z-20">
+          <Dallal bang={sold || a.bids > 0} size={238} />
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+/* ============================ CARD ============================ */
+export function CardDialog({ engine }: { engine: Engine }) {
+  const s = engine.s;
+  const { card } = s.card!;
+  const p = s.players[s.turn];
+  const chance = card.deck === 'chance';
+  return (
+    <Dialog dw={460} dh={420} z={42}>
+      <div className="flex h-full w-full flex-col items-center justify-center gap-3" dir="rtl">
+        <div key={s.card!.id} className="relative w-[340px] overflow-hidden rounded-[30px] border-[5px] bg-[#FFFDF4] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: chance ? '#6a3df0' : '#B58300', animation: 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both' }}>
+          <div className="relative flex h-[104px] items-center justify-center" style={{ background: chance ? 'linear-gradient(135deg,#7b52ff,#4a22c4)' : 'linear-gradient(135deg,#ffd45e,#e5a000)' }}>
+            <span className="absolute inset-0 opacity-25" style={{ background: 'repeating-linear-gradient(135deg,#fff 0 6px,transparent 6px 14px)' }} />
+            <SpecialArt kind={chance ? 'chance' : 'stamp'} className="relative h-[110px] w-[110px] translate-y-3" />
+            <span className="absolute right-3 top-2 rounded-full bg-white px-3 py-0.5 text-[13px] font-black" style={{ color: chance ? '#4a22c4' : '#8a6200' }}>{chance ? 'إشعار' : 'ختم النسر'}</span>
+            {!chance && <svg className="absolute left-3 top-2" width={34} height={34} viewBox="-14 -14 28 28"><Eagle /></svg>}
+          </div>
+          <div className="flex flex-col items-center gap-1.5 px-5 pb-5 pt-3 text-center">
+            <div className="text-[44px] leading-none a-float-sm">{card.icon}</div>
+            <h3 className="font-display text-[28px] font-extrabold leading-tight">{card.title}</h3>
+            <p className="text-[16px] font-bold leading-snug text-[#4a3f86]">{card.text}</p>
+          </div>
+        </div>
+        {p.human ? (
+          <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="!px-14">تمام ✔</Button>
+        ) : (
+          <div className="rounded-full bg-black/40 px-4 py-1.5 text-[15px] font-extrabold text-white">{p.name} سحب البطاقة…</div>
+        )}
+      </div>
+    </Dialog>
+  );
+}
+
+/* ============================ INSPECT ============================ */
+const SPECIAL_TEXT: Record<string, string> = {
+  start: `كل ما تعدّي من هنا تقبض ${fmt(SALARY)}، ولو وقفت بالظبط على البداية تاخد بونص 500 ألف. وبتتحصل أقساط عقاراتك هنا كمان.`,
+  chance: 'اسحب بطاقة إشعار: ممكن تكسب فلوس، تدفع فاتورة، أو تتحرك فجأة على اللوحة.',
+  stamp: 'ختم النسر: قرارات رسمية ممكن تفيدك بمكافأة أو تكلفك رسوم وضرايب.',
+  mixed: 'ممكن تطلعلك بطاقة إشعار أو ختم النسر — الحظ هو اللي يحدد!',
+  disaster: 'كارثة على الدائري! بتدفع حوالي 8% من كاشك (500 ألف على الأقل).',
+  traffic: 'علقت في زحمة الدائري! هتفوّت دورك الجاي.',
+  monorail: 'ركبت المونوريل! بتتقدم من 3 لـ 8 خانات مجاناً وتنفّذ الخانة اللي توصلها.',
+  club: 'اتفسح في النادي واقبض 400 ألف. راحة حلوة بين الجولات!',
+};
+
+export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile: number; onClose: () => void }) {
+  const s = engine.s;
+  const t = TILES[tile];
+  const prop = t.kind === 'prop' ? s.props[tile] : null;
+  const owner = prop && prop.owner !== null ? s.players[prop.owner] : null;
+  const g = t.group ? GROUPS[t.group] : null;
+  const canBuild = !!prop && !!owner && owner.human && prop.level < 3 && s.phase === 'awaitRoll' && s.players[s.turn].human;
+  const cost = buildCost(t);
+  const cornerKind = t.kind === 'start' || t.kind === 'club' || t.kind === 'monorail' || t.kind === 'traffic';
+  return (
+    <Dialog dw={640} dh={380} z={38}>
+      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+        <button onClick={onClose} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
+        <div className="flex w-[240px] flex-col items-center justify-center gap-1 px-3" style={{ background: `linear-gradient(180deg, ${(g?.color ?? '#8E6BF2')}66, #FFF8E8)` }}>
+          {t.kind === 'prop' ? <PropertyArt tile={t.i} animate className="h-[170px] w-[170px]" /> : cornerKind ? <CornerThumb kind={t.kind as 'start'} /> : <SpecialArt kind={t.kind === 'chance' ? 'chance' : t.kind === 'stamp' ? 'stamp' : t.kind === 'mixed' ? 'mixed' : 'disaster'} className="h-[170px] w-[170px]" />}
+          <h2 className="text-center font-display text-[30px] font-extrabold leading-none">{t.name}</h2>
+          {g && <Chip color={g.dark}>{t.tag}</Chip>}
+        </div>
+        <div className="flex flex-1 flex-col justify-center gap-2 p-5 pt-12">
+          {prop ? (
+            <>
+              <p className="text-[14px] font-bold text-[#4a3f86]">{t.desc}</p>
+              <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 ring-1 ring-[#e3dcf5]">
+                {owner ? <><Avatar id={owner.id} size={34} /><div className="leading-tight"><div className="text-[12px] font-bold text-[#6b5fa3]">المالك</div><div className="text-[17px] font-black">{owner.name} · {LEVEL_NAMES[prop.level]}</div></div></> : <div className="text-[16px] font-black text-[#13803A]">متاحة للشراء بـ {fmt(t.price)}</div>}
+                {prop.debt && <Chip color="#B06A00">أقساط باقية: {prop.debt.left}</Chip>}
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {LEVEL_NAMES.map((n, i) => <div key={n} className={`rounded-xl ${owner && prop.level === i ? 'ring-2 ring-[#6a3df0]' : ''}`}><Stat label={n} value={fmt(Math.round((t.rent * RENT_MULT[i]) / 10000) * 10000)} tone={i ? 'good' : 'neutral'} /></div>)}
+              </div>
+              <div className="text-[12px] font-bold text-[#6b5fa3]">لو جمعت كل عقارات «{g!.name}» الإيجار الأساسي بيتضاعف ×2.</div>
+              {canBuild ? (
+                <Button variant="green" onClick={() => { if (engine.buildNow(tile)) onClose(); }} disabled={engine.human.money < cost} className="w-full !py-2">🏗️ ابنِ {LEVEL_NAMES[prop.level + 1]} بـ {fmt(cost)}</Button>
+              ) : null}
+            </>
+          ) : (
+            <p className="text-[17px] font-bold leading-relaxed text-[#4a3f86]">{SPECIAL_TEXT[t.kind]}</p>
+          )}
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+function CornerThumb({ kind }: { kind: 'start' | 'club' | 'monorail' | 'traffic' }) {
+  return <div className="h-[170px] w-[170px] overflow-hidden rounded-3xl border-4 border-white shadow-lg"><CornerArt kind={kind} className="h-full w-full" /></div>;
+}
+
+/* ============================ RESULTS ============================ */
+export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; onExit: () => void; onRestart: () => void }) {
+  const s = engine.s;
+  const rank = s.ranking.length ? s.ranking : engine.ranking();
+  const win = s.players[rank[0]];
+  const wc = charOf(win.id);
+  const youWon = win.human;
+  return (
+    <Dialog dw={900} dh={440} z={55} dim={0.86}>
+      <Confetti count={90} />
+      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[34px] border-[5px] border-[#FFC928] text-white shadow-[0_12px_0_rgba(0,0,0,.4)]" style={{ background: 'linear-gradient(160deg,#3a1a8c,#1a0b45 70%)' }}>
+        <div className="relative flex w-[330px] flex-col items-center justify-center gap-1 text-center" style={{ background: `radial-gradient(circle at 50% 40%, ${wc.color}88, transparent 70%)` }}>
+          <div className="text-[42px] a-float">👑</div>
+          <Character id={win.id} mood="win" size={170} />
+          <div className="font-display text-[44px] font-extrabold leading-none text-[#FFD23F]">{win.name}</div>
+          <div className="text-[18px] font-black">{youWon ? 'مبروك! إنت بنك الحظ 🎉' : 'الفائز بالمباراة'}</div>
+          <Currency value={engine.net(win.idx)} big className="text-[#ffe27a]" />
+        </div>
+        <div className="flex flex-1 flex-col justify-center gap-2 p-5">
+          <h2 className="font-display text-[32px] font-extrabold">ترتيب اللاعبين</h2>
+          {rank.map((idx, r) => {
+            const p = s.players[idx];
+            return (
+              <div key={idx} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-1.5 ring-1 ring-white/15" style={r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px #FFC928' } : undefined}>
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[18px] font-black text-[#1b1147]">{r + 1}</span>
+                <Avatar id={p.id} size={46} mood={s.mood[idx] ?? 'idle'} still={false} />
+                <div className="flex-1 leading-tight">
+                  <div className="text-[20px] font-black">{p.name}{p.human ? ' (أنت)' : ''} {p.bankrupt && '· أفلس'}</div>
+                  <div className="text-[12px] font-bold text-white/70">كاش {fmt(p.money)} · ممتلكات {fmt(engine.assets(idx))} · {engine.ownedTiles(idx).length} عقار</div>
+                </div>
+                <span className="flex items-center gap-1 text-[20px] font-black text-[#ffe27a]"><Coin size={20} />{fmt(engine.net(idx))}</span>
+              </div>
+            );
+          })}
+          <div className="mt-1 flex gap-3">
+            <Button variant="gold" size="md" onClick={onRestart} className="flex-1">🔁 العب تاني</Button>
+            <Button variant="white" size="md" onClick={onExit} className="flex-1">🏠 القائمة</Button>
+          </div>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
