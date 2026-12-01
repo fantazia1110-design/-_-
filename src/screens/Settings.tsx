@@ -33,7 +33,8 @@ function Level({
         onChange={(e) => onChange(Number(e.target.value) / 100)}
         className="vc-range w-[110px] cursor-pointer appearance-none disabled:cursor-not-allowed sm:w-[170px]"
         style={{
-          background: `linear-gradient(90deg,#FFD23F 0%,#FF9A1F ${pct}%,rgba(43,38,112,.16) ${pct}%,rgba(43,38,112,.16) 100%)`,
+          /* اتجاه RTL: الامتلاء يبدأ من اليمين */
+          background: `linear-gradient(to left,#FFD23F 0%,#FF9A1F ${pct}%,rgba(43,38,112,.16) ${pct}%,rgba(43,38,112,.16) 100%)`,
         }}
       />
       <span className="w-[38px] shrink-0 rounded-lg bg-[#2b2670]/8 py-[1px] text-center text-[11px] font-black tabular-nums text-[#2b2670]">
@@ -43,7 +44,10 @@ function Level({
   );
 }
 
-/** مفتاح تبديل — نفس شكل شريط الأصوات */
+/**
+ * مفتاح تبديل — اتجاه RTL: المقبض يبدأ يمين (مقفول) وينزلق شمال لما يتفتح،
+ * مع توهّج أخضر وحلقة داخلية وسرعة انتقال ناعمة.
+ */
 function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button
@@ -52,21 +56,24 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
       aria-checked={on}
       aria-label={label}
       onClick={() => { sfx.click(); onChange(!on); }}
-      className="relative h-[26px] w-[46px] shrink-0 rounded-full transition-[background,box-shadow] duration-150 active:translate-y-[1px]"
+      className="relative h-[27px] w-[48px] shrink-0 rounded-full transition-[background,box-shadow] duration-200 active:translate-y-[1px]"
       style={{
-        background: on ? 'linear-gradient(180deg,#3ad07a,#12874a)' : 'linear-gradient(180deg,#9aa0b8,#5f6479)',
+        background: on ? 'linear-gradient(180deg,#46dc86,#0f8a48)' : 'linear-gradient(180deg,#a2a8be,#5a5f74)',
         boxShadow: on
-          ? 'inset 0 1px 3px rgba(0,0,0,.25), 0 2px 0 #0a6b38'
-          : 'inset 0 1px 3px rgba(0,0,0,.3), 0 2px 0 #3f4357',
-        border: '1px solid rgba(255,255,255,.3)',
+          ? 'inset 0 1px 4px rgba(0,0,0,.28), inset 0 -1px 0 rgba(255,255,255,.25), 0 2px 0 #086230, 0 0 10px rgba(52,199,106,.45)'
+          : 'inset 0 1px 4px rgba(0,0,0,.32), 0 2px 0 #3b3f52',
+        border: '1px solid rgba(255,255,255,.32)',
       }}
     >
+      {/* لمعة أعلى المسار */}
+      <span className="pointer-events-none absolute inset-x-[3px] top-[2px] h-[38%] rounded-full bg-white/20" aria-hidden />
       <span
-        className="absolute top-[3px] grid h-[18px] w-[18px] place-items-center rounded-full bg-white text-[10px] font-black transition-[right] duration-150"
+        className="absolute top-[3px] grid h-[19px] w-[19px] place-items-center rounded-full text-[10px] font-black transition-[right,box-shadow] duration-200 ease-out"
         style={{
-          right: on ? 4 : 24,
-          color: on ? '#12874a' : '#7a7f95',
-          boxShadow: '0 2px 3px rgba(0,0,0,.35)',
+          right: on ? 25 : 4,
+          color: on ? '#0f8a48' : '#6b7089',
+          background: 'linear-gradient(180deg,#ffffff,#e8ebf3)',
+          boxShadow: on ? '0 2px 5px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.6)' : '0 2px 4px rgba(0,0,0,.35)',
         }}
       >
         {on ? '✓' : ''}

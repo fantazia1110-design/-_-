@@ -116,8 +116,13 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
         aria-hidden
       >
         <span
-          className="absolute top-[3px] grid h-4 w-4 place-items-center rounded-full bg-white text-[9px] font-black transition-[right] duration-150"
-          style={{ right: muted ? 3 : 19, color: muted ? '#556' : '#12874a', boxShadow: '0 1px 2px rgba(0,0,0,.35)' }}
+          className="absolute top-[3px] grid h-4 w-4 place-items-center rounded-full text-[9px] font-black transition-[right,box-shadow] duration-200 ease-out"
+          style={{
+            right: muted ? 3 : 21,
+            color: muted ? '#6b7089' : '#12874a',
+            background: 'linear-gradient(180deg,#ffffff,#e9ecf4)',
+            boxShadow: '0 1px 3px rgba(0,0,0,.4)',
+          }}
         >
           {muted ? '' : '✓'}
         </span>
@@ -161,7 +166,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
           aria-label="مستوى صوت الشخصيات"
           className="vc-range h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-full"
           style={{
-            background: `linear-gradient(90deg,#FFC928 0%,#FF9A1F ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} 100%)`,
+            background: `linear-gradient(to left,#FFD23F 0%,#FF9A1F ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} 100%)`,
           }}
         />
         <span className={`w-9 shrink-0 text-center text-[10px] font-black tabular-nums ${light ? 'text-white/85' : 'text-[#1b1147]'}`}>{muted ? 'مكتوم' : `${volume}%`}</span>
