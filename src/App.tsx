@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StageCtx } from './ui/kit';
 import { Gallery, MainMenu, Setup } from './screens/Menus';
 import { Modes } from './screens/Modes';
@@ -65,6 +65,60 @@ export default function App() {
     ? { position: 'fixed' as const, top: 0, left: vp.w, width: vp.h, height: vp.w, transformOrigin: '0 0', transform: 'rotate(90deg)' }
     : { position: 'fixed' as const, inset: 0 };
 
+  /* سحب القوائم في وضع الدوران (موبايل بالعرض): المتصفح مش بيحوّل اتجاه السحب جوه العنصر المدوّر،
+     فالسحب الطبيعي على طول المحتوى كان بيضيع (أو بيطلع كإيماءة تنقل للمتصفح).
+     هنا بنحوّل دلتا اللمس لإحداثيات المسرح ونمرّر أقرب قائمة قابلة للتمرير يدويًا. */
+  const stageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || !rotate) return;
+    let lastX = 0, lastY = 0;
+    let scroller: HTMLElement | null = null;
+    let mode: 'undecided' | 'scroll' | 'pass' = 'undecided';
+    const findScroller = (t: EventTarget | null): HTMLElement | null => {
+      let n = t as HTMLElement | null;
+      while (n && n !== el) {
+        if (n.scrollHeight > n.clientHeight + 8) {
+          const oy = getComputedStyle(n).overflowY;
+          if (oy === 'auto' || oy === 'scroll') return n;
+        }
+        n = n.parentElement;
+      }
+      return null;
+    };
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      lastX = t.clientX; lastY = t.clientY;
+      scroller = findScroller(e.target);
+      mode = 'undecided';
+    };
+    const onMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      const dx = t.clientX - lastX;
+      const dy = t.clientY - lastY;
+      /* تحويل لإحداثيات المسرح المدوّر ٩٠°: محور الشاشة X هو محور المسرح Y (معكوس) */
+      const stageDY = -dx;
+      const stageDX = dy;
+      if (mode === 'undecided') {
+        if (Math.hypot(stageDX, stageDY) < 7) return;
+        if (scroller && Math.abs(stageDY) > Math.abs(stageDX)) {
+          const canUp = scroller.scrollTop > 0;
+          const canDown = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1;
+          mode = (stageDY > 0 && canUp) || (stageDY < 0 && canDown) ? 'scroll' : 'pass';
+        } else mode = 'pass';
+        if (mode !== 'scroll') return;
+      }
+      if (mode === 'scroll' && scroller) {
+        if (e.cancelable) e.preventDefault();
+        scroller.scrollTop -= stageDY;
+        lastX = t.clientX; lastY = t.clientY;
+      }
+    };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    return () => { el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); };
+  }, [rotate]);
+
   const startMatch = (s: Settings) => {
     setSettings(s);
     setMatchKey((k) => k + 1);
@@ -85,7 +139,7 @@ export default function App() {
 
   return (
     <StageCtx.Provider value={stage}>
-      <div style={style} className="overflow-hidden">
+      <div ref={stageRef} style={style} className="overflow-hidden">
         <div key={screen} className="h-full w-full a-fade">
           {screen === 'menu' && (
             <MainMenu
