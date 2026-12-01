@@ -243,30 +243,28 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
         </>
       )}
 
-      <Toasts items={s.toasts} />
-      {banner && !modalOpen && (
-        <div key={s.banner!.id} className="pointer-events-none absolute left-1/2 top-[44%] z-30 -translate-x-1/2" dir="rtl">
-          <div className="a-slide-down flex items-center gap-3 rounded-full px-5 py-2 text-white shadow-2xl ring-4 ring-white/70" style={{ background: `linear-gradient(135deg, ${banner.color}, #3a1aa0)` }}>
-            <Avatar id={banner.id} size={44} ring="#fff" />
-            <span className="font-display text-[28px] font-extrabold">
+      {/* مكان واحد ثابت لكل الإشعارات: وسط اللوحة الوسطى، فوق الرسمة، من غير ما يغطي أي بلاطة أو زرار */}
+      <div className="pointer-events-none absolute left-[66.8%] top-[24%] z-[36] flex w-[min(43%,520px)] -translate-x-1/2 flex-col items-center gap-2" dir="rtl">
+        {banner && !modalOpen && (
+          <div key={s.banner!.id} className="a-slide-down flex items-center gap-2.5 rounded-2xl px-4 py-1.5 text-white shadow-xl ring-[3px] ring-white/80" style={{ background: `linear-gradient(135deg, ${banner.color}, #3a1aa0)` }}>
+            <Avatar id={banner.id} size={34} ring="#fff" />
+            <span className="font-display text-[22px] font-extrabold leading-tight">
               {banner.human ? (banner.label && banner.label !== 'أنت' ? `${banner.label}: ` : 'دورك يا ') : 'دور '}{banner.name}!
             </span>
           </div>
-        </div>
-      )}
-
-      {s.event && !s.showDice && (
-        <div key={s.event.id} className="pointer-events-none absolute left-1/2 top-[18%] z-[36] -translate-x-1/2" dir="rtl">
-          <div className="a-slide-down flex items-center gap-3 rounded-3xl px-5 py-3 text-white shadow-2xl ring-4 ring-white/80"
+        )}
+        {s.event && !s.showDice && (
+          <div key={s.event.id} className="a-slide-down flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-white shadow-xl ring-[3px] ring-white/80"
             style={{ background: s.event.kind === 'good' ? 'linear-gradient(135deg,#1fa855,#0d6b34)' : s.event.kind === 'bad' ? 'linear-gradient(135deg,#e0394d,#8a1424)' : 'linear-gradient(135deg,#4F6BE8,#1d2a8a)' }}>
-            <span className="text-[44px] leading-none">{s.event.icon}</span>
-            <span className="leading-tight">
-              <span className="block font-display text-[26px] font-extrabold">{s.event.title}</span>
-              <span className="block max-w-[420px] text-[15px] font-bold text-white/90">{s.event.text}</span>
+            <span className="text-[38px] leading-none">{s.event.icon}</span>
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block font-display text-[22px] font-extrabold">{s.event.title}</span>
+              <span className="block text-[14px] font-bold leading-snug text-white/90">{s.event.text}</span>
             </span>
           </div>
-        </div>
-      )}
+        )}
+        <Toasts items={s.toasts} />
+      </div>
       {s.showDice && <DiceOverlay engine={engine} />}
       {s.popup?.type === 'buy' && <BuyDialog engine={engine} />}
       {s.popup?.type === 'trade' && <TradeOfferDialog engine={engine} />}

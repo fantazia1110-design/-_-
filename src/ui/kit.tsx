@@ -152,11 +152,11 @@ export function TimerBar({ left, max, label = 'فاضل' }: { left: number; max:
 /* ---------------- Notifications ---------------- */
 const TOAST_BG = { info: 'bg-[#3b2a8c]', good: 'bg-[#1c9a49]', bad: 'bg-[#d6334a]', warn: 'bg-[#d98a0b]' };
 export function Toast0({ text, kind = 'info' }: { text: string; kind?: ToastItem['kind'] }) {
-  return <div className={`a-slide-down rounded-full px-4 py-1.5 text-center text-sm font-extrabold text-white shadow-lg ring-2 ring-white/40 ${TOAST_BG[kind]}`}>{text}</div>;
+  return <div className={`a-slide-down w-full rounded-2xl px-4 py-1.5 text-center text-[14px] font-extrabold leading-snug text-white shadow-xl ring-[3px] ring-white/80 ${TOAST_BG[kind]}`}>{text}</div>;
 }
 export function Toasts({ items }: { items: ToastItem[] }) {
   return (
-    <div className="pointer-events-none absolute left-1/2 top-2 z-30 flex w-[min(92%,520px)] -translate-x-1/2 flex-col items-center gap-1.5">
+    <div className="pointer-events-none flex w-full flex-col items-center gap-1.5">
       {items.map((t) => <Toast0 key={t.id} text={t.text} kind={t.kind} />)}
     </div>
   );
