@@ -15,13 +15,17 @@ export type VoiceEvent =
   | 'pay-rent' | 'collect-rent' | 'auction-enter' | 'auction-win' | 'auction-lose'
   | 'jail-in' | 'jail-out' | 'bankruptcy' | 'victory'
   /* أحداث أُضيفت مع نظام التعليق الشامل */
-  | 'tax' | 'reward' | 'build' | 'insufficient' | 'owned-other';
+  | 'tax' | 'reward' | 'build' | 'insufficient' | 'owned-other'
+  /* أحداث أُضيفت في مرحلة «النظام التفاعلي» (نصوص جاهزة، ملفات لم تُولّد بعد) */
+  | 'card-draw' | 'salary' | 'doubles' | 'installment' | 'sell-to-bank';
 
 export const VOICE_EVENTS: VoiceEvent[] = [
   'turn-start', 'dice-roll', 'good-luck', 'bad-luck', 'buy', 'refuse',
   'pay-rent', 'collect-rent', 'auction-enter', 'auction-win', 'auction-lose',
   'jail-in', 'jail-out', 'bankruptcy', 'victory',
   'tax', 'reward', 'build', 'insufficient', 'owned-other',
+  /* الأحداث الخمسة الجديدة — بلا ملفات صوتية حتى الآن، والكود يجرّب البديل */
+  'card-draw', 'salary', 'doubles', 'installment', 'sell-to-bank',
 ];
 
 export const VOICE_EVENT_AR: Record<VoiceEvent, string> = {
@@ -45,6 +49,11 @@ export const VOICE_EVENT_AR: Record<VoiceEvent, string> = {
   build: 'بناء منزل أو برج',
   insufficient: 'الفلوس مش كفاية',
   'owned-other': 'الوقوف على عقار لاعب آخر',
+  'card-draw': 'سحب بطاقة (حظ/دمغة)',
+  salary: 'استلام الراتب عند المرور بالبداية',
+  doubles: 'دبل النرد — دور إضافي',
+  installment: 'سداد قسط العقار',
+  'sell-to-bank': 'بيع عقار للبنك لسداد دين',
 };
 
 /* ------------------------------ راجل المزاد ------------------------------ */
@@ -77,7 +86,8 @@ export function priorityOfChar(event: VoiceEvent): number {
   if (event === 'victory' || event === 'bankruptcy') return PRIORITY.critical;
   if (event === 'pay-rent' || event === 'collect-rent' || event === 'buy'
     || event === 'auction-enter' || event === 'auction-win' || event === 'auction-lose'
-    || event === 'insufficient' || event === 'owned-other') return PRIORITY.high;
+    || event === 'insufficient' || event === 'owned-other'
+    || event === 'sell-to-bank' || event === 'installment') return PRIORITY.high;
   return PRIORITY.normal;
 }
 

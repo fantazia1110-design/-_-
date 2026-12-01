@@ -22,53 +22,88 @@ export function Match({ settings, onExit, onRestart }: { settings: Settings; onE
   return <MatchView engine={engine} onExit={onExit} onRestart={onRestart} />;
 }
 
-function SidePanel({ engine, onTile }: { engine: Engine; onTile: (i: number) => void }) {
+/* لوحة منسدلة: لاعبك · عقاراتي · الأحداث — تُفتح عند الطلب فقط،
+   فيأخذ اللوح كل المساحة المتاحة بدل أن تزاحمه لوحة جانبية ثابتة. */
+function GameDrawer({ engine, onTile, onClose }: { engine: Engine; onTile: (i: number) => void; onClose: () => void }) {
   const s = engine.s;
   const me = engine.human;
   const c = charOf(me.id);
   const rank = engine.ranking().indexOf(me.idx) + 1;
   const mine = engine.ownedTiles(me.idx);
   const mood = s.mood[me.idx] ?? 'idle';
+  const [tab, setTab] = useState<'me' | 'props' | 'log'>('me');
+
+  const tabs: { id: 'me' | 'props' | 'log'; label: string; badge?: number }[] = [
+    { id: 'me', label: 'لاعبك' },
+    { id: 'props', label: 'عقاراتي', badge: mine.length },
+    { id: 'log', label: 'الأحداث' },
+  ];
+
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2" dir="rtl">
-      <div className="relative overflow-hidden rounded-3xl p-3 shadow-[0_6px_0_rgba(0,0,0,.3)]" style={{ background: `linear-gradient(150deg, ${c.color}, ${c.dark})` }}>
-        <span className="pointer-events-none absolute -left-8 -top-8 h-32 w-32 rounded-full bg-white/15" />
-        <div className="relative flex items-center gap-2">
-          <div className="shrink-0"><Character id={me.id} mood={mood} size={84} /></div>
-          <div className="min-w-0 leading-tight">
-            <div className="text-xs font-bold text-white/80">{engine.mode === 'local' ? 'صاحب الدور' : engine.mode === 'online' ? 'لاعبك (أونلاين)' : 'لاعبك'}</div>
-            <div className="font-display text-[26px] font-extrabold">{me.name}</div>
-            <div className="flex items-center gap-1 text-sm font-black text-[#fff2a8]"><Coin size={16} />{fmt(me.money)}</div>
-            <div className="mt-0.5 inline-block rounded-full bg-black/25 px-2 text-xs font-black">المركز {rank} من {s.players.length}</div>
-            <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-black/25 px-2 py-0.5 text-[11px] font-black">
-              <FlagBadge id={engine.country.id} size={18} title={`علم ${engine.country.nameAr}`} />
-              {engine.country.nameAr} · {engine.country.currency.symbol}
-            </div>
-            <div className="mt-1.5"><VoiceToggleButton /></div>
-          </div>
-        </div>
+    <div dir="rtl" className="flex h-full flex-col bg-[#241a5e]/95 backdrop-blur-sm">
+      <div className="flex items-center justify-between px-3 pt-2.5 pb-1">
+        <span className="font-display text-[17px] font-extrabold text-white">المعلومات</span>
+        <button onClick={onClose} aria-label="إغلاق" className="grid h-7 w-7 place-items-center rounded-full bg-white/15 text-[15px] font-black text-white">✕</button>
       </div>
-      <div className="min-h-0 shrink-0 rounded-2xl bg-white/10 p-2 ring-1 ring-white/15">
-        <div className="mb-1 flex items-center justify-between text-xs font-black text-white/80"><span>عقاراتي</span><span>{mine.length}</span></div>
-        {mine.length === 0 ? (
-          <div className="py-1 text-center text-xs font-bold text-white/50">لسه ما اشتريتش حاجة</div>
-        ) : (
-          <div className="flex max-h-[92px] flex-wrap gap-1 overflow-y-auto scroll-y">
-            {mine.map((k) => (
-              <button key={k} onClick={() => onTile(k)} className="flex items-center gap-1 rounded-lg bg-white px-1.5 py-0.5 text-[11px] font-black text-[#1b1147]" style={{ borderRight: `5px solid ${GROUPS[engine.board[k].group!].color}` }}>
-                {engine.board[k].name}{s.props[k].level > 0 && <span className="text-[10px] text-[#6a3df0]">{LEVEL_NAMES[s.props[k].level]}</span>}
-              </button>
-            ))}
+
+      <div className="mx-2 flex gap-1 rounded-xl bg-black/25 p-1">
+        {tabs.map((t) => (
+          <button key={t.id} onClick={() => setTab(t.id)} aria-pressed={tab === t.id}
+            className="flex-1 rounded-lg px-1 py-1.5 text-[11.5px] font-black transition-colors"
+            style={{ background: tab === t.id ? '#fff' : 'transparent', color: tab === t.id ? '#2b2670' : 'rgba(255,255,255,.72)' }}>
+            {t.label}{t.badge ? <span className="ms-1 rounded-full bg-[#6a3df0] px-1 text-[9px] text-white">{t.badge}</span> : null}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto scroll-y px-2 pb-3">
+        {tab === 'me' && (
+          <div className="rounded-2xl p-2.5 shadow-[0_4px_0_rgba(0,0,0,.28)]" style={{ background: `linear-gradient(150deg, ${c.color}, ${c.dark})` }}>
+            <div className="flex items-center gap-2">
+              <div className="shrink-0"><Character id={me.id} mood={mood} size={72} /></div>
+              <div className="min-w-0 leading-tight">
+                <div className="text-[10px] font-bold text-white/80">{engine.mode === 'local' ? 'صاحب الدور' : engine.mode === 'online' ? 'لاعبك (أونلاين)' : 'لاعبك'}</div>
+                <div className="truncate font-display text-[22px] font-extrabold text-white">{me.name}</div>
+                <div className="flex items-center gap-1 whitespace-nowrap text-[13px] font-black tabular-nums text-[#fff2a8]"><Coin size={14} />{fmt(me.money)}</div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] font-black text-white">
+                  <span className="rounded-full bg-black/25 px-1.5">المركز {rank} من {s.players.length}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-black/25 px-1.5">
+                    <FlagBadge id={engine.country.id} size={14} title={`علم ${engine.country.nameAr}`} />{engine.country.nameAr}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="mt-2"><VoiceToggleButton /></div>
           </div>
         )}
-      </div>
-      <div className="min-h-0 flex-1 overflow-hidden rounded-2xl bg-black/25 p-2 ring-1 ring-white/10">
-        <div className="mb-1 text-xs font-black text-white/70">آخر الأحداث</div>
-        <div className="flex h-[calc(100%-1.25rem)] flex-col gap-1 overflow-y-auto scroll-y pr-0.5">
-          {s.log.slice(0, 14).map((l) => (
-            <div key={l.id} className="rounded-lg px-2 py-1 text-[11px] font-bold leading-snug" style={{ background: l.kind === 'good' ? 'rgba(46,200,100,.25)' : l.kind === 'bad' ? 'rgba(240,70,90,.28)' : l.kind === 'warn' ? 'rgba(250,170,30,.25)' : 'rgba(255,255,255,.1)' }}>{l.text}</div>
-          ))}
-        </div>
+
+        {tab === 'props' && (
+          mine.length === 0 ? (
+            <div className="py-6 text-center text-[12px] font-bold text-white/50">لسه ما اشتريتش حاجة</div>
+          ) : (
+            <div className="flex flex-col gap-1">
+              {mine.map((k) => (
+                <button key={k} onClick={() => onTile(k)} className="flex items-center justify-between gap-1 rounded-lg bg-white px-2 py-1.5 text-[12px] font-black text-[#1b1147]" style={{ borderRight: `5px solid ${GROUPS[engine.board[k].group!].color}` }}>
+                  <span className="truncate">{engine.board[k].name}</span>
+                  {s.props[k].level > 0 && <span className="shrink-0 text-[10px] text-[#6a3df0]">{LEVEL_NAMES[s.props[k].level]}</span>}
+                </button>
+              ))}
+            </div>
+          )
+        )}
+
+        {tab === 'log' && (
+          s.log.length === 0 ? (
+            <div className="py-6 text-center text-[12px] font-bold text-white/50">مفيش أحداث لسه</div>
+          ) : (
+            <div className="flex flex-col gap-1">
+              {s.log.slice(0, 40).map((l) => (
+                <div key={l.id} className="rounded-lg px-2 py-1 text-[11.5px] font-bold leading-snug text-white"
+                  style={{ background: l.kind === 'good' ? 'rgba(46,200,100,.28)' : l.kind === 'bad' ? 'rgba(240,70,90,.3)' : l.kind === 'warn' ? 'rgba(250,170,30,.28)' : 'rgba(255,255,255,.12)' }}>{l.text}</div>
+              ))}
+            </div>
+          )
+        )}
       </div>
     </div>
   );
@@ -81,31 +116,36 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
   const [inspect, setInspect] = useState<number | null>(null);
   const [muted, setM] = useState(isMuted());
   const [confirmExit, setConfirmExit] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [full, setFull] = useState(!!document.fullscreenElement);
+  useEffect(() => {
+    const on = () => setFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
+  const toggleFull = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { /* المتصفح قد يرفض — نتجاهل بهدوء */ }
+  };
 
-  const pad = 10;
+  /* اللوح يأخذ كل المساحة: لا لوحة جانبية ثابتة (صاحب الدور/عقاراتي/الأحداث
+     انتقلت إلى لوحة منسدلة تُفتح بزر واحد)، والحشو صغير ليكبر اللوح. */
+  const pad = 6;
   const ratio = BW / BH;
   const availW = w - pad * 2;
   const availH = h - pad * 2;
-  const sideTarget = Math.max(190, Math.min(270, w * 0.2));
-  const noSide = Math.min(availW, availH * ratio);
-  const withSide = Math.min(availW - sideTarget - pad, availH * ratio);
-  const useSide = w >= 640 && withSide >= noSide * 0.88;
-  const bw = useSide ? withSide : noSide;
+  const bw = Math.min(availW, availH * ratio);
   const k = bw / BW;
   const bh = bw / ratio;
-  const sideW = useSide ? Math.min(sideTarget + 40, availW - bw - pad) : 0;
 
   const banner = s.banner ? s.players[s.banner.idx] : null;
   const modalOpen = !!s.popup || !!s.auction || !!s.card || s.showDice || s.phase === 'over';
 
   return (
     <div className="bg-felt relative h-full w-full overflow-hidden">
-      <div className="absolute inset-0 flex items-center justify-center" dir="rtl" style={{ gap: pad }}>
-        {useSide && (
-          <div style={{ width: sideW, height: bh }} className="shrink-0">
-            <SidePanel engine={engine} onTile={setInspect} />
-          </div>
-        )}
+      <div className="absolute inset-0 flex items-center justify-center" dir="rtl">
         <div style={{ width: bw, height: bh }} className="relative shrink-0">
           <div dir="ltr" style={{ position: 'absolute', left: 0, top: 0, width: BW, height: BH, transform: `scale(${k})`, transformOrigin: '0 0' }}>
             <Board
@@ -118,6 +158,35 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
           </div>
         </div>
       </div>
+
+      {/* شريط عائم: زر المعلومات + عدد عقاراتي */}
+      <button
+        onClick={toggleFull}
+        aria-label={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة'}
+        title={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة — اللوح يكبر'}
+        className="absolute left-2 top-2 z-40 grid h-8 w-8 place-items-center rounded-full bg-[#241a5e]/85 text-[14px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
+      >{full ? '⤢' : '⛶'}</button>
+
+      <button
+        onClick={() => setDrawer(true)}
+        aria-label="المعلومات: صاحب الدور · عقاراتي · الأحداث"
+        className="absolute left-11 top-2 z-40 flex items-center gap-1 rounded-full bg-[#241a5e]/85 px-3 py-1.5 text-[12px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
+      >
+        <span className="text-[14px] leading-none">☰</span>
+        <span>المعلومات</span>
+        {engine.ownedTiles(engine.human.idx).length > 0 && (
+          <span className="rounded-full bg-[#6a3df0] px-1.5 text-[10px]">{engine.ownedTiles(engine.human.idx).length}</span>
+        )}
+      </button>
+
+      {drawer && (
+        <>
+          <div className="absolute inset-0 z-40 bg-black/55" onClick={() => setDrawer(false)} aria-hidden />
+          <div className="absolute inset-y-0 right-0 z-50 w-[290px] max-w-[88%] shadow-2xl">
+            <GameDrawer engine={engine} onTile={(i) => { setInspect(i); setDrawer(false); }} onClose={() => setDrawer(false)} />
+          </div>
+        </>
+      )}
 
       <Toasts items={s.toasts} />
       {banner && !modalOpen && (
