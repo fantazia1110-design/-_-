@@ -81,6 +81,7 @@ export interface MatchSave {
   marks?: Record<string, { mult: number; left: number }>;
   ledger?: SavedLedgerEntry[];
   rentTaxRate?: number;
+  alliances?: number[][];
 }
 
 const store = (): Storage | null => {

@@ -495,5 +495,55 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   e.s.turn = 0; e.s.phase = 'awaitRoll';
   ok(e.mortgage(ta.i) === true, 'والرهن بقى متاح بعد السداد');
 }
+/* بند 12: التحالفات */
+{
+  const base = { humanId: 'youssef', rounds: 6, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
+    seats: [{ id: 'youssef', kind: 'human' }, { id: 'layla', kind: 'bot', level: 'medium' }] };
+  const mk = (extra = {}) => { const e = new Engine({ ...base, ...extra }); e.wait = async () => {}; e.later = () => {}; return e; };
+  const ta = props[0];
+  /* المفتاح مقفول */
+  {
+    const e = mk({ alliances: false });
+    ok(e.proposeAlliance(0, 1) === 'invalid' && !e.areAllied(0, 1), 'مفتاح التحالفات مقفول → مفيش تحالف');
+  }
+  /* التكوين والحصانة من الإيجار */
+  {
+    const e = mk({ alliances: true });
+    e.s.players[0].money = 20 * M; e.s.players[1].money = 5 * M; // مقدم العرض أقوى → قبول مؤكد
+    ok(e.proposeAlliance(0, 1) === 'formed' && e.areAllied(0, 1) && e.areAllied(1, 0), 'تحالف اتكوّن');
+    ok(e.alliesOf(0).join() === '1', 'alliesOf شغال');
+    e.s.props[ta.i] = { owner: 1, level: 0, debt: null };
+    const m0 = e.s.players[0].money, m1 = e.s.players[1].money;
+    await e.landProp(0, e.board[ta.i]);
+    ok(e.s.players[0].money === m0 && e.s.players[1].money === m1, 'مفيش إيجار ولا ضريبة بين الحلفاء');
+    ok(e.proposeAlliance(0, 1) === 'invalid', 'ممنوع تحالف مكرر');
+    /* فض التحالف بيرجع الإيجار */
+    ok(e.breakAlliance(0, 1) === true && !e.areAllied(0, 1), 'فض التحالف');
+    await e.landProp(0, e.board[ta.i]);
+    ok(e.s.players[0].money < m0, 'الإيجار رجع بعد فض التحالف');
+  }
+  /* الرفض: مقدم أضعف بكتير والعشوائية مضبوطة على الرفض */
+  {
+    const e = mk({ alliances: true });
+    e.s.players[0].money = 1 * M; e.s.players[1].money = 50 * M;
+    const rnd = Math.random; Math.random = () => 0.9;
+    ok(e.proposeAlliance(0, 1) === 'rejected' && !e.areAllied(0, 1), 'البوت بيرفض تحالف الأضعف (40% قبول)');
+    Math.random = () => 0.1;
+    ok(e.proposeAlliance(0, 1) === 'formed', 'وبيقبل أحيانًا');
+    Math.random = rnd;
+    /* الحفظ والاستئناف */
+    const saved = JSON.parse(JSON.stringify({ ...e.snapshot(), v: 1, savedAt: Date.now() }));
+    const e2 = new Engine({ ...base, alliances: true, resume: saved });
+    ok(e2.areAllied(0, 1), 'التحالف بيتخزن ويترجع مع الاستئناف');
+  }
+  /* الإفلاس بيفض تحالفاته */
+  {
+    const e = mk({ alliances: true });
+    e.s.players[0].money = 30 * M;
+    e.proposeAlliance(0, 1);
+    e.goBankrupt(1, null);
+    ok(e.s.alliances.length === 0, 'إفلاس حليف بيفض التحالف');
+  }
+}
 console.log(`\nالنتيجة: ${pass} ناجح · ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

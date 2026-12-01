@@ -669,6 +669,24 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
             </button>
           ))}
         </div>
+        {engine.settings.alliances && !t && (
+          <div className="mt-2 flex items-center gap-2 rounded-2xl bg-white/70 px-3 py-1.5">
+            <span className="text-[15px]">🛡️</span>
+            {engine.areAllied(me.idx, to) ? (
+              <>
+                <span className="text-[13px] font-black text-[#12803a]">متحالف مع {partner.name} — مفيش إيجار بينكم</span>
+                <span className="mr-auto" />
+                <Button variant="white" size="sm" onClick={() => engine.breakAlliance(me.idx, to)}>فض التحالف 💔</Button>
+              </>
+            ) : (
+              <>
+                <span className="text-[13px] font-black text-[#6b5fa3]">مفيش تحالف مع {partner.name} — التحالف بيلغي الإيجار بينكم</span>
+                <span className="mr-auto" />
+                <Button variant="dark" size="sm" onClick={() => engine.proposeAlliance(me.idx, to)}>اعرض تحالف 🛡️</Button>
+              </>
+            )}
+          </div>
+        )}
         <div className="mt-2 grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5 rounded-2xl bg-white/70 p-2">
             <div className="text-[14px] font-black text-[#d6334a]">انت بتدّي</div>

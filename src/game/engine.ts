@@ -131,6 +131,8 @@ export interface State {
   ledger: SavedLedgerEntry[];
   /** ضريبة الإيجار الحالية بالنسبة المئوية (2-8) — بتتغير مع كل حدث اقتصادي */
   rentTaxRate: number;
+  /** التحالفات النشطة: أزواج فهارس لاعبين [أصغر، أكبر] — مفيش إيجار بينهم */
+  alliances: number[][];
 }
 
 const STOP = new Error('stopped');
@@ -268,7 +270,7 @@ export class Engine {
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
       dice: null, rollId: 0, showDice: false, paused: false, popup: null, trade: null, auction: null, card: null,
-      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4,
+      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4, alliances: [],
     };
     if (resume) this.restore(resume);
   }
@@ -305,6 +307,9 @@ export class Engine {
     this.s.marks = r.marks && typeof r.marks === 'object' ? (r.marks as State['marks']) : {};
     this.s.ledger = Array.isArray(r.ledger) ? r.ledger.filter((en) => en && typeof en.amount === 'number').slice(0, 120) : [];
     if (typeof r.rentTaxRate === 'number' && r.rentTaxRate >= 2 && r.rentTaxRate <= 8) this.s.rentTaxRate = Math.round(r.rentTaxRate);
+    this.s.alliances = Array.isArray(r.alliances)
+      ? r.alliances.filter((p) => Array.isArray(p) && p.length === 2 && p.every((x) => typeof x === 'number' && x >= 0 && x < this.s.players.length) && p[0] !== p[1]).map(([a, b]) => [Math.min(a, b), Math.max(a, b)])
+      : [];
   }
 
   /** لقطة قابلة للحفظ (بدون مؤقتات أو حالة واجهة) */
@@ -331,6 +336,7 @@ export class Engine {
       marks: { ...this.s.marks },
       ledger: this.s.ledger.slice(0, 60),
       rentTaxRate: this.s.rentTaxRate,
+      alliances: this.s.alliances.map((p) => [...p]),
     };
   }
 
@@ -492,6 +498,41 @@ export class Engine {
   }
   /** قيمة بيع مبنى للبنك: 50% من تكلفة بنائه */
   buildingSaleValue(tile: number) { return roundTo(buildCost(this.board[tile]) * 0.5, this.step); }
+
+  /* ---------- التحالفات ---------- */
+  areAllied(a: number, b: number): boolean {
+    return this.settings.alliances === true && this.s.alliances.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  }
+  alliesOf(idx: number): number[] {
+    if (this.settings.alliances !== true) return [];
+    return this.s.alliances.flatMap(([a, b]) => (a === idx ? [b] : b === idx ? [a] : []));
+  }
+  /** عرض تحالف: البوت يقرر فورًا (بيقبل الأقوى أو ندّه، و40% غير كده) · لاعب بشري على نفس الجهاز بيوافق بدوسه */
+  proposeAlliance(from: number, to: number): 'formed' | 'rejected' | 'invalid' {
+    if (this.settings.alliances !== true || from === to) return 'invalid';
+    const a = this.P(from); const b = this.P(to);
+    if (a.bankrupt || b.bankrupt || this.areAllied(from, to)) return 'invalid';
+    const accept = b.human ? true : this.net(from) >= this.net(to) || Math.random() < 0.4;
+    if (!accept) {
+      this.toast(`${b.name} رفض عرض التحالف مع ${a.name} 🛡️❌`, 'warn');
+      this.emit();
+      return 'rejected';
+    }
+    this.s.alliances.push([Math.min(from, to), Math.max(from, to)]);
+    this.toast(`تحالف جديد: ${a.name} و${b.name} بقوا حلفاء — مفيش إيجار بينهم 🛡️`, 'good', { icon: '🛡️', title: 'تحالف جديد', reason: `${a.name} + ${b.name}: مفيش إيجار بينهم لحد ما التحالف يتفض`, who: a.name });
+    this.persist();
+    this.emit();
+    return 'formed';
+  }
+  breakAlliance(idx: number, other: number): boolean {
+    const i = this.s.alliances.findIndex(([a, b]) => (a === idx && b === other) || (a === other && b === idx));
+    if (i < 0) return false;
+    this.s.alliances.splice(i, 1);
+    this.toast(`${this.P(idx).name} فضّ تحالفه مع ${this.P(other).name} 🛡️💔`, 'warn', { icon: '💔', title: 'فض تحالف', reason: `الإيجار رجع يتدفع بين ${this.P(idx).name} و${this.P(other).name}`, who: this.P(idx).name });
+    this.persist();
+    this.emit();
+    return true;
+  }
   sellBuilding(tile: number): boolean {
     const st = this.s.props[tile];
     if (!st || st.owner === null || !this.canSellBuilding(st.owner, tile)) return false;
@@ -634,6 +675,7 @@ export class Engine {
   private bankAuctionQ: number[] = [];
   private goBankrupt(idx: number, creditor: number | null = null) {
     const p = this.P(idx);
+    this.s.alliances = this.s.alliances.filter(([a, b]) => a !== idx && b !== idx);
     this.jailed.delete(idx);
     p.bankrupt = true; p.money = 0; p.inJail = false; p.jailFree = 0; p.court = undefined;
     const tiles = this.ownedTiles(idx);
@@ -1349,6 +1391,12 @@ export class Engine {
       await this.offerBuild(idx, t);
     } else {
       const owner = this.P(st.owner);
+      if (this.areAllied(idx, owner.idx)) {
+        this.toast(`تحالفك مع ${owner.name} وفّر عليك إيجار ${t.name} 🛡️`, 'good', { icon: '🛡️', title: 'تحالف', reason: `مفيش إيجار بينك وبين ${owner.name} على ${t.name} (اتوفّر ${fmt(this.rentOf(t.i))})`, who: p.name });
+        this.persist();
+        await this.wait(1400);
+        return;
+      }
       const rent = this.rentOf(t.i);
       voice.playAny(p.id, p.money < rent ? ['insufficient', 'owned-other', 'pay-rent'] : ['owned-other', 'pay-rent']);
       voice.play(owner.id, 'collect-rent');
