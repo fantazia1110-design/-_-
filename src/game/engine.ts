@@ -204,6 +204,14 @@ export class Engine {
     this.emit();
   }
   togglePause() { if (this.paused) this.resume(); else this.pause(); }
+  /** إيقاف فتح الإعدادات: اللعبة تتجمد وكل الأصوات تتلاشى وتقف (مش بتكمل بعد الرجوع). بيرجع true لو فعلاً وقّف */
+  quietPause(): boolean {
+    if (this.paused || this.s.phase === 'over') return false;
+    this.paused = true; this.s.paused = true; this.pausedAt = Date.now();
+    voice.fadeStop(); sfx.fadePause();
+    this.emit();
+    return true;
+  }
   private uid = 1;
   private res: {
     roll?: () => void;

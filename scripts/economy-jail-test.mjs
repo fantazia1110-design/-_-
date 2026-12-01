@@ -545,5 +545,19 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
     ok(e.s.alliances.length === 0, 'إفلاس حليف بيفض التحالف');
   }
 }
+/* إيقاف الإعدادات: quietPause بيجمّد اللعبة ويقفل الصوت، والاستئناف بيرجع اللعب */
+{
+  const e = mk({});
+  const did = e.quietPause();
+  ok(did === true && e.paused && e.s.paused, 'quietPause بيوقّف اللعبة');
+  ok(e.quietPause() === false, 'quietPause مكرر وهي واقفة → مفيش تغيير');
+  e.resume();
+  ok(!e.paused && !e.s.paused, 'الاستئناف بعد quietPause بيرجع اللعب');
+}
+{
+  const e = mk({});
+  e.pause();
+  ok(e.quietPause() === false, 'فتح الإعدادات واللعبة واقفة أصلًا → مبيستأنفش عند القفل');
+}
 console.log(`\nالنتيجة: ${pass} ناجح · ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

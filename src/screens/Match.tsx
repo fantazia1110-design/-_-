@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Board, boardSize, tileWidthFor } from '../ui/Board';
@@ -140,6 +140,8 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
   const [confirmExit, setConfirmExit] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  /** هل فتح الإعدادات هو اللي وقّف اللعبة (عشان الرجوع يستأنف بس لو احنا اللي وقفنا) */
+  const prefsPaused = useRef(false);
   const [jailHidden, setJailHidden] = useState(false);
   const [tradeOpen, setTradeOpen] = useState(false);
   const [bank, setBank] = useState<{ open: boolean; tile: number | null }>({ open: false, tile: null });
@@ -191,7 +193,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
         <button onClick={() => { sfx.click(); engine.togglePause(); }} title={s.paused ? 'استئناف اللعبة' : 'إيقاف مؤقت للعبة'} className={base}>
           {s.paused ? <svg {...ic}><path d="M7 4l13 8-13 8z" fill="currentColor" /></svg> : <svg {...ic}><path d="M8 5v14M16 5v14" strokeWidth={3} /></svg>}{s.paused ? 'استئناف' : 'إيقاف'}
         </button>
-        <button onClick={() => { setDrawer(false); setPrefsOpen(true); }} title="الإعدادات: الصوت · السرعة · الحركات" className={base}>
+        <button onClick={() => { setDrawer(false); prefsPaused.current = engine.quietPause(); setPrefsOpen(true); }} title="الإعدادات: الصوت · السرعة · الحركات" className={base}>
           <svg {...ic}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>الإعدادات
         </button>
         <button onClick={toggleFull} title={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة: اللوح يكبر'} className={base}>
@@ -223,7 +225,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
       {/* شريط عائم: زر المعلومات + عدد عقاراتي */}
       {prefsOpen && (
         <div className="absolute inset-0 z-[60]">
-          <SettingsScreen onBack={() => setPrefsOpen(false)} />
+          <SettingsScreen onBack={() => { setPrefsOpen(false); if (prefsPaused.current) { prefsPaused.current = false; engine.resume(); } }} />
         </div>
       )}
 

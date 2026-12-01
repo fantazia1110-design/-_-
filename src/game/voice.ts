@@ -184,7 +184,25 @@ class VoiceManager {
   }
 
   /* ------------------------------ التشغيل ------------------------------ */
+  private fadeGen = 0;
+  /** قطع تدريجي (فتح الإعدادات): السطر الشغال يتلاشى في ~350ms وبعدين كل حاجة بتقف والطابور بيتفضى */
+  fadeStop(ms = 350) {
+    const el = this.el;
+    const gen = ++this.fadeGen;
+    if (!el || el.paused) { this.stop(); return; }
+    const startVol = el.volume;
+    const steps = Math.max(3, Math.round(ms / 40));
+    let i = 0;
+    const timer = setInterval(() => {
+      if (gen !== this.fadeGen) { clearInterval(timer); return; }
+      i++;
+      try { el.volume = Math.max(0, startVol * (1 - i / steps)); } catch { /* تجاهل */ }
+      if (i >= steps) { clearInterval(timer); if (gen === this.fadeGen) this.stop(); }
+    }, ms / steps);
+  }
+
   stop() {
+    this.fadeGen++;
     this.holding = false;
     this.queue = [];
     if (this.el) {

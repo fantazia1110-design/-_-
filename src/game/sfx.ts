@@ -9,8 +9,37 @@ let ducker: () => boolean = () => false;
 export const setDucker = (f: () => boolean) => { ducker = f; };
 
 let held = false;
+/** مخرج رئيسي بوحدة تحكم في الصوت عشان نقدر نعمل تلاشي (fade) لكل المؤثرات مع بعض */
+let masterGain: GainNode | null = null;
+let fadeTimer: ReturnType<typeof setTimeout> | null = null;
+function outNode(a: AudioContext): AudioNode {
+  if (!masterGain) { masterGain = a.createGain(); masterGain.connect(a.destination); }
+  return masterGain;
+}
 export const pause = () => { held = true; try { void ctx?.suspend(); } catch { /* تجاهل */ } };
-export const resume = () => { held = false; try { if (ctx && ctx.state === 'suspended') void ctx.resume(); } catch { /* تجاهل */ } };
+export const resume = () => {
+  held = false;
+  if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
+  try {
+    if (ctx && masterGain) { masterGain.gain.cancelScheduledValues(ctx.currentTime); masterGain.gain.setValueAtTime(1, ctx.currentTime); }
+    if (ctx && ctx.state === 'suspended') void ctx.resume();
+  } catch { /* تجاهل */ }
+};
+/** قطع تدريجي: المؤثرات الشغالة تتلاشى في ~350ms وبعدين الـ context بيتجمد */
+export const fadePause = (ms = 350) => {
+  held = true;
+  const c = ctx;
+  if (!c) return;
+  try {
+    if (masterGain) {
+      masterGain.gain.cancelScheduledValues(c.currentTime);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, c.currentTime);
+      masterGain.gain.linearRampToValueAtTime(0.0001, c.currentTime + ms / 1000);
+    }
+    if (fadeTimer) clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(() => { try { void c.suspend(); } catch { /* تجاهل */ } }, ms + 40);
+  } catch { try { void c.suspend(); } catch { /* تجاهل */ } }
+};
 export const isMuted = () => muted;
 export const setMuted = (m: boolean) => { muted = m; };
 export const setVolume = (v: number) => { master = Math.min(1, Math.max(0, v)); };
@@ -44,13 +73,13 @@ function tone(freq: number, dur = 0.12, type: OscillatorType = 'sine', vol = 0.0
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * master * (ducker() ? 0.25 : 1)), t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(a.destination);
+  o.connect(g).connect(outNode(a));
   o.start(t);
   o.stop(t + dur + 0.02);
 }
 
 export const sfx = {
-  pause, resume,
+  pause, resume, fadePause,
   click: () => tone(520, 0.07, 'triangle', 0.06),
   step: () => tone(300 + Math.random() * 60, 0.06, 'square', 0.025),
   dice: () => { for (let i = 0; i < 7; i++) tone(160 + Math.random() * 200, 0.05, 'square', 0.04, i * 0.14); },
