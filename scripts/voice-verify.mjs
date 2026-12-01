@@ -8,6 +8,9 @@
  *   node scripts/voice-verify.mjs --update-index  # فحص + تحديث voice-index.json
  *   node scripts/voice-verify.mjs --samples       # فحص عيّنات sample.wav فقط
  *   node scripts/voice-verify.mjs --dir <path>    # مجلد بديل للفحص
+ *   node scripts/voice-verify.mjs --samples --allow-missing
+ *                                                 # الملفات الناقصة = تحذير لا فشل
+ *                                                 # (الملفات الموجودة تُفحص بالكامل وتُفشل عند الخلل)
  *
  * قواعد القبول:
  *   - WAV صالح (RIFF/WAVE + fmt + data)
@@ -15,7 +18,8 @@
  *   - مدة 0.4 – 15 ثانية
  *   - غير صامت: قمة الإشارة > 0.02 (−34 dBFS) و RMS > 0.006
  *
- * أكواد الخروج: 0 = كل شيء سليم · 1 = يوجد ملف ناقص/تالف/صامت
+ * أكواد الخروج: 0 = كل شيء سليم (أو ناقص فقط مع --allow-missing)
+ *              1 = ملف موجود لكنه تالف/صامت/بصيغة خاطئة — أو ناقص بدون --allow-missing
  */
 import fs from 'fs';
 import path from 'path';
@@ -29,6 +33,8 @@ const val = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : un
 
 const SAMPLES = has('--samples');
 const UPDATE_INDEX = has('--update-index');
+/** الملفات الناقصة لا تُفشل الفحص — تُذكر كتحذير (الملفات الموجودة تُفحص دائمًا) */
+const ALLOW_MISSING = has('--allow-missing');
 const baseDir = val('--dir')
   ? path.resolve(root, val('--dir'))
   : path.join(root, 'public', 'audio', 'characters');
@@ -138,7 +144,7 @@ function main() {
   for (const t of targets) {
     if (!fs.existsSync(t.file)) {
       missing.push({ char: t.ch.id, event: t.name });
-      results.push({ char: t.ch.id, event: t.name, ok: false, problems: ['الملف غير موجود'], file: path.relative(root, t.file) });
+      results.push({ char: t.ch.id, event: t.name, ok: false, missing: true, problems: ['الملف غير موجود'], file: path.relative(root, t.file) });
       continue;
     }
     results.push({ char: t.ch.id, event: t.name, ...inspect(t.file) });
@@ -176,6 +182,10 @@ function main() {
     verified: okCount,
     missing: missing.length,
     invalid: bad.length - missing.length,
+    allowMissing: ALLOW_MISSING,
+    warnings: ALLOW_MISSING && missing.length
+      ? missing.map((m) => `${m.char}/${m.event}.wav ناقص — لم يُولَّد بعد`)
+      : [],
     characters: CHARACTERS.map((c) => ({
       id: c.id, name: c.name, ok: byChar[c.id].ok, total: byChar[c.id].total,
     })),
@@ -201,7 +211,7 @@ function main() {
     '|---|---|---|---|---|---|---|---|---|---|',
     ...results.map((r, i) => {
       const kb = r.bytes ? (r.bytes / 1024).toFixed(0) : '—';
-      const st = r.ok ? '✅ سليم' : `❌ ${r.problems[0]}`;
+      const st = r.ok ? '✅ سليم' : (r.missing && ALLOW_MISSING ? '⚠️ ناقص (تحذير)' : `❌ ${r.problems[0]}`);
       return `| ${i + 1} | \`${r.char}/${r.event}.wav\` | ${kb} | ${r.durationSec ?? '—'} | ${r.channels ?? '—'} | ${r.sampleRate ?? '—'} | ${r.bits ?? '—'} | ${r.peakDbfs ?? '—'} | ${r.rmsDbfs ?? '—'} | ${st} |`;
     }),
     '',
@@ -223,6 +233,23 @@ function main() {
       clips,
     }, null, 2) + '\n', 'utf8');
     console.log(`📝 تم تحديث ${path.relative(root, indexPath)} (${Object.values(clips).flat().length} مقطع)`);
+  }
+
+  const invalid = bad.filter((r) => !r.missing);
+  const present = targets.length - missing.length;
+
+  if (ALLOW_MISSING) {
+    // العقد: الملف الموجود يجب أن يكون سليمًا — والناقص تحذير فقط
+    if (invalid.length) {
+      console.error(`\n❌ فشل التحقق: ${invalid.length} من ${present} ملف موجود غير سليم.`);
+      for (const r of invalid) console.error(`   ${r.char}/${r.event}: ${r.problems.join(' · ')}`);
+      process.exit(1);
+    }
+    if (missing.length) {
+      console.log(`\n⚠️ تحذير (ليس فشلًا): ${missing.length} ملف ناقص — ${missing.map((m) => `${m.char}/${m.event}`).join(' · ')}`);
+    }
+    console.log(`\n✅ الملفات الموجودة سليمة: ${okCount}/${present} (متوقع كليًا: ${targets.length})`);
+    return;
   }
 
   if (okCount !== targets.length) {

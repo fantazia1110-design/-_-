@@ -69,6 +69,7 @@ jobs:
         run: node scripts/gemini-tts.mjs --doctor
 
       - name: توليد الأصوات
+        id: gen
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MODE: ${{ inputs.mode }}
@@ -92,16 +93,24 @@ jobs:
           fi
 
       - name: تحقق من الملفات (WAV · Mono · 24kHz · 16bit · غير صامت)
+        if: always()
         run: |
           set -euo pipefail
           MODE="${{ inputs.mode }}"
           if [ "${MODE}" = "samples" ]; then
-            node scripts/voice-verify.mjs --samples
+            # الملفات الناقصة تحذير لا فشل — أما الملف الموجود التالف فيُفشل الفحص
+            node scripts/voice-verify.mjs --samples --allow-missing
           else
-            node scripts/voice-verify.mjs --update-index
+            if [ "${{ steps.gen.outcome }}" != "success" ]; then
+              echo "::warning title=voice-verify::التوليد لم يكتمل — فحص بدون تحديث voice-index.json (لتجنّب فهرس جزئي)."
+              node scripts/voice-verify.mjs
+            else
+              node scripts/voice-verify.mjs --update-index
+            fi
           fi
 
       - name: فحص صوتي آلي لكل شخصية (voice-audit) — قبل الـArtifact
+        if: always()
         env:
           PYTHONIOENCODING: utf-8
         run: |

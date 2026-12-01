@@ -100,6 +100,14 @@ function samplePath(ch) {
   return path.join(root, 'public', 'audio', 'characters', ch.id, 'sample.wav');
 }
 
+/** إخفاء أي أثر لمفتاح API في أي نص قادم من الخادم أو من رسالة خطأ (لا يُطبع أي مفتاح) */
+function redact(s) {
+  return String(s == null ? '' : s)
+    .replace(/([?&](?:key|x-goog-api-key)=)[^&\s"']+/gi, '$1***')
+    .replace(/AIza[0-9A-Za-z_\-]{10,}/g, '***')
+    .replace(/"(?:api_?key|key)"\s*:\s*"[^"]*"/gi, '"key":"***"');
+}
+
 async function callOnce(body, model = MODEL) {
   const res = await fetch(`${API}/models/${model}:generateContent`, {
     method: 'POST',
@@ -108,8 +116,10 @@ async function callOnce(body, model = MODEL) {
   });
   const text = await res.text();
   if (!res.ok) {
-    const err = new Error(`HTTP ${res.status}: ${text.slice(0, 300)}`);
+    const detail = redact(text.slice(0, 300));
+    const err = new Error(`HTTP ${res.status}: ${detail}`);
     err.status = res.status;
+    err.detail = detail;
     throw err;
   }
   return JSON.parse(text);
@@ -130,7 +140,10 @@ function extractAudio(json) {
 async function generate(ch, event, voiceName) {
   const body = buildRequest(ch, event, voiceName);
   if (DRY) return { pcm: Buffer.alloc(0), rate: 24000 };
-  for (let attempt = 0; attempt < 4; attempt++) {
+  const MAX_ATTEMPTS = 4;
+  /** آخر خطأ قابل لإعادة المحاولة — نحتفظ بالحالة والرسالة لتشخيص الفشل النهائي */
+  let last = null;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     try { return extractAudio(await callOnce(body)); }
     catch (e) {
       // 404 على الموديل → جرّب المرشّح التالي (أسماء المعاينة تتقاعد مع الوقت)
@@ -143,11 +156,22 @@ async function generate(ch, event, voiceName) {
           continue;
         }
       }
-      if (e.status === 429 || e.status >= 500) { await sleep(1500 * (attempt + 1)); continue; }
+      if (e.status === 429 || e.status >= 500) {
+        last = { status: e.status, detail: redact(e.detail || e.message || '').slice(0, 240) };
+        await sleep(1500 * (attempt + 1));
+        continue;
+      }
       throw e;
     }
   }
-  throw new Error('فشل بعد 4 محاولات');
+  const err = new Error(
+    `فشل بعد ${MAX_ATTEMPTS} محاولات` +
+    (last && last.status ? ` — آخر حالة HTTP ${last.status}` : ' — بدون حالة HTTP') +
+    (last && last.detail ? `: ${last.detail}` : '')
+  );
+  err.status = last ? last.status : null;
+  err.detail = last ? last.detail : '';
+  throw err;
 }
 
 /* --------------------------- فحص الاتصال --------------------------- */
@@ -184,6 +208,15 @@ async function doctor() {
 /** مدة تقديرية من حجم ملف WAV mono/16bit */
 const wavDuration = (bytes) => Math.max(0, (bytes - 44) / (24000 * 2));
 
+/* --------------------------- التقرير --------------------------- */
+/** يكتب تقرير JSON دائمًا — حتى في حالة الفشل — ليكون قابلاً للرفع كـ Artifact */
+function writeReport(report) {
+  const reportFile = path.resolve(root, REPORT_PATH);
+  fs.mkdirSync(path.dirname(reportFile), { recursive: true });
+  fs.writeFileSync(reportFile, JSON.stringify(report, null, 2) + '\n', 'utf8');
+  return reportFile;
+}
+
 /* --------------------------- التشغيل --------------------------- */
 async function main() {
   if (DOCTOR) return doctor();
@@ -195,6 +228,15 @@ async function main() {
   if (!DRY && !apiKey) {
     console.error('❌ مش موجود GEMINI_API_KEY في متغيّرات البيئة.');
     console.error('   شغّل: GEMINI_API_KEY=... node scripts/gemini-tts.mjs --samples');
+    try {
+      writeReport({
+        generatedAt: new Date().toISOString(), mode: SAMPLES ? 'samples' : 'full', model: MODEL,
+        requested: 0, succeeded: 0, failed: 1, files: [],
+        failures: [{ char: '-', event: '-', status: null, error: 'لا يوجد GEMINI_API_KEY في البيئة' }],
+        fatal: true,
+      });
+      console.error(`📄 تقرير فشل: ${REPORT_PATH}`);
+    } catch { /* لا نُفشل الخروج بسبب التقرير */ }
     process.exit(2);
   }
 
@@ -231,8 +273,9 @@ async function main() {
       console.log(`✅ ${ch.id}/${path.basename(file)}  (${(pcm.length / 1024).toFixed(0)}KB · ${(pcm.length / (rate * 2)).toFixed(1)}s · ${voiceName})`);
       await sleep(600);
     } catch (e) {
-      failures.push({ char: ch.id, event: SAMPLES ? 'sample' : event, error: String(e.message).slice(0, 300) });
-      console.error(`❌ ${ch.id}/${event}: ${e.message}`);
+      const safeMsg = redact(String(e.message).slice(0, 300));
+      failures.push({ char: ch.id, event: SAMPLES ? 'sample' : event, status: e.status ?? null, error: safeMsg });
+      console.error(`❌ ${ch.id}/${event}: ${safeMsg}`);
       if (String(e.message).includes('401') || String(e.message).includes('403')) {
         console.error('   → المفتاح غير صالح أو الـ API مش مفعّل للمشروع.');
         break;
@@ -257,9 +300,7 @@ async function main() {
     files: results,
     failures,
   };
-  const reportFile = path.resolve(root, REPORT_PATH);
-  fs.mkdirSync(path.dirname(reportFile), { recursive: true });
-  fs.writeFileSync(reportFile, JSON.stringify(report, null, 2) + '\n', 'utf8');
+  const reportFile = writeReport(report);
 
   console.log(`\nالنتيجة: ${done}/${plan.length} ملف في public/audio/characters/`);
   console.log(`📄 تقرير التوليد: ${path.relative(root, reportFile)}`);
@@ -273,4 +314,16 @@ async function main() {
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) main().catch((e) => { console.error('فشل عام:', e.message); process.exit(1); });
+if (isMain) main().catch((e) => {
+  console.error('فشل عام:', redact(e.message));
+  try {
+    writeReport({
+      generatedAt: new Date().toISOString(), mode: SAMPLES ? 'samples' : 'full', model: MODEL,
+      requested: 0, succeeded: 0, failed: 1, files: [],
+      failures: [{ char: '-', event: '-', status: e.status ?? null, error: redact(String(e.message).slice(0, 300)) }],
+      fatal: true,
+    });
+    console.error(`📄 تقرير فشل: ${REPORT_PATH}`);
+  } catch { /* تجاهل */ }
+  process.exit(1);
+});
