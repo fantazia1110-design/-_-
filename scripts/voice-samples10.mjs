@@ -6,10 +6,18 @@
  * · المخرجات: public/audio/samples10/<id>.wav + voice-reports/samples10.{json,md}
  * · عدد المقاطع مثبّت في الكود: 10 بالضبط (يتوقف بخطأ لو تغيّر العدد)
  *
+ * متوافق مع النموذج الحديث Gemini 3.8 Flash-Lite TTS:
+ *   · النص يُقرأ حرفيًا ⇒ الجملة وحدها في `text`، والتعليمات في `speech_metadata.style`
+ *   · الرد الافتراضي WAV جاهز (RIFF) ⇒ يُكتب كما هو بدون أي تغليف مزدوج
+ *   · إن رجع PCM خام (audio/l16) نغلّفه بأنفسنا
+ *
  * الاستخدام:
- *   GEMINI_API_KEY=xxxx node scripts/voice-samples10.mjs            # توليد + فحص
+ *   GEMINI_API_KEY=xxxx node scripts/voice-samples10.mjs            # توليد + فحص + استكمال
  *   node scripts/voice-samples10.mjs --dry-run                       # عرض الطلبات بلا شبكة
- *   node scripts/voice-samples10.mjs --selftest                      # اختبار المشفّر والمدقّق محليًا
+ *   node scripts/voice-samples10.mjs --selftest                      # اختبار المشفّر والمدقّق
+ *   node scripts/voice-samples10.mjs --selftest-http                 # اختبار retry/WAV بلا API
+ *   ... --force                                                      # تجاهل الموجود وأعد التوليد
+ *   متغيّرات: TTS_MODEL · TTS_DELAY_MS (≥22000) · TTS_RETRY_MAX · TTS_PROMPT_MODE=legacy
  */
 import fs from 'fs';
 import path from 'path';
@@ -21,13 +29,25 @@ const ROOT = path.resolve(HERE, '..');
 const OUT_DIR = path.join(ROOT, 'public', 'audio', 'samples10');
 const REPORT_DIR = path.join(ROOT, 'voice-reports');
 
-const API = 'https://generativelanguage.googleapis.com/v1beta';
-const MODEL = process.env.TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+const API = 'https://generativelanguage.googleapis.com/v1beta';   // v1beta مطلوب لـ 3.8 TTS
+/** النموذج الافتراضي: Gemini 3.8 Flash-Lite TTS (نفس مخطط الطلب + WAV افتراضيًا) */
+const MODEL = process.env.TTS_MODEL || 'gemini-3.8-flash-lite-tts';
 const apiKey = process.env.GEMINI_API_KEY || '';
 
 const has = (f) => process.argv.includes(f);
 const DRY = has('--dry-run');
 const SELFTEST = has('--selftest');
+const SELFTEST_HTTP = has('--selftest-http');
+const FORCE = has('--force');
+const FAST = process.env.TTS_FAST === '1' || SELFTEST_HTTP;
+
+/** حد أدنى صارم لتأخير الطلبات: 22 ثانية (الحصة المجانية RPM=3) */
+const MIN_DELAY_MS = 22_000;
+const DELAY_MS = FAST ? 0 : Math.max(MIN_DELAY_MS, Number(process.env.TTS_DELAY_MS || 0) || MIN_DELAY_MS);
+const RETRY_MAX = Number(process.env.TTS_RETRY_MAX || 3);
+const RETRY_BASE_MS = Number(process.env.TTS_RETRY_BASE_MS || 30_000);
+/** legacy = دمج التعليمات داخل النص (للموديلات القديمة). الافتراضي: verbatim + speech_metadata */
+const PROMPT_MODE = process.env.TTS_PROMPT_MODE === 'legacy' ? 'legacy' : 'verbatim';
 
 /* ---------------------------- هوية الأصوات ---------------------------- */
 const VOICES = {
@@ -110,8 +130,22 @@ const CLIPS = [
   },
 ];
 
-/* --------------------------- بناء نص الطلب --------------------------- */
-function promptFor(clip) {
+/* --------------------------- بناء الطلب (Gemini 3.8) ---------------------------
+   الجديد يعتبر النص «تفريغًا حرفيًا»: أي تعليمة مكتوبة داخل النص تُنطق بصوت عالٍ.
+   لذلك نضع الجملة وحدها في text، وكل توجيه الأداء في speech_metadata.style.
+   (protobuf JSON يقبل الاسم الأصلي speech_metadata كما في وثائق الترحيل)
+--------------------------------------------------------------------------- */
+function styleFor(clip) {
+  const v = VOICES[clip.ch];
+  return [
+    'اللهجة: عربية مصرية عامية (ar-EG) — لهجة القاهرة، وليست الفصحى.',
+    v.style.replace(/\.$/, '') + '.',
+    `الانفعال في هذا المقطع: ${clip.emotion}.`,
+    'أداء طبيعي كأنه يتكلم مع صديقه، سريع وحيوي، بلا مبالغة تمثيلية، بلا موسيقى أو مؤثرات.',
+  ].join(' ');
+}
+
+function legacyPromptFor(clip) {
   const v = VOICES[clip.ch];
   return [
     `أنت تؤدي صوت شخصية «${v.name}» في لعبة عربية مصرية (بنك الحظ 2027).`,
@@ -123,6 +157,21 @@ function promptFor(clip) {
     `الجملة (أدِّها كما هي بالمعنى، بنفس الروح):`,
     `«${clip.line}»`,
   ].join('\n');
+}
+
+function buildPart(clip) {
+  if (PROMPT_MODE === 'legacy') return { text: legacyPromptFor(clip) };
+  return { text: clip.line, speech_metadata: { style: styleFor(clip) } };
+}
+
+function buildBody(clip) {
+  return {
+    contents: [{ role: 'user', parts: [buildPart(clip)] }],
+    generationConfig: {
+      responseModalities: ['AUDIO'],
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICES[clip.ch].voice } } },
+    },
+  };
 }
 
 /* ------------------------------ WAV ------------------------------ */
@@ -147,7 +196,9 @@ function pcmToWav(pcm, rate, channels = 1) {
   return Buffer.concat([header, pcm]);
 }
 
-/** فحص فني كامل لملف WAV — يرجع قياسات + أخطاء */
+const isRiff = (b) => b.length > 12 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WAVE';
+
+/** فحص فني كامل لملف WAV — يرجع قياسات + أخطاء (لم يتغيّر) */
 export function inspectWav(file) {
   const buf = fs.readFileSync(file);
   const errs = [];
@@ -193,6 +244,15 @@ export function inspectWav(file) {
   };
 }
 
+/** ملف موجود وسليم؟ (لاستكمال التوليد بدون إعادة استهلاك الحصة) */
+function existingOk(file) {
+  try {
+    if (!fs.existsSync(file)) return null;
+    const info = inspectWav(file);
+    return info.ok ? info : null;
+  } catch { return null; }
+}
+
 /* --------------------------- نداء الموديل --------------------------- */
 function extractAudio(json) {
   const parts = json?.candidates?.[0]?.content?.parts ?? [];
@@ -202,8 +262,14 @@ function extractAudio(json) {
     throw new Error(`رد بلا صوت: ${reason}`);
   }
   const mime = inline.mimeType || '';
+  const audio = Buffer.from(inline.data, 'base64');
   const rate = Number((mime.match(/rate=(\d+)/) || [])[1] || 24000);
-  return { pcm: Buffer.from(inline.data, 'base64'), rate };
+  /* Gemini 3.8 يعيد WAV جاهزًا افتراضيًا — لا نغلّفه مرة ثانية */
+  return { audio, rate, mime, isWav: isRiff(audio) };
+}
+
+function toWavBytes(pack) {
+  return pack.isWav ? pack.audio : pcmToWav(pack.audio, pack.rate);
 }
 
 async function callOnce(body) {
@@ -213,11 +279,59 @@ async function callOnce(body) {
     body: JSON.stringify(body),
   });
   const text = await res.text();
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 300)}`);
+  if (!res.ok) {
+    const err = new Error(`HTTP ${res.status}: ${text.slice(0, 260)}`);
+    err.status = res.status;
+    err.retryAfter = res.headers?.get ? res.headers.get('retry-after') : null;
+    throw err;
+  }
   return JSON.parse(text);
 }
 
+/** Retry-After: ثوانٍ أو تاريخ HTTP */
+function parseRetryAfter(v) {
+  if (!v) return null;
+  const s = String(v).trim();
+  if (/^\d+$/.test(s)) return Number(s) * 1000;
+  const d = Date.parse(s);
+  return Number.isNaN(d) ? null : Math.max(0, d - Date.now());
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** يعيد المحاولة عند 429/5xx فقط، وبعدد محدود، مع احترام Retry-After */
+async function generateWithRetry(clip) {
+  let attempt = 0;
+  for (;;) {
+    attempt++;
+    try {
+      const json = await callOnce(buildBody(clip));
+      return { json, attempts: attempt };
+    } catch (e) {
+      const retryable = e.status === 429 || e.status === 500 || e.status === 503;
+      if (!retryable || attempt > RETRY_MAX) {
+        e.attempts = attempt;
+        throw e;
+      }
+      const hinted = parseRetryAfter(e.retryAfter);
+      const waitMs = Math.min(hinted ?? RETRY_BASE_MS * attempt, 180_000);
+      console.log(`⏳ ${clip.id}: HTTP ${e.status} — محاولة ${attempt}/${RETRY_MAX} بعد ${(waitMs / 1000).toFixed(0)}s${hinted != null ? ' (Retry-After)' : ''}`);
+      await sleep(FAST ? 0 : waitMs);
+    }
+  }
+}
+
+/* ------------------------- حفظ التقدم ------------------------- */
+const PROGRESS_FILE = path.join(REPORT_DIR, 'samples10-progress.json');
+function loadProgress() {
+  try { return JSON.parse(fs.readFileSync(PROGRESS_FILE, 'utf8')); } catch { return { model: MODEL, clips: {} }; }
+}
+function saveProgress(p) {
+  fs.mkdirSync(REPORT_DIR, { recursive: true });
+  p.updatedAt = new Date().toISOString();
+  p.model = MODEL;
+  fs.writeFileSync(PROGRESS_FILE, JSON.stringify(p, null, 2) + '\n', 'utf8');
+}
 
 /* ------------------------------ selftest ------------------------------ */
 function selftest() {
@@ -243,6 +357,66 @@ function selftest() {
 }
 if (SELFTEST) selftest();
 
+/* ------------------- اختبار retry + WAV بلا أي استهلاك API ------------------- */
+async function selftestHttp() {
+  const rate = 24000;
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'v10http-'));
+  const tone = (sec) => {
+    const n = Math.floor(rate * sec);
+    const b = Buffer.alloc(n * 2);
+    for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin((2 * Math.PI * 180 * i) / rate) * 8000), i * 2);
+    return b;
+  };
+  const wavDirect = pcmToWav(tone(1.8), rate);         // كما يعيد 3.8 افتراضيًا
+  const rawPcm = tone(1.6);                             // كما يعيد الموديل القديم
+
+  let call = 0;
+  globalThis.fetch = async () => {
+    call++;
+    if (call === 1) {
+      return {
+        ok: false, status: 429,
+        headers: { get: (k) => (k.toLowerCase() === 'retry-after' ? '1' : null) },
+        text: async () => '{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}',
+      };
+    }
+    const payload = call === 2
+      ? { candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: wavDirect.toString('base64') } }] } }] }
+      : { candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/l16;rate=24000', data: rawPcm.toString('base64') } }] } }] };
+    return { ok: true, status: 200, headers: { get: () => null }, text: async () => JSON.stringify(payload) };
+  };
+
+  const clip = CLIPS[0];
+  const { json, attempts } = await generateWithRetry(clip);
+  const pack = extractAudio(json);
+  const f1 = path.join(tmp, 'passthrough.wav');
+  fs.writeFileSync(f1, toWavBytes(pack));
+  const i1 = inspectWav(f1);
+
+  const json2 = JSON.parse(await (await globalThis.fetch()).text());
+  const pack2 = extractAudio(json2);
+  const f2 = path.join(tmp, 'wrapped.wav');
+  fs.writeFileSync(f2, toWavBytes(pack2));
+  const i2 = inspectWav(f2);
+
+  const riffCount = (buf) => buf.toString('latin1').split('RIFF').length - 1;
+  const noDoubleWrap = riffCount(fs.readFileSync(f1)) === 1;
+
+  console.log('selftest-http — 429 ثم نجاح:', { attempts, expected: 2 });
+  console.log('selftest-http — WAV جاهز (بلا تغليف مزدوج):', { riffHeaders: riffCount(fs.readFileSync(f1)), ok: i1.ok, dur: i1.durationSec });
+  console.log('selftest-http — PCM خام (تغليف تلقائي):', { ok: i2.ok, dur: i2.durationSec });
+
+  const body = buildBody(clip);
+  const part = body.contents[0].parts[0];
+  const verbatim = part.text === clip.line && !!part.speech_metadata?.style && !part.text.includes('أنت تؤدي');
+  console.log('selftest-http — صيغة الطلب 3.8:', { verbatim, styleLen: part.speech_metadata?.style?.length ?? 0, voice: body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName });
+
+  const pass = attempts === 2 && i1.ok && i2.ok && noDoubleWrap && verbatim;
+  console.log(pass ? '✅ retry + WAV + صيغة الطلب سليمة' : '❌ فشل اختبار HTTP');
+  process.exit(pass ? 0 : 1);
+}
+if (SELFTEST_HTTP) await selftestHttp();
+
 /* ------------------------------ التشغيل ------------------------------ */
 if (CLIPS.length !== 10) {
   console.error(`❌ العدد ${CLIPS.length} وليس 10 — إيقاف.`);
@@ -250,10 +424,14 @@ if (CLIPS.length !== 10) {
 }
 
 if (DRY) {
-  console.log(`🧪 عرض جاف — ${CLIPS.length} مقطعًا، بدون شبكة ولا كتابة ملفات\n`);
+  console.log(`🧪 عرض جاف — ${CLIPS.length} مقطعًا · الموديل: ${MODEL} · الوضع: ${PROMPT_MODE}`);
+  console.log(`   تأخير بين الطلبات: ${(DELAY_MS / 1000).toFixed(0)}s · إعادة محاولة عند 429: حتى ${RETRY_MAX}\n`);
   for (const c of CLIPS) {
-    console.log(`— ${c.id}  [${VOICES[c.ch].name} · ${VOICES[c.ch].voice} · ${c.kind}]`);
-    console.log(`  «${c.line}»  (${c.emotion})\n`);
+    const body = buildBody(c);
+    const part = body.contents[0].parts[0];
+    console.log(`— ${c.id}  [${VOICES[c.ch].name} · ${VOICES[c.ch].voice}]`);
+    console.log(`  text: «${part.text}»`);
+    console.log(`  speech_metadata.style: ${(part.speech_metadata?.style || '(legacy prompt)').slice(0, 90)}…\n`);
   }
   process.exit(0);
 }
@@ -266,37 +444,60 @@ if (!apiKey) {
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.mkdirSync(REPORT_DIR, { recursive: true });
 
+const progress = loadProgress();
 const results = [];
 const failures = [];
-for (const c of CLIPS) {
+let skipped = 0;
+
+console.log(`الموديل: ${MODEL} · الوضع: ${PROMPT_MODE} · تأخير ${(DELAY_MS / 1000).toFixed(0)}s · استكمال: ${FORCE ? 'لا (--force)' : 'نعم'}\n`);
+
+for (let i = 0; i < CLIPS.length; i++) {
+  const c = CLIPS[i];
   const out = path.join(OUT_DIR, `${c.id}.wav`);
-  try {
-    const body = {
-      contents: [{ role: 'user', parts: [{ text: promptFor(c) }] }],
-      generationConfig: {
-        responseModalities: ['AUDIO'],
-        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICES[c.ch].voice } } },
-      },
-    };
-    const json = await callOnce(body);
-    const { pcm, rate } = extractAudio(json);
-    fs.writeFileSync(out, pcmToWav(pcm, rate));
-    const info = inspectWav(out);
-    results.push({ ...c, voice: VOICES[c.ch].voice, charName: VOICES[c.ch].name, ...info });
-    console.log(`${info.ok ? '✅' : '⚠️'} ${c.id}  ${info.durationSec}s · ${(info.bytes / 1024).toFixed(0)}KB · ${VOICES[c.ch].voice}${info.ok ? '' : ' — ' + info.errs.join(' | ')}`);
-    await sleep(700);
-  } catch (e) {
-    failures.push({ id: c.id, error: String(e.message).slice(0, 300) });
-    console.error(`❌ ${c.id}: ${e.message}`);
+
+  /* استكمال: تخطّي أي ملف سليم موجود */
+  const pre = FORCE ? null : existingOk(out);
+  if (pre) {
+    skipped++;
+    results.push({ ...c, voice: VOICES[c.ch].voice, charName: VOICES[c.ch].name, ...pre, skipped: true });
+    progress.clips[c.id] = { status: 'done', skipped: true, at: new Date().toISOString() };
+    saveProgress(progress);
+    console.log(`⏭️  ${c.id} — موجود وسليم (${pre.durationSec}s) — تخطّي`);
+    continue;
   }
+
+  try {
+    const { json, attempts } = await generateWithRetry(c);
+    const pack = extractAudio(json);
+    fs.writeFileSync(out, toWavBytes(pack));
+    const info = inspectWav(out);
+    results.push({ ...c, voice: VOICES[c.ch].voice, charName: VOICES[c.ch].name, attempts, wavPassthrough: pack.isWav, ...info });
+    progress.clips[c.id] = { status: info.ok ? 'done' : 'invalid', attempts, at: new Date().toISOString(), errs: info.errs };
+    saveProgress(progress);
+    console.log(`${info.ok ? '✅' : '⚠️'} ${c.id}  ${info.durationSec}s · ${(info.bytes / 1024).toFixed(0)}KB · ${VOICES[c.ch].voice}${info.ok ? '' : ' — ' + info.errs.join(' | ')}`);
+  } catch (e) {
+    failures.push({ id: c.id, error: String(e.message).slice(0, 300), attempts: e.attempts ?? 1 });
+    progress.clips[c.id] = { status: 'failed', at: new Date().toISOString(), error: String(e.message).slice(0, 300) };
+    saveProgress(progress);
+    console.error(`❌ ${c.id}: ${e.message}`);
+    if (e.status === 429) {
+      console.error('   → الحصة مستهلكة. التوليد يتوقف هنا، وأعد التشغيل لاحقًا: سيكمل من حيث توقف ويتخطى الموجود.');
+      break;
+    }
+  }
+
+  if (i < CLIPS.length - 1) await sleep(DELAY_MS);
 }
 
 const report = {
   generatedAt: new Date().toISOString(),
   model: MODEL,
+  promptMode: PROMPT_MODE,
+  delayMs: DELAY_MS,
   mode: 'samples10',
   requested: CLIPS.length,
   produced: results.length,
+  skipped,
   good: results.filter((r) => r.ok).length,
   files: results,
   failures,
@@ -306,15 +507,15 @@ fs.writeFileSync(path.join(REPORT_DIR, 'samples10.json'), JSON.stringify(report,
 const md = [
   '# تقرير فحص المقاطع العشرة',
   '',
-  `- الموديل: \`${MODEL}\``,
-  `- طُلب: ${report.requested} · أُنتج: ${report.produced} · سليم: ${report.good}`,
+  `- الموديل: \`${MODEL}\` · الوضع: ${PROMPT_MODE}`,
+  `- طُلب: ${report.requested} · أُنتج: ${report.produced} (منها ${skipped} مُستكمل) · سليم: ${report.good}`,
   '',
-  '| # | المقطع | الشخصية | الصوت | المدة | الحجم | Peak | RMS | النتيجة |',
-  '|---|---|---|---|---|---|---|---|---|',
-  ...results.map((r) => `| ${r.id} | «${r.line}» | ${r.charName} | ${r.voice} | ${r.durationSec}s | ${(r.bytes / 1024).toFixed(0)}KB | ${r.peak} | ${r.rms} | ${r.ok ? '✅' : '⚠️ ' + r.errs.join(' / ')} |`),
-  ...(failures.length ? ['', '## فشل', ...failures.map((f) => `- ${f.id}: ${f.error}`)] : []),
+  '| # | المقطع | الشخصية | الصوت | المدة | الحجم | Peak | RMS | WAV جاهز | النتيجة |',
+  '|---|---|---|---|---|---|---|---|---|---|',
+  ...results.map((r) => `| ${r.id} | «${r.line}» | ${r.charName} | ${r.voice} | ${r.durationSec}s | ${(r.bytes / 1024).toFixed(0)}KB | ${r.peak} | ${r.rms} | ${r.wavPassthrough === undefined ? '—' : r.wavPassthrough ? 'نعم' : 'لا (PCM)'} | ${r.ok ? '✅' : '⚠️ ' + r.errs.join(' / ')} |`),
+  ...(failures.length ? ['', '## فشل', ...failures.map((f) => `- ${f.id} (محاولات: ${f.attempts}): ${f.error}`)] : []),
 ].join('\n');
 fs.writeFileSync(path.join(REPORT_DIR, 'samples10.md'), md + '\n', 'utf8');
 
-console.log(`\nالنتيجة: ${results.filter((r) => r.ok).length}/${CLIPS.length} سليم · تقرير: voice-reports/samples10.md`);
+console.log(`\nالنتيجة: ${results.filter((r) => r.ok).length}/${CLIPS.length} سليم · ${skipped} مُستكمل · تقرير: voice-reports/samples10.md`);
 process.exit(failures.length || results.some((r) => !r.ok) ? 1 : 0);
