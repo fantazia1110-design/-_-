@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 const KEY = process.env.GEMINI_API_KEY;
 const MODEL = 'gemini-2.5-flash-preview-tts';
-const list = JSON.parse(fs.readFileSync('scripts/cand.json', 'utf8'));
-fs.mkdirSync('public/audio/samples10', { recursive: true });
+const list = JSON.parse(fs.readFileSync('scripts/all.json', 'utf8'));
+for (const c of ['youssef','layla','karim','mona','orus','zephyr']) fs.mkdirSync('public/audio/samples10/'+c, { recursive: true });
 function wav(pcm) {
   const h = Buffer.alloc(44);
   h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVEfmt ', 8);
@@ -11,7 +11,8 @@ function wav(pcm) {
   h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([h, pcm]);
 }
-for (const it of list.items) {
+const n = Number(process.argv[process.argv.indexOf('--limit')+1]);
+for (const it of list.items.slice((n-1)*10, n*10)) {
   const body = { contents: [{ parts: [{ text: `${it.style}\n\n${it.spoken}` }] }],
     generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: it.voice } } } } };
   let ok = false;
@@ -20,7 +21,7 @@ for (const it of list.items) {
     if (r.ok) {
       const j = await r.json();
       const p = j.candidates?.[0]?.content?.parts?.find((x) => x.inlineData);
-      if (p) { fs.writeFileSync(`public/audio/samples10/${it.event}.wav`, wav(Buffer.from(p.inlineData.data, 'base64'))); console.log('ok', it.event); ok = true; }
+      if (p) { fs.writeFileSync(`public/audio/samples10/${it.character}/${it.event}_${it.take}.wav`, wav(Buffer.from(p.inlineData.data, 'base64'))); console.log('ok', it.event); ok = true; }
     } else console.log('status', r.status);
     if (!ok) await new Promise((s) => setTimeout(s, 2000 * a));
   }
