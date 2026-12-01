@@ -58,6 +58,11 @@ ok(!e.canBuild(0, a), 'مفيش بعد مستوى 5');
 ok(e.rentAt(a, 5) === Math.round(e.board[a].rent * 55 / e.step) * e.step, 'إيجار المشروع ×55');
 ok(!e.mortgage(a), 'مفيش رهن مع بناء');
 const m1 = p0.money; ok(e.sellBuilding(a) && p0.money - m1 === Math.round(e.board[a].price * 0.5 * 0.5 / e.step) * e.step && e.s.props[a].level === 4, 'بيع مبنى 50%');
+ok(p0.money - m1 === 0 || e.buildingSaleValue(a) > 0, 'buildingSaleValue موجب');
+{ e.s.props[a].level = 2; e.s.props[b].level = 2; e.s.props[c].level = 1;
+  ok(!e.canSellBuilding(0, c), 'هدم متساوي: ممنوع بيع مبنى أقل من الأعلى في المجموعة');
+  ok(e.canSellBuilding(0, a), 'بيع من الأعلى مستوى مسموح');
+  e.s.props[a].level = e.s.props[b].level = e.s.props[c].level = 0; }
 e.s.props[a].level = e.s.props[b].level = e.s.props[c].level = 0;
 const m2 = p0.money; ok(e.mortgage(a) && p0.money - m2 === Math.round(e.board[a].price * 0.5 / e.step) * e.step, 'رهن 50%');
 ok(p0.money - m2 === e.mortgageValue(a), 'mortgageValue = 50%');
