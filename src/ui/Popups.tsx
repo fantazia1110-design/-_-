@@ -551,26 +551,39 @@ function PropPick({ engine, owner, picked, toggle }: { engine: Engine; owner: nu
     </div>
   );
 }
-function CashStep({ label, value, max, step, onChange }: { label: string; value: number; max: number; step: number; onChange: (v: number) => void }) {
-  const d = step * 50;
+const kk = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000}M` : n >= 1000 ? `${n / 1000}K` : `${n}`);
+function CashStep({ label, value, max, step, onChange, availLabel }: { label: string; value: number; max: number; step: number; onChange: (v: number) => void; availLabel: string }) {
+  const big = step * 50;
+  const [warn, setWarn] = useState(false);
+  const set = (v: number) => { const c = Math.max(0, Math.min(max, Math.round(v))); setWarn(v > max); onChange(c); };
+  const parse = (t: string) => Number(t.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g, '') || 0);
+  const btn = 'h-7 min-w-[34px] rounded-full bg-[#1d2a8a] px-1.5 text-[11px] font-black text-white';
   return (
-    <div className="flex items-center justify-between gap-2 rounded-xl bg-white px-2 py-1">
-      <span className="text-[12px] font-black text-[#6b5fa3]">{label}</span>
-      <div className="flex items-center gap-1">
-        <button onClick={() => onChange(Math.max(0, value - d))} className="h-7 w-7 rounded-full bg-[#1d2a8a] font-black text-white">−</button>
-        <span className="min-w-[78px] text-center text-[14px] font-black tabular-nums">{value ? fmt(value) : '0'}</span>
-        <button onClick={() => onChange(Math.min(max, value + d))} className="h-7 w-7 rounded-full bg-[#1d2a8a] font-black text-white">+</button>
+    <div className="flex flex-col gap-1 rounded-xl bg-white px-2 py-1">
+      <div className="text-[12px] font-black text-[#6b5fa3]">{label}</div>
+      <div className="flex items-center gap-1" dir="ltr">
+        <button onClick={() => set(value - big)} className={btn}>−{kk(big)}</button>
+        <button onClick={() => set(value - step)} className={btn}>−{kk(step)}</button>
+        <input value={value ? value.toLocaleString('en-US') : ''} placeholder="0" inputMode="numeric" onChange={(e) => set(parse(e.target.value))} className="min-w-0 flex-1 rounded-lg border-2 border-[#1d2a8a]/40 bg-[#f3f0ff] px-1 py-0.5 text-center text-[14px] font-black tabular-nums outline-none focus:border-[#1d2a8a]" />
+        <button onClick={() => set(value + step)} className={btn}>+{kk(step)}</button>
+        <button onClick={() => set(value + big)} className={btn}>+{kk(big)}</button>
+      </div>
+      <div className="flex justify-between text-[11px] font-bold" style={{ color: warn ? '#d6334a' : '#6b5fa3' }}>
+        <button onClick={() => set(max)} className="underline">الكل</button>
+        <span>{warn ? 'ده أكتر من المتاح، اتظبط على أقصى مبلغ: ' : availLabel}{Math.round(max).toLocaleString('en-US')} جنيه</span>
       </div>
     </div>
   );
 }
+const she = (id: string) => id === 'layla' || id === 'mona';
 function DealSummary({ engine, o, me }: { engine: Engine; o: import('../game/engine').TradeOffer; me: number }) {
   const d = engine.dealText(o, me);
+  const other = engine.s.players[o.from === me ? o.to : o.from];
   return (
     <div className="flex items-stretch gap-2 text-[14px] font-black">
-      <div className="flex-1 rounded-xl bg-[#ffe3e6] px-2 py-1"><div className="text-[11px] text-[#d6334a]">هتدّي</div>{d.give}</div>
+      <div className="flex-1 rounded-xl bg-[#ffe3e6] px-2 py-1"><div className="text-[11px] text-[#d6334a]">إنت هتدّي {other.name}</div>{d.give}</div>
       <div className="self-center text-[22px] text-[#1d2a8a]">⇄</div>
-      <div className="flex-1 rounded-xl bg-[#e5fbe9] px-2 py-1"><div className="text-[11px] text-[#13803A]">هتاخد</div>{d.get}</div>
+      <div className="flex-1 rounded-xl bg-[#e5fbe9] px-2 py-1"><div className="text-[11px] text-[#13803A]">{other.name} {she(other.id) ? 'هتدّيك' : 'هيدّيك'}</div>{d.get}</div>
     </div>
   );
 }
@@ -645,7 +658,7 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
     );
   }
   return (
-    <Dialog dw={760} dh={500} z={41}>
+    <Dialog dw={800} dh={560} z={41}>
       <div dir="rtl" className="relative h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] p-4 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
         <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
         <h2 className="font-display text-[26px] font-extrabold">🤝 {t ? 'عرضك المضاد' : 'تداول مع لاعب'}</h2>
@@ -660,12 +673,12 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
           <div className="flex flex-col gap-1.5 rounded-2xl bg-white/70 p-2">
             <div className="text-[14px] font-black text-[#d6334a]">انت بتدّي</div>
             <PropPick engine={engine} owner={me.idx} picked={give} toggle={tog(give, setGive)} />
-            <CashStep label="فلوس" value={giveCash} max={me.money} step={engine.step} onChange={(v) => { setGiveCash(v); if (v) setWantCash(0); }} />
+            <CashStep label={`💵 فلوس إنت هتدّيها لـ ${partner.name}`} availLabel="المتاح معاك: " value={giveCash} max={me.money} step={engine.step} onChange={(v) => { setGiveCash(v); if (v) setWantCash(0); }} />
           </div>
           <div className="flex flex-col gap-1.5 rounded-2xl bg-white/70 p-2">
             <div className="text-[14px] font-black text-[#13803A]">انت عايز من {partner.name}</div>
             <PropPick engine={engine} owner={to} picked={want} toggle={tog(want, setWant)} />
-            <CashStep label="فلوس" value={wantCash} max={partner.money} step={engine.step} onChange={(v) => { setWantCash(v); if (v) setGiveCash(0); }} />
+            <CashStep label={`💵 فلوس ${partner.name} ${she(partner.id) ? 'هتدّيهالك' : 'هيدّيهالك'}`} availLabel={`المتاح مع ${partner.name}: `} value={wantCash} max={partner.money} step={engine.step} onChange={(v) => { setWantCash(v); if (v) setGiveCash(0); }} />
           </div>
         </div>
         <div className="mt-2 rounded-2xl border-2 border-dashed border-[#1d2a8a]/40 p-2">

@@ -546,7 +546,7 @@ export class Engine {
 
   /* ---------- تفاوض: عروض متتالية في نفس النافذة ---------- */
   dealSide(ks: number[], cash: number) {
-    return [ks.map((k) => this.board[k].name).join(' + '), cash ? fmt(cash) : ''].filter(Boolean).join(' + ') || 'لا شيء';
+    return [ks.map((k) => this.board[k].name).join(' + '), cash ? `${Math.round(cash).toLocaleString('en-US')} جنيه` : ''].filter(Boolean).join(' + ') || 'لا شيء';
   }
   /** «هتدّي ... ⇄ هتاخد ...» من وجهة نظر لاعب idx */
   dealText(o: TradeOffer, idx: number) {
