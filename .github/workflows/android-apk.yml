@@ -3,6 +3,10 @@ name: Android APK
 # يبني حزمة APK للعبة «بنك الحظ 2027» عبر Capacitor (WebView)
 # مخرجات: Artifact + Release دائم (tag: apk-latest) فيه ملف APK واحد.
 
+# سياسة البناء (بناءً على طلب صاحب المشروع):
+#   • النشر العادي = صفحات الويب فقط (docs) — لا يُبنى APK.
+#   • APK يُبنى فقط عند تغيير مشروع أندرويد نفسه أو عند رفع رقم الإصدار
+#     في android/app/build.gradle (versionCode) — وهو ما نفعله عند طلب «APK».
 on:
   workflow_dispatch:
   push:
@@ -10,12 +14,6 @@ on:
     paths:
       - 'android/**'
       - 'capacitor.config.json'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'vite.config.ts'
-      - 'src/**'
-      - 'public/**'
-      - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: write
