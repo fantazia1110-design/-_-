@@ -18,12 +18,13 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
   const { w, h } = useStage();
   const s = engine.s;
   const p = s.players[s.turn];
+  const pc = charOf(p.id);
   const [a, b] = s.dice ?? [1, 1];
   const size = Math.round(Math.min(124, h * 0.27, w * 0.15));
   return (
     <div
       className="a-fade absolute inset-0 z-[35] overflow-hidden"
-      style={{ background: 'radial-gradient(ellipse at 50% 65%, #44197f 0%, #1a0b40 55%, #0c0520 100%)', ['--sw' as string]: `${w}px`, ['--sh' as string]: `${h}px` } as CSSProperties}
+      style={{ background: `radial-gradient(ellipse at 50% 65%, ${pc.color} 0%, ${pc.dark} 38%, color-mix(in srgb, ${pc.dark} 30%, #000) 75%, #0c0520 110%)`, ['--sw' as string]: `${w}px`, ['--sh' as string]: `${h}px` } as CSSProperties}
     >
       <div className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/12 px-4 py-1.5 ring-1 ring-white/25 backdrop-blur" dir="rtl">
         <Avatar id={p.id} size={38} ring={p.color} />
@@ -340,6 +341,16 @@ export function CardDialog({ engine }: { engine: Engine }) {
             <div className="text-[44px] leading-none a-float-sm">{card.icon}</div>
             <h3 className="font-display text-[28px] font-extrabold leading-tight">{card.title}</h3>
             <p className="text-[16px] font-bold leading-snug text-[#4a3f86]">{card.text}</p>
+            {(() => {
+              const ef = engine.cardEffect(card, s.turn);
+              const col = { good: ['#e5fbe9', '#13803A'], bad: ['#ffe3e6', '#d6334a'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', '#1d2a8a'] }[ef.kind];
+              return (
+                <div className="mt-1 flex w-full items-center justify-between gap-2 rounded-2xl border-2 px-3 py-1.5" style={{ background: col[0], borderColor: col[1], color: col[1] }}>
+                  <div className="text-right"><div className="text-[11px] font-black opacity-80">اللي هيحصل</div><div className="text-[15px] font-black leading-tight">{ef.text}</div></div>
+                  {ef.amount ? <div className="shrink-0 text-[20px] font-black tabular-nums">{ef.sign}{fmt(ef.amount)}</div> : null}
+                </div>
+              );
+            })()}
           </div>
         </div>
         {p.human ? (

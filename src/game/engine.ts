@@ -305,7 +305,9 @@ export class Engine {
   /** يحوّل مبلغًا ثابتًا (بعملة مصر المرجعية) إلى عملة الدولة الحالية */
   private money(v: number) { return Math.max(this.step, roundTo(v * this.scale, this.step)); }
 
+  private deferredToasts: [string, ToastItem['kind'], NoticeCard | undefined][] = [];
   toast(text: string, kind: ToastItem['kind'] = 'info', card?: NoticeCard) {
+    if (this.s.showDice) { this.deferredToasts.push([text, kind, card]); return; }
     const id = this.uid++;
     const item: ToastItem = { id, text, kind, card };
     this.s.toasts = [...this.s.toasts.slice(-2), item];
@@ -939,6 +941,8 @@ export class Engine {
     this.emit();
     await this.wait(2500);
     this.s.showDice = false;
+    const dq = this.deferredToasts; this.deferredToasts = [];
+    dq.forEach(([t, k, c]) => this.toast(t, k, c));
     if (a === b) this.mood(this.s.turn, 'wow', 1800);
     this.emit();
     return [a, b];
@@ -1177,6 +1181,23 @@ export class Engine {
     await this.applyCard(idx, card, depth);
   }
 
+  /** سطر يشرح اللي هيحصل لما تتسحب البطاقة */
+  cardEffect(card: CardDef, idx: number): { text: string; kind: 'good' | 'bad' | 'warn' | 'info'; amount?: number; sign?: '+' | '-' } {
+    const fx = card.fx;
+    const v = 'v' in fx && (fx.t === 'gain' || fx.t === 'pay' || fx.t === 'collectAll' || fx.t === 'payAll' || fx.t === 'propTax') ? this.money(fx.v) : 0;
+    switch (fx.t) {
+      case 'gain': return { text: 'هتقبض مبلغ في رصيدك', kind: 'good', amount: v, sign: '+' };
+      case 'pay': return { text: 'هتدفع المبلغ ده من رصيدك', kind: 'bad', amount: v, sign: '-' };
+      case 'move': return { text: fx.v > 0 ? `هتتقدّم ${fx.v} خانات وتنفّذ الخانة اللي توصلها` : `هترجع ${-fx.v} خانات وتنفّذ الخانة اللي توصلها`, kind: fx.v > 0 ? 'info' : 'warn' };
+      case 'goto': return { text: fx.v === 0 ? 'هتروح البداية وتقبض مرتبك' : `هتروح على ${this.board[fx.v]?.name ?? 'الخانة'}`, kind: 'info' };
+      case 'collectAll': return { text: 'هتاخد المبلغ ده من كل لاعب', kind: 'good', amount: v, sign: '+' };
+      case 'payAll': return { text: 'هتدفع المبلغ ده لكل لاعب', kind: 'bad', amount: v, sign: '-' };
+      case 'skip': return { text: 'هتفوّت دورك الجاي', kind: 'warn' };
+      case 'jail': return { text: 'هتتحبس جولة: هتفوّت دورك الجاي', kind: 'bad' };
+      case 'jailfree': return { text: 'هتاخد كارت خروج من السجن وتحتفظ بيه', kind: 'good' };
+      case 'propTax': { const n = this.ownedTiles(idx).length; return n ? { text: `هتدفع على ${n} عقار عندك (${fmt(v)} للعقار)`, kind: 'bad', amount: v * n, sign: '-' } : { text: 'مالكش عقارات، هتنجو من الضريبة', kind: 'good' }; }
+    }
+  }
   private async applyCard(idx: number, card: CardDef, depth: number) {
     const p = this.P(idx);
     const raw = card.fx;
@@ -1221,18 +1242,18 @@ export class Engine {
       case 'skip':
         p.skip = 1; this.mood(idx, 'sad');
         this.jailed.add(idx);
-        this.toast(`${p.name} هيفوّت دوره الجاي 🚧`, 'warn');
+        this.toast(`${p.name} هيفوّت دوره الجاي 🚧`, 'warn', { icon: '🚧', title: 'فوّت دور', reason: 'هتفوّت دورك الجاي', who: p.name });
         await this.wait(1100);
         break;
       case 'jail':
-        this.toast(`${p.name} اتقبض عليه وراح السجن 🚔`, 'bad');
+        this.toast(`${p.name} اتقبض عليه وراح السجن 🚔`, 'bad', { icon: '🚔', title: 'اذهب إلى السجن حالًا', reason: 'هتتحبس جولة وتفوّت دورك الجاي', who: p.name });
         this.goJail(idx);
         await this.wait(1300);
         break;
       case 'jailfree':
         p.jailFree = (p.jailFree ?? 0) + 1;
         this.mood(idx, 'cheer');
-        this.toast(`${p.name} خد كارت خروج من السجن 🗝️`, 'good');
+        this.toast(`${p.name} خد كارت خروج من السجن 🗝️`, 'good', { icon: '🗝️', title: 'كارت خروج من السجن', reason: 'محتفظ بيه لحد ما تحتاجه', who: p.name });
         this.persist();
         await this.wait(1100);
         break;
@@ -1240,7 +1261,7 @@ export class Engine {
         const n = this.ownedTiles(idx).length;
         if (n) voice.playAny(p.id, ['tax', 'bad-luck']);
         if (n) { this.charge(idx, n * fx.v); this.mood(idx, 'sad'); this.toast(`${p.name} دفع ضريبة عقارية ${fmt(n * fx.v)}`, 'bad', { icon: '🧾', title: 'ضرائب', reason: `ضريبة على ${n} عقار من عقاراتك`, amount: n * fx.v, sign: '-', who: p.name }); }
-        else this.toast(`${p.name} مالوش عقارات… نجا من الضريبة 😅`, 'good');
+        else this.toast(`${p.name} مالوش عقارات… نجا من الضريبة 😅`, 'good', { icon: '😅', title: 'ضرائب', reason: 'مفيش عقارات، مفيش ضريبة', who: p.name });
         await this.wait(1100);
         break;
       }
