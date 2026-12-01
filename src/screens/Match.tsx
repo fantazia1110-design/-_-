@@ -172,13 +172,17 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
 
       <button
         onClick={() => setDrawer(true)}
-        aria-label="المعلومات: صاحب الدور · عقاراتي · الأحداث"
-        className="absolute left-11 top-2 z-40 flex items-center gap-1 rounded-full bg-[#241a5e]/85 px-3 py-1.5 text-[12px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
+        aria-label="لاعبك · عقاراتي · الأحداث"
+        title="لاعبك · عقاراتي · الأحداث"
+        className="absolute left-11 top-2 z-40 grid h-8 w-8 place-items-center rounded-full bg-[#241a5e]/85 text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
       >
-        <span className="text-[14px] leading-none">☰</span>
-        <span>المعلومات</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" aria-hidden>
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
         {engine.ownedTiles(engine.human.idx).length > 0 && (
-          <span className="rounded-full bg-[#6a3df0] px-1.5 text-[10px]">{engine.ownedTiles(engine.human.idx).length}</span>
+          <span className="absolute -right-1 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[#6a3df0] px-[3px] text-[9px] font-black leading-none text-white ring-2 ring-white/70">
+            {engine.ownedTiles(engine.human.idx).length}
+          </span>
         )}
       </button>
 

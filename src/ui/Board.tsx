@@ -18,11 +18,11 @@ export const TY = 100;
 export const tileWidthFor = (w: number, h: number) => (h > 0 && w / h >= 1.45 ? 120 : 100);
 export const boardSize = (tx: number) => ({ BW: BOARD_COLS * tx, BH: BOARD_ROWS * TY });
 
-const CORNER: Record<string, { label: string; bg: string; top: boolean; kind: 'start' | 'club' | 'monorail' | 'traffic' }> = {
+const CORNER: Record<string, { label: string; short?: string; bg: string; top: boolean; kind: 'start' | 'club' | 'monorail' | 'traffic' }> = {
   start: { label: 'البداية', bg: '#1FA855', top: false, kind: 'start' },
   club: { label: 'النادي', bg: '#1d2a8a', top: true, kind: 'club' },
   monorail: { label: 'المونوريل', bg: '#6b3fe0', top: true, kind: 'monorail' },
-  traffic: { label: 'زحمة الدائري', bg: '#d6334a', top: false, kind: 'traffic' },
+  traffic: { label: 'زحمة الدائري', short: 'الزحمة', bg: '#d6334a', top: false, kind: 'traffic' },
 };
 
 function bandStyle(side: Tile['side'], color: string) {
@@ -48,19 +48,43 @@ function Houses({ level, color }: { level: number; color: string }) {
   );
 }
 
+/* حد وخواف موحّدة لكل الخانات (عقار · خاص · ركن) حتى تبدو اللوحة متناسقة */
+const TILE_BORDER = '1.5px solid rgba(43,38,112,.16)';
+const TILE_RADIUS = 9;
+const TILE_INSET = 1;   // فاصل نظيف بين الخانات ⇒ «اللي بين الدول» يبان مرتّب
+
+/** أكبر حجم خط يجعل النص يظهر كاملًا داخل العرض المتاح (بلا قص) */
+function fitFont(text: string, usable: number, min = 9, max = 15): number {
+  const raw = usable / Math.max(1, text.length * 0.7);
+  return Math.round(Math.min(max, Math.max(min, raw)) * 2) / 2;
+}
+/** سعر العقار/الإيجار: يصغر تلقائيًا لو النص طويل */
+const priceFont = (text: string) => (text.length > 16 ? 10.5 : text.length > 13 ? 11 : 12);
+
 function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick: () => void; tx: number }) {
   const s = engine.s;
-  const left = t.col * tx;
-  const top = t.row * TY;
-  const base = { left, top, width: tx, height: TY, animationDelay: `${t.i * 22}ms` };
+  const base = {
+    left: t.col * tx + TILE_INSET,
+    top: t.row * TY + TILE_INSET,
+    width: tx - TILE_INSET * 2,
+    height: TY - TILE_INSET * 2,
+    borderRadius: TILE_RADIUS,
+    border: TILE_BORDER,
+    animationDelay: `${t.i * 22}ms`,
+  };
+  const usable = tx - TILE_INSET * 2 - 10;   // عرض النص المتاح داخل الخانة
 
   if (t.side === 'corner') {
     const c = CORNER[t.kind === 'start' ? 'start' : t.kind];
+    const cLabel = tx < 110 && c.short ? c.short : c.label;
     return (
-      <button onClick={onClick} className="a-tile absolute overflow-hidden" style={base}>
+      <button onClick={onClick} className="a-tile absolute overflow-hidden" style={base} title={c.label}>
         <CornerArt kind={c.kind} className="h-full w-full" />
-        <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[14px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-2 ring-white" style={{ background: c.bg, [c.top ? 'top' : 'bottom']: 5 }}>
-          {c.label}
+        <span
+          className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 font-black leading-tight text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-2 ring-white"
+          style={{ background: c.bg, [c.top ? 'top' : 'bottom']: 5, fontSize: fitFont(cLabel, usable - 18, 10, 14) }}
+        >
+          {cLabel}
         </span>
       </button>
     );
@@ -71,10 +95,10 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
     const tint = t.kind === 'disaster' ? '#ffe3e3' : t.kind === 'stamp' ? '#eef4e2' : '#eceaff';
     const nameTop = t.side !== 'bottom';
     return (
-      <button onClick={onClick} className="a-tile absolute flex flex-col items-center justify-center overflow-hidden border border-[#d8cfee]" style={{ ...base, background: `linear-gradient(180deg, ${tint}, #fbf8ff)`, flexDirection: nameTop ? 'column' : 'column-reverse' }}>
+      <button onClick={onClick} className="a-tile absolute flex flex-col items-center justify-center overflow-hidden" style={{ ...base, background: `linear-gradient(180deg, ${tint}, #fbf8ff)`, flexDirection: nameTop ? 'column' : 'column-reverse' }} title={t.name}>
         <span className="absolute inset-x-0 h-[9px]" style={{ [nameTop ? 'top' : 'bottom']: 0, background: 'repeating-linear-gradient(135deg,#e8453c 0 8px,#fff 8px 14px,#3B82F6 14px 22px,#fff 22px 28px)' }} />
-        <span dir="rtl" className="z-10 mt-2 px-1 text-center text-[16px] font-black leading-[1.1] text-[#2b2670]" style={{ marginTop: nameTop ? 11 : 0, marginBottom: nameTop ? 0 : 11 }}>{t.name}</span>
-        <SpecialArt kind={art} className="h-[62px] w-[62px]" />
+        <span dir="rtl" className="z-10 max-w-full break-words px-1 text-center font-black leading-[1.1] text-[#2b2670]" style={{ marginTop: nameTop ? 11 : 0, marginBottom: nameTop ? 0 : 11, fontSize: fitFont(t.name, usable, 10, 16) }}>{t.name}</span>
+        <SpecialArt kind={art} className="h-[58px] w-[58px]" />
       </button>
     );
   }
@@ -83,7 +107,7 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
   const g = GROUPS[t.group!];
   const owner = st.owner !== null ? s.players[st.owner] : null;
   const nameFirst = t.side !== 'bottom';
-  const price = owner ? `إيجار ${fmt(engine.rentOf(t.i))}` : fmt(t.price);
+  const price = owner ? (usable >= 100 ? `إيجار ${fmt(engine.rentOf(t.i))}` : fmt(engine.rentOf(t.i))) : fmt(t.price);
   /* صورة المحافظة/المعلم (مصر) — تُعرض كاملة داخل الخانة بلا قص (object-fit: contain) */
   const photo = placeImageUrl(engine.country.id, t.i);
   return (
@@ -93,12 +117,13 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
       style={{
         ...base,
         background: `linear-gradient(180deg, ${g.color}33, #FFF8E6 75%)`,
-        border: owner ? `5px solid ${owner.color}` : '1px solid #e0d2b0',
-        boxShadow: owner ? `inset 0 0 0 2px #fff, 0 0 14px ${owner.color}aa` : undefined,
-        padding: owner ? 0 : 1,
+        /* الملكية تُرسم كحلقة داخلية: شكل الخانة لا يتغيّر ولا يقفز المحتوى عند الشراء */
+        boxShadow: owner ? `inset 0 0 0 3px ${owner.color}, 0 0 10px ${owner.color}66` : 'inset 0 0 0 1px #fff8',
+        padding: 1,
         flexDirection: nameFirst ? 'column' : 'column-reverse',
         justifyContent: 'center',
       }}
+      title={`${t.name}${owner ? ' — ' + owner.name : ''} · ${price}`}
     >
       <span className="absolute" style={bandStyle(t.side, g.color)} />
       {owner && <span className="absolute right-1 top-1 z-10"><Avatar id={owner.id} size={22} still /></span>}
@@ -107,8 +132,8 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
       {st.mortgaged && <span className="absolute left-1 bottom-[14px] z-10 text-[11px]">🏦</span>}
       <span
         dir="rtl"
-        className="z-10 flex h-[30px] items-center justify-center px-0.5 text-center font-black leading-[1.02]"
-        style={{ fontSize: t.name.length > 10 ? 11 : t.name.length > 8 ? 12.5 : t.name.length > 6 ? 13.5 : 15 }}
+        className="z-10 flex min-h-[28px] max-w-full items-center justify-center break-words px-0.5 text-center font-black leading-[1.02]"
+        style={{ fontSize: fitFont(t.name, usable, 9.5, usable >= 100 ? 15 : 13.5) }}
       >{t.name}</span>
       {photo ? (
         /* المجسم يملأ الصندوق: نستخدم صندوق المحتوى الشفاف لكل صورة (لا تكبير موحّد)
@@ -134,7 +159,7 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
           {owner.name}
         </span>
       )}
-      <span dir="rtl" className="z-10 -mt-0.5 rounded-md px-1.5 text-[12px] font-extrabold leading-[1.25]" style={{ background: owner ? owner.color : '#fff', color: owner ? '#fff' : '#2b2670', boxShadow: '0 1px 0 rgba(0,0,0,.12)', marginBottom: t.side === 'top' ? 9 : 0, marginTop: t.side === 'bottom' ? 9 : 0 }}>{price}</span>
+      <span dir="rtl" className="z-10 max-w-full -mt-0.5 whitespace-nowrap rounded-md px-1.5 font-extrabold leading-[1.25]" style={{ background: owner ? owner.color : '#fff', color: owner ? '#fff' : '#2b2670', boxShadow: '0 1px 0 rgba(0,0,0,.12)', marginBottom: t.side === 'top' ? 9 : 0, marginTop: t.side === 'bottom' ? 9 : 0, fontSize: Math.min(priceFont(price), fitFont(price, usable, 9, 12)) }}>{price}</span>
     </button>
   );
 }
