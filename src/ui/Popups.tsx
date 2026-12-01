@@ -194,6 +194,9 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
   const s = engine.s;
   const a = s.auction!;
   const t = engine.board[a.tile];
+  /* مسرح قصير (موبايل مدوّر): عناصر المزاد الأربعة (أزرار الزيادة وبطاقات اللاعبين) 2×2
+     بدل صف واحد طويل — في عرض التليفون كانت بتظهر متفرقة/تحت بعض */
+  const short = useStage().h < 500;
   const humans = engine.humans;
   // في اللعب المحلي أكتر من لاعب بشري بيزايدوا من نفس الشاشة — بنختار مين بيزايد الآن
   const [who, setWho] = useState(() => engine.human.idx);
@@ -213,7 +216,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
   const pr = splitMoney(t.price);
   const bd = bidder ? charOf(bidder.id) : null;
   return (
-    <Dialog dw={800} dh={450} z={45}>
+    <Dialog dw={800} dh={short ? 540 : 450} z={45}>
       {sold && <Confetti count={60} />}
       <div className="relative h-full w-full" dir="rtl">
         <div className="absolute inset-0 overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
@@ -223,7 +226,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
               {over ? (sold ? 'المزاد خلص!' : 'المزاد خلص من غير مزايدين') : a.bids === 0 ? `${trigger.name} رفضها · اللي يزوّد أكتر ياخدها` : `آخر مزايدة من ${bidder?.name} · زوّد وخدها!`}
             </span>
           </div>
-          <div className="flex flex-col gap-1.5 pb-3 pl-[230px] pr-4">
+          <div className={`flex flex-col gap-1.5 pb-3 ${short ? 'pl-[180px]' : 'pl-[230px]'} pr-4`}>
             <div className="flex items-center gap-3">
               <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="-mt-1 h-[92px] w-[92px] shrink-0 drop-shadow-lg" />
               <div className="min-w-0 flex-1 leading-tight">
@@ -275,7 +278,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                     ))}
                   </div>
                 )}
-                <div className="grid grid-cols-4 gap-1.5">
+                <div className={`grid gap-1.5 ${short ? 'grid-cols-2' : 'grid-cols-4'}`}>
                   {bumps.map(([d, label]) => (
                     <Button key={d} variant="white" size="sm" disabled={!canBid || me.money < cur + d} onClick={() => engine.raiseBid(d, me.idx)} className="!px-1 !py-1.5 !text-[14px]">{label}</Button>
                   ))}
@@ -293,7 +296,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
               <Button variant="gold" size="md" onClick={() => engine.skipAuctionResult()} className="w-full !py-2.5 !text-xl">متابعة ◀</Button>
             )}
 
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className={`grid gap-1.5 ${short ? 'grid-cols-2' : 'grid-cols-4'}`}>
               {s.players.map((p) => {
                 const top = a.bidder === p.idx;
                 const out = a.withdrawn[p.idx];
@@ -314,7 +317,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
           )}
         </div>
         <div className="pointer-events-none absolute -left-3 bottom-0 z-20">
-          <Dallal bang={sold || a.bids > 0} size={238} variant={getPrefs().dallal} />
+          <Dallal bang={sold || a.bids > 0} size={short ? 185 : 238} variant={getPrefs().dallal} />
         </div>
       </div>
     </Dialog>
