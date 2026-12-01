@@ -1,6 +1,7 @@
 import { CARDS, CHARS, N, RENT_MULT, SALARY, TILES, buildCost, fmt, groupTiles } from './data';
 import type { CardDef, CharId, Mood, Tile } from './data';
 import { sfx } from './sfx';
+import { voice, voiceSeq, zephyrTile } from './voice';
 
 export interface Settings {
   humanId: CharId;
@@ -88,6 +89,7 @@ export class Engine {
   private moodTimers: Record<number, ReturnType<typeof setTimeout>> = {};
   private auctionTimer: ReturnType<typeof setInterval> | null = null;
   private decisionTimer: ReturnType<typeof setTimeout> | null = null;
+  private servedSkip = new Set<number>();
 
   constructor(public settings: Settings) {
     const hi = CHARS.findIndex((c) => c.id === settings.humanId);
@@ -204,6 +206,7 @@ export class Engine {
       const k = owned[0]; const st = this.s.props[k]; const t = TILES[k];
       const val = Math.round((t.price + st.level * buildCost(t)) * 0.5);
       p.money += val; st.owner = null; st.level = 0; st.debt = null;
+      voice(p.id, 'sell_to_bank');
       this.toast(`${p.name} باع ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn');
     }
     if (p.money < 0) this.goBankrupt(idx);
@@ -214,6 +217,7 @@ export class Engine {
     this.ownedTiles(idx).forEach((k) => { this.s.props[k] = { owner: null, level: 0, debt: null }; });
     this.mood(idx, 'lose', 0);
     sfx.lose();
+    voice(p.id, 'bankruptcy');
     this.toast(`${p.name} أفلس وخرج من اللعبة! 💔`, 'bad');
   }
   private aliveCount() { return this.s.players.filter((p) => !p.bankrupt).length; }
@@ -243,6 +247,7 @@ export class Engine {
     this.s.ranking = this.ranking();
     this.s.ranking.forEach((idx, rank) => this.mood(idx, rank === 0 ? 'win' : rank === this.s.ranking.length - 1 ? 'lose' : 'sad', 0));
     sfx.win();
+    voice(this.P(this.s.ranking[0]).id, 'win_game');
     this.emit();
   }
 
@@ -253,9 +258,12 @@ export class Engine {
     this.s.phase = 'idle';
     this.emit();
     this.later(() => { this.s.banner = null; this.emit(); }, 1500);
+    if (this.servedSkip.delete(idx)) voiceSeq(p.id, ['turn_start', 'exit_jail']);
+    else voice(p.id, 'turn_start');
     await this.wait(700);
     if (p.skip > 0) {
       p.skip--;
+      this.servedSkip.add(idx);
       this.toast(`${p.name} عالق في زحمة الدائري ويفوّت دوره ⏳`, 'warn');
       this.mood(idx, 'sad');
       await this.wait(1500);
@@ -274,6 +282,7 @@ export class Engine {
       if (a === b) {
         doubles++;
         if (doubles >= 3) {
+          voice(p.id, 'enter_jail');
           this.toast('3 مرات دبل ورا بعض! رايح زحمة الدائري 🚦', 'bad');
           this.s.moving = idx;
           p.pos = 10; p.skip = 1;
@@ -282,6 +291,7 @@ export class Engine {
           this.s.moving = null;
           return;
         }
+        voice(p.id, 'doubles');
         this.toast(`دبل ${a}! ${p.name} يلعب تاني 🎲`, 'good');
         again = true;
       }
@@ -302,6 +312,7 @@ export class Engine {
     this.s.showDice = true;
     this.s.phase = 'rolling';
     sfx.dice();
+    voice(this.P(this.s.turn).id, 'dice_roll');
     this.emit();
     await this.wait(2500);
     this.s.showDice = false;
@@ -331,10 +342,12 @@ export class Engine {
     const p = this.P(idx);
     this.gain(idx, SALARY);
     this.toast(`${p.name} عدّى البداية واستلم ${fmt(SALARY)} 🏁`, 'good');
+    let paidInstallment = false;
     this.ownedTiles(idx).forEach((k) => {
       const st = this.s.props[k]; const t = TILES[k];
       if (!st.debt) return;
       if (p.money >= st.debt.amount) {
+        paidInstallment = true;
         p.money -= st.debt.amount;
         this.pop(idx, -st.debt.amount);
         st.debt.left--;
@@ -345,6 +358,8 @@ export class Engine {
         this.s.props[k] = { owner: null, level: 0, debt: null };
       }
     });
+    if (paidInstallment) voiceSeq(p.id, ['salary', 'pay_installment']);
+    else voice(p.id, 'salary');
   }
 
   /* ---------- tile resolution ---------- */
@@ -354,15 +369,17 @@ export class Engine {
     this.s.phase = 'landing';
     this.emit();
     switch (t.kind) {
-      case 'prop': await this.landProp(idx, t); break;
+      case 'prop': voice('zephyr', zephyrTile(t.name)); await this.landProp(idx, t); break;
       case 'start':
         this.gain(idx, 500_000);
+        voice(p.id, 'bonus');
         this.mood(idx, 'cheer');
         this.toast(`${p.name} وقف على البداية: بونص 500 ألف 🎁`, 'good');
         await this.wait(1100);
         break;
       case 'club':
         this.gain(idx, 400_000);
+        voice(p.id, 'bonus');
         this.mood(idx, 'cheer');
         this.toast(`${p.name} استمتع بالنادي واستلم 400 ألف 🏊`, 'good');
         await this.wait(1200);
@@ -374,6 +391,7 @@ export class Engine {
         break;
       case 'disaster': {
         const amt = Math.max(500_000, roundTo(p.money * 0.08, 50_000));
+        voice(p.id, 'bad_luck');
         this.toast(`كارثة على الدائري! ${p.name} يدفع ${fmt(amt)} 🔧`, 'bad');
         this.mood(idx, 'wow', 1200);
         await this.wait(500);
@@ -384,6 +402,7 @@ export class Engine {
       }
       case 'traffic':
         p.skip = 1;
+        voice(p.id, 'enter_jail');
         this.mood(idx, 'sad');
         this.toast(`${p.name} علق في زحمة الدائري ويفوّت دوره الجاي 🚗`, 'warn');
         await this.wait(1300);
@@ -433,12 +452,16 @@ export class Engine {
       } else if ((choice === 'auction' || choice === 'timeout') && this.settings.auctions) {
         this.toast(`${p.name} سابها للمزاد: ${t.name}`, 'info');
         await this.runAuction(t.i, idx);
+      } else {
+        voice(p.id, 'decline_buy');
       }
     } else if (st.owner === idx) {
       await this.offerBuild(idx, t);
     } else {
       const owner = this.P(st.owner);
       const rent = this.rentOf(t.i);
+      voiceSeq(p.id, ['others_property', 'pay_rent']);
+      voice(owner.id, 'collect_rent');
       this.toast(`${p.name} دفع إيجار ${fmt(rent)} لـ ${owner.name} على ${t.name}`, 'bad');
       this.mood(idx, 'sad');
       this.mood(owner.idx, 'cheer');
@@ -463,6 +486,7 @@ export class Engine {
     this.burst(t.i, p.color);
     this.mood(idx, 'cheer');
     sfx.buy();
+    voice(p.id, 'buy_property');
     this.toast(`${p.name} اشترى ${t.name} ${inst ? 'بالتقسيط' : 'كاش'} 🎉`, 'good');
   }
 
@@ -472,7 +496,7 @@ export class Engine {
     if (st.level >= 3) { await this.wait(500); return; }
     const cost = buildCost(t);
     if (p.human) {
-      if (p.money < cost) { this.toast(`وصلت لعقارك ${t.name} (رصيدك مش كفاية للبناء)`, 'info'); await this.wait(900); return; }
+      if (p.money < cost) { voice(p.id, 'insufficient_funds'); this.toast(`وصلت لعقارك ${t.name} (رصيدك مش كفاية للبناء)`, 'info'); await this.wait(900); return; }
       this.s.popup = { type: 'build', tile: t.i };
       this.s.phase = 'decision';
       this.emit();
@@ -495,6 +519,7 @@ export class Engine {
     this.burst(tile, p.color);
     this.mood(idx, 'cheer');
     sfx.buy();
+    voice(p.id, 'build');
     this.toast(`${p.name} بنى ${['', 'بيت', 'عمارة', 'برج'][st.level]} في ${t.name} 🏗️`, 'good');
     return true;
   }
@@ -507,6 +532,7 @@ export class Engine {
     this.s.card = { card, id: this.uid++ };
     this.s.phase = 'card';
     sfx.card();
+    voice(p.id, 'draw_card');
     this.emit();
     if (p.human) await new Promise<void>((res) => { this.res.card = res; });
     else await this.wait(2800);
@@ -520,12 +546,12 @@ export class Engine {
     const fx = card.fx;
     switch (fx.t) {
       case 'gain':
-        this.gain(idx, fx.v); this.mood(idx, 'cheer');
+        this.gain(idx, fx.v); voice(p.id, 'good_luck'); this.mood(idx, 'cheer');
         this.toast(`${p.name}: ${card.title} +${fmt(fx.v)}`, 'good');
         await this.wait(1100);
         break;
       case 'pay':
-        this.mood(idx, 'sad'); this.charge(idx, fx.v);
+        voice(p.id, 'bad_luck'); this.mood(idx, 'sad'); this.charge(idx, fx.v);
         this.toast(`${p.name}: ${card.title} -${fmt(fx.v)}`, 'bad');
         await this.wait(1100);
         break;
@@ -539,25 +565,27 @@ export class Engine {
       }
       case 'collectAll':
         this.s.players.forEach((o) => { if (o.idx !== idx && !o.bankrupt) this.transfer(o.idx, idx, fx.v); });
+        voice(p.id, 'good_luck');
         this.mood(idx, 'cheer');
         this.toast(`${p.name} حصّل ${fmt(fx.v)} من كل لاعب 🎁`, 'good');
         await this.wait(1300);
         break;
       case 'payAll':
         this.s.players.forEach((o) => { if (o.idx !== idx && !o.bankrupt && !p.bankrupt) this.transfer(idx, o.idx, fx.v); });
+        voice(p.id, 'bad_luck');
         this.mood(idx, 'sad');
         this.toast(`${p.name} دفع ${fmt(fx.v)} لكل لاعب 🍰`, 'bad');
         await this.wait(1300);
         break;
       case 'skip':
-        p.skip = 1; this.mood(idx, 'sad');
+        p.skip = 1; voice(p.id, 'bad_luck'); this.mood(idx, 'sad');
         this.toast(`${p.name} هيفوّت دوره الجاي 🚧`, 'warn');
         await this.wait(1100);
         break;
       case 'propTax': {
         const n = this.ownedTiles(idx).length;
-        if (n) { this.charge(idx, n * fx.v); this.mood(idx, 'sad'); this.toast(`${p.name} دفع ضريبة عقارية ${fmt(n * fx.v)}`, 'bad'); }
-        else this.toast(`${p.name} مالوش عقارات… نجا من الضريبة 😅`, 'good');
+        if (n) { voice(p.id, 'taxes'); this.charge(idx, n * fx.v); this.mood(idx, 'sad'); this.toast(`${p.name} دفع ضريبة عقارية ${fmt(n * fx.v)}`, 'bad'); }
+        else { voice(p.id, 'good_luck'); this.toast(`${p.name} مالوش عقارات… نجا من الضريبة 😅`, 'good'); }
         await this.wait(1100);
         break;
       }
@@ -578,6 +606,8 @@ export class Engine {
     this.s.popup = null;
     this.s.phase = 'auction';
     sfx.card();
+    voice(this.P(trigger).id, 'enter_auction');
+    voiceSeq('orus', ['auction_start', 'announce_property', 'open_bidding']);
     this.emit();
     const pers = players.map(() => rnd(0.75, 1.3));
     const nextAct = players.map(() => rnd(2.2, 4));
@@ -594,6 +624,8 @@ export class Engine {
         if (!this.alive || a.status !== 'live') return;
         a.timeLeft = Math.max(0, a.timeLeft - 0.25);
         const sec = Math.ceil(a.timeLeft);
+        if (sec !== lastSec && sec === 10) voice('orus', 'first_call');
+        if (sec !== lastSec && sec === 5) voice('orus', 'second_call');
         if (sec !== lastSec && sec <= 5 && sec > 0) sfx.tick();
         lastSec = sec;
         players.forEach((p) => {
@@ -629,6 +661,9 @@ export class Engine {
       a.status = 'sold';
       a.message = `${t.name} ل${w.name} — اتباعت بـ ${fmt(a.bid)} · الفلوس للبنك`;
       sfx.bang();
+      voice('orus', 'sold');
+      voice(w.id, 'win_auction');
+      if (this.human.idx !== w.idx && !this.human.bankrupt && !a.withdrawn[this.human.idx]) voice(this.human.id, 'lose_auction');
       this.pop(w.idx, -a.bid);
       this.burst(a.tile, w.color);
       this.mood(w.idx, 'win', 3200);
@@ -638,6 +673,7 @@ export class Engine {
     } else {
       a.status = 'nosale';
       a.message = 'محدش زايد · العقار فضل مع البنك';
+      voice('orus', a.bids === 0 ? 'no_bidders' : 'unsold');
     }
   }
 
@@ -650,9 +686,11 @@ export class Engine {
     const min = a.bidder === null ? a.start : a.bid + 10_000;
     if (amount < min || amount > p.money) return false;
     a.bid = amount; a.bidder = idx; a.bids++;
+    const extendsClock = a.timeLeft < 7;
     a.timeLeft = Math.max(a.timeLeft, 7);
     a.maxTime = Math.max(a.maxTime, 15);
     sfx.bid();
+    voice('orus', extendsClock ? 'round_start' : 'raise_price');
     this.mood(idx, 'cheer', 1200);
     this.emit();
     return true;
@@ -679,10 +717,10 @@ export class Engine {
     if (!pop || pop.type !== 'buy' || !this.res.buy) return;
     const t = TILES[pop.tile];
     const p = this.human;
-    if (c === 'cash' && p.money < t.price) { this.toast('رصيدك مش كفاية للشراء كاش', 'warn'); return; }
+    if (c === 'cash' && p.money < t.price) { voice(p.id, 'insufficient_funds'); this.toast('رصيدك مش كفاية للشراء كاش', 'warn'); return; }
     if (c === 'install') {
       if (!this.settings.installments) return;
-      if (p.money < this.installmentPlan(t).down) { this.toast('رصيدك مش كفاية للمقدّم', 'warn'); return; }
+      if (p.money < this.installmentPlan(t).down) { voice(p.id, 'insufficient_funds'); this.toast('رصيدك مش كفاية للمقدّم', 'warn'); return; }
     }
     if (c === 'auction' && !this.settings.auctions) return;
     if (this.decisionTimer) clearTimeout(this.decisionTimer);
