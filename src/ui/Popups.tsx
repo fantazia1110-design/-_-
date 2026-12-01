@@ -4,7 +4,7 @@ import { Character, Dallal } from '../art/Characters';
 import { getPrefs } from '../game/prefs';
 import { CornerArt, Eagle, SpecialArt } from '../art/Landmarks';
 import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, TimerBar, useStage } from './kit';
-import { GROUPS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum } from '../game/data';
+import { GROUPS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum, legendArtUrl } from '../game/data';
 import { PlacePhoto } from './PlacePhoto';
 import type { Engine } from '../game/engine';
 
@@ -326,12 +326,89 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
 }
 
 /* ============================ CARD ============================ */
+/** يبني رابطًا نسبيًا لملف داخل public — يعمل مع أي base path */
+function cardAsset(relPath: string): string {
+  const clean = relPath.replace(/^\/+/, '');
+  try { return new URL(clean, document.baseURI).href; } catch { return `/${clean}`; }
+}
+
+/** هالة نار حية حوالين الكارت: حزام لهب مشوّه بضوضاء + ألسنة بتتموّج + جمرات طايرة */
+function FireAura() {
+  const ringMask: any = { WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor', mask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', maskComposite: 'exclude' };
+  const licks = Array.from({ length: 12 }, (_, i) => {
+    const th = (i / 12) * Math.PI * 2 - Math.PI / 2;
+    return { x: 50 + 49 * Math.cos(th), y: 50 + 51 * Math.sin(th) * 1.28, d: i * 0.11 };
+  });
+  const embers = Array.from({ length: 9 }, (_, i) => ({ x: 8 + i * 10.5, d: i * 0.42, dx: `${(i % 2 ? -1 : 1) * (10 + (i * 13) % 26)}px` }));
+  return (
+    <div className="pointer-events-none absolute -inset-[30px]" style={{ zIndex: -1, animation: 'flame-in .55s 1.5s ease-out both' }}>
+      <svg width="0" height="0" className="absolute" aria-hidden>
+        <filter id="flame-warp" x="-40%" y="-40%" width="180%" height="180%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.015 0.06" numOctaves="2" seed="7" result="n">
+            <animate attributeName="baseFrequency" dur="3.5s" values="0.015 0.06;0.026 0.1;0.015 0.06" repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="30" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      {/* وهج ناري واسع مشوّه */}
+      <div className="absolute inset-0 rounded-[34px] p-[26px]" style={{ ...ringMask, background: 'radial-gradient(ellipse at 50% 100%, #ff2d00, #ff8a00 45%, #ffc93e 78%, #fff3b0)', filter: 'url(#flame-warp) blur(11px)', opacity: .92, animation: 'flame-flick 1.7s ease-in-out infinite' }} />
+      {/* قلب اللهب الساخن */}
+      <div className="absolute inset-[11px] rounded-[26px] p-[11px]" style={{ ...ringMask, background: 'linear-gradient(0deg,#ff4d00,#ffa200 45%,#ffe23e 80%,#fffbd0)', filter: 'url(#flame-warp) blur(4px)', animation: 'flame-flick2 1.1s ease-in-out infinite' }} />
+      {/* ألسنة لهب بتتموّج على المحيط */}
+      {licks.map((l, i) => (
+        <span key={i} className="absolute h-[34px] w-[20px] rounded-full" style={{ left: `${l.x}%`, top: `${l.y}%`, transform: 'translate(-50%,-50%) scaleY(1.7)', background: 'radial-gradient(ellipse at 50% 80%, #fff6c9 0%, #ffd23e 35%, #ff7a00 65%, transparent 75%)', filter: 'blur(4px)', mixBlendMode: 'screen', animation: `flame-flick2 ${0.8 + (i % 4) * 0.18}s ${l.d}s ease-in-out infinite` }} />
+      ))}
+      {/* جمرات طايرة */}
+      {embers.map((e, i) => (
+        <span key={`e${i}`} className="absolute bottom-[6%] h-[5px] w-[5px] rounded-full" style={{ left: `${e.x}%`, background: '#ffd23e', boxShadow: '0 0 6px 2px #ff8a00', ['--dx' as any]: e.dx, animation: `ember-rise 2.4s ${e.d}s linear infinite` }} />
+      ))}
+    </div>
+  );
+}
+
 export function CardDialog({ engine }: { engine: Engine }) {
   const s = engine.s;
   const { card } = s.card!;
   const p = s.players[s.turn];
   const legend = card.deck === 'legend';
   const chance = card.deck === 'chance';
+  const art = legend ? legendArtUrl(card.id, cardAsset) : null;
+  if (art) {
+    const ef = engine.legendEffect(card as import('../game/data').LegendDef, s.turn);
+    const col = { good: ['#e5fbe9', '#13803A'], bad: ['#ffe3e6', '#d6334a'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', '#1d2a8a'] }[ef.kind];
+    return (
+      <Dialog dw={440} dh={640} z={42}>
+        <div className="relative flex h-full w-full flex-col items-center justify-center gap-2.5 overflow-hidden" dir="rtl" style={{ animation: 'legend-quake .6s .95s linear both' }}>
+          {/* المشهد 1: تعتيم سينمائي كامل */}
+          <div className="pointer-events-none absolute inset-0 z-0" style={{ background: 'radial-gradient(circle at 50% 45%, rgba(8,4,20,.38), rgba(8,4,20,.88) 78%)', animation: 'legend-dim .55s ease-out both' }} />
+          {/* المشهد 2: وميض برق أبيض لحظة الضربة */}
+          <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: '#FFF6D8', animation: 'legend-strike .5s .82s ease-out both' }} />
+          {/* المشهد 3: حلقات طاقة بتتمدد من المركز */}
+          <div className="pointer-events-none absolute left-1/2 top-[45%] z-[1] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: '3px solid #E9C25B', animation: 'legend-ring .9s .9s cubic-bezier(.1,.7,.3,1) both' }} />
+          <div className="pointer-events-none absolute left-1/2 top-[45%] z-[1] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: '2px solid #FFF6C9', animation: 'legend-ring .9s 1.05s cubic-bezier(.1,.7,.3,1) both' }} />
+          {/* المشهد 4: انفجار الأشعة الذهبية ودورانها */}
+          <div className="pointer-events-none absolute left-1/2 top-1/2 z-[1] h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'repeating-conic-gradient(#E9C25B21 0deg 7deg, transparent 7deg 22deg)', maskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', animation: 'legend-rays-in .55s .95s cubic-bezier(.1,.8,.3,1.2) both, legend-rays 14s 1.5s linear infinite' }} />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 z-[1] h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, #E9C25B40, transparent 65%)', animation: 'legend-glow 2.2s 1.4s ease-in-out infinite' }} />
+          {/* المشهد 5: الكارت بينزل بضربة بطيئة الحركة ويثبت */}
+          <div key={s.card!.id} className="relative z-[2]" style={{ animation: 'legend-in 1.15s .3s cubic-bezier(.16,.84,.3,1.04) both' }}>
+            <FireAura />
+            <img src={art} alt={card.title} className="h-auto w-[248px] select-none rounded-[18px]" style={{ boxShadow: '0 0 0 3px #E9C25B, 0 0 44px 10px #E9C25B88, 0 18px 40px rgba(0,0,0,.6)', animation: 'legend-float 3.2s 2s ease-in-out infinite' }} draggable={false} />
+            <span className="absolute -right-2 -top-3 rotate-3 rounded-full px-3 py-1 text-[13px] font-black" style={{ background: 'linear-gradient(135deg,#E9C25B,#b8860b)', color: '#1a1428', boxShadow: '0 3px 10px rgba(0,0,0,.45)', animation: 'legend-badge .5s 1.7s cubic-bezier(.2,.9,.3,1.4) both' }}>كارت أسطوري ⚡</span>
+          </div>
+          {/* المشهد 6: الأثر والزر بيطلعوا تباعًا */}
+          <div className="relative z-[2] flex w-[300px] items-center justify-between gap-2 rounded-2xl border-2 px-3 py-1.5" style={{ background: col[0], borderColor: col[1], color: col[1], animation: 'legend-rise .5s 1.95s cubic-bezier(.2,.9,.3,1.2) both' }}>
+            <div className="text-right"><div className="text-[11px] font-black opacity-80">اللي هيحصل</div><div className="text-[15px] font-black leading-tight">{ef.text}</div></div>
+            {ef.amount ? <div className="shrink-0 text-[20px] font-black tabular-nums">{ef.sign}{fmt(ef.amount)}</div> : null}
+          </div>
+          {p.human ? (
+            <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="!px-14" style={{ animation: 'legend-rise .5s 2.2s cubic-bezier(.2,.9,.3,1.2) both' } as any}>تمام ✔</Button>
+          ) : (
+            <div className="relative z-[2] rounded-full bg-black/40 px-4 py-1.5 text-[15px] font-extrabold text-white" style={{ animation: 'legend-rise .5s 2.2s cubic-bezier(.2,.9,.3,1.2) both' }}>{p.name} سحب بطاقة أسطورية…</div>
+          )}
+        </div>
+      </Dialog>
+    );
+  }
   return (
     <Dialog dw={460} dh={420} z={42}>
       <div className="flex h-full w-full flex-col items-center justify-center gap-3" dir="rtl">

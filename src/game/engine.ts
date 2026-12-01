@@ -1519,7 +1519,7 @@ export class Engine {
       : CARDS.filter((c) => c.deck === deck)[Math.floor(Math.random() * CARDS.filter((c) => c.deck === deck).length)];
     this.s.card = { card, id: this.uid++ };
     this.s.phase = 'card';
-    sfx.card();
+    if (legendId) sfx.legend(); else sfx.card();
     this.emit();
     if (p.human) await new Promise<void>((res) => { this.res.card = res; });
     else await this.wait(2800);

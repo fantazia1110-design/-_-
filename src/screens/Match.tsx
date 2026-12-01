@@ -9,7 +9,7 @@ import { SettingsScreen } from './Settings';
 import { PlacePhoto } from '../ui/PlacePhoto';
 import { Engine } from '../game/engine';
 import type { Settings } from '../game/engine';
-import { GROUPS, LEVEL_NAMES, charOf, fmt } from '../game/data';
+import { GROUPS, LEVEL_NAMES, LEGEND_CARDS, charOf, fmt, legendArtUrl } from '../game/data';
 import { isMuted, setMuted, sfx } from '../game/sfx';
 
 export function Match({ settings, onExit, onRestart }: { settings: Settings; onExit: () => void; onRestart: () => void }) {
@@ -26,6 +26,12 @@ export function Match({ settings, onExit, onRestart }: { settings: Settings; onE
 
 /* لوحة منسدلة: لاعبك · عقاراتي · الأحداث — تُفتح عند الطلب فقط،
    فيأخذ اللوح كل المساحة المتاحة بدل أن تزاحمه لوحة جانبية ثابتة. */
+/** يبني رابطًا نسبيًا لملف داخل public */
+function drawerAsset(relPath: string): string {
+  const clean = relPath.replace(/^\/+/, '');
+  try { return new URL(clean, document.baseURI).href; } catch { return `/${clean}`; }
+}
+
 function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTile: (i: number) => void; onClose: () => void; onTrade: () => void }) {
   const s = engine.s;
   const me = engine.human;
@@ -33,11 +39,12 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
   const rank = engine.ranking().indexOf(me.idx) + 1;
   const mine = engine.ownedTiles(me.idx);
   const mood = s.mood[me.idx] ?? 'idle';
-  const [tab, setTab] = useState<'me' | 'props' | 'log'>('me');
+  const [tab, setTab] = useState<'me' | 'props' | 'log' | 'cards'>('me');
 
-  const tabs: { id: 'me' | 'props' | 'log'; label: string; badge?: number }[] = [
+  const tabs: { id: 'me' | 'props' | 'log' | 'cards'; label: string; badge?: number }[] = [
     { id: 'me', label: 'لاعبك' },
     { id: 'props', label: 'عقاراتي', badge: mine.length },
+    { id: 'cards', label: 'الكروت ⚡' },
     { id: 'log', label: 'الأحداث' },
   ];
 
@@ -112,6 +119,36 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
               })}
             </div>
           )
+        )}
+
+        {tab === 'cards' && (
+          <div className="overflow-hidden rounded-[24px] border-[3px] border-[#E9C25B] bg-[#0c0a14] shadow-[0_8px_0_rgba(10,5,50,.5)]">
+            <div className="relative flex items-center justify-center px-3 py-2" style={{ background: 'linear-gradient(135deg,#3a2a08,#8a6200 45%,#E9C25B)' }}>
+              <span className="absolute inset-0 opacity-25" style={{ background: 'repeating-linear-gradient(135deg,#fff 0 6px,transparent 6px 14px)' }} />
+              <span className="relative font-display text-[16px] font-extrabold text-[#1a1428]">الكروت الأسطورية ⚡</span>
+            </div>
+            <div className="px-2.5 pt-2 text-[10.5px] font-bold leading-snug text-[#e8ddf5]/80">
+              الكروت الأسطورية بتظهر بنسبة 6% بدل أي كارت عادي — كل كارت بأثر ضخم يقلب الماتش.
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 p-2">
+              {LEGEND_CARDS.map((c) => {
+                const art = legendArtUrl(c.id, drawerAsset);
+                return (
+                  <div key={c.id} className="overflow-hidden rounded-xl bg-black ring-1 ring-[#E9C25B66]">
+                    {art ? (
+                      <img src={art} alt={c.title} className="h-auto w-full select-none" draggable={false} loading="lazy" />
+                    ) : (
+                      <div className="flex flex-col items-center gap-1 px-2 py-2.5 text-center" style={{ background: 'linear-gradient(165deg,#1a1428,#0c0a14)' }}>
+                        <span className="text-[30px] leading-none" style={{ filter: 'drop-shadow(0 0 8px #E9C25B)' }}>{c.icon}</span>
+                        <span className="font-display text-[14px] font-extrabold leading-tight text-[#E9C25B]">{c.title}</span>
+                        <span className="text-[10px] font-bold leading-snug text-[#e8ddf5]/90">{c.text}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         )}
 
         {tab === 'log' && (

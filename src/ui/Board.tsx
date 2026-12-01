@@ -43,38 +43,6 @@ function bandStyle(side: Tile['side'], color: string) {
   return { top: 0, bottom: 0, left: 0, width: th, background: color };
 }
 
-function Houses({ level, color }: { level: number; color: string }) {
-  if (!level) return null;
-  const ink = '#2a1a3a';
-  /* 1-2: بيوت صغيرة · 3: برج ذهبي · 4: فندق (أزرق بنجمة) · 5: مشروع (بنفسجي بتاج) */
-  if (level >= 4) {
-    const hotel = level === 4;
-    const body = hotel ? '#3B82F6' : '#8E3FE0';
-    return (
-      <span className="absolute left-1 top-1 z-10 flex">
-        <svg width={24} height={22} viewBox="0 0 24 22" className="a-pop">
-          <rect x={4} y={7} width={16} height={14} rx={2} fill={body} stroke={ink} strokeWidth={1.6} />
-          <rect x={7} y={10} width={3} height={3} fill="#fff" opacity={0.9} /><rect x={14} y={10} width={3} height={3} fill="#fff" opacity={0.9} />
-          <rect x={10.5} y={15} width={3} height={6} fill="#FFC928" />
-          {hotel
-            ? <path d="M12 0.8 L13.6 4.2 L17.2 4.6 L14.5 7 L15.3 10.5 L12 8.7 L8.7 10.5 L9.5 7 L6.8 4.6 L10.4 4.2Z" fill="#FFC928" stroke={ink} strokeWidth={1} strokeLinejoin="round" transform="translate(0 -3) scale(1 0.9)" />
-            : <path d="M4 5 L7 0.8 L12 4 L17 0.8 L20 5 Z" fill="#FFC928" stroke={ink} strokeWidth={1.2} strokeLinejoin="round" />}
-        </svg>
-      </span>
-    );
-  }
-  const c = level === 3 ? '#FFC928' : color;
-  return (
-    <span className="absolute left-1 top-1 z-10 flex gap-[2px]">
-      {Array.from({ length: level }).map((_, i) => (
-        <svg key={i} width={level === 3 ? 18 : 17} height={17} viewBox="0 0 20 20" className="a-pop" style={{ animationDelay: `${i * 0.08}s` }}>
-          {level === 3 ? <path d="M4 18 V8 L10 2 L16 8 V18Z" fill={c} stroke={ink} strokeWidth={1.6} strokeLinejoin="round" /> : <path d="M2 18 V9 L10 2 L18 9 V18Z" fill={c} stroke={ink} strokeWidth={1.6} strokeLinejoin="round" />}
-          <rect x={8} y={12} width={4} height={6} fill="#fff" opacity={0.85} />
-        </svg>
-      ))}
-    </span>
-  );
-}
 
 /* حد وخواف موحّدة لكل الخانات (عقار · خاص · ركن) حتى تبدو اللوحة متناسقة */
 const TILE_BORDER = '1.5px solid rgba(43,38,112,.16)';
@@ -89,38 +57,125 @@ function fitFont(text: string, usable: number, min = 9, max = 15): number {
 /** سعر العقار/الإيجار: يصغر تلقائيًا لو النص طويل */
 const priceFont = (text: string) => (text.length > 16 ? 10.5 : text.length > 13 ? 11 : 12);
 
-/* شرارة كهربائية صغيرة (برق) — بتترمش في مكانها */
-function Bolt({ x, y, w, color, delay, dur }: { x: string; y: string; w: number; color: string; delay: number; dur: number }) {
+/* مباني ثلاثية الأبعاد (أيزومترك بمنظور 3/4) على الخانة — كل مبنى له واجهة وجانب وسقف بظلال،
+   وبتتدرج مع المستوى: م1 بيت · م2 بيتين · م3 عمارة · م4 فندق بنجمة · م5 برج بتاج */
+
+/* صندوق بمنظور 3/4: واجهة + جانب + سطح بثلاث درجات ظل */
+function IsoBox({ x, y, w, h, d, c, ink }: { x: number; y: number; w: number; h: number; d: [number, number]; c: [string, string, string]; ink: string }) {
+  const [dx, dy] = d;
   return (
-    <svg
-      viewBox="0 0 24 40" width={w} height={w * 1.66} className="pointer-events-none absolute"
-      style={{ left: x, top: y, filter: `drop-shadow(0 0 ${2 + w / 6}px #FFE873) drop-shadow(0 0 1px #fff)`, animation: `spark-flicker ${dur}s linear ${delay}s infinite` }}
-    >
-      <path d="M14 1 L5 22 h6 L8 39 L20 16 h-6 L18 1 Z" fill="#FFF6C9" stroke={color} strokeWidth={2} strokeLinejoin="round" />
-    </svg>
+    <g stroke={ink} strokeWidth={1.3} strokeLinejoin="round">
+      <polygon points={`${x},${y - h} ${x + dx},${y - h - dy} ${x + w + dx},${y - h - dy} ${x + w},${y - h}`} fill={c[2]} />
+      <polygon points={`${x + w},${y - h} ${x + w + dx},${y - h - dy} ${x + w + dx},${y - dy} ${x + w},${y}`} fill={c[1]} />
+      <rect x={x} y={y - h} width={w} height={h} fill={c[0]} />
+    </g>
   );
 }
 
-/* الشغشان الكهربائي للعقار المملوك — بيزيد ويفخم مع كل مستوى تطوير:
-   م1 وهج نابض · م2 +شرارة · م3 +شرارتين · م4 +3 شرارات أسرع · م5 عاصفة كاملة */
-function Electric({ level, color }: { level: number; color: string }) {
-  if (level <= 0) return null;
-  const fast = level >= 4;
-  const dur = fast ? 1.05 : 1.7;
-  const count = Math.min(level, 4);
-  const spots: [string, string][] = [['3%', '6%'], ['86%', '6%'], ['3%', '72%'], ['86%', '72%']];
-  const w = 9 + level * 2.5;
-  const glow = 6 + level * 4;
+/* نافذة على واجهة المبنى */
+function Win({ x, y, w = 4, h = 3.4, lit, ink }: { x: number; y: number; w?: number; h?: number; lit?: boolean; ink: string }) {
+  return <rect x={x} y={y} width={w} height={h} rx={0.5} fill={lit ? '#FFE873' : '#9FDCF5'} stroke={ink} strokeWidth={0.8} />;
+}
+
+/* بيت أيزومترك بسقف مائل (منشور) */
+function IsoHouse({ x, y, w, h, d, roof, wall, door, ink }: { x: number; y: number; w: number; h: number; d: [number, number]; roof: string; wall: [string, string, string]; door: string; ink: string }) {
+  const [dx, dy] = d;
+  const ry = y - h;             /* خط السقف */
+  const peak = ry - w * 0.42;   /* قمة الجملون */
   return (
-    <span className="pointer-events-none absolute inset-0" style={{ zIndex: 5 }}>
-      <span
-        className="absolute inset-0 rounded-[inherit]"
-        style={{ boxShadow: `inset 0 0 ${glow}px ${color}, inset 0 0 ${glow * 2.2}px ${color}88, 0 0 ${glow * 1.4}px ${color}66`, animation: `spark-pulse ${fast ? 0.8 : 1.4}s ease-in-out infinite` }}
-      />
-      {spots.slice(0, count).map(([x, y], i) => (
-        <Bolt key={i} x={x} y={y} w={w} color={color} delay={i * 0.37} dur={dur} />
-      ))}
-      {level >= 5 && <Bolt x="44%" y="-4%" w={w + 4} color="#FFE873" delay={0.19} dur={0.9} />}
+    <g stroke={ink} strokeWidth={1.3} strokeLinejoin="round">
+      {/* جسم البيت */}
+      <polygon points={`${x},${ry} ${x + dx},${ry - dy} ${x + w + dx},${ry - dy} ${x + w},${ry}`} fill={wall[2]} />
+      <polygon points={`${x + w},${ry} ${x + w + dx},${ry - dy} ${x + w + dx},${y - dy} ${x + w},${y}`} fill={wall[1]} />
+      <rect x={x} y={ry} width={w} height={h} fill={wall[0]} />
+      {/* السقف: واجهة مثلثة + ميل جانبي */}
+      <polygon points={`${x - 1.5},${ry} ${x + w / 2},${peak} ${x + w + 1.5},${ry}`} fill={roof} />
+      <polygon points={`${x + w + 1.5},${ry} ${x + w / 2},${peak} ${x + w / 2 + dx},${peak - dy} ${x + w + 1.5 + dx},${ry - dy}`} fill={roof} opacity={0.72} />
+      <polygon points={`${x - 1.5},${ry} ${x + w / 2},${peak} ${x + w / 2 + dx},${peak - dy} ${x - 1.5 + dx},${ry - dy}`} fill={roof} opacity={0.88} />
+      {/* باب وشباك */}
+      <rect x={x + w / 2 - 2.4} y={y - 7} width={4.8} height={7} rx={0.6} fill={door} stroke={ink} strokeWidth={1} />
+      <Win x={x + 2} y={y - h + 3.4} ink={ink} />
+      <Win x={x + w - 6} y={y - h + 3.4} ink={ink} lit />
+    </g>
+  );
+}
+
+function Buildings({ level, color, dim }: { level: number; color: string; dim?: boolean }) {
+  if (level <= 0) return null;
+  const ink = '#2a1a3a';
+  const wall: [string, string, string] = ['#F7EBCB', '#D8C194', '#FFF6DC'];
+  const roof = '#E8453C';
+  const H = 26 + level * 5; /* كل مستوى أعلى وأفخم */
+  return (
+    <span className="pointer-events-none absolute z-[6]" style={{ left: 1, top: '52%', transform: 'translateY(-50%)', opacity: dim ? 0.45 : 1, filter: dim ? 'grayscale(.7)' : 'drop-shadow(0 2px 1.5px rgba(42,26,58,.35))' }}>
+      <svg width={H * 1.28} height={H} viewBox="0 0 64 50" className="a-pop">
+        {/* ظل أرضي */}
+        <ellipse cx={30} cy={46.5} rx={26} ry={3} fill="#2a1a3a" opacity={0.16} stroke="none" />
+        {level === 1 && (
+          <IsoHouse x={16} y={44} w={22} h={15} d={[7, 6]} roof={roof} wall={wall} door={color} ink={ink} />
+        )}
+        {level === 2 && (
+          <>
+            <IsoHouse x={4} y={44} w={18} h={12} d={[6, 5]} roof={roof} wall={wall} door={color} ink={ink} />
+            <IsoHouse x={30} y={45} w={21} h={14} d={[7, 6]} roof={roof} wall={wall} door={color} ink={ink} />
+          </>
+        )}
+        {level === 3 && (
+          <>
+            <IsoBox x={15} y={45} w={24} h={28} d={[8, 7]} c={wall} ink={ink} />
+            {/* كورنيش علوي بلون المالك */}
+            <polygon points={`${15},${17} ${23},${10} ${47},${10} ${39},${17}`} fill={color} stroke={ink} strokeWidth={1.2} strokeLinejoin="round" />
+            <polygon points={`${39},${17} ${47},${10} ${47},${38} ${39},${45}`} fill={color} opacity={0.72} stroke={ink} strokeWidth={1.2} strokeLinejoin="round" />
+            {[22, 29, 36].map((y) => (
+              <g key={y}>
+                <Win x={18} y={y} ink={ink} lit={y === 29} />
+                <Win x={24.5} y={y} ink={ink} />
+                <Win x={31} y={y} ink={ink} lit={y === 22} />
+              </g>
+            ))}
+            <rect x={24} y={40} width={6} height={5} fill={color} stroke={ink} strokeWidth={1} />
+          </>
+        )}
+        {level === 4 && (
+          <>
+            <IsoBox x={9} y={45} w={32} h={32} d={[8, 7]} c={wall} ink={ink} />
+            {/* شريط الفندق العلوي */}
+            <polygon points={`${9},${13} ${17},${6} ${49},${6} ${41},${13}`} fill={color} stroke={ink} strokeWidth={1.2} strokeLinejoin="round" />
+            <polygon points={`${41},${13} ${49},${6} ${49},${38} ${41},${45}`} fill={color} opacity={0.72} stroke={ink} strokeWidth={1.2} strokeLinejoin="round" />
+            {/* نجمة على سارية */}
+            <line x1={25} y1={13} x2={25} y2={4} stroke={ink} strokeWidth={1.2} />
+            <path d="M25 -3 L26.8 0.6 L30.6 1 L28 3.4 L28.7 7.2 L25 5.4 L21.3 7.2 L22 3.4 L19.4 1 L23.2 0.6 Z" fill="#FFC928" stroke={ink} strokeWidth={1} strokeLinejoin="round" />
+            {[17.5, 24, 30.5, 37].map((y, r) => (
+              <g key={y}>
+                {[12, 19, 26, 33].map((x, c2) => <Win key={x} x={x} y={y} ink={ink} lit={(r + c2) % 2 === 0} />)}
+              </g>
+            ))}
+            <rect x={22.5} y={40.5} width={6} height={4.5} fill={color} stroke={ink} strokeWidth={1} />
+          </>
+        )}
+        {level >= 5 && (
+          <>
+            {/* البرج الرئيسي */}
+            <IsoBox x={20} y={45} w={20} h={38} d={[8, 7]} c={wall} ink={ink} />
+            {/* قمة بلون المالك + هوائي */}
+            <polygon points={`${20},${7} ${28},${0} ${48},${0} ${40},${7}`} fill={color} stroke={ink} strokeWidth={1.2} strokeLinejoin="round" />
+            <polygon points={`${40},${7} ${48},${0} ${48},${38} ${40},${45}`} fill={color} opacity={0.72} stroke={ink} strokeWidth={1.2} strokeLinejoin="round" />
+            <line x1={30} y1={3.5} x2={30} y2={-3} stroke={ink} strokeWidth={1.3} />
+            <circle cx={30} cy={-3.6} r={1.6} fill="#E8453C" stroke={ink} strokeWidth={0.8} />
+            {/* تاج ذهبي */}
+            <path d="M24 4 L26.5 0.5 L30 3 L33.5 0.5 L36 4 Z" fill="#FFC928" stroke={ink} strokeWidth={0.9} strokeLinejoin="round" transform="translate(0 3.5)" />
+            {[11, 17, 23, 29, 35].map((y, r) => (
+              <g key={y}>
+                {[22.5, 27.5, 32.5].map((x, c2) => <Win key={x} x={x} y={y} w={3.6} h={3} ink={ink} lit={(r + c2) % 2 === 1} />)}
+              </g>
+            ))}
+            <rect x={27.5} y={40.5} width={5} height={4.5} fill={color} stroke={ink} strokeWidth={1} />
+            {/* ملحقين جانبيين */}
+            <IsoHouse x={2} y={45} w={14} h={9} d={[5, 4]} roof={roof} wall={wall} door={color} ink={ink} />
+            <IsoHouse x={46} y={45} w={13} h={8} d={[5, 4]} roof={roof} wall={wall} door={color} ink={ink} />
+          </>
+        )}
+      </svg>
     </span>
   );
 }
@@ -194,8 +249,7 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
     >
       <span className="absolute" style={bandStyle(t.side, g.color)} />
       {owner && <span className="absolute right-1 top-1 z-10"><Avatar id={owner.id} size={22} still /></span>}
-      {owner && <Houses level={st.level} color={owner.color} />}
-      {owner && !st.mortgaged && <Electric level={st.level} color={owner.color} />}
+      {owner && <Buildings level={st.level} color={owner.color} dim={st.mortgaged} />}
       {st.debt && <span className="absolute bottom-[14px] right-1 z-10 text-[11px]">⏳</span>}
       {st.mortgaged && <span className="absolute left-1 bottom-[14px] z-10 text-[11px]">🏦</span>}
       <span
@@ -203,8 +257,8 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
         className="z-10 flex min-h-[28px] max-w-full items-center justify-center break-words px-0.5 text-center font-black leading-[1.02]"
         style={{
           fontSize: fitFont(t.name, usable, 9.5, usable >= 100 ? 15 : 13.5),
-          /* اسم البلد المشتراة يشع بلون صاحبها */
-          ...(owner ? { textShadow: `0 0 7px ${owner.color}, 0 0 3px ${owner.color}, 0 1px 0 #fff9` } : {}),
+          /* اسم البلد: تايبوجرافي نضيف بلا توهج أو إفكتات */
+          ...(owner ? { color: '#241534' } : {}),
         }}
       >{t.name}</span>
       {photo ? (
@@ -213,7 +267,7 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
            عن الاسم والسعر بلا تصغير المجسم (المجسم نفسه يملأ الصندوق 100%) */
         <span
           className="relative z-0 shrink-0 overflow-hidden"
-          style={{ width: owner ? 36 : 46, height: owner ? 22 : 34, margin: owner ? 0 : '1px 0' }}
+          style={{ width: owner ? 36 : 46, height: owner ? 22 : 34, margin: owner ? 0 : '1px 0', transform: owner && st.level > 0 ? 'translateX(11px)' : undefined }}
         >
           <PlacePhoto
             countryId={engine.country.id}
