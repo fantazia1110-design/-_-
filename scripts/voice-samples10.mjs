@@ -12,9 +12,11 @@ function wav(pcm) {
   return Buffer.concat([h, pcm]);
 }
 const n = Number(process.argv[process.argv.indexOf('--limit')+1]);
+const T0=Date.now();
 for (const it of list.items.slice((n-1)*10, n*10)) {
   const body = { contents: [{ parts: [{ text: `${it.style}\n\n${it.spoken}` }] }],
     generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: it.voice } } } } };
+  if (Date.now()-T0 > 11*60*1000) { console.log('deadline'); break; }
   await new Promise((s) => setTimeout(s, 4000));
   let ok = false;
   for (let a = 1; a <= 7 && !ok; a++) {
