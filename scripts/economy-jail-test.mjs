@@ -30,7 +30,7 @@ ok(JSON.stringify(prices) === JSON.stringify([1, 1.1, 1.3, 2.2, 2.5, 2.8, 3.2, 3
 ok(props.every((t) => Math.abs(t.rent - t.price * 0.12) <= 1), 'إيجار أساسي 12%: ' + props.filter((t) => Math.abs(t.rent - t.price * 0.12) > 1).map((t) => `${t.name} ${t.price} ${t.rent}`).join(','));
 ok(D.RENT_MULT.join() === '1,4,10,22,36,55', 'مضاعفات');
 ok(D.LEVEL_NAMES.length === 6, '6 مستويات');
-ok(eg.board[10].kind === 'jail' && eg.board[10].name === 'السجن', 'مربع 10 = السجن');
+ok(eg.board[27].kind === 'jail' && eg.board[27].name === 'السجن' && eg.board[10].kind === 'club', 'السجن 27 والنادي 10');
 ok(props.filter((t) => t.group === 'gold').map((t) => t.name).join('|').includes('الأهرامات'), 'الأهرامات في الذهبية');
 console.log('   الذهبية:', props.filter((t) => t.group === 'gold').map((t) => `${t.name} ${t.price / M}`).join(' · '));
 
@@ -65,7 +65,7 @@ const m3 = p0.money; ok(e.unmortgage(a) && m3 - p0.money === Math.round(e.board[
 
 /* سجن: بوت */
 const jailTest = async (name, setup, dice, check) => {
-  const e = mk(); const bot = e.s.players[1]; bot.pos = 10; bot.inJail = true; bot.jailTries = 0;
+  const e = mk(); const bot = e.s.players[1]; bot.pos = 27; bot.inJail = true; bot.jailTries = 0;
   let i = 0; e.rollDice = async () => dice[Math.min(i++, dice.length - 1)];
   e.moveBy = async (idx, n) => { e.P(idx).pos = (e.P(idx).pos + n) % 34; };
   e.resolveTile = async () => {};
@@ -74,7 +74,7 @@ const jailTest = async (name, setup, dice, check) => {
   check(e, bot, r, name);
 };
 const fee = 0.6 * M;
-await jailTest('دبل', (e, b) => { b.money = 1 * M; }, [[3, 3]], (e, b, r) => { ok(!b.inJail && r === 'moved' && b.pos === 16, `دبل يخرج ويتحرك ${b.inJail} ${r} ${b.pos}`); });
+await jailTest('دبل', (e, b) => { b.money = 1 * M; }, [[3, 3]], (e, b, r) => { ok(!b.inJail && r === 'moved' && b.pos === 33, `دبل يخرج ويتحرك ${b.inJail} ${r} ${b.pos}`); });
 await jailTest('فشل', (e, b) => { b.money = 1 * M; }, [[1, 2]], (e, b, r) => { ok(b.inJail && b.jailTries === 1 && r === 'stay', 'فشل = محاولة'); });
 await jailTest('3 فشل', (e, b) => { b.money = 1 * M; b.jailTries = 2; }, [[1, 2]], (e, b, r) => { ok(!b.inJail && b.money === 1 * M - fee && r === 'moved', 'بعد 3 فشل يدفع 0.6'); });
 await jailTest('كارت', (e, b) => { b.jailFree = 1; }, [[1, 2]], (e, b, r) => { ok(!b.inJail && b.jailFree === 0 && r === 'free', 'كارت خروج'); });
@@ -82,7 +82,7 @@ await jailTest('دفع', (e, b) => { b.money = 10 * M; }, [[1, 2]], (e, b, r) =>
 ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
 /* سجن: بشري */
 {
-  const e = mk(); const h = e.s.players[0]; h.pos = 10; h.inJail = true; h.money = 8 * M;
+  const e = mk(); const h = e.s.players[0]; h.pos = 27; h.inJail = true; h.money = 8 * M;
   const pr = e.jailTurn(0);
   await Promise.resolve();
   ok(e.s.popup?.type === 'jail' && e.canManage, 'نافذة السجن + إدارة العقارات متاحة');
@@ -92,15 +92,15 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
 /* وقوف = زيارة + الإيجار والمزاد أثناء الحبس + 3 دبل + كارت */
 {
   const e = mk(); const h = e.s.players[0]; e.resolveTile = Engine.prototype.resolveTile.bind(e);
-  h.pos = 10; const m = h.money; await e.resolveTile(0, 0);
-  ok(!h.inJail && h.money === m, 'الوقوف على السجن زيارة بدون عقاب');
-  e.goJail(0); ok(h.inJail && h.pos === 10, 'goJail');
+  h.pos = 27; const m = h.money; await e.resolveTile(0, 0);
+  ok(!h.inJail && h.skip === 1 && h.money === m, 'الوقوف على السجن = حبس جولة (تفويت دور)');
+  h.skip = 0; e.goJail(0); ok(h.inJail && h.pos === 27, 'goJail');
   const bot = e.s.players[1]; e.s.props[1] = { owner: 0, level: 0, debt: null }; bot.pos = 1;
   const b0 = h.money; e.transfer(1, 0, e.rentOf(1)); ok(h.money > b0 && h.inJail, 'المحبوس يقبض إيجار');
   ok(e.s.players.every((p) => !p.bankrupt), 'مفيش إفلاس');
   const card = D.CARDS.find((c) => c.fx.t === 'jail'); const free = D.CARDS.find((c) => c.fx.t === 'jailfree');
   ok(!!card && !!free, 'كارت روح السجن + كارت خروج');
-  const e2 = mk(); await e2.applyCard(1, card, 0); ok(e2.s.players[1].inJail && e2.s.players[1].pos === 10, 'كارت روح السجن');
+  const e2 = mk(); await e2.applyCard(1, card, 0); ok(e2.s.players[1].inJail && e2.s.players[1].pos === 27, 'كارت روح السجن');
   await e2.applyCard(1, free, 0); ok(e2.s.players[1].jailFree === 1, 'كارت الخروج يتجمع');
 }
 /* أحداث */

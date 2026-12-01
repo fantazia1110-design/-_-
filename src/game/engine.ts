@@ -743,7 +743,7 @@ export class Engine {
   private goJail(idx: number) {
     const p = this.P(idx);
     voice.play(p.id, 'jail-in');
-    p.pos = 10; p.inJail = true; p.jailTries = 0; p.skip = 0;
+    p.pos = this.board.findIndex((t) => t.kind === 'jail'); p.inJail = true; p.jailTries = 0; p.skip = 0;
     this.jailed.add(idx);
     this.mood(idx, 'sad');
     this.persist();
@@ -923,8 +923,11 @@ export class Engine {
         break;
       }
       case 'jail':
-        this.toast(`${p.name} بيزور السجن… زيارة بس 🚔`, 'info');
-        await this.wait(1000);
+        p.skip = 1; this.jailed.add(idx); this.mood(idx, 'sad');
+        voice.play(p.id, 'jail-in');
+        this.toast(`${p.name} وقف على السجن واتحبس جولة (هيفوّت دوره الجاي) 🚔`, 'bad');
+        this.persist();
+        await this.wait(1200);
         break;
       case 'monorail': {
         const steps = 3 + Math.floor(Math.random() * 6);
