@@ -285,7 +285,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
         <button onClick={() => engine.pause()} aria-label="إيقاف مؤقت" title="إيقاف مؤقت للعبة"
           className="absolute left-3 top-3 z-[64] grid h-10 w-10 place-items-center rounded-full bg-[#241a5e]/90 text-[18px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.4)] ring-2 ring-[#FFC928]/70">⏸</button>
       )}
-      {s.paused && (
+      {s.paused && !prefsOpen && (
         <div className="pause-ui a-fade absolute inset-0 z-[90] grid place-items-center bg-[#0c0520]/80 backdrop-blur-sm" dir="rtl">
           <div className="a-pop flex w-[min(380px,90%)] flex-col items-center gap-3 rounded-[30px] border-[5px] border-[#FFC928] bg-gradient-to-b from-[#4a22c4] to-[#2a1180] p-6 text-center text-white shadow-[0_10px_0_rgba(0,0,0,.4)]">
             <div className="text-[56px] leading-none">⏸</div>
