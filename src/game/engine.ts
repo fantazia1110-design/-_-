@@ -127,6 +127,8 @@ export interface State {
   event: { id: number; icon: string; title: string; text: string; kind: 'good' | 'bad' | 'info' } | null;
   /** دفتر المعاملات: كل عملية فلوس/ملكية (الأحدث أولًا) */
   ledger: SavedLedgerEntry[];
+  /** ضريبة الإيجار الحالية بالنسبة المئوية (2-8) — بتتغير مع كل حدث اقتصادي */
+  rentTaxRate: number;
 }
 
 const STOP = new Error('stopped');
@@ -264,7 +266,7 @@ export class Engine {
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
       dice: null, rollId: 0, showDice: false, paused: false, popup: null, trade: null, auction: null, card: null,
-      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [], marks: {}, event: null, ledger: [],
+      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4,
     };
     if (resume) this.restore(resume);
   }
@@ -299,6 +301,7 @@ export class Engine {
     this.s.turn = Math.min(Math.max(0, r.turn || 0), this.s.players.length - 1);
     this.s.marks = r.marks && typeof r.marks === 'object' ? (r.marks as State['marks']) : {};
     this.s.ledger = Array.isArray(r.ledger) ? r.ledger.filter((en) => en && typeof en.amount === 'number').slice(0, 120) : [];
+    if (typeof r.rentTaxRate === 'number' && r.rentTaxRate >= 2 && r.rentTaxRate <= 8) this.s.rentTaxRate = Math.round(r.rentTaxRate);
   }
 
   /** لقطة قابلة للحفظ (بدون مؤقتات أو حالة واجهة) */
@@ -324,6 +327,7 @@ export class Engine {
       turn: this.s.turn,
       marks: { ...this.s.marks },
       ledger: this.s.ledger.slice(0, 60),
+      rentTaxRate: this.s.rentTaxRate,
     };
   }
 
@@ -908,15 +912,17 @@ export class Engine {
       const g = pick(groups);
       const boom = kind === 'boom';
       this.s.marks[g] = { mult: boom ? 1.4 : 0.7, left: 3 };
+      this.s.rentTaxRate = boom ? 8 : 2;
       this.showEvent(boom ? '📈' : '📉', boom ? 'طفرة عقارية' : 'انهيار في السوق',
-        `«${gname(g)}»: الإيجارات ${boom ? '×1.4' : '×0.7'} لمدة 3 جولات`, boom ? 'good' : 'bad');
+        `«${gname(g)}»: الإيجارات ${boom ? '×1.4' : '×0.7'} لمدة 3 جولات · ضريبة الإيجار بقت ${this.s.rentTaxRate}%`, boom ? 'good' : 'bad');
     } else if (kind === 'liquidity') {
       const min = this.money(500_000);
       for (const p of alive) {
         const amt = Math.max(min, roundTo(Math.max(0, p.money) * 0.03, this.step));
         this.charge(p.idx, amt);
       }
-      this.showEvent('💧', 'أزمة سيولة', `كل لاعب بيدفع 3% من كاشه (أدنى ${fmt(min)})`, 'bad');
+      this.s.rentTaxRate = 6;
+      this.showEvent('💧', 'أزمة سيولة', `كل لاعب بيدفع 3% من كاشه (أدنى ${fmt(min)}) · ضريبة الإيجار بقت 6%`, 'bad');
     } else if (kind === 'project') {
       const g = pick(groups);
       const bonus = this.money(250_000);
@@ -925,14 +931,16 @@ export class Engine {
         const o = this.s.props[k]?.owner;
         if (o !== null && o !== undefined && !this.P(o).bankrupt) { this.gain(o, bonus); n++; }
       }
-      this.showEvent('🏗️', 'مشروع قومي', `منطقة «${gname(g)}»: كل مالك عقار فيها +${fmt(bonus)}${n ? '' : ' (ما فيش ملاك)'}`, 'good');
+      this.s.rentTaxRate = 3;
+      this.showEvent('🏗️', 'مشروع قومي', `منطقة «${gname(g)}»: كل مالك عقار فيها +${fmt(bonus)}${n ? '' : ' (ما فيش ملاك)'} · ضريبة الإيجار بقت 3%`, 'good');
     } else {
       const per = this.money(50_000);
       for (const p of alive) {
         const n = this.ownedTiles(p.idx).length;
         if (n) this.charge(p.idx, n * per);
       }
-      this.showEvent('🧾', 'حملة ضرائب', `${fmt(per)} على كل عقار بيملكه اللاعب`, 'bad');
+      this.s.rentTaxRate = 7;
+      this.showEvent('🧾', 'حملة ضرائب', `${fmt(per)} على كل عقار بيملكه اللاعب · ضريبة الإيجار بقت 7%`, 'bad');
     }
     this.persist();
     await this.wait(1600);
@@ -1293,11 +1301,14 @@ export class Engine {
       const rent = this.rentOf(t.i);
       voice.playAny(p.id, p.money < rent ? ['insufficient', 'owned-other', 'pay-rent'] : ['owned-other', 'pay-rent']);
       voice.play(owner.id, 'collect-rent');
-      this.toast(`${p.name} دفع إيجار ${fmt(rent)} لـ ${owner.name} على ${t.name}`, 'bad', { icon: '🏠', title: 'إيجار', reason: `لـ ${owner.name} على ${t.name}`, amount: rent, sign: '-', who: p.name });
+      let tax = 0;
+      if (this.settings.rentTax !== false && rent > 0) tax = Math.max(this.step, roundTo(rent * this.s.rentTaxRate / 100, this.step));
+      this.toast(`${p.name} دفع إيجار ${fmt(rent)} لـ ${owner.name} على ${t.name}`, 'bad', { icon: '🏠', title: 'إيجار', reason: `لـ ${owner.name} على ${t.name}${tax ? ` · البنك خصم ضريبة ${fmt(tax)} (${this.s.rentTaxRate}%) من المالك` : ''}`, amount: rent, sign: '-', who: p.name });
       this.mood(idx, 'sad');
       this.mood(owner.idx, 'cheer');
       this.transfer(idx, owner.idx, rent);
       this.book('إيجار', idx, owner.idx, rent, t.name);
+      if (tax) { this.charge(owner.idx, tax); this.book('ضريبة إيجار', owner.idx, null, tax, `${t.name} (${this.s.rentTaxRate}%)`); }
       this.persist();
       await this.wait(1600);
     }

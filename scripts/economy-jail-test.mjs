@@ -388,5 +388,44 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   Math.random = rnd;
   ok(fired > 0, 'حدث اقتصادي بيشتغل باحتمال 50% (متعلّق بالمفتاح في حلقة اللعب)');
 }
+/* بند 8: ضريبة الإيجار المتغيرة */
+{
+  const base = { humanId: 'youssef', rounds: 6, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
+    seats: [{ id: 'youssef', kind: 'human' }, { id: 'layla', kind: 'bot', level: 'medium' }] };
+  const mk = (extra = {}) => { const e = new Engine({ ...base, ...extra }); e.wait = async () => {}; e.later = () => {}; return e; };
+  const t0 = props[0];
+  /* الضريبة شغالة بالافتراضي: 8% */
+  {
+    const e = mk(); e.s.rentTaxRate = 8;
+    e.s.props[t0.i] = { owner: 1, level: 0, debt: null };
+    const m0 = e.s.players[0].money, m1 = e.s.players[1].money;
+    const rent = e.rentOf(t0.i);
+    await e.landProp(0, e.board[t0.i]);
+    const step = e.step;
+    const tax = Math.max(step, Math.round(rent * 0.08 / step) * step);
+    ok(e.s.players[0].money === m0 - rent, 'الساكن دفع الإيجار كامل');
+    ok(e.s.players[1].money === m1 + rent - tax, 'المالك استلم الإيجار ناقص ضريبة 8%');
+    ok(e.s.ledger.some((en) => en.kind === 'ضريبة إيجار' && en.amount === tax), 'الضريبة اتقيدت في الدفتر');
+  }
+  /* الضريبة مقفولة: مفيش خصم */
+  {
+    const e = mk({ rentTax: false }); e.s.rentTaxRate = 8;
+    e.s.props[t0.i] = { owner: 1, level: 0, debt: null };
+    const m1 = e.s.players[1].money;
+    const rent = e.rentOf(t0.i);
+    await e.landProp(0, e.board[t0.i]);
+    ok(e.s.players[1].money === m1 + rent, 'قفل الضريبة من الإعدادات بيلغي الخصم');
+  }
+  /* النسبة بتتغير حسب الحدث */
+  {
+    const e = mk();
+    const rnd = Math.random;
+    Math.random = () => 0.1; await e.roundEvent(); const r1 = e.s.rentTaxRate;
+    Math.random = () => 0.4; await e.roundEvent(); const r2 = e.s.rentTaxRate;
+    Math.random = rnd;
+    ok(r1 === 8 && r2 === 6, `النسبة بتتبع الحدث (طفرة 8% · سيولة 6%): ${r1}/${r2}`);
+    ok(e.snapshot().rentTaxRate === e.s.rentTaxRate, 'النسبة بتتحفظ في اللقطة');
+  }
+}
 console.log(`\nالنتيجة: ${pass} ناجح · ${fail} فاشل`);
 process.exit(fail ? 1 : 0);
