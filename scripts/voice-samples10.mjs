@@ -15,14 +15,15 @@ const n = Number(process.argv[process.argv.indexOf('--limit')+1]);
 for (const it of list.items.slice((n-1)*10, n*10)) {
   const body = { contents: [{ parts: [{ text: `${it.style}\n\n${it.spoken}` }] }],
     generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: it.voice } } } } };
+  await new Promise((s) => setTimeout(s, 4000));
   let ok = false;
-  for (let a = 1; a <= 4 && !ok; a++) {
+  for (let a = 1; a <= 7 && !ok; a++) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${KEY}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     if (r.ok) {
       const j = await r.json();
       const p = j.candidates?.[0]?.content?.parts?.find((x) => x.inlineData);
       if (p) { fs.writeFileSync(`public/audio/samples10/${it.character}/${it.event}_${it.take}.wav`, wav(Buffer.from(p.inlineData.data, 'base64'))); console.log('ok', it.event); ok = true; }
     } else console.log('status', r.status);
-    if (!ok) await new Promise((s) => setTimeout(s, 2000 * a));
+    if (!ok) await new Promise((s) => setTimeout(s, 5000 * a));
   }
 }
