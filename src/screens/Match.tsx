@@ -190,7 +190,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
       </div>
 
       {/* شريط عائم: زر المعلومات + عدد عقاراتي */}
-      <div className="absolute left-2 top-2 z-40 flex flex-col items-center gap-1.5">
+      <div className="absolute left-[45.2%] top-[15.9%] z-40 flex flex-row items-center gap-1.5">
       <button
         onClick={toggleFull}
         aria-label={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة'}
