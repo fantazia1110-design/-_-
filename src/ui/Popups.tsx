@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { Character, Dallal } from '../art/Characters';
 import { CornerArt, Eagle, PropertyArt, SpecialArt } from '../art/Landmarks';
 import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, TimerBar, useStage } from './kit';
-import { GROUPS, LEVEL_NAMES, RENT_MULT, SALARY, TILES, buildCost, charOf, fmt, fmtNum } from '../game/data';
+import { GROUPS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum } from '../game/data';
 import type { Engine } from '../game/engine';
 
 const splitMoney = (n: number) => {
@@ -56,7 +56,7 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
 export function BuyDialog({ engine }: { engine: Engine }) {
   const s = engine.s;
   const pop = s.popup as { type: 'buy'; tile: number; deadline: number };
-  const t = TILES[pop.tile];
+  const t = engine.board[pop.tile];
   const g = GROUPS[t.group!];
   const me = engine.human;
   const plan = engine.installmentPlan(t);
@@ -97,7 +97,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
             </div>
             {deed ? (
               <div className="grid grid-cols-4 gap-1.5">
-                {LEVEL_NAMES.map((n, i) => <Stat key={n} label={n} value={fmt(Math.round((t.rent * RENT_MULT[i]) / 10000) * 10000)} tone={i === 0 ? 'neutral' : 'good'} />)}
+                {LEVEL_NAMES.map((n, i) => <Stat key={n} label={n} value={fmt(engine.rentAt(t.i, i))} tone={i === 0 ? 'neutral' : 'good'} />)}
               </div>
             ) : (
               <div className="grid grid-cols-3 gap-1.5">
@@ -133,11 +133,11 @@ export function BuyDialog({ engine }: { engine: Engine }) {
 export function BuildDialog({ engine }: { engine: Engine }) {
   const s = engine.s;
   const pop = s.popup as { type: 'build'; tile: number };
-  const t = TILES[pop.tile];
+  const t = engine.board[pop.tile];
   const st = s.props[t.i];
   const cost = buildCost(t);
   const g = GROUPS[t.group!];
-  const nextRent = Math.round((t.rent * RENT_MULT[st.level + 1]) / 10000) * 10000;
+  const nextRent = engine.rentAt(t.i, st.level + 1);
   return (
     <Dialog dw={600} dh={340}>
       <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
@@ -165,7 +165,7 @@ export function BuildDialog({ engine }: { engine: Engine }) {
 export function AuctionDialog({ engine }: { engine: Engine }) {
   const s = engine.s;
   const a = s.auction!;
-  const t = TILES[a.tile];
+  const t = engine.board[a.tile];
   const humans = engine.humans;
   // في اللعب المحلي أكتر من لاعب بشري بيزايدوا من نفس الشاشة — بنختار مين بيزايد الآن
   const [who, setWho] = useState(() => engine.human.idx);
@@ -327,19 +327,19 @@ export function CardDialog({ engine }: { engine: Engine }) {
 
 /* ============================ INSPECT ============================ */
 const SPECIAL_TEXT: Record<string, string> = {
-  start: `كل ما تعدّي من هنا تقبض ${fmt(SALARY)}، ولو وقفت بالظبط على البداية تاخد بونص 500 ألف. وبتتحصل أقساط عقاراتك هنا كمان.`,
+  start: 'كل ما تعدّي من هنا بتقبض المرتب، ولو وقفت بالظبط على البداية تاخد بونص إضافي. وبتتحصل أقساط عقاراتك هنا كمان.',
   chance: 'اسحب بطاقة إشعار: ممكن تكسب فلوس، تدفع فاتورة، أو تتحرك فجأة على اللوحة.',
   stamp: 'ختم النسر: قرارات رسمية ممكن تفيدك بمكافأة أو تكلفك رسوم وضرايب.',
   mixed: 'ممكن تطلعلك بطاقة إشعار أو ختم النسر — الحظ هو اللي يحدد!',
-  disaster: 'كارثة على الدائري! بتدفع حوالي 8% من كاشك (500 ألف على الأقل).',
+  disaster: 'كارثة على الطريق! بتدفع حوالي 8% من كاشك بحد أدنى بسيط.',
   traffic: 'علقت في زحمة الدائري! هتفوّت دورك الجاي.',
   monorail: 'ركبت المونوريل! بتتقدم من 3 لـ 8 خانات مجاناً وتنفّذ الخانة اللي توصلها.',
-  club: 'اتفسح في النادي واقبض 400 ألف. راحة حلوة بين الجولات!',
+  club: 'اتفسح في النادي واقبض مكافأة صغيرة. راحة حلوة بين الجولات!',
 };
 
 export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile: number; onClose: () => void }) {
   const s = engine.s;
-  const t = TILES[tile];
+  const t = engine.board[tile];
   const prop = t.kind === 'prop' ? s.props[tile] : null;
   const owner = prop && prop.owner !== null ? s.players[prop.owner] : null;
   const g = t.group ? GROUPS[t.group] : null;
@@ -366,7 +366,13 @@ export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile:
               <div className="grid grid-cols-4 gap-1.5">
                 {LEVEL_NAMES.map((n, i) => <div key={n} className={`rounded-xl ${owner && prop.level === i ? 'ring-2 ring-[#6a3df0]' : ''}`}><Stat label={n} value={fmt(Math.round((t.rent * RENT_MULT[i]) / 10000) * 10000)} tone={i ? 'good' : 'neutral'} /></div>)}
               </div>
-              <div className="text-[12px] font-bold text-[#6b5fa3]">لو جمعت كل عقارات «{g!.name}» الإيجار الأساسي بيتضاعف ×2.</div>
+              <div className="text-[12px] font-bold text-[#6b5fa3]">لو جمعت كل عقارات «{engine.groupName(t.group!)}» الإيجار الأساسي بيتضاعف ×2.</div>
+              {owner && owner.human && prop.mortgaged && (
+                <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} className="w-full !py-2">💵 فك الرهن بـ {fmt(Math.round(t.price * 0.55))}</Button>
+              )}
+              {owner && owner.human && !prop.mortgaged && prop.level === 0 && s.phase === 'awaitRoll' && s.players[s.turn].human && (
+                <Button variant="dark" onClick={() => { if (engine.mortgage(tile)) onClose(); }} className="w-full !py-2">🏦 ارهن العقار بـ {fmt(Math.round(t.price * 0.5))}</Button>
+              )}
               {canBuild ? (
                 <Button variant="green" onClick={() => { if (engine.buildNow(tile)) onClose(); }} disabled={engine.human.money < cost} className="w-full !py-2">🏗️ ابنِ {LEVEL_NAMES[prop.level + 1]} بـ {fmt(cost)}</Button>
               ) : null}

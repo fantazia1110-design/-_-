@@ -1,7 +1,8 @@
 import { CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
 import { Character } from '../art/Characters';
+import { FlagBadge } from '../art/Flags';
 import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
-import { GROUPS, TILES, charOf, fmt } from '../game/data';
+import { GROUPS, charOf, fmt } from '../game/data';
 import type { Tile } from '../game/data';
 import type { Engine } from '../game/engine';
 
@@ -93,9 +94,19 @@ function TileView({ t, engine, onClick }: { t: Tile; engine: Engine; onClick: ()
       {owner && <span className="absolute right-1 top-1 z-10"><Avatar id={owner.id} size={22} still /></span>}
       {owner && <Houses level={st.level} color={owner.color} />}
       {st.debt && <span className="absolute bottom-[14px] right-1 z-10 text-[11px]">⏳</span>}
-      <span dir="rtl" className="z-10 flex h-[32px] items-center justify-center px-0.5 text-center text-[15px] font-black leading-[1.05]" style={{ marginTop: nameFirst ? (t.side === 'top' ? 0 : 0) : 0 }}>{t.name}</span>
-      <PropertyArt tile={t.i} className="z-0 h-[38px] w-[38px] shrink-0" />
-      <span dir="rtl" className="z-10 -mt-0.5 rounded-md px-1.5 text-[13px] font-extrabold leading-[1.25]" style={{ background: owner ? owner.color : '#fff', color: owner ? '#fff' : '#2b2670', boxShadow: '0 1px 0 rgba(0,0,0,.12)', marginBottom: t.side === 'top' ? 9 : 0, marginTop: t.side === 'bottom' ? 9 : 0 }}>{price}</span>
+      {st.mortgaged && <span className="absolute left-1 bottom-[14px] z-10 text-[11px]">🏦</span>}
+      <span
+        dir="rtl"
+        className="z-10 flex h-[30px] items-center justify-center px-0.5 text-center font-black leading-[1.02]"
+        style={{ fontSize: t.name.length > 10 ? 11 : t.name.length > 8 ? 12.5 : t.name.length > 6 ? 13.5 : 15 }}
+      >{t.name}</span>
+      <PropertyArt tile={t.i} className="z-0 h-[30px] w-[30px] shrink-0" />
+      {owner && (
+        <span dir="rtl" className="z-10 max-w-full truncate text-[10.5px] font-black text-white" style={{ background: owner.color, borderRadius: 6, padding: '0 5px', lineHeight: 1.25 }}>
+          {owner.name}
+        </span>
+      )}
+      <span dir="rtl" className="z-10 -mt-0.5 rounded-md px-1.5 text-[12px] font-extrabold leading-[1.25]" style={{ background: owner ? owner.color : '#fff', color: owner ? '#fff' : '#2b2670', boxShadow: '0 1px 0 rgba(0,0,0,.12)', marginBottom: t.side === 'top' ? 9 : 0, marginTop: t.side === 'bottom' ? 9 : 0 }}>{price}</span>
     </button>
   );
 }
@@ -108,7 +119,7 @@ function Tokens({ engine }: { engine: Engine }) {
     <>
       {s.players.map((p) => {
         if (p.bankrupt) return null;
-        const t = TILES[p.pos];
+        const t = engine.board[p.pos];
         const mates = s.players.filter((o) => !o.bankrupt && o.pos === p.pos);
         const k = mates.findIndex((o) => o.idx === p.idx);
         const [ox, oy] = mates.length > 1 ? OFFS[k % 4] : [0, 0];
@@ -142,7 +153,7 @@ function Effects({ engine }: { engine: Engine }) {
   return (
     <>
       {s.fx.map((f) => {
-        const t = TILES[f.tile];
+        const t = engine.board[f.tile];
         return (
           <div key={f.id} className="pointer-events-none absolute z-30" style={{ left: t.col * T + 50, top: t.row * T + 50 }}>
             <span className="absolute -left-12 -top-12 block h-24 w-24 rounded-full" style={{ border: `6px solid ${f.color}`, animation: 'buy-burst .9s ease-out both' }} />
@@ -155,7 +166,7 @@ function Effects({ engine }: { engine: Engine }) {
         );
       })}
       {s.pops.map((p) => {
-        const t = TILES[p.tile];
+        const t = engine.board[p.tile];
         const pl = s.players[p.pid];
         return (
           <div key={p.id} className="pointer-events-none absolute z-40 -mt-6 whitespace-nowrap rounded-full px-3 py-1 text-[22px] font-black text-white shadow-lg ring-2 ring-white" dir="rtl"
@@ -196,7 +207,7 @@ function Standings({ engine }: { engine: Engine }) {
                 <span>كاش {fmt(p.money)}</span><span>·</span><span>ممتلكات {fmt(assets)}</span>
               </div>
               <div className="mt-[3px] flex gap-[3px]">
-                {owned.slice(0, 12).map((k) => <i key={k} className="block h-[7px] w-[11px] rounded-[2px]" style={{ background: GROUPS[TILES[k].group!].color }} />)}
+                {owned.slice(0, 12).map((k) => <i key={k} className="block h-[7px] w-[11px] rounded-[2px]" style={{ background: GROUPS[engine.board[k].group!].color }} />)}
               </div>
             </div>
             <div className="flex flex-col items-end leading-tight">
@@ -282,7 +293,13 @@ export function Board({ engine, onTile, onSound, onExit, muted }: { engine: Engi
           <Standings engine={engine} />
         </div>
         <div className="flex flex-1 flex-col gap-3">
-          <div className="relative overflow-hidden rounded-[26px] border-[5px] border-white shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]" style={{ height: 340 }}>
+          <div dir="rtl" className="flex items-center gap-2 rounded-2xl bg-white/85 px-3 py-1.5 shadow-[0_3px_0_#cdbff0]">
+            <FlagBadge id={engine.country.id} size={26} title={`علم ${engine.country.nameAr}`} />
+            <span className="text-[16px] font-black text-[#2b2670]">{engine.country.nameAr}</span>
+            <span className="rounded-full bg-[#6a3df0] px-2 py-0.5 text-[11px] font-black text-white">{engine.country.currency.symbol} {engine.country.currency.nameAr}</span>
+            <span className="flex-1 truncate text-[11px] font-bold text-[#6b5fa3]">{engine.country.places.length} عقار · {engine.country.groupNames.sky}</span>
+          </div>
+          <div className="relative overflow-hidden rounded-[26px] border-[5px] border-white shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]" style={{ height: 300 }}>
             <CityIllustration className="h-full w-full" />
             <span dir="rtl" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-4 py-0.5 text-[16px] font-black text-[#2b2670] shadow">
               الجولة {Math.min(s.round, s.total)} من {s.total}
@@ -299,7 +316,7 @@ export function Board({ engine, onTile, onSound, onExit, muted }: { engine: Engi
         </div>
       </div>
 
-      {TILES.map((t) => <TileView key={t.i} t={t} engine={engine} onClick={() => onTile(t.i)} />)}
+      {engine.board.map((t) => <TileView key={t.i} t={t} engine={engine} onClick={() => onTile(t.i)} />)}
       <Tokens engine={engine} />
       <Effects engine={engine} />
     </div>

@@ -3,6 +3,10 @@ import { Character, Dallal } from '../art/Characters';
 import { CityIllustration, PropertyArt } from '../art/Landmarks';
 import { Avatar, Button, Card, Chip, Coin, Confetti, Currency, Dialog, Die, IconButton, PlayerBadge, ProgressBar, PropertyCard, Stat, TimerBar, Toast0, Toggle, useStage } from '../ui/kit';
 import { CHARS, TILES } from '../game/data';
+import { nice } from '../game/countries';
+import { CountrySelect } from '../ui/CountrySelect';
+import { FlagBadge } from '../art/Flags';
+import type { Country } from '../game/countries';
 import type { CharId, Mood } from '../game/data';
 import type { Settings } from '../game/engine';
 import { BOT_LEVELS, botSeats } from '../game/modes';
@@ -15,7 +19,8 @@ const MOOD_AR: Record<Mood, string> = { idle: 'هادي', cheer: 'احتفال',
 /* ------------------------------ how to play ------------------------------ */
 function HowTo({ onClose }: { onClose: () => void }) {
   const rules: [string, string][] = [
-    ['🎲', 'ارمي النرد وتحرّك على لوحة القاهرة. الدبل بيديك رمية تانية.'],
+    ['🌍', 'اختار دولتك العربية، وكل لوحة بتبقى محافظات ومدن الدولة دي بعملتها.'],
+    ['🎲', 'ارمي النرد وتحرّك على اللوحة. الدبل بيديك رمية تانية.'],
     ['🏠', 'لو وقفت على عقار فاضي: اشتريه كاش أو بالتقسيط، أو سيبه للمزاد.'],
     ['🔨', 'في المزاد الدلال بيبدأ من نص السعر، واللي يزوّد أكتر ياخد العقار.'],
     ['💰', 'لو وقفت على عقار حد تاني بتدفع إيجار. اجمع عقارات نفس المنطقة الإيجار يتضاعف.'],
@@ -46,7 +51,12 @@ function HowTo({ onClose }: { onClose: () => void }) {
 }
 
 /* ------------------------------ main menu ------------------------------ */
-export function MainMenu({ onPlay, onGallery }: { onPlay: () => void; onGallery: () => void }) {
+export function MainMenu({ onPlay, onGallery, onContinue, saveInfo, onNewSave }: {
+  onPlay: () => void; onGallery: () => void;
+  onContinue?: () => void;
+  saveInfo?: { countryId: string; nameAr: string; round: number; total: number } | null;
+  onNewSave?: () => void;
+}) {
   const [tick, setTick] = useState(0);
   const [how, setHow] = useState(false);
   const short = useStage().h < 480;
@@ -68,7 +78,7 @@ export function MainMenu({ onPlay, onGallery }: { onPlay: () => void; onGallery:
         </div>
         <div className="flex w-full max-w-[460px] flex-col items-center gap-3 text-center landscape:w-[44%]">
           <h1 className={`font-display font-extrabold leading-none text-[#FFD23F] drop-shadow-[0_4px_0_#7a1fb3] ${short ? 'text-[42px]' : 'text-[56px] sm:text-[72px]'}`}>بنك الحظ</h1>
-          <p className="text-base font-extrabold text-white/85 sm:text-lg">اشتري، زايد، ابنِ… وبقى مليونير القاهرة! 🇪🇬</p>
+          <p className="text-base font-extrabold text-white/85 sm:text-lg">اختار دولتك… اشتري مدينة، زايد، ابنِ، وبقى مليونير العرب! 🌍</p>
           <div className="flex items-end justify-center gap-1 sm:gap-3">
             {CHARS.map((c, i) => (
               <div key={c.id} className="flex flex-col items-center">
@@ -77,6 +87,21 @@ export function MainMenu({ onPlay, onGallery }: { onPlay: () => void; onGallery:
               </div>
             ))}
           </div>
+          {onContinue && saveInfo && (
+            <div className="flex w-full max-w-[340px] flex-col gap-1">
+              <Button variant="green" size={short ? 'md' : 'lg'} onClick={() => { sfx.click(); onContinue(); }} className="w-full">
+                <span className="inline-flex items-center gap-2">
+                  <FlagBadge id={saveInfo.countryId} size={20} title={`علم ${saveInfo.nameAr}`} />
+                  كمّل مباراة {saveInfo.nameAr} — جولة {saveInfo.round}/{saveInfo.total}
+                </span>
+              </Button>
+              {onNewSave && (
+                <button onClick={() => { sfx.click(); onNewSave(); }} className="text-[11px] font-black text-white/50 underline">
+                  مسح المباراة المحفوظة
+                </button>
+              )}
+            </div>
+          )}
           <Button variant="gold" size={short ? 'lg' : 'xl'} glow shine onClick={() => { sfx.click(); onPlay(); }} className="w-full max-w-[340px]">▶ ابدأ اللعب</Button>
           <div className="flex w-full max-w-[340px] gap-3">
             <Button variant="white" size="md" onClick={() => setHow(true)} className="flex-1">📖 طريقة اللعب</Button>
@@ -90,12 +115,15 @@ export function MainMenu({ onPlay, onGallery }: { onPlay: () => void; onGallery:
 }
 
 /* ------------------------------ setup ------------------------------ */
-export function Setup({ mode, onBack, onStart }: { mode: GameMode; onBack: () => void; onStart: (s: Settings) => void }) {
+export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
+  mode: GameMode; country: Country; onBack: () => void; onStart: (s: Settings) => void; onChangeCountry?: (c: Country) => void;
+}) {
   const isLocal = mode === 'local';
   const allIds = CHARS.map((c) => c.id) as CharId[];
   const [sel, setSel] = useState<CharId>('youssef');
   const [rounds, setRounds] = useState(30);
-  const [cash, setCash] = useState(20_000_000);
+  const [cash, setCash] = useState(country.economy.startingBalance);
+  useEffect(() => { setCash(country.economy.startingBalance); }, [country.id, country.economy.startingBalance]);
   const [inst, setInst] = useState(true);
   const [auc, setAuc] = useState(true);
   const [botCount, setBotCount] = useState(3);
@@ -128,15 +156,23 @@ export function Setup({ mode, onBack, onStart }: { mode: GameMode; onBack: () =>
     if (isLocal) {
       onStart({
         mode: 'local', humanId: localChars[0], rounds, startCash: cash, installments: inst, auctions: auc,
+        countryId: country.id,
         seats: localChars.map((id, i) => ({ id, kind: 'human' as const, label: `لاعب ${i + 1}` })),
       });
     } else {
       onStart({
         mode: 'bots', humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc,
+        countryId: country.id,
         botLevel: level, seats: botSeats(sel, botCount, level, allIds),
       });
     }
   };
+
+  const cashBase = country.economy.startingBalance;
+  const cashOpts: [number, string][] = [0.6, 1, 1.5].map((k) => {
+    const v = nice(cashBase * k);
+    return [v, `${parseFloat((v / (v >= 1_000_000 ? 1_000_000 : 1000)).toFixed(v >= 1_000_000 ? 1 : 0))} ${v >= 1_000_000 ? 'مليون' : 'ألف'}`];
+  });
 
   const Seg = ({ value, set, opts }: { value: number; set: (n: number) => void; opts: [number, string][] }) => (
     <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0,1fr))` }}>
@@ -155,6 +191,14 @@ export function Setup({ mode, onBack, onStart }: { mode: GameMode; onBack: () =>
             <div className="min-w-0">
               <h2 className="font-display text-[32px] font-extrabold leading-none text-[#FFD23F]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
               <p className="text-[12px] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته — الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر — اختار شخصيتك ومستوى المنافس'}</p>
+              <div className="mt-1.5 w-full max-w-[270px]">
+                <CountrySelect
+                  value={country.id}
+                  onChange={(c) => onChangeCountry?.(c)}
+                  ariaLabel="تغيير الدولة"
+                  compact
+                />
+              </div>
             </div>
           </div>
 
@@ -249,7 +293,7 @@ export function Setup({ mode, onBack, onStart }: { mode: GameMode; onBack: () =>
             </div>
             <div>
               <div className="mb-1.5 text-sm font-black">الرصيد الابتدائي</div>
-              <Seg value={cash} set={setCash} opts={[[12_000_000, '12 مليون'], [20_000_000, '20 مليون'], [30_000_000, '30 مليون']]} />
+              <Seg value={cash} set={setCash} opts={cashOpts} />
             </div>
             <Toggle on={inst} onChange={setInst} label="التقسيط" hint="مقدّم 30% + 4 أقساط مع كل لفة" />
             <Toggle on={auc} onChange={setAuc} label="المزادات" hint="العقار اللي ما اتشتراش بيتباع بالمزاد" />

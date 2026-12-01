@@ -1,5 +1,9 @@
-import { CARDS, CHARS, N, RENT_MULT, SALARY, TILES, buildCost, charOf, fmt, groupTiles } from './data';
+import { CARDS, CHARS, N, RENT_MULT, buildCost, charOf, fmt } from './data';
 import type { CardDef, CharId, Mood, Tile } from './data';
+import { DEFAULT_COUNTRY_ID, countryOf } from './countries';
+import type { Country } from './countries';
+import { saveMatch, clearSave } from './save';
+import type { MatchSave, SavedProp } from './save';
 import { BOT_AI } from './modes';
 import type { BotLevel, GameMode, SeatConfig } from './modes';
 import { sfx } from './sfx';
@@ -18,6 +22,10 @@ export interface Settings {
   botLevel?: BotLevel;
   /** كود الغرفة في نمط الأونلاين */
   roomCode?: string;
+  /** الدولة المختارة (معرّف من src/game/countries.ts) — الافتراضي مصر */
+  countryId?: string;
+  /** استئناف مباراة محفوظة */
+  resume?: MatchSave | null;
 }
 export interface Player {
   idx: number;
@@ -38,6 +46,8 @@ export interface PropState {
   owner: number | null;
   level: number;
   debt: { left: number; amount: number } | null;
+  /** العقار مرهون للبنك → لا إيجار ولا بناء */
+  mortgaged?: boolean;
 }
 export interface AuctionState {
   tile: number;
@@ -88,6 +98,14 @@ const roundTo = (v: number, step: number) => Math.round(v / step) * step;
 export class Engine {
   s: State;
   version = 0;
+  /** الدولة المختارة ولوحتها الخاصة */
+  readonly country: Country;
+  readonly board: Tile[];
+  readonly economy: Country['economy'];
+  /** أصغر وحدة نقدية في عملة الدولة */
+  readonly step: number;
+  /** معامل تحويل المبالغ الثابتة من عملة مصر المرجعية إلى عملة الدولة */
+  private readonly scale: number;
   private subs = new Set<() => void>();
   private alive = true;
   private timers = new Set<ReturnType<typeof setTimeout>>();
@@ -104,6 +122,13 @@ export class Engine {
   private decisionTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(public settings: Settings) {
+    const resume = settings.resume ?? null;
+    this.country = countryOf(resume?.countryId ?? settings.countryId ?? DEFAULT_COUNTRY_ID);
+    this.board = this.country.board;
+    this.economy = this.country.economy;
+    this.step = this.country.economy.step;
+    this.scale = this.country.economy.startingBalance / 20_000_000;
+
     const seats = settings.seats && settings.seats.length >= 2 ? settings.seats.slice(0, 4) : null;
     let players: Player[];
     if (seats) {
@@ -135,12 +160,67 @@ export class Engine {
       }));
     }
     const props: Record<number, PropState> = {};
-    TILES.forEach((t) => { if (t.kind === 'prop') props[t.i] = { owner: null, level: 0, debt: null }; });
+    this.board.forEach((t) => { if (t.kind === 'prop') props[t.i] = { owner: null, level: 0, debt: null }; });
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
       dice: null, rollId: 0, showDice: false, popup: null, auction: null, card: null,
       toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [],
     };
+    if (resume) this.restore(resume);
+  }
+
+  /** استعادة مباراة محفوظة على نفس الدولة واللوحة */
+  private restore(r: MatchSave) {
+    const sameSize = Array.isArray(r.players) && r.players.length >= 2 && r.players.length <= 4;
+    if (sameSize) {
+      this.s.players = r.players.map((p, idx) => ({
+        idx, id: p.id, name: p.name, color: p.color, human: !!p.human,
+        money: Number(p.money) || 0, pos: Number(p.pos) || 0,
+        skip: Number(p.skip) || 0, bankrupt: !!p.bankrupt, level: p.level, label: p.label,
+      }));
+    }
+    Object.entries(r.props || {}).forEach(([k, v]) => {
+      const i = Number(k);
+      if (!this.s.props[i]) return; // عقار غير موجود في هذه اللوحة → يُتجاهل بأمان
+      const sp = v as SavedProp;
+      const owner = sp.owner !== null && sp.owner >= 0 && sp.owner < this.s.players.length ? sp.owner : null;
+      this.s.props[i] = {
+        owner,
+        level: Math.max(0, Math.min(3, Number(sp.level) || 0)),
+        debt: sp.debt && sp.debt.left > 0 ? { left: sp.debt.left, amount: sp.debt.amount } : null,
+        mortgaged: !!sp.mortgaged,
+      };
+    });
+    this.s.round = Math.max(1, Math.min(r.round || 1, r.total || this.s.total));
+    this.s.total = r.total || this.s.total;
+    this.s.turn = Math.min(Math.max(0, r.turn || 0), this.s.players.length - 1);
+  }
+
+  /** لقطة قابلة للحفظ (بدون مؤقتات أو حالة واجهة) */
+  snapshot(): Omit<MatchSave, 'v' | 'savedAt'> {
+    const props: Record<string, SavedProp> = {};
+    Object.entries(this.s.props).forEach(([k, v]) => { props[k] = { ...v }; });
+    return {
+      countryId: this.country.id,
+      currencyCode: this.country.currency.code,
+      settings: {
+        humanId: this.settings.humanId, rounds: this.settings.rounds,
+        installments: this.settings.installments, auctions: this.settings.auctions,
+        startCash: this.settings.startCash, mode: this.settings.mode, seats: this.settings.seats,
+        botLevel: this.settings.botLevel, roomCode: this.settings.roomCode,
+      },
+      players: this.s.players.map((p) => ({ ...p })),
+      props,
+      round: this.s.round,
+      total: this.s.total,
+      turn: this.s.turn,
+    };
+  }
+
+  /** حفظ تلقائي بعد كل تغيير مهم */
+  persist() {
+    if (this.s.phase === 'over') { clearSave(); return; }
+    saveMatch(this.snapshot());
   }
 
   /* ---------- plumbing ---------- */
@@ -181,6 +261,8 @@ export class Engine {
   /** مستوى ذكاء البوت المالك للدور/المقعد */
   private botAI(idx: number) { return BOT_AI[this.P(idx).level ?? this.settings.botLevel ?? 'medium']; }
   private P(i: number) { return this.s.players[i]; }
+  /** يحوّل مبلغًا ثابتًا (بعملة مصر المرجعية) إلى عملة الدولة الحالية */
+  private money(v: number) { return Math.max(this.step, roundTo(v * this.scale, this.step)); }
 
   toast(text: string, kind: ToastItem['kind'] = 'info') {
     const id = this.uid++;
@@ -214,21 +296,32 @@ export class Engine {
   ownedTiles(idx: number) { return Object.keys(this.s.props).map(Number).filter((k) => this.s.props[k].owner === idx); }
   assets(idx: number) {
     return this.ownedTiles(idx).reduce((sum, k) => {
-      const t = TILES[k]; const st = this.s.props[k];
+      const t = this.board[k]; const st = this.s.props[k];
       return sum + t.price + st.level * buildCost(t) - (st.debt ? st.debt.left * st.debt.amount : 0);
     }, 0);
   }
   net(idx: number) { return this.P(idx).money + this.assets(idx); }
-  ownsGroup(idx: number, t: Tile) { return !!t.group && groupTiles(t.group).every((g) => this.s.props[g.i].owner === idx); }
+  /** عقارات نفس المجموعة على لوحة الدولة الحالية */
+  groupTiles(g: NonNullable<Tile['group']>) { return this.board.filter((t) => t.kind === 'prop' && t.group === g); }
+  ownsGroup(idx: number, t: Tile) { return !!t.group && this.groupTiles(t.group).every((g) => this.s.props[g.i]?.owner === idx); }
   rentOf(tile: number) {
-    const t = TILES[tile]; const st = this.s.props[tile];
+    const t = this.board[tile]; const st = this.s.props[tile];
+    if (st.mortgaged) return 0;
     let r = t.rent * RENT_MULT[st.level];
     if (st.level === 0 && st.owner !== null && this.ownsGroup(st.owner, t)) r *= 2;
-    return Math.round(r / 10000) * 10000;
+    return roundTo(r, this.step);
   }
+  /** الإيجار عند مستوى معيّن (للعرض في البطاقات) */
+  rentAt(tile: number, level = 0) {
+    const t = this.board[tile];
+    if (this.s.props[tile]?.mortgaged) return 0;
+    return roundTo(t.rent * RENT_MULT[Math.max(0, Math.min(3, level))], this.step);
+  }
+  /** اسم المجموعة اللونية في الدولة الحالية */
+  groupName(gid: NonNullable<Tile['group']>) { return this.country.groupNames[gid]; }
   installmentPlan(t: Tile) {
-    const down = roundTo(t.price * 0.3, 10000);
-    const amount = roundTo(((t.price - down) * 1.1) / 4, 10000);
+    const down = roundTo(t.price * 0.3, this.step);
+    const amount = roundTo(((t.price - down) * 1.1) / 4, this.step);
     return { down, amount, count: 4 };
   }
   ranking() {
@@ -249,9 +342,9 @@ export class Engine {
   private ensureSolvent(idx: number) {
     const p = this.P(idx);
     while (p.money < 0) {
-      const owned = this.ownedTiles(idx).sort((a, b) => TILES[a].price - TILES[b].price);
+      const owned = this.ownedTiles(idx).sort((a, b) => this.board[a].price - this.board[b].price);
       if (!owned.length) break;
-      const k = owned[0]; const st = this.s.props[k]; const t = TILES[k];
+      const k = owned[0]; const st = this.s.props[k]; const t = this.board[k];
       const val = Math.round((t.price + st.level * buildCost(t)) * 0.5);
       p.money += val; st.owner = null; st.level = 0; st.debt = null;
       this.toast(`${p.name} باع ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn');
@@ -272,7 +365,7 @@ export class Engine {
   private async run() {
     try {
       await this.wait(900);
-      outer: for (let r = 1; r <= this.settings.rounds; r++) {
+      outer: for (let r = this.s.round; r <= this.s.total; r++) {
         this.s.round = r;
         this.emit();
         for (const p of this.s.players) {
@@ -291,6 +384,7 @@ export class Engine {
     this.s.phase = 'over';
     this.s.popup = null;
     this.s.ranking = this.ranking();
+    clearSave();
     this.s.ranking.forEach((idx, rank) => this.mood(idx, rank === 0 ? 'win' : rank === this.s.ranking.length - 1 ? 'lose' : 'sad', 0));
     sfx.win();
     this.emit();
@@ -299,6 +393,7 @@ export class Engine {
   private async playTurn(idx: number) {
     const p = this.P(idx);
     this.s.turn = idx;
+    this.persist();
     this.s.banner = { id: this.uid++, text: `دور ${p.name}`, idx };
     this.s.phase = 'idle';
     this.emit();
@@ -379,10 +474,10 @@ export class Engine {
 
   private passStart(idx: number) {
     const p = this.P(idx);
-    this.gain(idx, SALARY);
-    this.toast(`${p.name} عدّى البداية واستلم ${fmt(SALARY)} 🏁`, 'good');
+    this.gain(idx, this.economy.salary);
+    this.toast(`${p.name} عدّى البداية واستلم ${fmt(this.economy.salary)} 🏁`, 'good');
     this.ownedTiles(idx).forEach((k) => {
-      const st = this.s.props[k]; const t = TILES[k];
+      const st = this.s.props[k]; const t = this.board[k];
       if (!st.debt) return;
       if (p.money >= st.debt.amount) {
         p.money -= st.debt.amount;
@@ -400,21 +495,22 @@ export class Engine {
   /* ---------- tile resolution ---------- */
   private async resolveTile(idx: number, depth: number): Promise<void> {
     const p = this.P(idx);
-    const t = TILES[p.pos];
+    const t = this.board[p.pos];
     this.s.phase = 'landing';
     this.emit();
+    /* تعليق صوتي على المكان الذي توقف عليه اللاعب فعليًا (لا أثناء المرور) */
     switch (t.kind) {
       case 'prop': await this.landProp(idx, t); break;
       case 'start':
-        this.gain(idx, 500_000);
+        this.gain(idx, this.money(500_000));
         this.mood(idx, 'cheer');
-        this.toast(`${p.name} وقف على البداية: بونص 500 ألف 🎁`, 'good');
+        this.toast(`${p.name} وقف على البداية: بونص ${fmt(this.money(500_000))} 🎁`, 'good');
         await this.wait(1100);
         break;
       case 'club':
-        this.gain(idx, 400_000);
+        this.gain(idx, this.money(400_000));
         this.mood(idx, 'cheer');
-        this.toast(`${p.name} استمتع بالنادي واستلم 400 ألف 🏊`, 'good');
+        this.toast(`${p.name} استمتع بالنادي واستلم ${fmt(this.money(400_000))} 🏊`, 'good');
         await this.wait(1200);
         break;
       case 'chance':
@@ -423,7 +519,7 @@ export class Engine {
         await this.drawCard(idx, t.kind === 'mixed' ? (Math.random() < 0.5 ? 'chance' : 'stamp') : t.kind, depth);
         break;
       case 'disaster': {
-        const amt = Math.max(500_000, roundTo(p.money * 0.08, 50_000));
+        const amt = Math.max(this.money(500_000), roundTo(p.money * 0.08, this.step));
         this.toast(`كارثة على الدائري! ${p.name} يدفع ${fmt(amt)} 🔧`, 'bad');
         this.mood(idx, 'wow', 1200);
         await this.wait(500);
@@ -457,14 +553,14 @@ export class Engine {
     // لو العقار ده هيكمّل مجموعة كاملة، البوت بيبقى متحمّس أكتر
     let nearGroup = false;
     if (t.group) {
-      const grp = groupTiles(t.group);
+      const grp = this.groupTiles(t.group);
       nearGroup = grp.length > 1 && grp.every((g) => g.i === t.i || this.s.props[g.i]?.owner === p.idx);
     }
     const boost = nearGroup ? ai.groupBoost : 0;
 
     if (p.money >= t.price + ai.cashBuffer && Math.random() < Math.min(1, ai.buyChance + boost)) return 'cash';
     if (this.settings.installments && p.money >= down + ai.cashBuffer * 0.6 && Math.random() < Math.min(1, ai.installChance + boost)) return 'install';
-    if (p.money >= t.price + 300_000 && Math.random() < ai.buyChance * 0.55) return 'cash';
+    if (p.money >= t.price + this.money(300_000) && Math.random() < ai.buyChance * 0.55) return 'cash';
     // البوت الصعب بيفضّل المزاد بدل ما يسيب العقار
     if (this.settings.auctions && ai.auctionFactor >= 1 && p.money > t.price * 0.6 && Math.random() < 0.4) return 'auction';
     return this.settings.auctions ? 'auction' : 'close';
@@ -492,9 +588,12 @@ export class Engine {
       if (choice === 'cash' || choice === 'install') {
         this.purchase(idx, t, choice === 'install');
         await this.wait(1200);
-      } else if ((choice === 'auction' || choice === 'timeout') && this.settings.auctions) {
-        this.toast(`${p.name} سابها للمزاد: ${t.name}`, 'info');
-        await this.runAuction(t.i, idx);
+      } else if (choice === 'auction' || choice === 'timeout') {
+        if (this.settings.auctions) {
+          this.toast(`${p.name} سابها للمزاد: ${t.name}`, 'info');
+          await this.runAuction(t.i, idx);
+        }
+      } else if (choice === 'close') {
       }
     } else if (st.owner === idx) {
       await this.offerBuild(idx, t);
@@ -505,6 +604,7 @@ export class Engine {
       this.mood(idx, 'sad');
       this.mood(owner.idx, 'cheer');
       this.transfer(idx, owner.idx, rent);
+      this.persist();
       await this.wait(1600);
     }
   }
@@ -522,6 +622,7 @@ export class Engine {
       st.debt = { left: plan.count, amount: plan.amount };
     }
     st.owner = idx; st.level = 0;
+    this.persist();
     this.burst(t.i, p.color);
     this.mood(idx, 'cheer');
     sfx.buy();
@@ -549,11 +650,12 @@ export class Engine {
   }
 
   private doBuild(idx: number, tile: number): boolean {
-    const p = this.P(idx); const t = TILES[tile]; const st = this.s.props[tile];
+    const p = this.P(idx); const t = this.board[tile]; const st = this.s.props[tile];
     const cost = buildCost(t);
     if (!st || st.owner !== idx || st.level >= 3 || p.money < cost) return false;
     p.money -= cost;
     st.level++;
+    this.persist();
     this.pop(idx, -cost);
     this.burst(tile, p.color);
     this.mood(idx, 'cheer');
@@ -580,7 +682,10 @@ export class Engine {
 
   private async applyCard(idx: number, card: CardDef, depth: number) {
     const p = this.P(idx);
-    const fx = card.fx;
+    const raw = card.fx;
+    // كل مبالغ البطاقات مكتوبة بعملة مصر المرجعية → تُحوّل لعملة الدولة
+    const fx = raw.t === 'gain' || raw.t === 'pay' || raw.t === 'collectAll' || raw.t === 'payAll' || raw.t === 'propTax'
+      ? { ...raw, v: this.money(raw.v) } : raw;
     switch (fx.t) {
       case 'gain':
         this.gain(idx, fx.v); this.mood(idx, 'cheer');
@@ -629,8 +734,8 @@ export class Engine {
 
   /* ---------- auction ---------- */
   runAuction(tileIdx: number, trigger: number): Promise<void> {
-    const t = TILES[tileIdx];
-    const start = Math.max(50_000, roundTo(t.price * 0.5, 50_000));
+    const t = this.board[tileIdx];
+    const start = Math.max(this.money(50_000), roundTo(t.price * 0.5, this.step));
     const players = this.s.players;
     const a: AuctionState = {
       tile: tileIdx, trigger, start, bid: start, bidder: null,
@@ -664,8 +769,8 @@ export class Engine {
           nextAct[p.idx] -= 0.25;
           if (nextAct[p.idx] > 0) return;
           nextAct[p.idx] = rnd(1.1, 3);
-          const cap = Math.min(t.price * pers[p.idx], p.money - 300_000);
-          const inc = roundTo(Math.max(100_000, t.price * rnd(0.02, 0.08)), 50_000);
+          const cap = Math.min(t.price * pers[p.idx], p.money - this.money(300_000));
+          const inc = roundTo(Math.max(this.money(100_000), t.price * rnd(0.02, 0.08)), this.step);
           const nb = a.bidder === null ? a.start : a.bid + inc;
           if (nb <= cap) this.placeBid(p.idx, nb);
           else { a.withdrawn[p.idx] = true; this.toast(`${p.name} انسحب من المزاد`, 'info'); }
@@ -684,7 +789,7 @@ export class Engine {
   }
 
   private finishAuction(a: AuctionState) {
-    const t = TILES[a.tile];
+    const t = this.board[a.tile];
     if (a.bidder !== null) {
       const w = this.P(a.bidder);
       w.money -= a.bid;
@@ -698,6 +803,7 @@ export class Engine {
       this.s.players.forEach((o) => { if (o.idx !== w.idx && !o.bankrupt) this.mood(o.idx, 'sad', 2600); });
       this.toast(`${w.name} كسب مزاد ${t.name} بـ ${fmt(a.bid)} 🔨`, 'good');
       this.ensureSolvent(w.idx);
+      this.persist();
     } else {
       a.status = 'nosale';
       a.message = 'محدش زايد · العقار فضل مع البنك';
@@ -710,7 +816,7 @@ export class Engine {
     const a = this.s.auction;
     if (!a || a.status !== 'live' || a.withdrawn[idx]) return false;
     const p = this.P(idx);
-    const min = a.bidder === null ? a.start : a.bid + 10_000;
+    const min = a.bidder === null ? a.start : a.bid + this.step;
     if (amount < min || amount > p.money) return false;
     a.bid = amount; a.bidder = idx; a.bids++;
     a.timeLeft = Math.max(a.timeLeft, 7);
@@ -741,7 +847,7 @@ export class Engine {
   chooseBuy(c: BuyChoice) {
     const pop = this.s.popup;
     if (!pop || pop.type !== 'buy' || !this.res.buy) return;
-    const t = TILES[pop.tile];
+    const t = this.board[pop.tile];
     const p = this.human;
     if (c === 'cash' && p.money < t.price) { this.toast('رصيدك مش كفاية للشراء كاش', 'warn'); return; }
     if (c === 'install') {
@@ -763,6 +869,38 @@ export class Engine {
     r(yes);
   }
   closeCard() { const r = this.res.card; if (r) { this.res.card = undefined; r(); } }
+  /** رهن العقار للبنك مقابل 50% من قيمته (لازم يكون بلا مباني) */
+  mortgage(tile: number): boolean {
+    const st = this.s.props[tile];
+    if (!st || st.owner === null || st.mortgaged || st.level > 0) return false;
+    const p = this.P(st.owner);
+    const t = this.board[tile];
+    const value = roundTo(t.price * 0.5, this.step);
+    this.gain(st.owner, value);
+    st.mortgaged = true;
+    this.toast(`${p.name} رهن ${t.name} للبنك واستلم ${fmt(value)} 🏦`, 'warn');
+    this.persist();
+    this.emit();
+    return true;
+  }
+
+  /** فك الرهن مقابل 55% من السعر */
+  unmortgage(tile: number): boolean {
+    const st = this.s.props[tile];
+    if (!st || st.owner === null || !st.mortgaged) return false;
+    const p = this.P(st.owner);
+    const t = this.board[tile];
+    const cost = roundTo(t.price * 0.55, this.step);
+    if (p.money < cost) return false;
+    p.money -= cost;
+    this.pop(st.owner, -cost);
+    st.mortgaged = false;
+    this.toast(`${p.name} فك رهن ${t.name} بـ ${fmt(cost)} ✅`, 'good');
+    this.persist();
+    this.emit();
+    return true;
+  }
+
   buildNow(tile: number): boolean {
     const cur = this.P(this.s.turn);
     if (this.s.phase !== 'awaitRoll' || !cur.human) return false;

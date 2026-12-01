@@ -1,11 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Character } from '../art/Characters';
+import { FlagBadge } from '../art/Flags';
 import { Board, BH, BW } from '../ui/Board';
 import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, ResultsDialog } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
 import { Engine } from '../game/engine';
 import type { Settings } from '../game/engine';
-import { GROUPS, LEVEL_NAMES, TILES, charOf, fmt } from '../game/data';
+import { GROUPS, LEVEL_NAMES, charOf, fmt } from '../game/data';
 import { isMuted, setMuted, sfx } from '../game/sfx';
 
 export function Match({ settings, onExit, onRestart }: { settings: Settings; onExit: () => void; onRestart: () => void }) {
@@ -38,6 +39,10 @@ function SidePanel({ engine, onTile }: { engine: Engine; onTile: (i: number) => 
             <div className="font-display text-[26px] font-extrabold">{me.name}</div>
             <div className="flex items-center gap-1 text-sm font-black text-[#fff2a8]"><Coin size={16} />{fmt(me.money)}</div>
             <div className="mt-0.5 inline-block rounded-full bg-black/25 px-2 text-xs font-black">المركز {rank} من {s.players.length}</div>
+            <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-black/25 px-2 py-0.5 text-[11px] font-black">
+              <FlagBadge id={engine.country.id} size={18} title={`علم ${engine.country.nameAr}`} />
+              {engine.country.nameAr} · {engine.country.currency.symbol}
+            </div>
           </div>
         </div>
       </div>
@@ -48,8 +53,8 @@ function SidePanel({ engine, onTile }: { engine: Engine; onTile: (i: number) => 
         ) : (
           <div className="flex max-h-[92px] flex-wrap gap-1 overflow-y-auto scroll-y">
             {mine.map((k) => (
-              <button key={k} onClick={() => onTile(k)} className="flex items-center gap-1 rounded-lg bg-white px-1.5 py-0.5 text-[11px] font-black text-[#1b1147]" style={{ borderRight: `5px solid ${GROUPS[TILES[k].group!].color}` }}>
-                {TILES[k].name}{s.props[k].level > 0 && <span className="text-[10px] text-[#6a3df0]">{LEVEL_NAMES[s.props[k].level]}</span>}
+              <button key={k} onClick={() => onTile(k)} className="flex items-center gap-1 rounded-lg bg-white px-1.5 py-0.5 text-[11px] font-black text-[#1b1147]" style={{ borderRight: `5px solid ${GROUPS[engine.board[k].group!].color}` }}>
+                {engine.board[k].name}{s.props[k].level > 0 && <span className="text-[10px] text-[#6a3df0]">{LEVEL_NAMES[s.props[k].level]}</span>}
               </button>
             ))}
           </div>
