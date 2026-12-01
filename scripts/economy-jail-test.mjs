@@ -145,6 +145,27 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   h.respondTrade(true);
   ok(h.s.props[b].owner === 0 && !h.s.popup, 'قبول البشري ينفذ');
 }
+/* إيقاف مؤقت */
+{
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const e = mk(); e.toast = () => {};
+  const t = props[2].i;
+  void e.runAuction(t, 0);
+  await sleep(700);
+  const a = e.s.auction;
+  ok(a && a.timeLeft < 15, 'المزاد بيعدّ');
+  e.pause();
+  const frozen = a.timeLeft; const dl0 = null;
+  await sleep(900);
+  ok(e.s.paused && a.timeLeft === frozen && e.s.auction === a && a.status === 'live', 'المزاد واقف مكانه وقت الإيقاف');
+  e.mood(1, 'cheer', 200); await sleep(500);
+  ok(e.s.mood[1] === 'cheer', 'مؤقتات الحالة واقفة كمان');
+  e.resume();
+  await sleep(700);
+  ok(!e.s.paused && a.timeLeft < frozen && a.timeLeft > frozen - 1.5, 'استئناف: العدّ بيكمّل من نفس الرقم من غير قفز');
+  ok(e.s.mood[1] === 'idle', 'المؤقت كمل بعد الاستئناف');
+  e.stop();
+}
 /* تفاوض */
 {
   const e = mk(); e.toast = () => {}; e.later = (f, ms) => setTimeout(f, 20);

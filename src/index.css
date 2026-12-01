@@ -164,3 +164,6 @@ input { font-family: inherit; }
   *::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #b39bff, #7b52ff); }
   *::-webkit-scrollbar-corner { background: transparent; }
 }
+
+/* إيقاف مؤقت: كل الأنيميشن يقف مكانه */
+.game-paused *:not(.pause-ui):not(.pause-ui *) { animation-play-state: paused !important; }

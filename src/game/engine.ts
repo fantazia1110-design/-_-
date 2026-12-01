@@ -94,6 +94,7 @@ export interface State {
   dice: [number, number] | null;
   rollId: number;
   showDice: boolean;
+  paused: boolean;
   popup: Popup;
   trade: TradeThread | null;
   auction: AuctionState | null;
@@ -135,7 +136,52 @@ export class Engine {
   private readonly scale: number;
   private subs = new Set<() => void>();
   private alive = true;
-  private timers = new Set<ReturnType<typeof setTimeout>>();
+  private timers = new Set<number>();
+  /* ---------- مؤقتات قابلة للإيقاف المؤقت: الوقت بيعدّ بس لما اللعبة مش متوقفة ---------- */
+  private tm = new Map<number, { left: number; fn: () => void }>();
+  private tmSeq = 1;
+  private tick: ReturnType<typeof setInterval> | null = null;
+  private tickAt = 0;
+  paused = false;
+  private pausedAt = 0;
+  private setT(fn: () => void, ms: number): number {
+    const id = this.tmSeq++;
+    this.tm.set(id, { left: Math.max(0, ms), fn });
+    if (!this.tick) {
+      this.tickAt = Date.now();
+      this.tick = setInterval(() => {
+        const now = Date.now(); const dt = now - this.tickAt; this.tickAt = now;
+        if (this.paused) return;
+        for (const [k, t] of Array.from(this.tm)) {
+          if (!this.tm.has(k)) continue;
+          t.left -= dt;
+          if (t.left <= 0) { this.tm.delete(k); t.fn(); }
+        }
+        if (!this.tm.size && this.tick) { clearInterval(this.tick); this.tick = null; }
+      }, 40);
+    }
+    return id;
+  }
+  private clearT(id: number | null | undefined) { if (id != null) this.tm.delete(id); }
+  /** إيقاف مؤقت: كل المؤقتات (والمزاد والصوت) بتقف مكانها */
+  pause() {
+    if (this.paused || this.s.phase === 'over') return;
+    this.paused = true; this.s.paused = true; this.pausedAt = Date.now();
+    voice.pause(); sfx.pause();
+    this.emit();
+  }
+  /** استئناف: كل حاجة تكمل من نفس النقطة */
+  resume() {
+    if (!this.paused) return;
+    const gap = Date.now() - this.pausedAt;
+    this.paused = false; this.s.paused = false;
+    this.tickAt = Date.now();
+    const pop = this.s.popup;
+    if (pop && pop.type === 'buy') pop.deadline += gap; // عدّاد قرار الشراء ميتأثرش بالوقفة
+    voice.resume(); sfx.resume();
+    this.emit();
+  }
+  togglePause() { if (this.paused) this.resume(); else this.pause(); }
   private uid = 1;
   private res: {
     roll?: () => void;
@@ -146,13 +192,13 @@ export class Engine {
     trade?: (accept: boolean) => void;
     result?: () => void;
   } = {};
-  private moodTimers: Record<number, ReturnType<typeof setTimeout>> = {};
+  private moodTimers: Record<number, number> = {};
   private auctionTimer: ReturnType<typeof setInterval> | null = null;
   /** من هم داخل الحجز/الزحمة الآن — لتشغيل صوت الخروج عند الخروج الفعلي فقط (لا يُحفظ) */
   private jailed = new Set<number>();
   /** من زايد فعلًا في المزاد الحالي — جملة الخسارة لهؤلاء فقط (لا يُحفظ) */
   private auctionBidders = new Set<number>();
-  private decisionTimer: ReturnType<typeof setTimeout> | null = null;
+  private decisionTimer: number | null = null;
   /** آخر جولة عرض فيها كل بوت تداول — وعروض اترفضت (عشان مايكررش) */
   private tradeLast = new Map<number, number>();
   private tradeRefused = new Map<string, number>();
@@ -199,7 +245,7 @@ export class Engine {
     this.board.forEach((t) => { if (t.kind === 'prop') props[t.i] = { owner: null, level: 0, debt: null }; });
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
-      dice: null, rollId: 0, showDice: false, popup: null, trade: null, auction: null, card: null,
+      dice: null, rollId: 0, showDice: false, paused: false, popup: null, trade: null, auction: null, card: null,
       toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [], marks: {}, event: null,
     };
     if (resume) this.restore(resume);
@@ -270,23 +316,25 @@ export class Engine {
   start() { void this.run(); }
   stop() {
     this.alive = false;
-    this.timers.forEach(clearTimeout);
+    this.timers.forEach((t) => this.clearT(t));
     this.timers.clear();
+    this.tm.clear(); if (this.tick) { clearInterval(this.tick); this.tick = null; }
+    if (this.paused) { this.paused = false; sfx.resume(); }
     if (this.auctionTimer) clearInterval(this.auctionTimer);
     voice.stop();
-    if (this.decisionTimer) clearTimeout(this.decisionTimer);
-    Object.values(this.moodTimers).forEach(clearTimeout);
+    this.clearT(this.decisionTimer);
+    Object.values(this.moodTimers).forEach((t) => this.clearT(t));
   }
   private wait(ms: number) {
     return new Promise<void>((res, rej) => {
       if (!this.alive) return rej(STOP);
       const scaled = Math.max(0, ms / speedFactor());
-      const t = setTimeout(() => { this.timers.delete(t); if (this.alive) res(); else rej(STOP); }, scaled);
+      const t = this.setT(() => { this.timers.delete(t); if (this.alive) res(); else rej(STOP); }, scaled);
       this.timers.add(t);
     });
   }
   private later(fn: () => void, ms: number) {
-    const t = setTimeout(() => { this.timers.delete(t); if (this.alive) fn(); }, Math.max(0, ms / speedFactor()));
+    const t = this.setT(() => { this.timers.delete(t); if (this.alive) fn(); }, Math.max(0, ms / speedFactor()));
     this.timers.add(t);
   }
   /**
@@ -318,8 +366,8 @@ export class Engine {
   }
   mood(idx: number, m: Mood, ms = 2600) {
     this.s.mood[idx] = m;
-    if (this.moodTimers[idx]) clearTimeout(this.moodTimers[idx]);
-    if (ms > 0) this.moodTimers[idx] = setTimeout(() => { if (this.alive && this.s.phase !== 'over') { this.s.mood[idx] = 'idle'; this.emit(); } }, ms);
+    this.clearT(this.moodTimers[idx]);
+    if (ms > 0) this.moodTimers[idx] = this.setT(() => { if (this.alive && this.s.phase !== 'over') { this.s.mood[idx] = 'idle'; this.emit(); } }, ms);
     this.emit();
   }
   private pop(pid: number, amount: number) {
@@ -1076,7 +1124,7 @@ export class Engine {
         this.emit();
         choice = await new Promise<BuyChoice>((res) => {
           this.res.buy = res;
-          this.decisionTimer = setTimeout(() => this.chooseBuy('timeout'), 45_000);
+          this.decisionTimer = this.setT(() => this.chooseBuy('timeout'), 45_000);
         });
       } else {
         await this.wait(900);
@@ -1302,7 +1350,7 @@ export class Engine {
         resolve();
       };
       this.auctionTimer = setInterval(() => {
-        if (!this.alive || a.status !== 'live') return;
+        if (!this.alive || a.status !== 'live' || this.paused) return;
         a.timeLeft = Math.max(0, a.timeLeft - 0.25);
         const sec = Math.ceil(a.timeLeft);
         if (sec !== lastSec && sec <= 5 && sec > 0) sfx.tick();
@@ -1412,7 +1460,7 @@ export class Engine {
       if (p.money < this.installmentPlan(t).down) { this.toast('رصيدك مش كفاية للمقدّم', 'warn'); return; }
     }
     if (c === 'auction' && !this.settings.auctions) return;
-    if (this.decisionTimer) clearTimeout(this.decisionTimer);
+    this.clearT(this.decisionTimer);
     this.s.popup = null;
     const r = this.res.buy; this.res.buy = undefined;
     this.emit();

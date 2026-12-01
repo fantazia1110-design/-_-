@@ -8,6 +8,9 @@ let enabled = true;
 let ducker: () => boolean = () => false;
 export const setDucker = (f: () => boolean) => { ducker = f; };
 
+let held = false;
+export const pause = () => { held = true; try { void ctx?.suspend(); } catch { /* تجاهل */ } };
+export const resume = () => { held = false; try { if (ctx && ctx.state === 'suspended') void ctx.resume(); } catch { /* تجاهل */ } };
 export const isMuted = () => muted;
 export const setMuted = (m: boolean) => { muted = m; };
 export const setVolume = (v: number) => { master = Math.min(1, Math.max(0, v)); };
@@ -16,7 +19,7 @@ export const setEnabled = (b: boolean) => { enabled = b; };
 export const isEnabled = () => enabled && !muted;
 
 function ac(): AudioContext | null {
-  if (muted || !enabled || master <= 0) return null;
+  if (muted || !enabled || master <= 0 || held) return null;
   try {
     if (!ctx) {
       const C = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -47,6 +50,7 @@ function tone(freq: number, dur = 0.12, type: OscillatorType = 'sine', vol = 0.0
 }
 
 export const sfx = {
+  pause, resume,
   click: () => tone(520, 0.07, 'triangle', 0.06),
   step: () => tone(300 + Math.random() * 60, 0.06, 'square', 0.025),
   dice: () => { for (let i = 0; i < 7; i++) tone(160 + Math.random() * 200, 0.05, 'square', 0.04, i * 0.14); },

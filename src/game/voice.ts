@@ -185,6 +185,7 @@ class VoiceManager {
 
   /* ------------------------------ التشغيل ------------------------------ */
   stop() {
+    this.holding = false;
     this.queue = [];
     if (this.el) {
       try { this.el.pause(); } catch { /* تجاهل */ }
@@ -210,7 +211,19 @@ class VoiceManager {
     if (item) this.start(item);
   }
 
-  private busy() { return !!this.el && !this.el.paused && !this.el.ended; }
+  private busy() { return this.holding || (!!this.el && !this.el.paused && !this.el.ended); }
+  /** مؤقتًا: الطابور واقف والسطر الشغال واقف مكانه */
+  private holding = false;
+  pause() {
+    this.holding = true;
+    try { if (this.el && !this.el.paused) this.el.pause(); } catch { /* تجاهل */ }
+  }
+  resume() {
+    if (!this.holding) return;
+    this.holding = false;
+    if (this.el) { const a = this.el; const p = a.play(); if (p && typeof p.catch === 'function') p.catch(() => { if (this.el === a) this.next(); }); }
+    else this.next();
+  }
   /** هل في تسجيل شغال دلوقتي؟ (المؤثرات بتهدّي نفسها وقتها) */
   isBusy() { return this.busy(); }
   /** يتنفّذ قبل أي بداية تسجيل (المعاينة اليدوية بتقفل نفسها عشان ملف واحد بس يشتغل) */

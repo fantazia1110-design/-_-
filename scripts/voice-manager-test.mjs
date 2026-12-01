@@ -173,6 +173,18 @@ ok('16. قفل المزاد بيفضّي طابور المزاد ومبيقطع�
 FakeAudio.instances.find((x) => x.started && !x.paused && !x.ended)?.finish();
 ok('16b. بعد ما الجملة تخلص مفيش حاجة تشتغل', conc() === 0 && voice.queueLength() === 0, { c: conc() });
 
+/* 17) إيقاف مؤقت: السطر يقف مكانه، مفيش حاجة تبدأ، والاستئناف يكمّل نفس السطر */
+voice.stop(); FakeAudio.instances.length = 0;
+await new Promise((r) => setTimeout(r, 1300));
+voice.playAuction('going-once'); voice.playAuction('going-twice');
+const cur0 = FakeAudio.instances.find((x) => x.started && !x.paused && !x.ended);
+voice.pause();
+voice.playAuction('raise-bid');
+ok('17. الإيقاف المؤقت بيوقف السطر مكانه ومفيش بداية جديدة', cur0 && cur0.paused && !cur0.ended && conc() === 0 && FakeAudio.instances.length === 1, { n: FakeAudio.instances.length });
+voice.resume();
+ok('17b. الاستئناف بيكمّل نفس الملف', cur0.paused === false && conc() === 1 && FakeAudio.instances.length === 1, { n: FakeAudio.instances.length });
+voice.stop();
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\nvoice-manager-test — ${pass}/${pass + fails.length} ناجح`);
 process.exit(fails.length ? 1 : 0);

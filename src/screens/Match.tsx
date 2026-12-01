@@ -173,7 +173,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
   const modalOpen = (!!s.popup && !jailMin) || !!s.auction || !!s.card || s.showDice || s.phase === 'over';
 
   return (
-    <div className="bg-felt relative h-full w-full overflow-hidden">
+    <div className={`bg-felt relative h-full w-full overflow-hidden ${s.paused ? 'game-paused' : ''}`}>
       <div className="absolute inset-0 flex items-center justify-center" dir="rtl">
         <div style={{ width: bw, height: bh }} className="relative shrink-0">
           <div dir="ltr" style={{ position: 'absolute', left: 0, top: 0, width: BW, height: BH, transform: `scale(${k})`, transformOrigin: '0 0' }}>
@@ -197,6 +197,11 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
         title={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة — اللوح يكبر'}
         className="relative grid h-8 w-8 place-items-center rounded-full bg-[#241a5e]/85 text-[14px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
       >{full ? '⤢' : '⛶'}</button>
+      <button
+        onClick={() => { sfx.click(); engine.pause(); }}
+        aria-label="إيقاف مؤقت" title="إيقاف مؤقت للعبة"
+        className="relative grid h-8 w-8 place-items-center rounded-full bg-[#241a5e]/85 text-[14px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
+      >⏸</button>
 
       <button
         onClick={() => setDrawer(true)}
@@ -280,6 +285,22 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
               <button onClick={onExit} className="btn-3d flex-1 rounded-2xl bg-gradient-to-b from-[#ff7a7a] to-[#e03545] py-2.5 font-black text-white shadow-[0_5px_0_#9c1626]">اخرج</button>
               <button onClick={() => setConfirmExit(false)} className="btn-3d flex-1 rounded-2xl bg-gradient-to-b from-[#3acb6b] to-[#1d9a45] py-2.5 font-black text-white shadow-[0_5px_0_#0f6a2d]">كمّل لعب</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* زر الإيقاف وقت ما قائمة/مزاد/نرد مفتوحة (الأزرار العادية مخفية وقتها) */}
+      {!s.paused && (modalOpen || tradeOpen || !!s.trade) && s.phase !== 'over' && (
+        <button onClick={() => engine.pause()} aria-label="إيقاف مؤقت" title="إيقاف مؤقت للعبة"
+          className="absolute left-3 top-3 z-[64] grid h-10 w-10 place-items-center rounded-full bg-[#241a5e]/90 text-[18px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.4)] ring-2 ring-[#FFC928]/70">⏸</button>
+      )}
+      {s.paused && (
+        <div className="pause-ui a-fade absolute inset-0 z-[90] grid place-items-center bg-[#0c0520]/80 backdrop-blur-sm" dir="rtl">
+          <div className="a-pop flex w-[min(380px,90%)] flex-col items-center gap-3 rounded-[30px] border-[5px] border-[#FFC928] bg-gradient-to-b from-[#4a22c4] to-[#2a1180] p-6 text-center text-white shadow-[0_10px_0_rgba(0,0,0,.4)]">
+            <div className="text-[56px] leading-none">⏸</div>
+            <h3 className="font-display text-[30px] font-extrabold">اللعبة متوقفة</h3>
+            <p className="text-[14px] font-bold text-white/80">العدّادات والمزاد والصوت واقفين مكانهم، وهيكملوا من نفس النقطة.</p>
+            <button onClick={() => engine.resume()} className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[#ffd45e] to-[#e5a000] py-3 text-[20px] font-black text-[#3a2200] shadow-[0_5px_0_#9a6a00]">▶ استئناف</button>
           </div>
         </div>
       )}
