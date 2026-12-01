@@ -553,10 +553,22 @@ function CashStep({ label, value, max, step, onChange }: { label: string; value:
     </div>
   );
 }
+function DealSummary({ engine, o, me }: { engine: Engine; o: import('../game/engine').TradeOffer; me: number }) {
+  const d = engine.dealText(o, me);
+  return (
+    <div className="flex items-stretch gap-2 text-[14px] font-black">
+      <div className="flex-1 rounded-xl bg-[#ffe3e6] px-2 py-1"><div className="text-[11px] text-[#d6334a]">هتدّي</div>{d.give}</div>
+      <div className="self-center text-[22px] text-[#1d2a8a]">⇄</div>
+      <div className="flex-1 rounded-xl bg-[#e5fbe9] px-2 py-1"><div className="text-[11px] text-[#13803A]">هتاخد</div>{d.get}</div>
+    </div>
+  );
+}
 export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () => void }) {
   const me = engine.human;
+  const tr = engine.s.trade;
   const others = engine.s.players.filter((p) => !p.bankrupt && p.idx !== me.idx);
-  const [to, setTo] = useState(others[0]?.idx ?? 0);
+  const [composing, setComposing] = useState(!tr);
+  const [to, setTo] = useState(tr?.partner ?? others[0]?.idx ?? 0);
   const [give, setGive] = useState<number[]>([]);
   const [want, setWant] = useState<number[]>([]);
   const [giveCash, setGiveCash] = useState(0);
@@ -565,19 +577,70 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
   const partner = engine.s.players[to];
   const offer = { from: me.idx, to, give, want, giveCash, wantCash };
   const empty = !give.length && !want.length && !giveCash && !wantCash;
-  const send = () => {
-    const r = engine.proposeTrade(offer);
-    if (r === 'invalid') return;
-    onClose();
+  const close = () => { if (engine.s.trade) engine.tradeClose(); onClose(); };
+  const send = () => { if (engine.humanOffer(offer) === 'invalid') return; setComposing(false); };
+  const counter = () => {
+    const p = engine.s.trade?.pending; if (!p) return;
+    const mine = p.from === me.idx;
+    setTo(engine.s.trade!.partner);
+    setGive(mine ? p.give : p.want); setWant(mine ? p.want : p.give);
+    setGiveCash(mine ? p.giveCash : p.wantCash); setWantCash(mine ? p.wantCash : p.giveCash);
+    engine.s.trade!.pending = null;
+    setComposing(true);
   };
+  const t = engine.s.trade;
+  if (t && !composing) {
+    const pc = engine.s.players[t.partner];
+    return (
+      <Dialog dw={720} dh={470} z={41}>
+        <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] p-4 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+          <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
+          <h2 className="flex items-center gap-2 font-display text-[24px] font-extrabold"><Avatar id={pc.id} size={34} />🤝 تفاوض مع {pc.name}</h2>
+          <div ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }} className="flex flex-1 flex-col gap-2 overflow-y-auto rounded-2xl bg-white/60 p-2">
+            {t.thread.map((m, i) => {
+              const mineMsg = m.from === me.idx; const who = engine.s.players[m.from];
+              const col = m.kind === 'accept' ? '#13803A' : m.kind === 'reject' ? '#d6334a' : '#1d2a8a';
+              return (
+                <div key={i} className={`flex items-start gap-2 ${mineMsg ? '' : 'flex-row-reverse'}`}>
+                  <Avatar id={who.id} size={34} />
+                  <div className="max-w-[78%] flex-1 rounded-2xl border-2 bg-white px-3 py-1.5" style={{ borderColor: col }}>
+                    <div className="text-[12px] font-black" style={{ color: col }}>{mineMsg ? 'إنت' : who.name}{m.kind === 'counter' ? ' · عرض مضاد' : m.kind === 'offer' ? ' · عرض' : m.kind === 'accept' ? ' · موافقة' : ' · رفض'}</div>
+                    {m.line && <div className="text-[15px] font-black">{m.line}</div>}
+                    {m.offer && <div className="mt-1"><DealSummary engine={engine} o={m.offer} me={me.idx} /></div>}
+                  </div>
+                </div>
+              );
+            })}
+            {t.thinking && (
+              <div className="flex flex-row-reverse items-center gap-2"><Avatar id={pc.id} size={34} /><div className="rounded-2xl bg-[#e6e9ff] px-3 py-1.5 text-[15px] font-black text-[#1d2a8a] a-float">{pc.name} بتفكر<span className="animate-pulse">...</span> 🤔</div></div>
+            )}
+            {t.done && <div className={`rounded-xl px-3 py-1.5 text-center text-[16px] font-black ${t.done === 'accepted' ? 'bg-[#e5fbe9] text-[#13803A]' : 'bg-[#ffe3e6] text-[#d6334a]'}`}>{t.done === 'accepted' ? 'الصفقة تمت ✅' : 'الصفقة اترفضت'}</div>}
+          </div>
+          {t.pending && !t.thinking && !t.done && (
+            <div className="flex gap-2">
+              <Button variant="green" onClick={() => engine.tradeReply(true)} className="flex-1 !py-2">موافق ✅</Button>
+              <Button variant="primary" onClick={counter} className="flex-1 !py-2">عرض مضاد ✏️</Button>
+              <Button variant="white" onClick={() => engine.tradeReply(false)} className="flex-1 !py-2">رفض ❌</Button>
+            </div>
+          )}
+          {t.done && (
+            <div className="flex gap-2">
+                            <Button variant="white" onClick={close} className="flex-1 !py-2">تمام</Button>
+            </div>
+          )}
+          {!t.pending && !t.done && !t.thinking && <Button variant="white" onClick={() => setComposing(true)} className="!py-2">عدّل وابعت تاني</Button>}
+        </div>
+      </Dialog>
+    );
+  }
   return (
-    <Dialog dw={760} dh={470} z={41}>
+    <Dialog dw={760} dh={500} z={41}>
       <div dir="rtl" className="relative h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] p-4 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-        <button onClick={onClose} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
-        <h2 className="font-display text-[26px] font-extrabold">🤝 تداول مع لاعب</h2>
+        <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
+        <h2 className="font-display text-[26px] font-extrabold">🤝 {t ? 'عرضك المضاد' : 'تداول مع لاعب'}</h2>
         <div className="mt-1 flex gap-2">
           {others.map((p) => (
-            <button key={p.idx} onClick={() => { setTo(p.idx); setWant([]); setWantCash(0); }} className={`flex items-center gap-1.5 rounded-full border-2 px-2 py-0.5 text-[13px] font-black ${to === p.idx ? 'border-[#1d2a8a] bg-[#e6e9ff]' : 'border-transparent bg-white'}`}>
+            <button key={p.idx} disabled={!!t} onClick={() => { setTo(p.idx); setWant([]); setWantCash(0); }} className={`flex items-center gap-1.5 rounded-full border-2 px-2 py-0.5 text-[13px] font-black ${to === p.idx ? 'border-[#1d2a8a] bg-[#e6e9ff]' : 'border-transparent bg-white'}`}>
               <Avatar id={p.id} size={26} />{p.name}
             </button>
           ))}
@@ -594,9 +657,13 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
             <CashStep label="فلوس" value={wantCash} max={partner.money} step={engine.step} onChange={(v) => { setWantCash(v); if (v) setGiveCash(0); }} />
           </div>
         </div>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-2 rounded-2xl border-2 border-dashed border-[#1d2a8a]/40 p-2">
+          <div className="mb-1 text-[12px] font-black text-[#6b5fa3]">ملخص الصفقة قبل الإرسال</div>
+          {empty ? <div className="text-center text-[13px] font-bold text-[#6b5fa3]">اختار حاجة تدّيها أو تاخدها</div> : <DealSummary engine={engine} o={offer} me={me.idx} />}
+        </div>
+        <div className="mt-2 flex gap-2">
           <Button variant="primary" disabled={empty} onClick={send} className="flex-1 !py-2">ابعت العرض 🤝</Button>
-          <Button variant="white" onClick={onClose} className="!py-2">إلغاء</Button>
+          <Button variant="white" onClick={close} className="!py-2">إلغاء</Button>
         </div>
       </div>
     </Dialog>

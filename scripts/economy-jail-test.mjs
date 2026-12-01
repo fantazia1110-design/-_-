@@ -114,7 +114,7 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   ok(e.rentOf(t) === Math.round(e.board[t].rent * 0.7 / e.step) * e.step, 'انهيار ×0.7');
   const kinds = new Set(); let fired = 0;
   for (let i = 0; i < 300; i++) {
-    const e2 = mk(); e2.toast = () => {}; const p0 = e2.s.players[0]; const m0 = p0.money;
+    const e2 = mk(); e2.toast = () => {}; e2.later = (f) => setTimeout(f, 20); const p0 = e2.s.players[0]; const m0 = p0.money;
     e2.s.props[props[3].i] = { owner: 0, level: 0, debt: null };
     await e2.roundEvent();
     if (e2.s.event) { fired++; kinds.add(e2.s.event.title); }
@@ -144,6 +144,28 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   ok(rr === 'pending' && h.s.popup?.type === 'trade', 'عرض لبشري يفتح نافذة');
   h.respondTrade(true);
   ok(h.s.props[b].owner === 0 && !h.s.popup, 'قبول البشري ينفذ');
+}
+/* تفاوض */
+{
+  const e = mk(); e.toast = () => {}; e.later = (f, ms) => setTimeout(f, 20);
+  const a = props[0].i, b = props[5].i;
+  e.s.props[a] = { owner: 0, level: 0, debt: null }; e.s.props[b] = { owner: 1, level: 0, debt: null };
+  e.s.players[1].level = 'medium';
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const r = e.humanOffer({ from: 0, to: 1, give: [], want: [b], giveCash: Math.round(props[5].price * 0.5 / e.step) * e.step, wantCash: 0 });
+  ok(r === 'pending' && e.s.trade?.thinking, 'بتفكر');
+  await sleep(200);
+  const t = e.s.trade;
+  ok(t && !t.thinking && t.thread.length === 2, 'رد البوت ظهر');
+  ok(t.pending && t.thread[1].kind === 'counter' && t.thread[1].line.length > 3 && t.pending.wantCash > 0, 'عرض مضاد بكلام');
+  e.tradeReply(true);
+  ok(e.s.trade.done === 'accepted' && e.s.props[b].owner === 0, 'قبول المضاد ينفذ');
+  e.tradeClose(); ok(!e.s.trade, 'قفل');
+  const e2 = mk(); e2.toast = () => {}; e2.later = (f) => setTimeout(f, 20);
+  e2.s.props[b] = { owner: 1, level: 0, debt: null };
+  e2.humanOffer({ from: 0, to: 1, give: [], want: [b], giveCash: e2.step, wantCash: 0 });
+  await sleep(200);
+  ok(e2.s.trade.done === 'rejected' || e2.s.trade.pending, 'رفض أو مضاد');
 }
 /* أصوات الأماكن: كل محافظة تتنطق باسمها (الملفات على ترتيب اللوحة القديم) */
 {

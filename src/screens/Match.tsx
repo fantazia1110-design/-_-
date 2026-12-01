@@ -190,7 +190,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
       </div>
 
       {/* شريط عائم: زر المعلومات + عدد عقاراتي */}
-      <div className={`absolute left-[45.2%] top-[15.9%] z-30 flex flex-row items-center gap-1.5 ${(modalOpen || tradeOpen || drawer || prefsOpen || inspect !== null || confirmExit) ? 'pointer-events-none invisible' : ''}`}>
+      <div className={`absolute left-[45.2%] top-[15.9%] z-30 flex flex-row items-center gap-1.5 ${(modalOpen || tradeOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit) ? 'pointer-events-none invisible' : ''}`}>
       <button
         onClick={toggleFull}
         aria-label={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة'}
@@ -258,7 +258,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
       {s.showDice && <DiceOverlay engine={engine} />}
       {s.popup?.type === 'buy' && <BuyDialog engine={engine} />}
       {s.popup?.type === 'trade' && <TradeOfferDialog engine={engine} />}
-      {tradeOpen && !s.popup && <TradeDialog engine={engine} onClose={() => setTradeOpen(false)} />}
+      {(tradeOpen || s.trade) && !s.popup && <TradeDialog engine={engine} onClose={() => setTradeOpen(false)} />}
       {s.popup?.type === 'build' && <BuildDialog engine={engine} />}
       {s.popup?.type === 'jail' && !jailHidden && <JailDialog engine={engine} onManage={() => setJailHidden(true)} />}
       {jailMin && (

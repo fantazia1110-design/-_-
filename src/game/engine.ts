@@ -80,6 +80,8 @@ export type BuyChoice = 'cash' | 'install' | 'auction' | 'close' | 'timeout';
 export type JailChoice = 'pay' | 'card' | 'roll';
 /** عرض تداول: `from` بيدّي give (+giveCash) ويستلم want (+wantCash) من `to` */
 export interface TradeOffer { from: number; to: number; give: number[]; want: number[]; giveCash: number; wantCash: number }
+export interface TradeMsg { from: number; kind: 'offer' | 'counter' | 'accept' | 'reject'; offer: TradeOffer | null; line: string }
+export interface TradeThread { partner: number; thread: TradeMsg[]; thinking: boolean; pending: TradeOffer | null; done: null | 'accepted' | 'rejected' | 'closed'; rounds: number }
 export type TradeResult = 'accepted' | 'rejected' | 'pending' | 'invalid';
 
 export interface State {
@@ -93,6 +95,7 @@ export interface State {
   rollId: number;
   showDice: boolean;
   popup: Popup;
+  trade: TradeThread | null;
   auction: AuctionState | null;
   card: { card: CardDef; id: number } | null;
   toasts: ToastItem[];
@@ -196,7 +199,7 @@ export class Engine {
     this.board.forEach((t) => { if (t.kind === 'prop') props[t.i] = { owner: null, level: 0, debt: null }; });
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
-      dice: null, rollId: 0, showDice: false, popup: null, auction: null, card: null,
+      dice: null, rollId: 0, showDice: false, popup: null, trade: null, auction: null, card: null,
       toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [], marks: {}, event: null,
     };
     if (resume) this.restore(resume);
@@ -538,6 +541,94 @@ export class Engine {
     this.emit();
     return 'pending';
   }
+
+  /* ---------- تفاوض: عروض متتالية في نفس النافذة ---------- */
+  dealSide(ks: number[], cash: number) {
+    return [ks.map((k) => this.board[k].name).join(' + '), cash ? fmt(cash) : ''].filter(Boolean).join(' + ') || 'لا شيء';
+  }
+  /** «هتدّي ... ⇄ هتاخد ...» من وجهة نظر لاعب idx */
+  dealText(o: TradeOffer, idx: number) {
+    const mine = idx === o.from;
+    return mine ? { give: this.dealSide(o.give, o.giveCash), get: this.dealSide(o.want, o.wantCash) }
+      : { give: this.dealSide(o.want, o.wantCash), get: this.dealSide(o.give, o.giveCash) };
+  }
+  private tradeLine(bot: number, kind: 'accept' | 'reject' | 'counter' | 'offer' | 'enough'): string {
+    const L: Record<string, Record<string, string[]>> = {
+      youssef: { accept: ['اتفقنا يا باشا، صفقة محترمة 🤝', 'تمام، استثمار حلو!'], reject: ['لأ يا صاحبي، مش مناسب ليّا.', 'السعر ده مش بيعجبني.'], counter: ['بص، هعمل معاك حاجة تانية:', 'لأ، بس هديك فرصة:'], offer: ['عندي صفقة تستاهل تسمعها:'], enough: ['كفاية مفاوضات، قراري النهائي لأ.'] },
+      layla: { accept: ['موافقة، عرض معقول 😊', 'تمام، اتفقنا.'], reject: ['معلش، مش هينفع.', 'أنا شايفة إن ده مش في صالحي.'], counter: ['لا، بس ممكن نتفق على كده:', 'هقترح عليك ده:'], offer: ['عندي اقتراح ليك:'], enough: ['خلّينا نقف هنا، آسفة.'] },
+      karim: { accept: ['ماشي! على بركة الله 🔥', 'دي صفقة تنفع، تمام!'], reject: ['لأ طبعًا! دي بتهزر؟', 'مفيش فيها ولا نصيب.'], counter: ['لأ، بس هجازف وأديك ده:', 'تزود شوية وأنا معاك:'], offer: ['يلا نعمل صفقة جامدة:'], enough: ['خلصنا، مفيش تاني!'] },
+      mona: { accept: ['حاسبتها وطلعت تمام ✅', 'موافقة، الحساب مظبوط.'], reject: ['الحساب مش مظبوط، لأ.', 'مش هقبل بخسارة.'], counter: ['الحساب بيقول كده:', 'لأ، بس لو عدّلنا الرقم ده:'], offer: ['حاسبتها وده العرض:'], enough: ['كفاية، الحساب خلص: لأ.'] },
+    };
+    const set = L[this.P(bot).id] ?? L.youssef;
+    const a = set[kind]; return a[Math.floor(Math.random() * a.length)];
+  }
+  private tradeOpenThread(partner: number) {
+    if (!this.s.trade || this.s.trade.partner !== partner) this.s.trade = { partner, thread: [], thinking: false, pending: null, done: null, rounds: 0 };
+    return this.s.trade;
+  }
+  /** البوت بيطلب زيادة كاش لحد ما يوافق */
+  private botCounter(bot: number, o: TradeOffer): TradeOffer | null {
+    const net = o.giveCash - o.wantCash;
+    const gross = [...o.give, ...o.want].reduce((a, k) => a + this.board[k].price, 0) + o.giveCash + o.wantCash;
+    const unit = Math.max(this.step, roundTo(Math.max(gross, this.step * 10) * 0.05, this.step));
+    for (let d = 1; d <= 30; d++) {
+      const nn = net + d * unit;
+      const c: TradeOffer = { ...o, from: o.to, to: o.from, give: o.want, want: o.give, giveCash: Math.max(0, -nn), wantCash: Math.max(0, nn) };
+      if (this.validTrade(c) && this.botAccepts(bot, c)) return c;
+    }
+    return null;
+  }
+  /** عرض من البشري (أو تعديل مضاد منه) لبوت: «بيفكر...» ثم قبول/رفض/عرض مضاد */
+  humanOffer(o: TradeOffer): TradeResult {
+    if (!this.validTrade(o)) return 'invalid';
+    const bot = o.to;
+    if (this.P(bot).human) return this.proposeTrade(o);
+    const t = this.tradeOpenThread(bot);
+    if (t.thinking) return 'pending';
+    t.thread.push({ from: o.from, kind: t.thread.length ? 'counter' : 'offer', offer: o, line: '' });
+    t.rounds++; t.pending = null; t.thinking = true; this.emit();
+    this.later(() => {
+      const tt = this.s.trade; if (!tt || tt.partner !== bot) return;
+      tt.thinking = false;
+      if (!this.validTrade(o)) { tt.thread.push({ from: bot, kind: 'reject', offer: null, line: 'الصفقة دي مبقتش ممكنة.' }); tt.done = 'rejected'; }
+      else if (this.botAccepts(bot, o)) {
+        tt.thread.push({ from: bot, kind: 'accept', offer: null, line: this.tradeLine(bot, 'accept') });
+        this.executeTrade(o); tt.done = 'accepted';
+      } else {
+        const c = tt.rounds < 4 ? this.botCounter(bot, o) : null;
+        if (c) { tt.thread.push({ from: bot, kind: 'counter', offer: c, line: this.tradeLine(bot, 'counter') }); tt.pending = c; }
+        else { tt.thread.push({ from: bot, kind: 'reject', offer: null, line: this.tradeLine(bot, tt.rounds >= 4 ? 'enough' : 'reject') }); tt.done = 'rejected'; this.mood(bot, 'idle'); }
+      }
+      this.emit(); this.tradeSettle();
+    }, 1200);
+    this.emit();
+    return 'pending';
+  }
+  /** رد البشري على عرض/مضاد معلّق في النافذة */
+  tradeReply(accept: boolean) {
+    const t = this.s.trade; if (!t || !t.pending || t.done) return;
+    const o = t.pending; t.pending = null;
+    if (accept) {
+      if (this.validTrade(o)) { this.executeTrade(o); t.thread.push({ from: this.human.idx, kind: 'accept', offer: null, line: 'موافق ✅' }); t.done = 'accepted'; }
+      else { this.toast('الصفقة اتلغت: حاجة اتغيّرت (ملكية أو رصيد)', 'warn'); t.done = 'rejected'; }
+    } else { t.thread.push({ from: this.human.idx, kind: 'reject', offer: null, line: 'لأ، مش موافق ❌' }); t.done = 'rejected'; }
+    this.emit(); this.tradeSettle();
+  }
+  /** بوت بيعرض على البشري في نافذة التفاوض */
+  private openBotOffer(o: TradeOffer) {
+    const t = this.tradeOpenThread(o.from);
+    t.thread = [{ from: o.from, kind: 'offer', offer: o, line: this.tradeLine(o.from, 'offer') }];
+    t.pending = o; t.rounds = 0; t.done = null; t.thinking = false;
+    this.emit();
+  }
+  tradeClose() {
+    const t = this.s.trade; if (!t) return;
+    const ok = t.done === 'accepted';
+    this.s.trade = null; this.emit();
+    const r = this.res.trade; this.res.trade = undefined;
+    if (r) r(ok);
+  }
+  private tradeSettle() { /* النافذة بتفضل مفتوحة لحد ما اللاعب يقفلها */ }
   respondTrade(accept: boolean) {
     const pop = this.s.popup;
     if (!pop || pop.type !== 'trade') return;
@@ -593,7 +684,7 @@ export class Engine {
       return;
     }
     this.toast(`${p.name} بيعرض عليك صفقة على ${tname} 🤝`, 'info');
-    this.s.popup = { type: 'trade', offer: best };
+    this.openBotOffer(best);
     this.s.phase = 'decision';
     this.emit();
     const yes = await new Promise<boolean>((res) => { this.res.trade = res; });
