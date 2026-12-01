@@ -106,6 +106,7 @@ class VoicePreview {
     if (!this.available.has(id)) return false;
     if (voice.isMuted() || voice.getVolume() <= 0) return false;
 
+    if (voice.isBusy()) return false; // تسجيل لعبة شغال: المعاينة تستنى (ملف واحد بس)
     const wasSame = this.isPlaying(id);
     this.stop();                 // عينة واحدة فقط في اللحظة
     if (wasSame) return false;   // كان يعمل ⇒ أُوقف الآن
@@ -132,3 +133,4 @@ class VoicePreview {
 }
 
 export const voicePreview = new VoicePreview();
+voice.beforeStart = () => { if (voicePreview.current()) voicePreview.stop(); };

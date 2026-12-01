@@ -31,6 +31,7 @@ import {
 import type { AuctionEvent, VoiceEvent, VoiceIndex } from './voice-plan';
 import { SAMPLE_INDEX_PATH, parseSampleIndex, samplePath } from './voice-samples';
 import { placeTypeAt } from './countries';
+import { setDucker } from './sfx';
 
 export type { VoiceEvent, AuctionEvent, VoiceIndex } from './voice-plan';
 export { VOICE_EVENTS, VOICE_EVENT_AR, AUCTION_EVENTS, AUCTION_EVENT_AR, STAGE1 } from './voice-plan';
@@ -201,6 +202,10 @@ class VoiceManager {
   }
 
   private busy() { return !!this.el && !this.el.paused && !this.el.ended; }
+  /** هل في تسجيل شغال دلوقتي؟ (المؤثرات بتهدّي نفسها وقتها) */
+  isBusy() { return this.busy(); }
+  /** يتنفّذ قبل أي بداية تسجيل (المعاينة اليدوية بتقفل نفسها عشان ملف واحد بس يشتغل) */
+  beforeStart: (() => void) | null = null;
 
   /** الصوت اللي بدأ يكمل للآخر: مفيش قطع ولا إسقاط. أي جملة جديدة بتستنى دورها في الطابور بالترتيب. */
   private enqueue(item: Queued) {
@@ -212,6 +217,9 @@ class VoiceManager {
 
   private start(item: Queued) {
     if (this.muted || this.volume <= 0) return;
+    /* ملف واحد بس في أي لحظة: لو في تسجيل شغال، ده يستنى دوره قدّام الطابور (من غير قطع) */
+    if (this.busy()) { this.queue.unshift(item); return; }
+    try { this.beforeStart?.(); } catch { /* تجاهل */ }
     const audio = new Audio(asset(item.path));
     audio.volume = this.volume;
     audio.preload = 'auto';
@@ -339,6 +347,7 @@ class VoiceManager {
 }
 
 export const voice = new VoiceManager();
+setDucker(() => voice.isBusy());
 
 /* أدوات تصدير للاختبارات/السكربتات (بلا DOM) */
 export { charPath, auctionPath, placePath, variantsOf };

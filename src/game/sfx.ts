@@ -4,6 +4,9 @@ let muted = false;
 /** مستوى المؤثرات العام 0..1 (من الإعدادات) */
 let master = 0.65;
 let enabled = true;
+/** لما تسجيل صوتي شغال، المؤثرات بتتخفض عشان متغطيش على الكلام */
+let ducker: () => boolean = () => false;
+export const setDucker = (f: () => boolean) => { ducker = f; };
 
 export const isMuted = () => muted;
 export const setMuted = (m: boolean) => { muted = m; };
@@ -36,7 +39,7 @@ function tone(freq: number, dur = 0.12, type: OscillatorType = 'sine', vol = 0.0
   o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * master), t + 0.01);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * master * (ducker() ? 0.25 : 1)), t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(a.destination);
   o.start(t);

@@ -147,6 +147,21 @@ voice.play('youssef', 'turn-start');
 ok('14. مستوى الصوت مطبَّق', Math.abs((playing()[0]?.volume ?? 0) - 0.35) < 1e-6, { v: playing()[0]?.volume });
 voice.setVolume(0.9);
 
+/* 15) سيناريو مختلط: نرد + مكان + كارت + مزاد + معاينة: ملف واحد بس شغال في أي لحظة */
+voice.stop();
+voice.setVolume(0.9);
+FakeAudio.instances.length = 0;
+let maxConc = 0; const order = [];
+const conc = () => FakeAudio.instances.filter((a) => a.started && !a.paused && !a.ended).length;
+const t0 = Date.now();
+voice.play('youssef', 'victory'); maxConc = Math.max(maxConc, conc());
+voice.playPlace('sa', 3); maxConc = Math.max(maxConc, conc());
+voice.play('youssef', 'pay-rent'); maxConc = Math.max(maxConc, conc());
+voice.playAuction('sold'); maxConc = Math.max(maxConc, conc());
+voice.play('karim', 'collect-rent'); maxConc = Math.max(maxConc, conc());
+for (let i = 0; i < 12 && conc(); i++) { const a = FakeAudio.instances.find((x) => x.started && !x.paused && !x.ended); order.push(a.src.split('/').slice(-2).join('/')); a.finish(); maxConc = Math.max(maxConc, conc()); }
+ok('15. صوت واحد بس في اللحظة ومفيش ضياع', maxConc === 1 && order.length >= 3 && voice.queueLength() === 0, { maxConc, order });
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\nvoice-manager-test — ${pass}/${pass + fails.length} ناجح`);
 process.exit(fails.length ? 1 : 0);
