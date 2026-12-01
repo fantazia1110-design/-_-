@@ -254,7 +254,7 @@ export function Character({
  *   suit   : توكسيدو كحلي رسمي
  * العينان مفتوحتان في الثلاثة، ونفس الواجهة والحركات (bang · size · variant).
  */
-export type DallalVariant = 'saeedi' | 'beach' | 'suit';
+export type DallalVariant = 'saeedi' | 'beach' | 'suit' | 'sitt';
 
 const LOOKS = {
   saeedi: {
@@ -268,6 +268,12 @@ const LOOKS = {
     body: '#17A6A0', bodyD: '#0E7C78',
     sleeve: '#17A6A0', legs: '#D9C9A8', shoe: '#8A6A4A',
     hair: '#3A2A1E', accent: '#FFF3D0', gold: '#F0C244',
+  },
+  sitt: {
+    skin: '#F6C49B', skinD: '#DFA271',
+    body: '#7A2340', bodyD: '#4E1329',
+    sleeve: '#7A2340', legs: '#3A2036', shoe: '#2A1626',
+    hair: '#1A1420', accent: '#EFC24A', gold: '#EFC24A',
   },
   suit: {
     skin: '#F7C69B', skinD: '#E0A473',
@@ -323,6 +329,18 @@ export function Dallal({ bang = false, size = 220, className = '', variant = 'sa
       <circle cx={96} cy={158} r={2.8} fill={L.accent} />
       <circle cx={94} cy={182} r={2.8} fill={L.accent} />
     </>
+  ) : variant === 'sitt' ? (
+    <>
+      {/* بليزر عنابي + بلوزة */}
+      <path d="M60 128 Q110 104 160 128 Q172 170 160 208 Q110 226 60 208 Q48 170 60 128Z" fill={L.body} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+      <path d="M96 118 L110 168 L124 118 Q110 128 96 118Z" fill="#FFFDF7" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+      <path d="M96 118 Q80 132 74 166 L90 158 Q90 136 100 124Z" fill={L.bodyD} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+      <path d="M124 118 Q140 132 146 166 L130 158 Q130 136 120 124Z" fill={L.bodyD} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+      <circle cx={110} cy={174} r={3.4} fill={gold} stroke={INK} strokeWidth={1.5} />
+      <circle cx={110} cy={192} r={3.4} fill={gold} stroke={INK} strokeWidth={1.5} />
+      <rect x={60} y={202} width={100} height={11} rx={5} fill="#2A1626" stroke={INK} strokeWidth={2.6} />
+      <rect x={101} y={200} width={18} height={15} rx={4} fill={gold} stroke={INK} strokeWidth={2.6} />
+    </>
   ) : (
     <>
       {/* توكسيدو */}
@@ -361,6 +379,14 @@ export function Dallal({ bang = false, size = 220, className = '', variant = 'sa
       <path d="M70 60 Q68 24 110 22 Q152 24 150 60 Q146 42 128 38 Q110 46 92 38 Q74 42 70 60Z" fill={L.hair} stroke={INK} strokeWidth={3.2} strokeLinejoin="round" />
       <path d="M86 34 Q100 26 116 30" stroke="#5A4530" strokeWidth={2.6} fill="none" strokeLinecap="round" />
       <path d="M92 104 Q110 118 128 104 Q118 116 110 112 Q102 116 92 104Z" fill={L.hair} opacity={0.35} />
+    </>
+  ) : variant === 'sitt' ? (
+    <>
+      {/* الشريط الأمامي للحجاب فقط — الخلفية تُرسم قبل الوش */}
+      <path d="M74 52 Q88 30 110 32 Q132 30 146 52 Q150 26 126 18 Q110 14 94 18 Q70 26 74 52Z" fill="#12827C" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+      <path d="M82 40 Q98 28 114 30" stroke="#25ABA4" strokeWidth={3} fill="none" strokeLinecap="round" />
+      <path d="M76 50 Q90 34 110 35 Q130 34 144 50" stroke={INK} strokeWidth={2} fill="none" opacity={0.35} strokeLinecap="round" />
+      <circle cx={138} cy={34} r={4.4} fill={gold} stroke={INK} strokeWidth={2} />
     </>
   ) : (
     <>
@@ -412,9 +438,22 @@ export function Dallal({ bang = false, size = 220, className = '', variant = 'sa
           </g>
 
           {/* الوش */}
-          <circle cx={70} cy={78} r={8.5} fill={skin} stroke={INK} strokeWidth={3} />
-          <circle cx={150} cy={78} r={8.5} fill={skin} stroke={INK} strokeWidth={3} />
-          <ellipse cx={110} cy={74} rx={40} ry={44} fill={skin} stroke={INK} strokeWidth={3.5} />
+          {/* حجاب: الطبقة الخلفية */}
+          {variant === 'sitt' && (
+            <>
+              <path d="M60 74 Q54 16 110 10 Q166 16 160 74 Q164 112 150 134 Q110 148 70 134 Q56 112 60 74Z" fill="#0E6E6A" stroke={INK} strokeWidth={3.4} strokeLinejoin="round" />
+              <path d="M58 96 Q42 142 52 192 Q70 180 74 142Z" fill="#0E6E6A" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+              <path d="M162 96 Q178 142 168 192 Q150 180 146 142Z" fill="#0E6E6A" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+              <path d="M64 60 Q70 34 92 24" stroke="#1BA39B" strokeWidth={3} fill="none" strokeLinecap="round" />
+            </>
+          )}
+          {variant !== 'sitt' && (
+            <>
+              <circle cx={70} cy={78} r={8.5} fill={skin} stroke={INK} strokeWidth={3} />
+              <circle cx={150} cy={78} r={8.5} fill={skin} stroke={INK} strokeWidth={3} />
+            </>
+          )}
+          <ellipse cx={110} cy={76} rx={variant === 'sitt' ? 35 : 40} ry={variant === 'sitt' ? 40 : 44} fill={skin} stroke={INK} strokeWidth={3.5} />
 
           <ellipse cx={86} cy={90} rx={9} ry={5} fill="#FF7A6B" opacity={0.22} />
           <ellipse cx={134} cy={90} rx={9} ry={5} fill="#FF7A6B" opacity={0.22} />
