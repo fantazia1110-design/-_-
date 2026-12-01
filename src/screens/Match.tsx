@@ -132,7 +132,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
 
   /* اللوح يأخذ كل المساحة: لا لوحة جانبية ثابتة (صاحب الدور/عقاراتي/الأحداث
      انتقلت إلى لوحة منسدلة تُفتح بزر واحد)، والحشو صغير ليكبر اللوح. */
-  const pad = 6;
+  const pad = 8;
   const ratio = BW / BH;
   const availW = w - pad * 2;
   const availH = h - pad * 2;
