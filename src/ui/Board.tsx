@@ -203,11 +203,21 @@ function Effects({ engine }: { engine: Engine }) {
   );
 }
 
+function HouseIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.5 11.5 12 4l8.5 7.5" />
+      <path d="M6.5 10.8V19.5h11V10.8" />
+      <path d="M10 19.5v-4.2h4v4.2" />
+    </svg>
+  );
+}
+
 function Standings({ engine }: { engine: Engine }) {
   const s = engine.s;
   const rank = engine.ranking();
   return (
-    <div className="flex flex-col gap-[7px]">
+    <div className="flex min-h-0 flex-col gap-[7px]">
       {rank.map((idx, r) => {
         const p = s.players[idx];
         const active = s.turn === idx && s.phase !== 'over';
@@ -218,42 +228,52 @@ function Standings({ engine }: { engine: Engine }) {
         const role = p.human ? (p.label ?? 'أنت') : (p.label ?? 'كمبيوتر');
         return (
           <div key={idx} dir="rtl"
-            className={`relative rounded-2xl px-2.5 py-1.5 ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
+            className={`relative rounded-2xl px-2.5 py-[5px] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
             style={{ background: active ? '#fff' : 'rgba(255,255,255,.72)', border: `3px solid ${active ? c.color : 'transparent'}`, boxShadow: active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)' }}>
 
             <div className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-2">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[15px] font-black text-white" style={{ background: r === 0 ? '#F5A300' : r === 1 ? '#9aa3b5' : r === 2 ? '#c9803f' : '#8f84c4' }}>{r + 1}</span>
+              {/* دائرة المركز — بلون اللاعب */}
+              <span
+                title={`المركز ${r + 1}`}
+                className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-[15px] font-black leading-none text-white"
+                style={{
+                  background: `linear-gradient(180deg, ${c.light}, ${c.color})`,
+                  boxShadow: r === 0 ? '0 0 0 2px #fff, 0 0 0 4px #F5A30088, 0 2px 5px rgba(0,0,0,.3)' : '0 0 0 2px #fff, 0 2px 5px rgba(0,0,0,.28)',
+                  textShadow: '0 1px 2px rgba(0,0,0,.35)',
+                }}
+              >{r + 1}</span>
 
-              <Avatar id={p.id} size={42} mood={mood} still={mood === 'idle'} />
+              <Avatar id={p.id} size={40} mood={mood} still={mood === 'idle'} />
 
-              <div className="min-w-0">
-                <div className="flex min-w-0 items-center gap-1">
-                  <span title={p.name} className="min-w-0 truncate text-[19px] font-black leading-[1.25] text-[#1b1147]">{p.name}</span>
-                  {r === 0 && !p.bankrupt && <span className="shrink-0 text-[14px] leading-none">👑</span>}
-                  {p.skip > 0 && <span className="shrink-0 text-[12px] leading-none">⏳</span>}
-                </div>
-                <div className="mt-[3px] flex min-w-0 items-center gap-1 whitespace-nowrap text-[10px] font-black">
-                  <span title={`الدور: ${role}`} className="min-w-0 max-w-[80px] shrink overflow-hidden text-ellipsis rounded-full bg-[#efeaff] px-1.5 py-[1px] text-[#6a3df0]">{role}</span>
-                  <span title={`الكاش: ${fmt(p.money)}`} className="min-w-0 shrink overflow-hidden text-ellipsis rounded-full bg-[#eaf7ef] px-1.5 py-[1px] text-[#1c7a44]">كاش {fmtShort(p.money)}</span>
-                </div>
+              <div className="flex min-w-0 items-center gap-1">
+                <span title={p.name} className="min-w-0 truncate text-[20px] font-black leading-[1.2] text-[#1b1147]">{p.name}</span>
+                {r === 0 && !p.bankrupt && <span title="المتصدّر" className="shrink-0 text-[13px] leading-none">👑</span>}
+                {p.skip > 0 && <span title="موقوف دور" className="shrink-0 text-[12px] leading-none">⏳</span>}
               </div>
 
-              <div className="flex w-[96px] shrink-0 flex-col items-start leading-none">
-                <span className="text-[10px] font-extrabold text-[#8a7fbb]">الثروة</span>
-                <span title={`الثروة ${fmt(engine.net(idx))}`} className="mt-[3px] flex items-center gap-1 whitespace-nowrap text-[16px] font-black tabular-nums text-[#1b1147]">
-                  <Coin size={14} />{fmtShort(engine.net(idx))}
+              <div className="flex w-[98px] shrink-0 flex-col items-start gap-[2px]">
+                <span className="text-[9.5px] font-extrabold tracking-wide text-[#8a7fbb]">الثروة</span>
+                <span title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className="flex items-center gap-1 whitespace-nowrap text-[17px] font-black tabular-nums text-[#1b1147]">
+                  <Coin size={15} />{fmtShort(engine.net(idx))}
                 </span>
               </div>
             </div>
 
-            <div className="mt-[4px] flex items-center gap-1.5">
-              <div className="flex min-w-0 flex-1 items-center gap-[3px] overflow-hidden" title={owned.length ? `${owned.length} عقار` : 'لا عقارات'}>
+            {/* سطر المعلومات: الدور · الكاش · العقارات · شرائط المجموعات */}
+            <div className="mt-[5px] flex items-center gap-1.5 whitespace-nowrap text-[10.5px] font-black">
+              <span title={`الدور: ${role}`} className="shrink-0 rounded-lg bg-[#efeaff] px-1.5 py-[2px] text-[#6a3df0]">{role}</span>
+              <span title={`الكاش: ${fmt(p.money)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[#eaf7ef] px-1.5 py-[2px] text-[#1c7a44]">
+                <Coin size={11} /><span>كاش</span><span className="tabular-nums">{fmtShort(p.money)}</span>
+              </span>
+              <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[#eef0f8] px-1.5 py-[2px] text-[#4a4670]">
+                <HouseIcon /><span className="tabular-nums">{fmtShort(assets)}</span>
+              </span>
+              <div className="flex min-w-0 flex-1 items-center gap-[3px] overflow-hidden">
                 {owned.length === 0
                   ? <span className="text-[9px] font-bold text-[#b9b0d8]">لسه من غير عقارات</span>
-                  : owned.slice(0, 10).map((k) => <i key={k} className="block h-[6px] w-[10px] shrink-0 rounded-[2px]" style={{ background: GROUPS[engine.board[k].group!].color }} />)}
+                  : owned.slice(0, 10).map((k) => <i key={k} className="block h-[7px] w-[10px] shrink-0 rounded-[2px]" style={{ background: GROUPS[engine.board[k].group!].color }} />)}
                 {owned.length > 10 && <span className="shrink-0 text-[9px] font-black text-[#8a7fbb]">+{owned.length - 10}</span>}
               </div>
-              <span title={`قيمة الممتلكات: ${fmt(assets)}`} className="shrink-0 whitespace-nowrap text-[9px] font-black text-[#8a7fbb]">🏠 {fmtShort(assets)}</span>
             </div>
 
             {s.pops.filter((q) => q.pid === idx).slice(-1).map((q) => (
