@@ -1087,7 +1087,7 @@ export class Engine {
         break;
       case 'monorail': {
         const steps = 3 + Math.floor(Math.random() * 6);
-        this.toast(`${p.name} ركب المونوريل وهيتقدم ${steps} خانات 🚝`, 'good');
+        this.toast(`${p.name} ركب المترو وهيتقدم ${steps} خانات 🚇`, 'good');
         this.mood(idx, 'wow', 1600);
         await this.wait(1100);
         await this.moveBy(idx, steps);

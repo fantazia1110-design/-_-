@@ -31,7 +31,7 @@ export const boardSize = (tx: number) => ({ BW: BOARD_COLS * tx, BH: BOARD_ROWS 
 const CORNER: Record<string, { label: string; short?: string; bg: string; top: boolean; kind: 'start' | 'club' | 'monorail' | 'jail' }> = {
   start: { label: 'البداية', bg: '#1FA855', top: false, kind: 'start' },
   club: { label: 'النادي', bg: '#1d2a8a', top: true, kind: 'club' },
-  monorail: { label: 'المونوريل', bg: '#6b3fe0', top: true, kind: 'monorail' },
+  monorail: { label: 'المترو', bg: '#6b3fe0', top: true, kind: 'monorail' },
   jail: { label: 'السجن', short: 'السجن', bg: '#d6334a', top: false, kind: 'jail' },
 };
 

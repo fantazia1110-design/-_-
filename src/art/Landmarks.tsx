@@ -609,19 +609,27 @@ export function CornerArt({ kind, className = '' }: { kind: CornerKind; classNam
       )}
       {kind === 'monorail' && (
         <g>
-          <rect width={100} height={100} fill="#9AD6FF" />
-          <rect y={55} width={100} height={45} fill="#4DBAF0" />
-          {[[2, 30, 12, 36, '#8E6BF2'], [16, 20, 14, 46, '#4F9BE8'], [32, 36, 10, 30, '#F46AA9'], [70, 26, 12, 40, '#27B8A8'], [84, 14, 14, 52, '#FF9F2E']].map(([x, y, w, h, c], i) => (
-            <g key={i}><rect x={x as number} y={y as number} width={w as number} height={h as number} fill={c as string} stroke={INK} strokeWidth={1} /><Windows x={(x as number) + 1} y={(y as number) + 2} w={(w as number) - 2} h={(h as number) - 4} cols={2} rows={6} /></g>
-          ))}
-          <path d="M0 76 Q50 70 100 76" stroke="#fff" strokeWidth={1.4} fill="none" opacity={0.5} />
-          {[22, 78].map((x) => <rect key={x} x={x - 3} y={52} width={6} height={30} fill="#d9d3e6" stroke={INK} strokeWidth={1.2} />)}
-          <rect x={0} y={48} width={100} height={7} fill="#e8e3f4" stroke={INK} strokeWidth={1.4} />
-          <g className="a-float-sm">
-            <path d="M14 34 L72 34 Q84 34 86 46 L86 50 L14 50Z" fill="#fff" stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />
-            <path d="M14 42 L86 42" stroke="#7B3FF2" strokeWidth={3} />
-            {[20, 34, 48, 62].map((x) => <rect key={x} x={x} y={36} width={9} height={5} rx={1.5} fill="#8fd3ff" stroke={INK} strokeWidth={0.8} />)}
-            <path d="M74 36 L82 40 L82 46 L74 46Z" fill="#8fd3ff" stroke={INK} strokeWidth={0.8} />
+          <rect width={100} height={100} fill="#3b3f66" />
+          <rect y={76} width={100} height={24} fill="#2c2f4d" />
+          {[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => (
+            <rect key={`${r}${c}`} x={c * 26 + (r % 2 ? -13 : 0)} y={r * 11 + 1} width={24} height={9} rx={1.5} fill="#4a4f7d" stroke="#33375c" strokeWidth={0.7} />
+          )))}
+          <path d="M8 78 L8 42 Q50 8 92 42 L92 78Z" fill="#565b8c" stroke={INK} strokeWidth={1.8} />
+          <path d="M16 78 L16 46 Q50 20 84 46 L84 78Z" fill="#1d1f38" />
+          <g>
+            <rect x={31} y={40} width={38} height={34} rx={8} fill="#f4f4f8" stroke={INK} strokeWidth={1.7} />
+            <rect x={31} y={53} width={38} height={8} fill="#E8453C" />
+            <rect x={36} y={44} width={12} height={7} rx={2} fill="#9BD3FF" stroke={INK} strokeWidth={0.9} />
+            <rect x={52} y={44} width={12} height={7} rx={2} fill="#9BD3FF" stroke={INK} strokeWidth={0.9} />
+            <path d="M50 61 L50 74" stroke={INK} strokeWidth={1} />
+            <circle cx={39} cy={67} r={2.6} fill="#FFE27A" stroke={INK} strokeWidth={0.8} />
+            <circle cx={61} cy={67} r={2.6} fill="#FFE27A" stroke={INK} strokeWidth={0.8} />
+          </g>
+          <path d="M22 98 L44 74 M78 98 L56 74" stroke="#8a8a9c" strokeWidth={3} strokeLinecap="round" />
+          {[80, 86, 92].map((y) => <path key={y} d={`M${26 - (y - 80) * 0.4} ${y} L${74 + (y - 80) * 0.4} ${y}`} stroke="#5c5470" strokeWidth={2} />)}
+          <g transform="translate(80 13)">
+            <circle r={9} fill="#E8453C" stroke="#fff" strokeWidth={2.5} />
+            <text x={0} y={4.5} textAnchor="middle" fontSize={12} fontWeight={900} fill="#fff" fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif">م</text>
           </g>
         </g>
       )}
