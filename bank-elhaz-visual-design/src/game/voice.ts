@@ -2,8 +2,7 @@ import { isMuted } from './sfx';
 
 /* Character voice lines: /public/audio/<char>/<event>_<take>.mp3
  * Rule: the same take never plays twice in a row for the same event.
- * Each character has its own channel: a new line for the same character
- * stops their previous one; different characters may overlap. */
+ * One global channel, no overlap. */
 const TAKES: Record<string, Record<string, number>> = {
   "karim": {
     "bad_luck": 3,
@@ -158,7 +157,6 @@ const TAKES: Record<string, Record<string, number>> = {
 };
 
 const lastTake: Record<string, number> = {};
-const current: Record<string, HTMLAudioElement | null> = {};
 
 function has(char: string, event: string): boolean {
   return (TAKES[char]?.[event] ?? 0) > 0;
@@ -175,46 +173,48 @@ function pick(char: string, event: string): number {
   return t;
 }
 
-function stopCurrent(char: string) {
-  const prev = current[char];
-  if (prev) {
-    prev.onended = null;
-    prev.pause();
-    prev.currentTime = 0;
-    current[char] = null;
-  }
+/* One global voice channel: two voices never play at the same time.
+ * While a line plays, the newest request waits (only one waits; a newer one
+ * replaces it) and is dropped if it is stale by the time the channel frees up. */
+type Item = { char: string; event: string };
+let playing: HTMLAudioElement | null = null;
+let pending: { items: Item[]; at: number } | null = null;
+const MAX_WAIT_MS = 3500;
+
+function playItems(items: Item[]) {
+  if (!items.length) { playing = null; flush(); return; }
+  const [first, ...rest] = items;
+  const t = pick(first.char, first.event);
+  const a = new Audio(`/audio/${first.char}/${first.event}_${t}.mp3`);
+  playing = a;
+  const done = () => { if (playing === a) playing = null; if (rest.length) playItems(rest); else flush(); };
+  a.onended = done;
+  a.onerror = done;
+  void a.play().catch(done);
 }
 
-/** Play one voice line for a character. No-op when muted or the line does not exist. */
+function flush() {
+  if (playing || !pending) return;
+  const p = pending; pending = null;
+  if (Date.now() - p.at > MAX_WAIT_MS) return;
+  playItems(p.items);
+}
+
+function request(items: Item[]) {
+  if (isMuted() || !items.length) return;
+  if (playing) { pending = { items, at: Date.now() }; return; }
+  playItems(items);
+}
+
+/** Play one voice line. No-op when muted or the line does not exist. */
 export function voice(char: string, event: string) {
-  if (isMuted() || !has(char, event)) return;
-  stopCurrent(char);
-  const t = pick(char, event);
-  const a = new Audio(`/audio/${char}/${event}_${t}.mp3`);
-  current[char] = a;
-  a.onended = () => { if (current[char] === a) current[char] = null; };
-  void a.play().catch(() => {});
+  if (!has(char, event)) return;
+  request([{ char, event }]);
 }
 
-/** Play voice lines back-to-back on the character's channel. */
+/** Play several lines back-to-back as one unit. */
 export function voiceSeq(char: string, events: string[]) {
-  if (isMuted()) return;
-  const list = events.filter((e) => has(char, e));
-  if (!list.length) return;
-  stopCurrent(char);
-  let i = 0;
-  const next = () => {
-    if (i >= list.length) return;
-    const e = list[i++];
-    const t = pick(char, e);
-    const a = new Audio(`/audio/${char}/${e}_${t}.mp3`);
-    current[char] = a;
-    a.onended = () => {
-      if (current[char] === a) { current[char] = null; next(); }
-    };
-    void a.play().catch(() => {});
-  };
-  next();
+  request(events.filter((e) => has(char, e)).map((event) => ({ char, event })));
 }
 
 /* zephyr announces place names when landing on a property */
