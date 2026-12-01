@@ -620,7 +620,7 @@ export function CornerArt({ kind, className = '' }: { kind: CornerKind; classNam
             <radialGradient id="mt-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#fff3b0" stopOpacity="0.9" /><stop offset="1" stopColor="#fff3b0" stopOpacity="0" /></radialGradient>
           </defs>
           <rect width={100} height={100} fill="url(#mt-wall)" />
-          {[0, 1].map((r) => [0, 1, 2, 3].map((c) => (
+          {[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => (
             <rect key={`${r}${c}`} x={c * 26 + (r % 2 ? -13 : 0)} y={r * 11 + 1} width={24} height={9} rx={1.5} fill="#545982" stroke="#3c4066" strokeWidth={0.7} />
           )))}
           <rect y={76} width={100} height={24} fill="#262945" />
@@ -628,6 +628,14 @@ export function CornerArt({ kind, className = '' }: { kind: CornerKind; classNam
           <path d="M6 78 L6 44 Q50 4 94 44 L94 78Z" fill="url(#mt-arch)" stroke={INK} strokeWidth={1.8} />
           <path d="M14 78 L14 48 Q50 14 86 48 L86 78Z" fill="url(#mt-dark)" />
           <path d="M20 78 L20 51 Q50 22 80 51 L80 78Z" fill="#101228" />
+          {/* كشافات سقف النفق بتصغر مع العمق */}
+          {[[19, 2.6], [27.5, 1.8]].map(([y, r]) => (
+            <g key={y as number}><circle cx={50} cy={y as number} r={(r as number) * 3.4} fill="url(#mt-glow)" /><circle cx={50} cy={y as number} r={r as number} fill="#FFE9A8" stroke={INK} strokeWidth={0.6} /></g>
+          ))}
+          {/* لمبات على عمودي الكوبري */}
+          {[11, 89].map((x) => (
+            <g key={x}><circle cx={x} cy={54} r={5} fill="url(#mt-glow)" /><rect x={x - 1.7} y={50.5} width={3.4} height={5.4} rx={1.4} fill="#FFD98C" stroke={INK} strokeWidth={0.7} /></g>
+          ))}
           <path d="M30 100 L46 74 M70 100 L54 74" stroke="#c8cede" strokeWidth={2.6} strokeLinecap="round" />
           <path d="M30 100 L46 74 M70 100 L54 74" stroke="#767c9c" strokeWidth={1.1} strokeLinecap="round" />
           {[97, 91, 85].map((y, i) => <path key={y} d={`M${31 - i * 3} ${y} L${69 + i * 3} ${y}`} stroke="#4a4360" strokeWidth={2.4} />)}
