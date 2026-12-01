@@ -140,6 +140,7 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
   const [auc, setAuc] = useState(() => getPrefs().auctions);
   const [botCount, setBotCount] = useState(3);
   const [level, setLevel] = useState<BotLevel>('medium');
+  const [courtG, setCourtG] = useState(2);
   const [pCount, setPCount] = useState(2);
   const [localChars, setLocalChars] = useState<CharId[]>(allIds.slice(0, 2));
 
@@ -167,13 +168,13 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
     sfx.click();
     if (isLocal) {
       onStart({
-        mode: 'local', humanId: localChars[0], rounds, startCash: cash, installments: inst, auctions: auc,
+        mode: 'local', humanId: localChars[0], rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG,
         countryId: country.id,
         seats: localChars.map((id, i) => ({ id, kind: 'human' as const, label: `لاعب ${i + 1}` })),
       });
     } else {
       onStart({
-        mode: 'bots', humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc,
+        mode: 'bots', humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG,
         countryId: country.id,
         botLevel: level, seats: botSeats(sel, botCount, level, allIds),
       });
@@ -299,6 +300,10 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
                 </div>
               </>
             )}
+            <div>
+              <div className="mb-1.5 text-sm font-black">مهلة المحكمة</div>
+              <Seg value={courtG} set={setCourtG} opts={[[1, 'جولة'], [2, 'جولتين'], [3, '3 جولات']]} />
+            </div>
             <div>
               <div className="mb-1.5 text-sm font-black">عدد الجولات</div>
               <Seg value={rounds} set={setRounds} opts={[[15, '15 جولة'], [30, '30 جولة'], [50, '50 جولة']]} />

@@ -25,6 +25,8 @@ export interface SavedPlayer {
   bankrupt: boolean;
   level?: BotLevel;
   label?: string;
+  /** حالة المحكمة: دين + مهلة (جولات) */
+  court?: { creditor: number | null; amount: number; left: number };
 }
 
 export interface SavedProp {
@@ -44,6 +46,8 @@ export interface SavedSettings {
   seats?: SeatConfig[];
   botLevel?: BotLevel;
   roomCode?: string;
+  courtGrace?: number;
+  endMode?: 'timed' | 'open';
 }
 
 export interface MatchSave {

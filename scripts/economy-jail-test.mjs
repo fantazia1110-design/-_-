@@ -78,6 +78,93 @@ ok(D.LEVEL_NAMES.join('|') === 'أرض فاضية|بيت|عمارة|برج|فن�
 { const g = e.board[a].group; const tiles = e.groupTiles(g); const lost = tiles[0].i; const keepO = e.s.props[lost].owner; e.s.props[lost].owner = 1;
   ok(!e.canBuild(0, a), 'البناء لمالك المجموعة كاملة فقط'); e.s.props[lost].owner = keepO; }
 
+/* تصفية آلية عند العجز: بيع مباني ثم رهن ثم إفلاس */
+{
+  const e = mk(); const q = e.s.players[0];
+  const gr = props.filter((t) => t.group === 'green').map((t) => t.i);
+  gr.forEach((k) => { e.s.props[k] = { owner: 0, level: 0, debt: null }; });
+  e.s.props[gr[0]].level = 2; e.s.props[gr[1]].level = 1;
+  q.money = 0.1 * M;
+  e.charge(0, 1 * M);
+  ok(!q.bankrupt && q.money >= 0, 'العجز الصغير اتغطى من التصفية');
+  ok(e.s.props[gr[0]].level < 2 || e.s.props[gr[1]].level < 1, 'بيع المباني الأول');
+  ok(e.s.props[gr[0]].owner === 0 && e.s.props[gr[1]].owner === 0, 'الملكية فضلت بعد بيع المباني');
+}
+{
+  const e = mk(); const q = e.s.players[0];
+  const gr = props.filter((t) => t.group === 'green').map((t) => t.i);
+  gr.forEach((k) => { e.s.props[k] = { owner: 0, level: 0, debt: null }; });
+  q.money = 0.1 * M;
+  e.charge(0, 1 * M);
+  ok(!q.bankrupt && e.s.props[gr[0]].mortgaged === true && e.s.props[gr[0]].owner === 0, 'بعد المباني: رهن العقار والملكية فضلت');
+  ok(q.money >= 0, 'الرهن غطى العجز');
+}
+{
+  const e = mk(); const q = e.s.players[0]; const w = e.s.players[1];
+  const gr = props.filter((t) => t.group === 'green').map((t) => t.i);
+  gr.forEach((k) => { e.s.props[k] = { owner: 0, level: 0, debt: null }; });
+  q.money = 0.05 * M;
+  e.transfer(0, 1, 500 * M);
+  e.courtCheck(0); e.courtCheck(0);
+  ok(q.bankrupt, 'إفلاس لصالح لاعب');
+  ok(gr.every((k) => e.s.props[k].owner === 1), 'عقارات المفلس انتقلت للدائن');
+  ok(gr.every((k) => e.s.props[k].mortgaged === true), 'المنقولة فضلت مرهونة');
+  ok(w.money > 0, 'الدائن استلم الفلوس');
+}
+{
+  const e = mk(); const q = e.s.players[0];
+  const gr = props.filter((t) => t.group === 'green').map((t) => t.i);
+  gr.forEach((k) => { e.s.props[k] = { owner: 0, level: 0, debt: null }; });
+  q.money = 0.05 * M;
+  e.charge(0, 500 * M);
+  e.courtCheck(0); e.courtCheck(0);
+  ok(q.bankrupt, 'إفلاس لصالح البنك');
+  ok(gr.every((k) => e.s.props[k].owner === null && !e.s.props[k].mortgaged && e.s.props[k].level === 0), 'عقارات المفلس رجعت للبنك نضيفة');
+  ok(e.bankAuctionQ.length === gr.length, 'العقارات في طابور مزاد البنك');
+}
+
+/* المحكمة الآلية */
+{
+  const e = mk(); const q = e.s.players[0];
+  q.money = 0.1 * M;
+  e.charge(0, 1 * M);
+  ok(!q.bankrupt && q.court && q.court.amount === 0.9 * M && q.court.left === 2 && q.money === 0, 'محكمة: إشعار بالدين ومهلة جولتين');
+  q.money = 1 * M;
+  ok(e.courtCheck(0) === true && !q.court && q.money === 0.1 * M, 'سداد الدين ينهي المحكمة');
+}
+{
+  const e = mk(); const q = e.s.players[0];
+  const gr = props.filter((t) => t.group === 'green').map((t) => t.i);
+  gr.forEach((k) => { e.s.props[k] = { owner: 0, level: 0, debt: null }; });
+  q.money = 0.05 * M;
+  e.charge(0, 500 * M);
+  ok(!q.bankrupt && !!q.court, 'عجز كبير → محكمة مش إفلاس فوري');
+  ok(gr.every((k) => e.s.props[k].owner === 0 && e.s.props[k].mortgaged === true), 'عقاراته اترهنت ولسه ملكه');
+  e.courtCheck(0);
+  ok(!q.bankrupt && q.court.left === 1, 'أول جولة من المهلة');
+  e.courtCheck(0);
+  ok(q.bankrupt, 'بعد انتهاء المهلة إفلاس تلقائي');
+  ok(gr.every((k) => e.s.props[k].owner === null) && e.bankAuctionQ.length === gr.length, 'عقارات المفلس لمزاد البنك');
+}
+{
+  const e = mk(); const q = e.s.players[0]; const w = e.s.players[1];
+  const w0 = w.money;
+  q.money = 0.05 * M;
+  e.transfer(0, 1, 500 * M);
+  ok(!q.bankrupt && q.court && q.court.creditor === 1, 'دين للاعب → محكمة بدائن');
+  e.courtCheck(0); e.courtCheck(0);
+  ok(q.bankrupt, 'إفلاس تلقائي بعد المهلة (دائن لاعب)');
+  ok(w.money === w0 + 500 * M, 'الدائن محتفظ بالفلوس');
+}
+{
+  const e = mk(); const q = e.s.players[0];
+  q.money = 0;
+  e.charge(0, 1 * M);
+  const a1 = q.court.amount;
+  e.charge(0, 0.5 * M);
+  ok(!q.bankrupt && q.court.amount === a1 + 0.5 * M, 'دين جديد تحت المحكمة بيتضاف');
+}
+
 /* سجن: بوت */
 const jailTest = async (name, setup, dice, check) => {
   const e = mk(); const bot = e.s.players[1]; bot.pos = 27; bot.inJail = true; bot.jailTries = 0;

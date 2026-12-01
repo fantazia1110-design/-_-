@@ -17,6 +17,10 @@ export interface Settings {
   installments: boolean;
   auctions: boolean;
   startCash: number;
+  /** مهلة المحكمة بالجولات قبل الإفلاس التلقائي — الافتراضي 2 */
+  courtGrace?: number;
+  /** نمط النهاية: جولات محددة (أعلى صافي ثروة يكسب) أو مفتوح حتى الإفلاس — الافتراضي timed */
+  endMode?: 'timed' | 'open';
   /** نمط اللعب — افتراضيًا "ضد الكمبيوتر" للحفاظ على السلوك القديم */
   mode?: GameMode;
   /** مقاعد اللاعبين (2 إلى 4). لو مش موجودة يتم استخدام الوضع القديم: أنت + 3 بوتات */
@@ -46,6 +50,8 @@ export interface Player {
   /** كروت خروج من السجن في الإيد */
   jailFree?: number;
   bankrupt: boolean;
+  /** تحت المحكمة: دين مستحق + مهلة بالجولات قبل الإفلاس التلقائي */
+  court?: { creditor: number | null; amount: number; left: number };
   /** مستوى ذكاء الكمبيوتر (للاعبين الآليين فقط) */
   level?: BotLevel;
   /** وسم يظهر بجانب الاسم (لاعب 2 / كمبيوتر 1 …) */
@@ -260,6 +266,7 @@ export class Engine {
         money: Number(p.money) || 0, pos: Number(p.pos) || 0,
         skip: Number(p.skip) || 0, inJail: !!p.inJail, jailTries: Number(p.jailTries) || 0, jailFree: Number(p.jailFree) || 0,
         bankrupt: !!p.bankrupt, level: p.level, label: p.label,
+        court: p.court && p.court.amount > 0 && p.court.left > 0 ? { creditor: p.court.creditor ?? null, amount: p.court.amount, left: p.court.left } : undefined,
       }));
     }
     this.s.players.forEach((pp) => { if (pp.skip > 0 || pp.inJail) this.jailed.add(pp.idx); });
@@ -293,6 +300,7 @@ export class Engine {
         installments: this.settings.installments, auctions: this.settings.auctions,
         startCash: this.settings.startCash, mode: this.settings.mode, seats: this.settings.seats,
         botLevel: this.settings.botLevel, roomCode: this.settings.roomCode,
+        courtGrace: this.settings.courtGrace, endMode: this.settings.endMode,
       },
       players: this.s.players.map((p) => ({ ...p })),
       props,
@@ -348,6 +356,11 @@ export class Engine {
   }
   get humans() { return this.s.players.filter((p) => p.human); }
   get mode(): GameMode { return this.settings.mode ?? 'bots'; }
+  /** نمط النهاية مفتوح: المباراة شغالة حتى الإفلاس */
+  get endless() { return this.settings.endMode === 'open'; }
+  private totalRounds() { return this.endless ? Number.MAX_SAFE_INTEGER : this.s.total; }
+  /** مهلة المحكمة من الإعدادات (1..5 جولات، الافتراضي 2) */
+  courtGraceRounds() { return Math.max(1, Math.min(5, Math.round(this.settings.courtGrace ?? 2))); }
   /** مستوى ذكاء البوت المالك للدور/المقعد */
   private botAI(idx: number) { return BOT_AI[this.P(idx).level ?? this.settings.botLevel ?? 'medium']; }
   private P(i: number) { return this.s.players[i]; }
@@ -458,15 +471,18 @@ export class Engine {
   }
 
   private gain(idx: number, amount: number) { this.P(idx).money += amount; this.pop(idx, amount); }
-  private charge(idx: number, amount: number) { this.P(idx).money -= amount; this.pop(idx, -amount); this.ensureSolvent(idx); }
+  /** خصم من لاعب: `creditor` هو صاحب الدين (لاعب) أو null لو الدين للبنك */
+  private charge(idx: number, amount: number, creditor: number | null = null) { this.P(idx).money -= amount; this.pop(idx, -amount); this.ensureSolvent(idx, creditor); }
   private transfer(from: number, to: number, amount: number) {
     this.P(from).money -= amount; this.P(to).money += amount;
     this.pop(from, -amount); this.pop(to, amount);
-    this.ensureSolvent(from);
+    this.ensureSolvent(from, to);
   }
-  private ensureSolvent(idx: number) {
+  /** تصفية آلية عند العجز: بيع مباني للبنك (50% من التكلفة) ثم رهن عقارات (50% من السعر)، وبعدها إفلاس */
+  private ensureSolvent(idx: number, creditor: number | null = null) {
     const p = this.P(idx);
-    while (p.money < 0) {
+    let guard = 0;
+    while (p.money < 0 && guard++ < 300) {
       /* 1) بيع مباني للبنك بـ 50% من تكلفتها (من الأعلى مستوى) */
       const built = this.ownedTiles(idx).filter((k) => this.s.props[k].level > 0)
         .sort((a, b) => this.s.props[b].level - this.s.props[a].level || this.board[a].price - this.board[b].price);
@@ -477,25 +493,95 @@ export class Engine {
         this.toast(`${p.name} باع مبنى في ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn', { icon: '🏚️', title: 'بيع مبنى لسداد دين', reason: `مبنى في ${t.name}`, amount: val, sign: '+', who: p.name });
         continue;
       }
-      /* 2) بيع عقار للبنك بـ 50% من سعره (المرهون ما بيرجعش فلوس) */
-      const owned = this.ownedTiles(idx).sort((a, b) => this.board[a].price - this.board[b].price);
+      /* 2) رهن عقار للبنك بـ 50% من سعره (الأرخص الأول) — الملكية بتفضل للاعب */
+      const owned = this.ownedTiles(idx).filter((k) => !this.s.props[k].mortgaged)
+        .sort((a, b) => this.board[a].price - this.board[b].price);
       if (!owned.length) break;
       const k = owned[0]; const st = this.s.props[k]; const t = this.board[k];
-      const val = st.mortgaged ? 0 : roundTo(t.price * 0.5, this.step);
-      p.money += val; st.owner = null; st.level = 0; st.debt = null; st.mortgaged = false;
-      this.toast(`${p.name} باع ${t.name} للبنك${val ? ` بـ ${fmt(val)}` : ''} عشان يسدد ديونه`, 'warn');
+      const val = this.mortgageValue(k);
+      p.money += val; st.mortgaged = true;
+      this.toast(`${p.name} رهن ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn', { icon: '🏦', title: 'رهن لسداد دين', reason: `${t.name} اترهن للبنك`, amount: val, sign: '+', who: p.name });
     }
-    if (p.money < 0) this.goBankrupt(idx);
+    if (p.money < 0) this.enterCourt(idx, creditor);
   }
-  private goBankrupt(idx: number) {
+  /** المحكمة الآلية: إشعار بالدين ومهلة حسب الإعدادات، وبعدها إفلاس تلقائي */
+  private enterCourt(idx: number, creditor: number | null) {
+    const p = this.P(idx);
+    const debt = -p.money;
+    p.money = 0;
+    if (p.court) {
+      /* تحت المحكمة أصلًا: الدين الجديد بيتضاف على القديم والمهلة زي ما هي */
+      p.court.amount += debt;
+      p.court.creditor = creditor ?? p.court.creditor;
+    } else {
+      p.court = { creditor, amount: debt, left: this.courtGraceRounds() };
+    }
+    const grace = p.court.left;
+    this.toast(`⚖️ ${p.name} تحت المحكمة: عليه ${fmt(p.court.amount)}${creditor !== null ? ` ل${this.P(creditor).name}` : ' للبنك'} ومعاه ${grace === 1 ? 'جولة واحدة' : `${grace} جولات`} يسدد وإلا هيفلس`, 'bad', { icon: '⚖️', title: 'محكمة', reason: `دين ${fmt(p.court.amount)} · المهلة ${grace} جولة`, amount: p.court.amount, sign: '-', who: p.name });
+    this.mood(idx, 'sad');
+    this.persist(); this.emit();
+  }
+  /** مراجعة المحكمة في بداية دور اللاعب: سداد وإلا عدّ تنازلي وإلا إفلاس تلقائي */
+  private courtCheck(idx: number): boolean {
+    const p = this.P(idx);
+    const c = p.court;
+    if (!c) return true;
+    if (p.money >= c.amount) {
+      p.money -= c.amount;
+      this.pop(idx, -c.amount);
+      if (c.creditor !== null && !this.P(c.creditor).bankrupt) { this.P(c.creditor).money += c.amount; this.pop(c.creditor, c.amount); }
+      this.toast(`⚖️ ${p.name} سدد دين المحكمة ${fmt(c.amount)} واتبرئ ✅`, 'good', { icon: '✅', title: 'سداد دين المحكمة', reason: `دين ${fmt(c.amount)}`, amount: c.amount, sign: '-', who: p.name });
+      p.court = undefined;
+      this.persist(); this.emit();
+      return true;
+    }
+    c.left--;
+    if (c.left <= 0) {
+      this.toast(`⚖️ انتهت مهلة ${p.name} وما سددش دين المحكمة`, 'bad', { icon: '⚖️', title: 'انتهت المهلة', reason: `دين ${fmt(c.amount)} لم يُسدد`, who: p.name });
+      const creditor = c.creditor;
+      p.court = undefined;
+      this.goBankrupt(idx, creditor);
+      return false;
+    }
+    this.toast(`⚖️ ${p.name} لسه تحت المحكمة: فاضل ${c.left === 1 ? 'جولة واحدة' : `${c.left} جولات`} يسدد ${fmt(c.amount)}`, 'warn', { icon: '⚖️', title: 'تذكير محكمة', reason: `دين ${fmt(c.amount)} · فاضل ${c.left} جولة`, amount: c.amount, sign: '-', who: p.name });
+    this.persist(); this.emit();
+    return true;
+  }
+  /** عقارات معلّقة للبيع في مزاد البنك بعد إفلاس لصالح البنك */
+  private bankAuctionQ: number[] = [];
+  private goBankrupt(idx: number, creditor: number | null = null) {
     const p = this.P(idx);
     this.jailed.delete(idx);
-    p.bankrupt = true; p.money = 0; p.inJail = false; p.jailFree = 0;
-    this.ownedTiles(idx).forEach((k) => { this.s.props[k] = { owner: null, level: 0, debt: null }; });
+    p.bankrupt = true; p.money = 0; p.inJail = false; p.jailFree = 0; p.court = undefined;
+    const tiles = this.ownedTiles(idx);
+    if (creditor !== null && creditor !== idx && !this.P(creditor).bankrupt) {
+      /* إفلاس لصالح لاعب: كل العقارات تنتقل للدائن زي ما هي (المرهون يفضل مرهون، والبنك يلغي أقساطها) */
+      tiles.forEach((k) => { const st = this.s.props[k]; st.owner = creditor; st.debt = null; });
+      if (tiles.length) this.toast(`عقارات ${p.name} (${tiles.length}) انتقلت ل${this.P(creditor).name} صاحب الدين 📑`, 'warn', { icon: '📑', title: 'نقل ملكية للدائن', reason: `${tiles.length} عقار من إفلاس ${p.name}`, who: this.P(creditor).name });
+    } else {
+      /* إفلاس لصالح البنك: العقارات تتباع في مزاد البنك (البنك بيفك رهنها قبل البيع) */
+      tiles.forEach((k) => { const st = this.s.props[k]; st.owner = null; st.level = 0; st.debt = null; st.mortgaged = false; });
+      if (tiles.length) {
+        this.bankAuctionQ.push(...tiles);
+        this.toast(`عقارات ${p.name} (${tiles.length}) هتتباع في مزاد البنك 🔨`, 'info', { icon: '🔨', title: 'مزاد البنك', reason: `${tiles.length} عقار من إفلاس ${p.name}` });
+      }
+    }
     voice.play(p.id, 'bankruptcy');
     this.mood(idx, 'lose', 0);
     sfx.lose();
     this.toast(`${p.name} أفلس وخرج من اللعبة! 💔`, 'bad', { icon: '💔', title: 'إفلاس', reason: 'خرج من اللعبة', who: p.name });
+  }
+  /** مزادات البنك المعلّقة بعد الإفلاس — عقار عقار بين الأدوار */
+  private async drainBankAuctions() {
+    while (this.alive && this.bankAuctionQ.length && this.s.phase !== 'over') {
+      const k = this.bankAuctionQ[0];
+      if (this.s.props[k]?.owner !== null) { this.bankAuctionQ.shift(); continue; }
+      const alive = this.s.players.filter((pl) => !pl.bankrupt);
+      if (!alive.length) break;
+      await this.runAuction(k, alive[0].idx);
+      this.bankAuctionQ.shift();
+      if (this.aliveCount() <= 1) break;
+    }
   }
   private aliveCount() { return this.s.players.filter((p) => !p.bankrupt).length; }
 
@@ -503,15 +589,17 @@ export class Engine {
   private async run() {
     try {
       await this.wait(900);
-      outer: for (let r = this.s.round; r <= this.s.total; r++) {
+      outer: for (let r = this.s.round; r <= this.totalRounds(); r++) {
         this.s.round = r;
         this.emit();
         for (const p of this.s.players) {
           if (this.aliveCount() <= 1) break outer;
           if (p.bankrupt) continue;
           await this.playTurn(p.idx);
+          await this.drainBankAuctions();
         }
-        if (this.aliveCount() > 1 && r < this.s.total) await this.roundEvent();
+        if (this.aliveCount() > 1 && r < this.totalRounds()) await this.roundEvent();
+        await this.drainBankAuctions();
       }
       this.finish();
     } catch (e) {
@@ -826,6 +914,8 @@ export class Engine {
     this.emit();
     /* خرج من الحجز فعليًا (انتهت مدة التفويت) → صوت الخروج الآن فقط */
     if (p.skip === 0 && !p.inJail && this.jailed.delete(idx)) voice.play(p.id, 'jail-out');
+    /* المحكمة الآلية: سداد أو عدّ تنازلي أو إفلاس — من غير أي تدخل */
+    if (!this.courtCheck(idx)) return;
     voice.play(p.id, 'turn-start');
     this.later(() => { this.s.banner = null; this.emit(); }, 1500);
     await this.wait(700);
