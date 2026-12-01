@@ -22,13 +22,23 @@ const readCountryId = () => {
 const writeCountryId = (id: string) => { try { localStorage.setItem(COUNTRY_KEY, id); } catch { /* ignore */ } };
 
 function useViewport() {
-  const read = () => ({ w: window.innerWidth, h: window.innerHeight });
+  /* visualViewport أدق على الموبايل: بيحسب المساحة الظاهرة فعلًا بعد شريط المتصفح،
+     وده اللي بيمنع النوافذ تتقص من فوق على الموبايل */
+  const read = () => {
+    const vv = window.visualViewport;
+    return vv ? { w: Math.round(vv.width), h: Math.round(vv.height) } : { w: window.innerWidth, h: window.innerHeight };
+  };
   const [vp, setVp] = useState(read);
   useEffect(() => {
     const on = () => setVp(read());
     window.addEventListener('resize', on);
     window.addEventListener('orientationchange', on);
-    return () => { window.removeEventListener('resize', on); window.removeEventListener('orientationchange', on); };
+    window.visualViewport?.addEventListener('resize', on);
+    return () => {
+      window.removeEventListener('resize', on);
+      window.removeEventListener('orientationchange', on);
+      window.visualViewport?.removeEventListener('resize', on);
+    };
   }, []);
   return vp;
 }
