@@ -1,0 +1,7 @@
+{
+  "appId": "com.bravo.bankelhaz2027",
+  "appName": "بنك الحظ 2027",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false, "captureInput": true, "webContentsDebuggingEnabled": false }
+}

@@ -1,0 +1,100 @@
+name: Android APK
+
+# يبني حزمة APK للعبة «بنك الحظ 2027» عبر Capacitor (WebView)
+# مخرجات: Artifact + Release دائم (tag: apk-latest) فيه ملف APK واحد.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/30e73a27-repo]
+    paths:
+      - 'android/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'src/**'
+      - 'public/**'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: تثبيت مكوّنات SDK المطلوبة
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: الاعتماديات
+        run: npm ci
+
+      - name: بناء الويب + مزامنة Capacitor
+        run: npm run apk:sync
+
+      - name: بناء APK (debug · موقّع بمفتاح debug)
+        run: |
+          set -euo pipefail
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: تجهيز الملف + بصمة SHA-256
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/bank-elhaz-2027.apk
+          sha256sum out/bank-elhaz-2027.apk | tee out/SHA256.txt
+          ls -lh out
+
+      - name: رفع Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bank-elhaz-2027-apk
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: نشر Release دائم (apk-latest)
+        continue-on-error: true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: بنك الحظ 2027 — أحدث APK
+          make_latest: true
+          body: |
+            ## بنك الحظ 2027 — نسخة Android
+
+            - الحزمة: `com.bravo.bankelhaz2027`
+            - النوع: **debug APK** موقّع بمفتاح debug — للتجربة الشخصية، وليس للنشر على Google Play.
+            - التثبيت: فعّل «تثبيت تطبيقات من مصادر غير معروفة» ثم افتح الملف.
+            - الصوت: عيّنات الشخصيات مضمّنة داخليًا (تعمل بلا إنترنت)، والصور ضمن الحزمة.
+            - الحد الأدنى: Android 6.0 (API 23) · الهدف: API 35.
+          files: out/bank-elhaz-2027.apk
