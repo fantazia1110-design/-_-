@@ -1,22 +1,38 @@
 import { useEffect, useState } from 'react';
 import { voice } from '../game/voice';
+import { sfx } from '../game/sfx';
 import { PREVIEW_CHARS, voicePreview } from '../game/voice-preview';
 
 /* --------------------------------- أيقونات --------------------------------- */
-function SoundIcon({ size = 16 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z" fill="#fff" stroke="none" />
-      <path d="M15.5 8.2a5 5 0 010 7.6M18.3 5.6a8.6 8.6 0 010 12.8" />
-    </svg>
-  );
-}
 function MutedIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z" fill="#fff" stroke="none" />
       <path d="M16 9.5l5 5M21 9.5l-5 5" />
     </svg>
+  );
+}
+
+/** مُعدِّل صوتي متحرك: أعمدة بتتراقص لما الصوت شغال، وبتسكن لما يتكتم */
+function EqIcon({ on }: { on: boolean }) {
+  const bars = [0.45, 0.95, 0.7, 1];
+  return (
+    <span className="flex h-[18px] items-end justify-center gap-[2.5px]" aria-hidden>
+      {bars.map((h, i) => (
+        <span
+          key={i}
+          className={on ? 'eq-bar' : ''}
+          style={{
+            width: 3,
+            height: on ? `${h * 100}%` : '3px',
+            borderRadius: 2,
+            background: '#fff',
+            opacity: on ? 1 : 0.55,
+            animationDelay: `${i * 0.12}s`,
+          }}
+        />
+      ))}
+    </span>
   );
 }
 
@@ -30,31 +46,81 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
   useEffect(() => { void voice.loadIndex(); }, []);
   const muted = voice.isMuted();
   const volume = voice.getVolumePercent();
+  const { count } = voice.libraryState();
+
+  const sub = muted
+    ? 'مكتومة — اضغط للتشغيل'
+    : count > 0
+      ? `مفعّلة · ${volume}% · ${count} جملة`
+      : `مفعّلة · ${volume}%`;
+
   return (
     <button
       type="button"
-      onClick={() => voice.toggleMuted()}
+      onClick={() => { sfx.click(); voice.toggleMuted(); }}
       aria-pressed={!muted}
       aria-label={muted ? 'تشغيل أصوات الشخصيات' : 'كتم أصوات الشخصيات'}
       title={muted ? 'اضغط لتشغيل أصوات الشخصيات' : 'اضغط لكتم أصوات الشخصيات'}
-      className={`flex w-full items-center gap-2 rounded-2xl px-2.5 py-1.5 text-right transition-[transform,filter] active:translate-y-[2px] ${className}`}
+      className={`group relative flex w-full items-center gap-2.5 overflow-hidden rounded-2xl px-2.5 py-2 text-right transition-transform duration-150 active:translate-y-[2px] ${className}`}
       style={{
-        background: muted ? 'linear-gradient(180deg,#60647a,#43465a)' : 'linear-gradient(180deg,#34c76a,#1a8f45)',
-        boxShadow: muted ? '0 3px 0 #2c2e3c' : '0 3px 0 #0f6b34',
+        background: muted
+          ? 'linear-gradient(160deg,#6b7089,#41455a)'
+          : 'linear-gradient(160deg,#3ad07a,#12874a)',
+        boxShadow: muted
+          ? '0 4px 0 #2b2e3d, inset 0 1px 0 rgba(255,255,255,.22)'
+          : '0 4px 0 #0a6b38, 0 6px 14px rgba(26,143,69,.35), inset 0 1px 0 rgba(255,255,255,.28)',
         border: '1px solid rgba(255,255,255,.28)',
       }}
     >
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-white/20 ring-1 ring-white/30">
-        {muted ? <MutedIcon /> : <SoundIcon />}
+      {/* لمعة علوية */}
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-[40%] bg-gradient-to-b from-white/22 to-transparent" aria-hidden />
+
+      {/* الأيقونة */}
+      <span
+        className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors"
+        style={{
+          background: 'rgba(255,255,255,.18)',
+          boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.18)',
+        }}
+      >
+        {muted ? <MutedIcon size={17} /> : <EqIcon on />}
       </span>
-      <span className="min-w-0 flex-1 leading-tight">
-        <span className="block text-[12px] font-black text-white">أصوات الشخصيات</span>
-        <span className="block truncate text-[9.5px] font-bold text-white/80">
-          {muted ? 'مكتومة — اضغط للتشغيل' : `مفعّلة · مستوى ${volume}%`}
+
+      {/* النصوص + مؤشر المستوى */}
+      <span className="relative min-w-0 flex-1 leading-tight">
+        <span className="flex items-center gap-1.5">
+          <span className="truncate text-[12.5px] font-black text-white">أصوات الشخصيات</span>
+          {!muted && (
+            <span className="shrink-0 rounded-full bg-white/25 px-1.5 py-[1px] text-[8.5px] font-black text-white">ON</span>
+          )}
+        </span>
+        <span className="mt-[1px] block truncate text-[9.5px] font-bold text-white/85">{sub}</span>
+        <span className="mt-1 block h-[3px] w-full overflow-hidden rounded-full bg-black/25" aria-hidden>
+          <span
+            className="block h-full rounded-full transition-[width] duration-200"
+            style={{
+              width: muted ? '0%' : `${Math.max(4, volume)}%`,
+              background: muted ? 'transparent' : 'linear-gradient(90deg,#FFF6C2,#FFC928)',
+            }}
+          />
         </span>
       </span>
-      <span className="shrink-0 rounded-full bg-white/25 px-2 py-[2px] text-[9.5px] font-black text-white">
-        {muted ? 'مقفول' : 'مفعّل'}
+
+      {/* مفتاح التبديل */}
+      <span
+        className="relative h-[22px] w-[38px] shrink-0 rounded-full transition-colors duration-150"
+        style={{
+          background: muted ? 'rgba(0,0,0,.32)' : 'rgba(0,0,0,.22)',
+          boxShadow: 'inset 0 1px 3px rgba(0,0,0,.35)',
+        }}
+        aria-hidden
+      >
+        <span
+          className="absolute top-[3px] grid h-4 w-4 place-items-center rounded-full bg-white text-[9px] font-black transition-[right] duration-150"
+          style={{ right: muted ? 3 : 19, color: muted ? '#556' : '#12874a', boxShadow: '0 1px 2px rgba(0,0,0,.35)' }}
+        >
+          {muted ? '' : '✓'}
+        </span>
       </span>
     </button>
   );
@@ -88,14 +154,17 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
       <VoiceToggleButton />
 
       <div className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${light ? 'bg-black/20' : 'bg-white/70'}`}>
+        <span className={`text-[11px] ${light ? 'text-white/70' : 'text-[#6b5fa3]'}`} aria-hidden>{muted ? '🔇' : volume > 60 ? '🔊' : volume > 0 ? '🔉' : '🔈'}</span>
         <input
           type="range" min={0} max={100} step={5} value={muted ? 0 : volume}
           onChange={(e) => voice.setVolume(Number(e.target.value) / 100)}
           aria-label="مستوى صوت الشخصيات"
-          className="h-1.5 min-w-0 flex-1 cursor-pointer"
-          style={{ accentColor: '#FFC928' }}
+          className="vc-range h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-full"
+          style={{
+            background: `linear-gradient(90deg,#FFC928 0%,#FF9A1F ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} 100%)`,
+          }}
         />
-        <span className={`w-9 shrink-0 text-center text-[10px] font-black tabular-nums ${light ? 'text-white/80' : 'text-[#1b1147]'}`}>{muted ? 'مكتوم' : `${volume}%`}</span>
+        <span className={`w-9 shrink-0 text-center text-[10px] font-black tabular-nums ${light ? 'text-white/85' : 'text-[#1b1147]'}`}>{muted ? 'مكتوم' : `${volume}%`}</span>
       </div>
 
       <div className="flex items-center justify-between gap-2 px-0.5">
