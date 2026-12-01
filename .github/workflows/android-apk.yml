@@ -80,6 +80,19 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: تأكيد أن الحزمة تحتوي الصور والأصوات (وإلا نفشل)
+        run: |
+          set -euo pipefail
+          imgs=$(ls www/images/egypt/*.png 2>/dev/null | wc -l)
+          snds=$(ls www/audio/characters-preview/*/sample.wav 2>/dev/null | wc -l)
+          echo "صور=$imgs · عيّنات=$snds"
+          test "$imgs" -ge 20 || { echo "::error::الصور ناقصة من www"; exit 1; }
+          test "$snds" -eq 4 || { echo "::error::العيّنات ناقصة من www"; exit 1; }
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          size=$(stat -c%s "$apk")
+          echo "حجم APK = $size بايت"
+          test "$size" -gt 20000000 || { echo "::error::حجم APK أصغر من المتوقع — الصور غير مضمّنة"; exit 1; }
+
       - name: تجهيز الملف + بصمة SHA-256
         run: |
           set -euo pipefail

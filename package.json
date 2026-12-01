@@ -12,7 +12,7 @@
     "images:check": "node scripts/place-images-set.mjs --check",
     "images:stage": "node scripts/place-images-set.mjs --stage",
     "build:mobile": "vite build --base=/ --outDir=www",
-    "apk:sync": "npm run build:mobile && cap sync android"
+    "apk:sync": "npm run build:mobile && node scripts/sync-mobile-assets.mjs && cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",
