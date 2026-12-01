@@ -249,7 +249,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         {/* شكل راجل المزاد */}
         <Section icon="🎭" title="شكل راجل المزاد" note="يظهر في نافذة المزاد" tint={['#c05a2a', '#8a3a12']}>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-            {([['saeedi', 'صعيدي'], ['beach', 'قميص بحر'], ['suit', 'بدلة'], ['sitt', 'دلالة']] as [DallalVariant, string][]).map(([v, name]) => {
+            {([['saeedi', 'صعيدي'], ['beach', 'قميص بحر'], ['suit', 'بدلة'], ['ghutra', 'شماغ وبشت']] as [DallalVariant, string][]).map(([v, name]) => {
               const on = p.dallal === v;
               return (
                 <button

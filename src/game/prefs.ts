@@ -33,7 +33,7 @@ export interface Prefs {
   /** المزاد مسموح في المباريات الجديدة */
   auctions: boolean;
   /** شكل راجل المزاد */
-  dallal: 'saeedi' | 'beach' | 'suit' | 'sitt';
+  dallal: 'saeedi' | 'beach' | 'suit' | 'ghutra';
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -70,7 +70,7 @@ function read(): Prefs {
       anim: bool(j.anim, DEFAULT_PREFS.anim),
       installments: bool(j.installments, DEFAULT_PREFS.installments),
       auctions: bool(j.auctions, DEFAULT_PREFS.auctions),
-      dallal: j.dallal === 'beach' || j.dallal === 'suit' || j.dallal === 'sitt' ? j.dallal : 'saeedi',
+      dallal: j.dallal === 'beach' || j.dallal === 'suit' || j.dallal === 'ghutra' ? j.dallal : 'saeedi',
     };
   } catch {
     return { ...DEFAULT_PREFS };
