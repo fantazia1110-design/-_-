@@ -129,8 +129,8 @@ jobs:
             echo "- الفرع: \`${{ github.ref_name }}\`"
             echo "- الملفات: \`$(find public/audio/characters -name '*.wav' | wc -l)\` WAV"
             echo ""
-            if [ -f voice-reports/verify-full.md ]; then echo "```"; tail -n 12 voice-reports/verify-full.md; echo "```"; fi
-            if [ -f voice-reports/verify-samples.md ]; then echo "```"; tail -n 12 voice-reports/verify-samples.md; echo "```"; fi
+            if [ -f voice-reports/verify-full.md ]; then echo "\`\`\`"; tail -n 12 voice-reports/verify-full.md; echo "\`\`\`"; fi
+            if [ -f voice-reports/verify-samples.md ]; then echo "\`\`\`"; tail -n 12 voice-reports/verify-samples.md; echo "\`\`\`"; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: رفع Artifact (بدون أي أسرار)
