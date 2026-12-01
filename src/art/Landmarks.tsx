@@ -695,13 +695,24 @@ export function CityIllustration({ className = '' }: { className?: string }) {
       {/* monorail */}
       <path d="M10 296 Q160 262 300 292 T480 270" stroke="#fff" strokeWidth={6} fill="none" opacity={0.0} />
       <g transform="translate(36 28) scale(.9)"><Balloon x={0} y={0} /></g>
-      {/* logo */}
-      <g transform="translate(240 268)">
-        <path d="M-96 8 L0 -34 L96 8 L84 16 L0 -18 L-84 16Z" fill="#E8453C" stroke="#fff" strokeWidth={4} strokeLinejoin="round" />
-        <text textAnchor="middle" y={24} fontSize={58} fontWeight={900} fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif" style={{ direction: 'rtl' }} fill="#fff" stroke="#fff" strokeWidth={14} strokeLinejoin="round">بنك الحظ</text>
-        <text textAnchor="middle" y={24} fontSize={58} fontWeight={900} fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif" style={{ direction: 'rtl' }} fill="#2B2670" stroke="#2B2670" strokeWidth={8} strokeLinejoin="round">بنك الحظ</text>
-        <text textAnchor="middle" y={24} fontSize={58} fontWeight={900} fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif" style={{ direction: 'rtl' }} fill="url(#cs-logo)">بنك الحظ</text>
-      </g>
+    </svg>
+  );
+}
+
+/* شعار «بنك الحظ» — مستقل عن الرسمة عشان مايتقصش */
+export function BankLogo({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 -16 240 116" className={className} preserveAspectRatio="xMidYMid meet" role="img" aria-label="بنك الحظ">
+      <defs>
+        <linearGradient id="bl-gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFE46B" />
+          <stop offset="1" stopColor="#FF9A1F" />
+        </linearGradient>
+      </defs>
+      <path d="M6 26 L120 -10 L234 26 L220 38 L120 4 L20 38Z" fill="#E8453C" stroke="#fff" strokeWidth={4} strokeLinejoin="round" />
+      <text x={120} y={78} textAnchor="middle" fontSize={54} fontWeight={900} fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif" style={{ direction: 'rtl' }} fill="#fff" stroke="#fff" strokeWidth={13} strokeLinejoin="round">بنك الحظ</text>
+      <text x={120} y={78} textAnchor="middle" fontSize={54} fontWeight={900} fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif" style={{ direction: 'rtl' }} fill="#2B2670" stroke="#2B2670" strokeWidth={8} strokeLinejoin="round">بنك الحظ</text>
+      <text x={120} y={78} textAnchor="middle" fontSize={54} fontWeight={900} fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif" style={{ direction: 'rtl' }} fill="url(#bl-gold)">بنك الحظ</text>
     </svg>
   );
 }

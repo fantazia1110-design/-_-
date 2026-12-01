@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Character, Dallal } from '../art/Characters';
-import { CityIllustration, PropertyArt } from '../art/Landmarks';
+import { BankLogo, CityIllustration, PropertyArt } from '../art/Landmarks';
 import { Avatar, Button, Card, Chip, Coin, Confetti, Currency, Dialog, Die, IconButton, PlayerBadge, ProgressBar, PropertyCard, Stat, TimerBar, Toast0, Toggle, useStage } from '../ui/kit';
 import { CHARS, TILES } from '../game/data';
 import { nice } from '../game/countries';
@@ -74,6 +74,9 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
         <div className="relative w-full max-w-[520px] landscape:w-[48%] landscape:max-w-none">
           <div className="a-float overflow-hidden rounded-[28px] border-[5px] border-white shadow-[0_10px_0_#2b1b7a,0_24px_40px_rgba(0,0,0,.45)]" style={{ aspectRatio: '3 / 2' }}>
             <CityIllustration className="h-full w-full" />
+            <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-2">
+              <BankLogo className="h-[28%] w-auto max-w-[70%] drop-shadow-[0_4px_6px_rgba(0,0,0,.35)]" />
+            </div>
           </div>
           <span className="absolute -top-3 right-3 rounded-full bg-[#FFC928] px-4 py-1 font-display text-xl font-extrabold text-[#3a2200] shadow-[0_4px_0_#b27400] a-wobble">2027</span>
         </div>

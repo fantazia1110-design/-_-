@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
+import { BankLogo, CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
@@ -404,6 +404,9 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx }: { engine: 
           </div>
           <div className="relative min-h-[200px] flex-1 overflow-hidden rounded-[26px] border-[5px] border-white shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]">
             <CityIllustration className="h-full w-full" />
+            <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-1">
+              <BankLogo className="h-[30%] w-auto max-w-[76%] drop-shadow-[0_3px_5px_rgba(0,0,0,.3)]" />
+            </div>
             <span dir="rtl" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-4 py-0.5 text-[16px] font-black text-[#2b2670] shadow">
               الجولة {Math.min(s.round, s.total)} من {s.total}
             </span>
