@@ -427,5 +427,51 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
     ok(e.snapshot().rentTaxRate === e.s.rentTaxRate, 'النسبة بتتحفظ في اللقطة');
   }
 }
+/* بند 10: القروض بضمان عقار */
+{
+  const base = { humanId: 'youssef', rounds: 6, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
+    seats: [{ id: 'youssef', kind: 'human' }, { id: 'layla', kind: 'bot', level: 'medium' }] };
+  const mk = (extra = {}) => { const e = new Engine({ ...base, ...extra }); e.wait = async () => {}; e.later = () => {}; return e; };
+  const [ta, tb] = [props[0], props[1]];
+  /* الحد = 50% من قيمة رهن العقارات المؤهلة */
+  {
+    const e = mk({ loans: true });
+    e.s.props[ta.i] = { owner: 0, level: 0, debt: null };
+    e.s.props[tb.i] = { owner: 0, level: 0, debt: { left: 2, amount: 1000 } };
+    const expect = Math.round((e.mortgageValue(ta.i)) * 0.5 / e.step) * e.step;
+    ok(e.loanLimit(0) === expect, `حد القرض 50% من رهن المؤهّل بس (اللي عليه أقساط ميتحسبش): ${e.loanLimit(0)}`);
+    const m0 = e.s.players[0].money;
+    ok(e.takeLoan(0, expect + e.step) === false, 'قرض فوق الحد مرفوض');
+    ok(e.takeLoan(0, expect) === true && e.s.players[0].money === m0 + expect && e.s.players[0].loan.owed === expect, 'قرض بالحد الكامل بينفذ');
+    ok(e.takeLoan(0, e.step) === false, 'ممنوع قرض تاني وفي قرض نشط');
+    ok(e.net(0) === e.s.players[0].money + e.assets(0) - expect, 'القرض بيتخصم من صافي الثروة');
+    /* الفايدة 10% كل لفة */
+    const owed0 = e.s.players[0].loan.owed;
+    e.passStart(0);
+    const owed1 = e.s.players[0].loan.owed;
+    ok(owed1 === Math.round(owed0 * 1.1 / e.step) * e.step, `فايدة 10% كل لفة: ${owed0} → ${owed1}`);
+    /* السداد */
+    e.s.players[0].money = owed1 - e.step;
+    ok(e.repayLoan(0) === false, 'سداد من غير رصيد مرفوض');
+    e.s.players[0].money = owed1;
+    ok(e.repayLoan(0) === true && e.s.players[0].loan === null && e.s.players[0].money === 0, 'سداد كامل بيقفل القرض');
+    ok(e.takeLoan(0, e.step) === true, 'قرض جديد بعد السداد مسموح');
+  }
+  /* المفتاح مقفول */
+  {
+    const e = mk({ loans: false });
+    e.s.props[ta.i] = { owner: 0, level: 0, debt: null };
+    ok(e.loanLimit(0) === 0 && e.takeLoan(0, e.step) === false, 'مفتاح القروض مقفول → مفيش قروض');
+  }
+  /* الحفظ والاستئناف */
+  {
+    const e = mk({ loans: true });
+    e.s.props[ta.i] = { owner: 0, level: 0, debt: null };
+    e.takeLoan(0, e.loanLimit(0));
+    const saved = JSON.parse(JSON.stringify({ ...e.snapshot(), v: 1, savedAt: Date.now() }));
+    const e2 = new Engine({ ...base, loans: true, resume: saved });
+    ok(e2.s.players[0].loan?.owed === e.s.players[0].loan.owed, 'القرض بيتخزن ويترجع مع الاستئناف');
+  }
+}
 console.log(`\nالنتيجة: ${pass} ناجح · ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

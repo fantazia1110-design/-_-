@@ -788,14 +788,37 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
               </div>
             </div>
           )}
-          <div className="space-y-1.5 pt-1 opacity-75">
-            {[['🤝', 'قروض بضمان عقار'], ['💳', 'التقسيط المطوّر']].map(([icon, name]) => (
-              <div key={name} className="flex items-center gap-2 rounded-2xl bg-[#f3edda] p-2 shadow-[inset_0_0_0_1.5px_#e0d5b8]">
-                <span className="text-[16px]">{icon}</span>
-                <span className="text-[13.5px] font-black text-[#6b5fa3]">{name}</span>
-                <span className="mr-auto"><Chip color="#B06A00">قريبًا</Chip></span>
-              </div>
-            ))}
+          <div className="space-y-1.5 pt-1">
+            {/* القروض بضمان عقار */}
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-2 shadow-[inset_0_0_0_1.5px_#e3dcf5]">
+              <span className="text-[16px]">🤝</span>
+              <span className="text-[13.5px] font-black">قروض بضمان عقار</span>
+              {!engine.settings.loans && <span className="mr-auto"><Chip color="#6b5fa3">مقفول من الإعدادات</Chip></span>}
+              {engine.settings.loans && me.loan?.owed ? (
+                <>
+                  <span className="text-[12px] font-bold text-[#B06A00]">عليك {fmt(me.loan.owed)} · الفايدة 10% كل لفة</span>
+                  <span className="mr-auto" />
+                  <Button variant="gold" disabled={!engine.canManage || me.money < me.loan.owed} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.repayLoan(me.idx)} className="!px-2.5 !py-1 !text-[12px]">💵 سدّد القرض {fmt(me.loan.owed)}</Button>
+                </>
+              ) : engine.settings.loans && (
+                engine.loanLimit(me.idx) > 0 ? (
+                  <>
+                    <span className="text-[12px] font-bold text-[#6b5fa3]">الحد المتاح: {fmt(engine.loanLimit(me.idx))}</span>
+                    <span className="mr-auto" />
+                    <Button variant="dark" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.takeLoan(me.idx, engine.loanLimit(me.idx) / 2)} className="!px-2.5 !py-1 !text-[12px]">نص الحد</Button>
+                    <Button variant="gold" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.takeLoan(me.idx, engine.loanLimit(me.idx))} className="!px-2.5 !py-1 !text-[12px]">الحد كامل</Button>
+                  </>
+                ) : (
+                  <span className="mr-auto text-[12px] font-bold text-[#6b5fa3]">محتاج عقارات غير مرهونة ومخلّصة الأقساط عشان تقتدر تقترض</span>
+                )
+              )}
+            </div>
+            {/* التقسيط المطوّر */}
+            <div className="flex items-center gap-2 rounded-2xl bg-[#f3edda] p-2 opacity-75 shadow-[inset_0_0_0_1.5px_#e0d5b8]">
+              <span className="text-[16px]">💳</span>
+              <span className="text-[13.5px] font-black text-[#6b5fa3]">التقسيط المطوّر</span>
+              <span className="mr-auto"><Chip color="#B06A00">قريبًا</Chip></span>
+            </div>
           </div>
         </div>
       </div>

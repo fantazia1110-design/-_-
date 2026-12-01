@@ -27,6 +27,8 @@ export interface SavedPlayer {
   label?: string;
   /** حالة المحكمة: دين + مهلة (جولات) */
   court?: { creditor: number | null; amount: number; left: number };
+  /** قرض نشط بضمان عقار */
+  loan?: { owed: number } | null;
 }
 
 export interface SavedProp {

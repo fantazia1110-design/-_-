@@ -60,6 +60,8 @@ export interface Player {
   bankrupt: boolean;
   /** تحت المحكمة: دين مستحق + مهلة بالجولات قبل الإفلاس التلقائي */
   court?: { creditor: number | null; amount: number; left: number };
+  /** قرض بضمان عقار: المبلغ المستحق حاليًا (بيزيد 10% كل لفة) */
+  loan?: { owed: number } | null;
   /** مستوى ذكاء الكمبيوتر (للاعبين الآليين فقط) */
   level?: BotLevel;
   /** وسم يظهر بجانب الاسم (لاعب 2 / كمبيوتر 1 …) */
@@ -281,6 +283,7 @@ export class Engine {
         skip: Number(p.skip) || 0, inJail: !!p.inJail, jailTries: Number(p.jailTries) || 0, jailFree: Number(p.jailFree) || 0,
         bankrupt: !!p.bankrupt, level: p.level, label: p.label,
         court: p.court && p.court.amount > 0 && p.court.left > 0 ? { creditor: p.court.creditor ?? null, amount: p.court.amount, left: p.court.left } : undefined,
+        loan: p.loan && p.loan.owed > 0 ? { owed: p.loan.owed } : null,
       }));
     }
     this.s.players.forEach((pp) => { if (pp.skip > 0 || pp.inJail) this.jailed.add(pp.idx); });
@@ -425,7 +428,7 @@ export class Engine {
       return sum + t.price + st.level * buildCost(t) - (st.debt ? st.debt.left * st.debt.amount : 0);
     }, 0);
   }
-  net(idx: number) { return this.P(idx).money + this.assets(idx); }
+  net(idx: number) { return this.P(idx).money + this.assets(idx) - (this.P(idx).loan?.owed ?? 0); }
   /** عقارات نفس المجموعة على لوحة الدولة الحالية */
   groupTiles(g: NonNullable<Tile['group']>) { return this.board.filter((t) => t.kind === 'prop' && t.group === g); }
   ownsGroup(idx: number, t: Tile) { return !!t.group && this.groupTiles(t.group).every((g) => this.s.props[g.i]?.owner === idx); }
@@ -447,6 +450,46 @@ export class Engine {
   mortgageValue(tile: number) { return roundTo(this.board[tile].price * 0.5, this.step); }
   /** تكلفة فك الرهن: 55% من السعر */
   unmortgageCost(tile: number) { return roundTo(this.board[tile].price * 0.55, this.step); }
+
+  /* ---------- القروض بضمان عقار ---------- */
+  /** حد القرض: 50% من قيمة رهن العقارات غير المرهونة واللي مفيش عليها أقساط */
+  loanLimit(idx: number): number {
+    if (this.settings.loans !== true) return 0;
+    const base = this.ownedTiles(idx)
+      .filter((k) => { const st = this.s.props[k]; return !st.mortgaged && !st.debt; })
+      .reduce((sum, k) => sum + this.mortgageValue(k), 0);
+    return roundTo(base * 0.5, this.step);
+  }
+  /** سحب قرض من البنك: ممنوع وفي قرض نشط، وبحد أقصى loanLimit */
+  takeLoan(idx: number, amount: number): boolean {
+    const p = this.P(idx);
+    amount = Math.round(amount);
+    if (this.settings.loans !== true || p.bankrupt || p.loan?.owed) return false;
+    const limit = this.loanLimit(idx);
+    if (!Number.isFinite(amount) || amount < this.step || amount > limit) return false;
+    amount = roundTo(amount, this.step);
+    p.loan = { owed: amount };
+    this.gain(idx, amount);
+    this.book('قرض', null, idx, amount, 'قرض بضمان عقار (فايدة 10% كل لفة)');
+    this.toast(`${p.name} اقترض ${fmt(amount)} من البنك بضمان عقاراته 🤝 (فايدة 10% كل لفة)`, 'warn', { icon: '🤝', title: 'قرض بضمان عقار', reason: 'فايدة 10% بتتحسب كل لفة لحد السداد', amount, sign: '+', who: p.name });
+    this.persist();
+    this.emit();
+    return true;
+  }
+  /** سداد القرض كامل (أصل + فوايد) */
+  repayLoan(idx: number): boolean {
+    const p = this.P(idx);
+    if (!p.loan?.owed || p.money < p.loan.owed) return false;
+    const owed = p.loan.owed;
+    p.money -= owed;
+    this.pop(idx, -owed);
+    p.loan = null;
+    this.book('سداد قرض', idx, null, owed, 'سداد كامل');
+    this.toast(`${p.name} سدد قرضه للبنك كامل: ${fmt(owed)} ✅`, 'good', { icon: '✅', title: 'سداد قرض', reason: 'مفيش فايدة هتتحسب تاني', amount: owed, sign: '-', who: p.name });
+    this.persist();
+    this.emit();
+    return true;
+  }
   /** قيمة بيع مبنى للبنك: 50% من تكلفة بنائه */
   buildingSaleValue(tile: number) { return roundTo(buildCost(this.board[tile]) * 0.5, this.step); }
   sellBuilding(tile: number): boolean {
@@ -1165,6 +1208,13 @@ export class Engine {
 
   private passStart(idx: number) {
     const p = this.P(idx);
+    if (p.loan?.owed) {
+      const next = roundTo(p.loan.owed * 1.1, this.step);
+      if (next > p.loan.owed) {
+        this.toast(`فايدة القرض (10%): المستحق على ${p.name} بقى ${fmt(next)} 🤝`, 'warn');
+        p.loan.owed = next;
+      }
+    }
     this.gain(idx, this.economy.salary);
     this.book('راتب', null, idx, this.economy.salary, 'عدّى البداية');
     this.toast(`${p.name} عدّى البداية واستلم ${fmt(this.economy.salary)} 🏁`, 'good', { icon: '🏁', title: 'الراتب', reason: 'عدّى على خانة البداية', amount: this.economy.salary, sign: '+', who: p.name });
