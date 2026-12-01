@@ -318,7 +318,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
           )}
         </div>
         <div className="pointer-events-none absolute -left-3 bottom-0 z-20">
-          <Dallal bang={sold || a.bids > 0} size={short ? 185 : 238} variant={getPrefs().dallal} />
+          <Dallal bang={sold || a.bids > 0} size={short ? 224 : 288} variant={getPrefs().dallal} />
         </div>
       </div>
     </Dialog>

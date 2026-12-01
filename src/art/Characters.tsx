@@ -459,8 +459,8 @@ export function Dallal({ bang = false, size = 220, className = '', variant = 'sa
   );
 
   return (
-    <div className={`inline-block ${className}`} style={{ width: size, height: size * (300 / 220), animation: 'dallal-enter .7s cubic-bezier(.2,1,.4,1) both' }}>
-      <svg viewBox="0 -20 220 300" width="100%" height="100%" style={{ overflow: 'visible' }}>
+    <div className={`inline-block ${className}`} style={{ width: size, height: size * (312 / 266), animation: 'dallal-enter .7s cubic-bezier(.2,1,.4,1) both' }}>
+      <svg viewBox="-46 -30 266 312" width="100%" height="100%" style={{ overflow: 'visible' }}>
         <ellipse cx={110} cy={272} rx={70} ry={8} fill="#000" opacity={0.24} />
 
         <g style={{ transformOrigin: '110px 270px', animation: 'dallal-bob 1.6s ease-in-out infinite' }}>

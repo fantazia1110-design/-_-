@@ -275,7 +275,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                   }}
                   aria-pressed={on}
                 >
-                  <Dallal size={46} variant={v} />
+                  <Dallal size={56} variant={v} />
                   <span className="text-[10px] font-black leading-tight text-[#2b2670]">{name}</span>
                   <span className="text-[8.5px] font-bold" style={{ color: on ? '#C46A06' : '#2b267066' }}>{on ? '✓ مختار' : 'اختار'}</span>
                 </button>

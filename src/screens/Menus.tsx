@@ -394,7 +394,7 @@ export function Gallery({ onBack }: { onBack: () => void }) {
           ))}
         </Section>
         <Section title="Dallal – أورس · راجل المزاد">
-          <Dallal size={150} /><Dallal size={150} bang />
+          <Dallal size={181} /><Dallal size={181} bang />
         </Section>
         <Section title="Dice – النرد">
           <Die value={val[0]} rollKey={roll} size={72} />
