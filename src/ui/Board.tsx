@@ -235,11 +235,11 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
       className={`a-tile absolute flex flex-col items-center overflow-hidden text-[#2a1a3a]${s.groupCele?.group === t.group ? ' a-cele' : ''}`}
       style={{
         ...base,
-        background: `linear-gradient(180deg, ${g.color}33, #FFF8E6 75%)`,
-        /* حدود واضحة لكل بلد؛ المشتراة تشع بلون صاحبها (إطار + وهج خارجي وداخلي) */
-        border: owner ? `2px solid ${owner.color}` : '1.5px solid rgba(42,26,58,.45)',
+        background: owner ? `linear-gradient(180deg, ${owner.color}30, #FFF8E6 78%)` : `linear-gradient(180deg, ${g.color}33, #FFF8E6 75%)`,
+        /* حدود واضحة لكل بلد؛ المشتراة تشع بلون صاحبها (إطار + وهج خارجي وداخلي قوي وواضح) */
+        border: owner ? `2.5px solid ${owner.color}` : '1.5px solid rgba(42,26,58,.45)',
         boxShadow: owner
-          ? `0 0 0 2px ${owner.color}, 0 0 14px 3px ${owner.color}, inset 0 0 10px ${owner.color}66`
+          ? `0 0 0 2.5px ${owner.color}, 0 0 16px 5px ${owner.color}, 0 0 30px 9px ${owner.color}66, inset 0 0 12px ${owner.color}88`
           : 'inset 0 0 0 1px #fff8',
         padding: 1,
         flexDirection: nameFirst ? 'column' : 'column-reverse',
