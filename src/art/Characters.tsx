@@ -254,7 +254,7 @@ export function Character({
  *   suit   : توكسيدو كحلي رسمي
  * العينان مفتوحتان في الثلاثة، ونفس الواجهة والحركات (bang · size · variant).
  */
-export type DallalVariant = 'saeedi' | 'beach' | 'suit' | 'cap';
+export type DallalVariant = 'saeedi' | 'beach' | 'suit' | 'bahary';
 
 const LOOKS = {
   saeedi: {
@@ -269,11 +269,11 @@ const LOOKS = {
     sleeve: '#17A6A0', legs: '#D9C9A8', shoe: '#8A6A4A',
     hair: '#3A2A1E', accent: '#FFF3D0', gold: '#F0C244',
   },
-  cap: {
-    skin: '#E7AE7C', skinD: '#CB8F5F',
-    body: '#5C6B3E', bodyD: '#3F4A29',
-    sleeve: '#5C6B3E', legs: '#3B567E', shoe: '#F3F1EA',
-    hair: '#2A1D14', accent: '#C0273F', gold: '#EFC24A',
+  bahary: {
+    skin: '#D79A62', skinD: '#BC7F48',
+    body: '#FBF7EC', bodyD: '#E4DCC8',
+    sleeve: '#D79A62', legs: '#26405E', shoe: '#6B4A2A',
+    hair: '#1E1620', accent: '#2A62A8', gold: '#D9542F',
   },
   suit: {
     skin: '#F7C69B', skinD: '#E0A473',
@@ -329,23 +329,31 @@ export function Dallal({ bang = false, size = 220, className = '', variant = 'sa
       <circle cx={96} cy={158} r={2.8} fill={L.accent} />
       <circle cx={94} cy={182} r={2.8} fill={L.accent} />
     </>
-  ) : variant === 'cap' ? (
+  ) : variant === 'bahary' ? (
     <>
-      {/* جاكيت بومبر */}
-      <path d="M58 128 Q110 102 162 128 Q174 170 162 206 Q110 222 58 206 Q46 170 58 128Z" fill={L.body} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
-      {/* تيشيرت أبيض في النص */}
-      <path d="M96 118 L110 176 L124 118 Q110 128 96 118Z" fill="#FCFAF2" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-      {/* سحّاب */}
-      <path d="M110 118 L110 210" stroke={L.bodyD} strokeWidth={3} />
-      <rect x={107} y={140} width={6} height={12} rx={3} fill={L.gold} stroke={INK} strokeWidth={1.6} />
-      {/* ياقة بومبر */}
-      <path d="M92 120 Q110 134 128 120 Q110 128 92 120Z" fill={L.bodyD} stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
-      <path d="M94 120 L110 138 L126 120" fill="none" stroke={INK} strokeWidth={2} opacity={0.5} />
-      {/* ثنايا الكوع */}
-      <path d="M74 196 L146 196" stroke={L.bodyD} strokeWidth={2.4} opacity={0.8} />
-      {/* حاشية مطاطية */}
-      <rect x={58} y={202} width={104} height={11} rx={5} fill={L.bodyD} stroke={INK} strokeWidth={2.6} />
-      <path d="M70 204 L70 214 M84 204 L84 214 M98 204 L98 214 M112 204 L112 214 M126 204 L126 214 M140 204 L140 214" stroke={INK} strokeWidth={1.4} opacity={0.35} />
+      {/* قميص مخطط بحري */}
+      <defs>
+        <clipPath id="dallal-bahary-shirt">
+          <path d="M56 124 Q110 100 164 124 Q176 166 156 210 Q110 228 64 210 Q44 166 56 124Z" />
+        </clipPath>
+      </defs>
+      <path d="M56 124 Q110 100 164 124 Q176 166 156 210 Q110 228 64 210 Q44 166 56 124Z" fill={L.body} />
+      <g clipPath="url(#dallal-bahary-shirt)">
+        {[134, 146, 158, 170, 182, 194, 206].map((y) => (
+          <rect key={y} x={40} y={y} width={140} height={6.5} fill={L.accent} />
+        ))}
+        {/* جيب بتخطيط القميص */}
+        <path d="M136 152 h20 v15 h-20Z" fill="none" stroke={INK} strokeWidth={2} opacity={0.55} />
+      </g>
+      <path d="M56 124 Q110 100 164 124 Q176 166 156 210 Q110 228 64 210 Q44 166 56 124Z" fill="none" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+      {/* منديل أحمر */}
+      <path d="M92 126 Q110 120 128 126 L110 162 Z" fill={L.gold} stroke={INK} strokeWidth={2.8} strokeLinejoin="round" />
+      <path d="M92 126 Q110 134 128 126" fill="none" stroke="#AD3F1E" strokeWidth={2.4} strokeLinecap="round" />
+      <circle cx={110} cy={132} r={4.4} fill="#AD3F1E" stroke={INK} strokeWidth={1.8} />
+      {/* فتحة القميص وأزراره */}
+      <path d="M110 166 L110 222" stroke={L.bodyD} strokeWidth={2.6} />
+      <circle cx={110} cy={180} r={2.6} fill={INK} opacity={0.6} />
+      <circle cx={110} cy={196} r={2.6} fill={INK} opacity={0.6} />
     </>
   ) : (
     <>
@@ -386,16 +394,14 @@ export function Dallal({ bang = false, size = 220, className = '', variant = 'sa
       <path d="M86 34 Q100 26 116 30" stroke="#5A4530" strokeWidth={2.6} fill="none" strokeLinecap="round" />
       <path d="M92 104 Q110 118 128 104 Q118 116 110 112 Q102 116 92 104Z" fill={L.hair} opacity={0.35} />
     </>
-  ) : variant === 'cap' ? (
+  ) : variant === 'bahary' ? (
     <>
-      {/* كاب أحمر بحرف C */}
-      <path d="M66 58 Q66 20 110 18 Q154 20 154 58 Q110 50 66 58Z" fill={L.accent} stroke={INK} strokeWidth={3.2} strokeLinejoin="round" />
-      <path d="M66 56 Q40 52 32 60 Q30 68 64 64 Z" fill="#9A1B2E" stroke={INK} strokeWidth={2.8} strokeLinejoin="round" />
-      <path d="M110 18 L110 48" stroke="rgba(0,0,0,.25)" strokeWidth={2.4} />
-      <path d="M88 24 Q78 38 76 50" stroke="rgba(0,0,0,.18)" strokeWidth={2.4} fill="none" />
-      <path d="M132 24 Q142 38 144 50" stroke="rgba(0,0,0,.18)" strokeWidth={2.4} fill="none" />
-      <circle cx={110} cy={17} r={3.4} fill="#7E1425" stroke={INK} strokeWidth={1.8} />
-      <circle cx={110} cy={38} r={7} fill="#F7F4EC" stroke={INK} strokeWidth={2} opacity={0.9} />
+      {/* طاقية بحّار صوف */}
+      <path d="M64 54 Q64 14 110 12 Q156 14 156 54 Q110 45 64 54Z" fill={L.legs} stroke={INK} strokeWidth={3.2} strokeLinejoin="round" />
+      <path d="M70 32 Q110 24 150 32" stroke="#3A5B80" strokeWidth={2.6} fill="none" strokeLinecap="round" />
+      <path d="M68 42 Q110 34 152 42" stroke="#3A5B80" strokeWidth={2.6} fill="none" strokeLinecap="round" />
+      <path d="M66 54 Q110 45 154 54" stroke="#31547A" strokeWidth={6} fill="none" strokeLinecap="round" />
+      <path d="M68 51 Q110 42 152 51" stroke={INK} strokeWidth={2} fill="none" opacity={0.4} strokeLinecap="round" />
     </>
   ) : (
     <>
@@ -447,17 +453,13 @@ export function Dallal({ bang = false, size = 220, className = '', variant = 'sa
           </g>
 
           {/* الوش */}
-          {/* شعر جانبي تحت الكاب */}
-          {variant === 'cap' && (
-            <path d="M66 62 Q62 52 68 44 L74 58 Q70 62 66 62Z" fill={L.hair} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
-          )}
-          {variant !== 'cap' && (
+          {variant !== 'bahary' && (
             <>
               <circle cx={70} cy={78} r={8.5} fill={skin} stroke={INK} strokeWidth={3} />
               <circle cx={150} cy={78} r={8.5} fill={skin} stroke={INK} strokeWidth={3} />
             </>
           )}
-          <ellipse cx={110} cy={76} rx={variant === 'cap' ? 36 : variant === 'saeedi' ? 40 : 40} ry={variant === 'cap' ? 42 : 44} fill={skin} stroke={INK} strokeWidth={3.5} />
+          <ellipse cx={110} cy={76} rx={variant === 'bahary' ? 37 : 40} ry={variant === 'bahary' ? 43 : 44} fill={skin} stroke={INK} strokeWidth={3.5} />
 
           <ellipse cx={86} cy={90} rx={9} ry={5} fill="#FF7A6B" opacity={0.22} />
           <ellipse cx={134} cy={90} rx={9} ry={5} fill="#FF7A6B" opacity={0.22} />
