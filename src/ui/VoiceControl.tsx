@@ -166,7 +166,9 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
           aria-label="مستوى صوت الشخصيات"
           className="vc-range h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-full"
           style={{
-            background: `linear-gradient(to left,#FFD23F 0%,#FF9A1F ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} 100%)`,
+            /* الصفر من الشمال والامتلاء ناحية اليمين */
+            direction: 'ltr',
+            background: `linear-gradient(90deg,#FFD23F 0%,#FF9A1F ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} 100%)`,
           }}
         />
         <span className={`w-9 shrink-0 text-center text-[10px] font-black tabular-nums ${light ? 'text-white/85' : 'text-[#1b1147]'}`}>{muted ? 'مكتوم' : `${volume}%`}</span>

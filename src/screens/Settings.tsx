@@ -33,8 +33,9 @@ function Level({
         onChange={(e) => onChange(Number(e.target.value) / 100)}
         className="vc-range w-[110px] cursor-pointer appearance-none disabled:cursor-not-allowed sm:w-[170px]"
         style={{
-          /* اتجاه RTL: الامتلاء يبدأ من اليمين */
-          background: `linear-gradient(to left,#FFD23F 0%,#FF9A1F ${pct}%,rgba(43,38,112,.16) ${pct}%,rgba(43,38,112,.16) 100%)`,
+          /* الصفر من الشمال والامتلاء ناحية اليمين */
+          direction: 'ltr',
+          background: `linear-gradient(90deg,#FFD23F 0%,#FF9A1F ${pct}%,rgba(43,38,112,.16) ${pct}%,rgba(43,38,112,.16) 100%)`,
         }}
       />
       <span className="w-[38px] shrink-0 rounded-lg bg-[#2b2670]/8 py-[1px] text-center text-[11px] font-black tabular-nums text-[#2b2670]">
