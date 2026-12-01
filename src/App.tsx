@@ -5,13 +5,15 @@ import { Modes } from './screens/Modes';
 import { OnlineRoom } from './screens/Online';
 import { Match } from './screens/Match';
 import { CountryScreen } from './screens/Country';
+import { SettingsScreen } from './screens/Settings';
 import type { Settings } from './game/engine';
 import type { GameMode, SeatConfig } from './game/modes';
 import { DEFAULT_COUNTRY_ID, countryOf } from './game/countries';
 import type { Country } from './game/countries';
 import { clearSave, readSave } from './game/save';
+import { applyPrefs } from './game/prefs';
 
-type Screen = 'menu' | 'modes' | 'online' | 'country' | 'setup' | 'match' | 'gallery';
+type Screen = 'menu' | 'modes' | 'online' | 'country' | 'setup' | 'match' | 'gallery' | 'settings';
 
 const COUNTRY_KEY = 'bank-elhaz-country';
 const readCountryId = () => {
@@ -36,6 +38,8 @@ const ONLINE_DEFAULTS = { rounds: 30, startCash: 20_000_000, installments: true,
 
 export default function App() {
   const vp = useViewport();
+  // تطبيق تفضيلات الصوت/الحركة المحفوظة قبل أول رسم
+  useEffect(() => { applyPrefs(); }, []);
   const [screen, setScreen] = useState<Screen>('menu');
   const [mode, setMode] = useState<GameMode>('bots');
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -77,6 +81,7 @@ export default function App() {
             <MainMenu
               onPlay={() => setScreen('modes')}
               onGallery={() => setScreen('gallery')}
+              onSettings={() => setScreen('settings')}
               onContinue={save ? continueMatch : undefined}
               saveInfo={save ? { countryId: save.countryId, nameAr: countryOf(save.countryId).nameAr, round: save.round, total: save.total } : null}
               onNewSave={save ? () => { clearSave(); setSave(null); } : undefined}
@@ -106,6 +111,7 @@ export default function App() {
             />
           )}
           {screen === 'gallery' && <Gallery onBack={() => setScreen('menu')} />}
+          {screen === 'settings' && <SettingsScreen onBack={() => setScreen('menu')} />}
           {screen === 'match' && settings && (
             <Match
               key={matchKey}

@@ -1,0 +1,122 @@
+/* =========================================================================
+   prefs.ts — تفضيلات اللاعب العامة (محفوظة في المتصفح)
+   -------------------------------------------------------------------------
+   كل ما يمكن التحكم فيه من شاشة «الإعدادات» يمرّ من هنا:
+     • الصوت: أصوات الشخصيات · مستوى الصوت · المؤثرات · تعليق الأماكن
+     • اللعب: التقسيط · المزاد
+     • الحركة: سرعة اللعب · تشغيل الحركات
+   التغيير يُطبَّق فورًا ويُحفظ، فلا يحتاج إعادة تشغيل.
+   ========================================================================= */
+
+import { voice } from './voice';
+import { setEnabled as sfxSetEnabled, setVolume as sfxSetVolume } from './sfx';
+
+export type Speed = 1 | 1.4 | 2;
+
+export interface Prefs {
+  /** أصوات الشخصيات وراجل المزاد */
+  voiceOn: boolean;
+  /** مستوى صوت الشخصيات 0..1 */
+  voiceVol: number;
+  /** تعليق Zephyr على الأماكن */
+  placesOn: boolean;
+  /** المؤثرات الصوتية */
+  sfxOn: boolean;
+  /** مستوى المؤثرات 0..1 */
+  sfxVol: number;
+  /** معامل سرعة اللعب (1 عادي · 2 سريع) */
+  speed: Speed;
+  /** تشغيل الحركات والانتقالات */
+  anim: boolean;
+  /** التقسيط مسموح في المباريات الجديدة */
+  installments: boolean;
+  /** المزاد مسموح في المباريات الجديدة */
+  auctions: boolean;
+}
+
+export const DEFAULT_PREFS: Prefs = {
+  voiceOn: true,
+  voiceVol: 0.9,
+  placesOn: true,
+  sfxOn: true,
+  sfxVol: 0.65,
+  speed: 1,
+  anim: true,
+  installments: true,
+  auctions: true,
+};
+
+const KEY = 'bank-elhaz-prefs';
+
+const clamp01 = (v: unknown, d: number) => (typeof v === 'number' && isFinite(v) ? Math.min(1, Math.max(0, v)) : d);
+const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
+
+function read(): Prefs {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { ...DEFAULT_PREFS };
+    const j = JSON.parse(raw) as Record<string, unknown>;
+    const speed = j.speed === 2 ? 2 : j.speed === 1.4 ? 1.4 : 1;
+    return {
+      voiceOn: bool(j.voiceOn, DEFAULT_PREFS.voiceOn),
+      voiceVol: clamp01(j.voiceVol, DEFAULT_PREFS.voiceVol),
+      placesOn: bool(j.placesOn, DEFAULT_PREFS.placesOn),
+      sfxOn: bool(j.sfxOn, DEFAULT_PREFS.sfxOn),
+      sfxVol: clamp01(j.sfxVol, DEFAULT_PREFS.sfxVol),
+      speed: speed as Speed,
+      anim: bool(j.anim, DEFAULT_PREFS.anim),
+      installments: bool(j.installments, DEFAULT_PREFS.installments),
+      auctions: bool(j.auctions, DEFAULT_PREFS.auctions),
+    };
+  } catch {
+    return { ...DEFAULT_PREFS };
+  }
+}
+
+let cur: Prefs = read();
+const subs = new Set<() => void>();
+
+const isBrowser = () => typeof window !== 'undefined' && typeof document !== 'undefined';
+
+/** يطبّق التفضيلات على الأنظمة الحيّة (صوت/مؤثرات/حركة) */
+export function applyPrefs(): void {
+  try {
+    voice.setMuted(!cur.voiceOn);
+    voice.setVolume(cur.voiceVol);
+    voice.setPlaces(cur.placesOn);
+  } catch { /* الصوت غير متاح */ }
+  try {
+    sfxSetEnabled(cur.sfxOn);
+    sfxSetVolume(cur.sfxVol);
+  } catch { /* تجاهل */ }
+  if (isBrowser()) document.documentElement.classList.toggle('no-anim', !cur.anim);
+}
+
+export const getPrefs = (): Prefs => cur;
+
+export function setPrefs(patch: Partial<Prefs>): Prefs {
+  cur = { ...cur, ...patch };
+  try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch { /* تخزين ممتلئ */ }
+  applyPrefs();
+  subs.forEach((fn) => { try { fn(); } catch { /* تجاهل */ } });
+  return cur;
+}
+
+export function resetPrefs(): Prefs {
+  cur = { ...DEFAULT_PREFS };
+  try { localStorage.removeItem(KEY); } catch { /* تجاهل */ }
+  applyPrefs();
+  subs.forEach((fn) => { try { fn(); } catch { /* تجاهل */ } });
+  return cur;
+}
+
+/** الاشتراك في التغييرات (للـUI) */
+export function subscribePrefs(fn: () => void): () => void {
+  subs.add(fn);
+  return () => { subs.delete(fn); };
+}
+
+/** معامل سرعة اللعب — يستخدمه المحرك في كل انتظار */
+export const speedFactor = (): number => cur.speed;
+
+export const SPEED_LABEL: Record<string, string> = { '1': 'عادي', '1.4': 'سريع', '2': 'فائق' };

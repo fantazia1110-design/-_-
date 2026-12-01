@@ -70,6 +70,8 @@ function asset(relPath: string): string {
 class VoiceManager {
   private volume = 0.9;
   private muted = false;
+  /** تعليق Zephyr على الأماكن (يمكن إيقافه من الإعدادات) */
+  private places = true;
   private index: VoiceIndex | null = null;
   private indexState: 'idle' | 'loading' | 'ready' | 'missing' = 'idle';
   private el: HTMLAudioElement | null = null;
@@ -113,6 +115,8 @@ class VoiceManager {
     this.persist();
     this.emit();
   }
+  setPlaces(on: boolean) { this.places = on; }
+  isPlacesOn() { return this.places; }
   setMuted(m: boolean) {
     this.muted = m;
     if (m) this.stop();
@@ -330,6 +334,7 @@ class VoiceManager {
   /** التعليق على المكان عند التوقف عليه */
   playPlace(countryId: string, tile: number): boolean {
     if (!isBrowser()) return false;
+    if (!this.places) return false;
     if (this.muted || this.volume <= 0) return false;
     if (this.indexState === 'idle') { void this.loadIndex(); return false; }
     if (!this.index) return false;

@@ -1,12 +1,19 @@
 // Tiny WebAudio sound-effect kit (no external assets)
 let ctx: AudioContext | null = null;
 let muted = false;
+/** مستوى المؤثرات العام 0..1 (من الإعدادات) */
+let master = 0.65;
+let enabled = true;
 
 export const isMuted = () => muted;
 export const setMuted = (m: boolean) => { muted = m; };
+export const setVolume = (v: number) => { master = Math.min(1, Math.max(0, v)); };
+export const getVolume = () => master;
+export const setEnabled = (b: boolean) => { enabled = b; };
+export const isEnabled = () => enabled && !muted;
 
 function ac(): AudioContext | null {
-  if (muted) return null;
+  if (muted || !enabled || master <= 0) return null;
   try {
     if (!ctx) {
       const C = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -29,7 +36,7 @@ function tone(freq: number, dur = 0.12, type: OscillatorType = 'sine', vol = 0.0
   o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * master), t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(a.destination);
   o.start(t);

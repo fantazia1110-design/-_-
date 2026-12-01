@@ -9,6 +9,7 @@ import type { BotLevel, GameMode, SeatConfig } from './modes';
 import { sfx } from './sfx';
 import { voice } from './voice';
 import { auctionCues } from './voice-plan';
+import { speedFactor } from './prefs';
 
 export interface Settings {
   humanId: CharId;
@@ -246,12 +247,13 @@ export class Engine {
   private wait(ms: number) {
     return new Promise<void>((res, rej) => {
       if (!this.alive) return rej(STOP);
-      const t = setTimeout(() => { this.timers.delete(t); if (this.alive) res(); else rej(STOP); }, ms);
+      const scaled = Math.max(0, ms / speedFactor());
+      const t = setTimeout(() => { this.timers.delete(t); if (this.alive) res(); else rej(STOP); }, scaled);
       this.timers.add(t);
     });
   }
   private later(fn: () => void, ms: number) {
-    const t = setTimeout(() => { this.timers.delete(t); if (this.alive) fn(); }, ms);
+    const t = setTimeout(() => { this.timers.delete(t); if (this.alive) fn(); }, Math.max(0, ms / speedFactor()));
     this.timers.add(t);
   }
   /**

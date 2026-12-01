@@ -12,6 +12,7 @@ import type { Settings } from '../game/engine';
 import { BOT_LEVELS, botSeats } from '../game/modes';
 import type { BotLevel, GameMode } from '../game/modes';
 import { sfx } from '../game/sfx';
+import { getPrefs } from '../game/prefs';
 
 const MOODS: Mood[] = ['idle', 'cheer', 'wow', 'sad', 'win', 'lose'];
 const MOOD_AR: Record<Mood, string> = { idle: 'هادي', cheer: 'احتفال', wow: 'دهشة', sad: 'حزن', win: 'فوز', lose: 'خسارة' };
@@ -51,8 +52,8 @@ function HowTo({ onClose }: { onClose: () => void }) {
 }
 
 /* ------------------------------ main menu ------------------------------ */
-export function MainMenu({ onPlay, onGallery, onContinue, saveInfo, onNewSave }: {
-  onPlay: () => void; onGallery: () => void;
+export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, onNewSave }: {
+  onPlay: () => void; onGallery: () => void; onSettings?: () => void;
   onContinue?: () => void;
   saveInfo?: { countryId: string; nameAr: string; round: number; total: number } | null;
   onNewSave?: () => void;
@@ -107,6 +108,14 @@ export function MainMenu({ onPlay, onGallery, onContinue, saveInfo, onNewSave }:
             <Button variant="white" size="md" onClick={() => setHow(true)} className="flex-1">📖 طريقة اللعب</Button>
             <Button variant="dark" size="md" onClick={onGallery} className="flex-1">🧩 العناصر</Button>
           </div>
+          {onSettings && (
+            <button
+              onClick={() => { sfx.click(); onSettings(); }}
+              className="flex items-center gap-1.5 rounded-full bg-white/12 px-4 py-1.5 text-[13px] font-black text-white/90 ring-1 ring-white/25 transition-colors hover:bg-white/20"
+            >
+              ⚙️ الإعدادات
+            </button>
+          )}
         </div>
       </div>
       {how && <HowTo onClose={() => setHow(false)} />}
@@ -124,8 +133,8 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
   const [rounds, setRounds] = useState(30);
   const [cash, setCash] = useState(country.economy.startingBalance);
   useEffect(() => { setCash(country.economy.startingBalance); }, [country.id, country.economy.startingBalance]);
-  const [inst, setInst] = useState(true);
-  const [auc, setAuc] = useState(true);
+  const [inst, setInst] = useState(() => getPrefs().installments);
+  const [auc, setAuc] = useState(() => getPrefs().auctions);
   const [botCount, setBotCount] = useState(3);
   const [level, setLevel] = useState<BotLevel>('medium');
   const [pCount, setPCount] = useState(2);

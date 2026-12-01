@@ -5,6 +5,7 @@ import { Board, boardSize, tileWidthFor } from '../ui/Board';
 import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, ResultsDialog } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
 import { VoiceToggleButton } from '../ui/VoiceControl';
+import { SettingsScreen } from './Settings';
 import { Engine } from '../game/engine';
 import type { Settings } from '../game/engine';
 import { GROUPS, LEVEL_NAMES, charOf, fmt } from '../game/data';
@@ -117,6 +118,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
   const [muted, setM] = useState(isMuted());
   const [confirmExit, setConfirmExit] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
   const [full, setFull] = useState(!!document.fullscreenElement);
   useEffect(() => {
     const on = () => setFull(!!document.fullscreenElement);
@@ -186,7 +188,20 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
           </span>
         )}
       </button>
+
+      <button
+        onClick={() => { setDrawer(false); setPrefsOpen(true); }}
+        aria-label="الإعدادات"
+        title="الإعدادات — الصوت · السرعة · الحركات"
+        className="relative grid h-8 w-8 place-items-center rounded-full bg-[#241a5e]/85 text-[14px] leading-none text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
+      >⚙</button>
       </div>
+
+      {prefsOpen && (
+        <div className="absolute inset-0 z-[60]">
+          <SettingsScreen onBack={() => setPrefsOpen(false)} />
+        </div>
+      )}
 
       {drawer && (
         <>
