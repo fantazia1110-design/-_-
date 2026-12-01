@@ -193,6 +193,15 @@ class VoiceManager {
     this.playingKey = '';
   }
 
+  /** يشيل من الطابور (مش الشغال دلوقتي) كل جملة تخص حدث خلص. اللي بدأ يكمل للآخر. */
+  purgeQueued(pred: (key: string) => boolean) { this.queue = this.queue.filter((q) => !pred(q.key)); }
+  /** المزاد: keepResult=true بيسيب جمل النتيجة بس (بيع/ما اتباعش/فاز/خسر)، غير كده بيشيل كل جمل المزاد */
+  endAuctionVoices(keepResult: boolean) {
+    const isAuc = (k: string) => k.startsWith('auction:') || k.includes(':auction-');
+    const isResult = (k: string) => /^auction:(sold|no-bids|passed-in)$/.test(k) || /:auction-(win|lose)$/.test(k);
+    this.purgeQueued((k) => isAuc(k) && !(keepResult && isResult(k)));
+  }
+
   /** يوقف التسجيل الحالي وينتقل للتالي في الطابور */
   private next() {
     this.el = null;

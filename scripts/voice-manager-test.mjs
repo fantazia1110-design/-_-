@@ -162,6 +162,17 @@ voice.play('karim', 'collect-rent'); maxConc = Math.max(maxConc, conc());
 for (let i = 0; i < 12 && conc(); i++) { const a = FakeAudio.instances.find((x) => x.started && !x.paused && !x.ended); order.push(a.src.split('/').slice(-2).join('/')); a.finish(); maxConc = Math.max(maxConc, conc()); }
 ok('15. صوت واحد بس في اللحظة ومفيش ضياع', maxConc === 1 && order.length >= 3 && voice.queueLength() === 0, { maxConc, order });
 
+/* 16) المزاد اتقفل في النص: لا طابور ولا صوت مزاد يفضل (الجملة الشغالة بتكمّل بس) */
+voice.stop(); FakeAudio.instances.length = 0;
+await new Promise((r) => setTimeout(r, 1300));
+voice.playAuction('open-bid'); voice.playAuction('raise-bid'); voice.playAuction('going-once'); voice.playAuction('going-twice');
+const qBefore = voice.queueLength();
+voice.endAuctionVoices(false);
+const stillPlaying = conc();
+ok('16. قفل المزاد بيفضّي طابور المزاد ومبيقطعش الشغال', qBefore >= 2 && voice.queueLength() === 0 && stillPlaying === 1, { qBefore, q: voice.queueLength(), stillPlaying });
+FakeAudio.instances.find((x) => x.started && !x.paused && !x.ended)?.finish();
+ok('16b. بعد ما الجملة تخلص مفيش حاجة تشتغل', conc() === 0 && voice.queueLength() === 0, { c: conc() });
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\nvoice-manager-test — ${pass}/${pass + fails.length} ناجح`);
 process.exit(fails.length ? 1 : 0);

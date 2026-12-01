@@ -273,6 +273,7 @@ export class Engine {
     this.timers.forEach(clearTimeout);
     this.timers.clear();
     if (this.auctionTimer) clearInterval(this.auctionTimer);
+    voice.stop();
     if (this.decisionTimer) clearTimeout(this.decisionTimer);
     Object.values(this.moodTimers).forEach(clearTimeout);
   }
@@ -1296,6 +1297,7 @@ export class Engine {
         if (this.res.result === undefined) return;
         this.res.result = undefined;
         this.s.auction = null;
+        voice.endAuctionVoices(false); // المزاد اتقفل: مفيش أي صوت مزاد يفضل في الطابور
         this.emit();
         resolve();
       };
@@ -1335,6 +1337,7 @@ export class Engine {
 
   private finishAuction(a: AuctionState) {
     const t = this.board[a.tile];
+    voice.endAuctionVoices(true); // جمل العدّ التنازلي والمزايدات اللي لسه واقفة في الطابور بقت قديمة
     if (a.bidder !== null) {
       const w = this.P(a.bidder);
       w.money -= a.bid;
