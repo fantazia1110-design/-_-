@@ -15,6 +15,7 @@
  *   GEMINI_API_KEY=xxxx node scripts/voice-samples10.mjs            # توليد + فحص + استكمال
  *   node scripts/voice-samples10.mjs --dry-run                       # عرض الطلبات بلا شبكة
  *   node scripts/voice-samples10.mjs --selftest                      # اختبار المشفّر والمدقّق
+ *   node scripts/voice-samples10.mjs --selftest-wav                  # اختبار قراءة/إصلاح ترويسة WAV بلا API
  *   node scripts/voice-samples10.mjs --selftest-http                 # اختبار retry/WAV بلا API
  *   ... --force                                                      # تجاهل الموجود وأعد التوليد
  *   ... --limit 1                                                    # أول مقطع فقط (اختبار آمن للحصة)
@@ -40,6 +41,7 @@ const has = (f) => process.argv.includes(f);
 const DRY = has('--dry-run');
 const SELFTEST = has('--selftest');
 const SELFTEST_HTTP = has('--selftest-http');
+const SELFTEST_WAV = has('--selftest-wav');
 const FORCE = has('--force');
 const FAST = process.env.TTS_FAST === '1' || SELFTEST_HTTP;
 
@@ -209,23 +211,116 @@ function pcmToWav(pcm, rate, channels = 1) {
 
 const isRiff = (b) => b.length > 12 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WAVE';
 
-/** فحص فني كامل لملف WAV — يرجع قياسات + أخطاء (لم يتغيّر) */
+/* ------------------ قارئ RIFF حقيقي: يمشي على الـchunks ------------------ */
+const printableId = (b, off) => {
+  for (let i = 0; i < 4; i++) {
+    const c = b[off + i];
+    if (c < 0x20 || c > 0x7e) return false;
+  }
+  return true;
+};
+
+/** يمشي على chunks الملف (بدل إزاحات ثابتة 22/24/34/40/44) ويعيد PCM الحقيقي */
+export function parseRiff(buf) {
+  const out = {
+    issues: [], chunks: [], trailing: [], fmt: null, data: null, pcm: null,
+    headerStale: false, truncated: false, riffSize: null, trailingBytes: 0,
+  };
+  if (!Buffer.isBuffer(buf) || buf.length < 12) { out.issues.push('ملف أصغر من ترويسة RIFF'); return out; }
+  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WAVE') out.issues.push('ترويسة RIFF/WAVE غير صحيحة');
+  out.riffSize = buf.readUInt32LE(4);
+
+  let off = 12;
+  while (off + 8 <= buf.length) {
+    const id = buf.toString('ascii', off, off + 4);
+    const size = buf.readUInt32LE(off + 4);
+    const dataStart = off + 8;
+    if (size > buf.length - dataStart) {
+      const short = { id, offset: off, size, dataStart, truncated: true };
+      out.chunks.push(short);
+      if (id === 'data' && !out.data) out.data = short;
+      out.issues.push(`chunk «${id}» يعلن ${size} بايت والمتوفر ${buf.length - dataStart} فقط`);
+      break;
+    }
+    const chunk = { id, offset: off, size, dataStart };
+    out.chunks.push(chunk);
+    if (id === 'fmt ' && !out.fmt) {
+      out.fmt = {
+        formatTag: buf.readUInt16LE(dataStart),
+        channels: buf.readUInt16LE(dataStart + 2),
+        rate: buf.readUInt32LE(dataStart + 4),
+        byteRate: buf.readUInt32LE(dataStart + 8),
+        blockAlign: buf.readUInt16LE(dataStart + 12),
+        bits: buf.readUInt16LE(dataStart + 14),
+        size,
+      };
+    }
+    if (id === 'data') { out.data = chunk; break; }
+    off = dataStart + size + (size % 2);
+  }
+
+  if (!out.fmt) out.issues.push('لا يوجد chunk من نوع «fmt »');
+  if (!out.data) { out.issues.push('لا يوجد chunk من نوع «data»'); return out; }
+
+  const d = out.data;
+  const avail = buf.length - d.dataStart;
+  if (d.size > avail) {
+    out.truncated = true;
+    out.issues.push(`بيانات PCM مقتطعة: الترويسة تعلن ${d.size} بايت والمتوفر ${avail} فقط`);
+    out.pcm = buf.subarray(d.dataStart);
+    return out;
+  }
+
+  let pcmEnd = d.dataStart + d.size;
+  if (pcmEnd < buf.length) {
+    const rest = buf.subarray(pcmEnd);
+    const chunked = rest.length >= 8 && printableId(rest, 0) && rest.readUInt32LE(4) <= rest.length - 8;
+    if (chunked) {
+      /* chunks معلوماتية مشروعة بعد data (LIST/fact/ID3…) — ليست PCM */
+      let o = 0;
+      while (o + 8 <= rest.length) {
+        const id = rest.toString('ascii', o, o + 4);
+        const sz = rest.readUInt32LE(o + 4);
+        if (!printableId(rest, o) || sz > rest.length - o - 8) break;
+        out.trailing.push({ id, size: sz });
+        out.trailingBytes += 8 + sz + (sz % 2);
+        o += 8 + sz + (sz % 2);
+      }
+      if (o < rest.length) out.issues.push(`بايتات زائدة غير مفهومة بعد «data» (${rest.length - o} بايت)`);
+    } else {
+      /* الترويسة لم تُحدَّث: ما بعد data هو PCM أصلي — لا يُقتطع شيء */
+      out.headerStale = true;
+      pcmEnd = buf.length;
+    }
+  }
+  out.pcm = buf.subarray(d.dataStart, pcmEnd);
+  return out;
+}
+
+/** فحص فني كامل لملف WAV — يرجع قياسات + أخطاء + ملاحظات حاوية */
 export function inspectWav(file) {
   const buf = fs.readFileSync(file);
+  const rel = path.relative(ROOT, file);
   const errs = [];
-  if (buf.length < 44) return { file, errs: ['ملف أصغر من ترويسة WAV'], bytes: buf.length };
-  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WAVE') errs.push('ترويسة RIFF/WAVE غير صحيحة');
+  const notes = [];
+  const r = parseRiff(buf);
+  if (!r.fmt || !r.data || !r.pcm) {
+    return { file: rel, bytes: buf.length, ok: false, errs: r.issues.length ? r.issues : ['WAV غير صالح'], notes };
+  }
+  if (r.issues.length) errs.push(...r.issues);
 
-  const channels = buf.readUInt16LE(22);
-  const rate = buf.readUInt32LE(24);
-  const bits = buf.readUInt16LE(34);
-  const dataLen = buf.readUInt32LE(40);
-  const pcm = buf.subarray(44);
+  const { channels, rate, bits } = r.fmt;
+  const pcm = r.pcm;
 
   if (channels !== 1) errs.push(`عدد القنوات ${channels} بدل 1 (مونو)`);
   if (rate !== 24000) errs.push(`معدل العينة ${rate} بدل 24000`);
   if (bits !== 16) errs.push(`دقة العينة ${bits} بت بدل 16`);
-  if (dataLen !== pcm.length) errs.push(`طول البيانات ${dataLen} لا يطابق الملف ${pcm.length}`);
+  if (pcm.length % 2 !== 0) errs.push(`طول PCM فردي (${pcm.length}) — غير متوافق مع 16 بت`);
+
+  const expectRiff = (r.data.dataStart - 8) + pcm.length + (r.trailingBytes || 0);
+  if (r.headerStale) notes.push(`ترويسة «data» قديمة: تعلن ${r.data.size} والمتوفر ${pcm.length} — تُصحَّح عند الكتابة`);
+  if (r.trailing.length) notes.push(`chunks بعد «data»: ${r.trailing.map((c) => c.id + '(' + c.size + ')').join(', ')}`);
+  if (r.riffSize !== expectRiff) notes.push(`RIFF size ${r.riffSize} بدل ${expectRiff} — يُصحَّح عند الكتابة`);
 
   const samples = Math.floor(pcm.length / 2);
   let peak = 0, sumSq = 0, clipped = 0;
@@ -247,15 +342,44 @@ export function inspectWav(file) {
   if (samples && clipped / samples > 0.005) errs.push(`تشبّع (clipping) في ${clipped} عينة`);
 
   return {
-    file: path.relative(ROOT, file),
+    file: rel,
     bytes: buf.length, channels, rate, bits, durationSec,
     peak, rms: +rms.toFixed(1), clippedSamples: clipped, silenceRatio,
     silent: peak < 300,
-    ok: errs.length === 0, errs,
+    ok: errs.length === 0, errs, notes,
+    pcmBytes: pcm.length,
+    declaredDataSize: r.data.size,
+    headerStale: r.headerStale,
+    trailingChunks: r.trailing.map((c) => c.id),
+    chunks: r.chunks.map((c) => `${c.id}:${c.size}`),
   };
 }
 
-/** ملف موجود وسليم؟ (لاستكمال التوليد بدون إعادة استهلاك الحصة) */
+/** يعيد بناء غلاف WAV قانونيًا (RIFF+data sizes صحيحة) مع حفظ PCM بايتًا ببايت */
+export function normalizeWav(buf) {
+  const r = parseRiff(buf);
+  if (!r.fmt || !r.data || !r.pcm) throw new Error(`WAV غير صالح: ${r.issues[0] || 'بنية غير معروفة'}`);
+  if (r.truncated) throw new Error(`بيانات PCM مقتطعة — لا تُصلَّح بالترويسة: ${r.issues[0] || ''}`);
+  if (r.fmt.bits !== 16) throw new Error(`دقة ${r.fmt.bits} بت غير مدعومة`);
+  const pcm = Buffer.from(r.pcm);
+  if (pcm.length % 2) throw new Error(`طول PCM فردي (${pcm.length})`);
+
+  const expectRiff = (r.data.dataStart - 8) + pcm.length + (r.trailingBytes || 0);
+  const fix = {
+    action: 'none',
+    declaredData: r.data.size,
+    declaredRiff: r.riffSize,
+    pcmBytes: pcm.length,
+  };
+  if (r.headerStale || r.trailing.length || r.riffSize !== expectRiff) fix.action = 'rewrite-header';
+  if (r.trailing.length) fix.droppedChunks = r.trailing.map((c) => c.id);
+
+  const bytes = pcmToWav(pcm, r.fmt.rate, r.fmt.channels);
+  if (!bytes.subarray(44).equals(pcm)) throw new Error('فشل أمان: تغيّرت بيانات PCM أثناء إعادة التغليف');
+  fix.newBytes = bytes.length;
+  return { bytes, fix };
+}
+
 function existingOk(file) {
   try {
     if (!fs.existsSync(file)) return null;
@@ -280,7 +404,11 @@ function extractAudio(json) {
 }
 
 function toWavBytes(pack) {
-  return pack.isWav ? pack.audio : pcmToWav(pack.audio, pack.rate);
+  if (!pack.isWav) {
+    return { bytes: pcmToWav(pack.audio, pack.rate), fix: { action: 'wrap-raw-pcm', pcmBytes: pack.audio.length } };
+  }
+  const n = normalizeWav(pack.audio);
+  return { bytes: n.bytes, fix: n.fix };
 }
 
 async function callOnce(body) {
@@ -366,6 +494,141 @@ function selftest() {
   console.log(pass ? '✅ المشفّر والمدقّق سليمان' : '❌ فشل الاختبار الذاتي');
   process.exit(pass ? 0 : 1);
 }
+
+/* ------------------- selftest-wav: حالات الترويسة الحقيقية ------------------- */
+function selftestWav() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'v10wav-'));
+  const rate = 24000;
+  const tone = (sec, amp = 8000) => {
+    const n = Math.floor(rate * sec);
+    const b = Buffer.alloc(n * 2);
+    for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin((2 * Math.PI * 220 * i) / rate) * amp), i * 2);
+    return b;
+  };
+  const fmtChunk = (size = 16) => {
+    const b = Buffer.alloc(8 + size);
+    b.write('fmt ', 0, 'ascii'); b.writeUInt32LE(size, 4);
+    b.writeUInt16LE(size === 16 ? 1 : 0xFFFE, 8);
+    b.writeUInt16LE(1, 10); b.writeUInt32LE(rate, 12);
+    b.writeUInt32LE(rate * 2, 16); b.writeUInt16LE(2, 20); b.writeUInt16LE(16, 22);
+    if (size === 18) b.writeUInt16LE(22, 24);
+    return b;
+  };
+  const chunk = (id, payload) => {
+    const h = Buffer.alloc(8);
+    h.write(id, 0, 'ascii'); h.writeUInt32LE(payload.length, 4);
+    return Buffer.concat([h, payload, Buffer.alloc(payload.length % 2)]);
+  };
+  const riff = (parts, riffSizeOverride) => {
+    const body = Buffer.concat(parts);
+    const h = Buffer.alloc(12);
+    h.write('RIFF', 0, 'ascii');
+    h.writeUInt32LE(riffSizeOverride === undefined ? body.length + 4 : riffSizeOverride, 4);
+    h.write('WAVE', 8, 'ascii');
+    return Buffer.concat([h, body]);
+  };
+  /* ترويسة data بطول مُعلن مخالف للحقيقة */
+  const dataChunk = (pcm, declared) => {
+    const h = Buffer.alloc(8);
+    h.write('data', 0, 'ascii'); h.writeUInt32LE(declared === undefined ? pcm.length : declared, 4);
+    return Buffer.concat([h, pcm]);
+  };
+  const write = (name, buf) => { const f = path.join(tmp, name); fs.writeFileSync(f, buf); return f; };
+
+  const results = [];
+  const check = (name, cond, detail) => { results.push({ name, pass: !!cond, detail }); };
+
+  /* 1) ملف قانوني 44 بايت */
+  {
+    const pcm = tone(1.5);
+    const f = write('canon.wav', riff([fmtChunk(), dataChunk(pcm)]));
+    const i = inspectWav(f);
+    check('1. ترويسة قانونية', i.ok && i.pcmBytes === pcm.length && !i.headerStale, { ok: i.ok, pcmBytes: i.pcmBytes, errs: i.errs });
+  }
+  /* 2) chunk معلوماتي (LIST) بعد data — لا يجب اعتباره PCM */
+  {
+    const pcm = tone(1.5);
+    const f = write('list-after.wav', riff([fmtChunk(), dataChunk(pcm), chunk('LIST', Buffer.alloc(120, 0x41))]));
+    const i = inspectWav(f);
+    check('2. LIST بعد data', i.ok && i.pcmBytes === pcm.length && i.trailingChunks.includes('LIST'), { ok: i.ok, pcmBytes: i.pcmBytes, trailing: i.trailingChunks, notes: i.notes });
+  }
+  /* 3) الحالة الحقيقية: 179024 بايت، data تعلن 171360، والباقي PCM (ترويسة لم تُحدَّث) */
+  {
+    const pcm = tone(3.75).subarray(0, 178980);   // 178980 بايت بالضبط (3.73 ث)
+    const declared = 171360;
+    const f = write('stale.wav', riff([fmtChunk(), dataChunk(pcm, declared)]));   // = 179024 بايت
+    const i = inspectWav(f);
+    const n = normalizeWav(fs.readFileSync(f));
+    check('3. ترويسة data قديمة (179024/171360)',
+      fs.statSync(f).size === 179024 && i.ok && i.headerStale && i.pcmBytes === pcm.length && n.bytes.length === 44 + pcm.length && n.bytes.subarray(44).equals(pcm),
+      { bytes: fs.statSync(f).size, ok: i.ok, headerStale: i.headerStale, pcmBytes: i.pcmBytes, fixed: n.bytes.length, action: n.fix.action, notes: i.notes });
+    /* 3ب) الكود القديم كان يعطي هذا الخطأ بالحرف */
+    const oldDataLen = fs.readFileSync(f).readUInt32LE(40);
+    const oldPcmLen = fs.readFileSync(f).length - 44;
+    check('3ب. إعادة إنتاج رسالة الخطأ القديمة', oldDataLen === 171360 && oldPcmLen === 178980, { oldDataLen, oldPcmLen, oldMsg: `طول البيانات ${oldDataLen} لا يطابق الملف ${oldPcmLen}` });
+  }
+  /* 4) بيانات مقتطعة فعلًا: الترويسة تعلن أكثر من الموجود ⇒ لا تُعتبر سليمة */
+  {
+    const pcm = tone(3.75).subarray(0, 178980);
+    const f = write('truncated.wav', riff([fmtChunk(), dataChunk(pcm.subarray(0, 171360), 178980)]));
+    const i = inspectWav(f);
+    let threw = false;
+    try { normalizeWav(fs.readFileSync(f)); } catch { threw = true; }
+    check('4. PCM مقتطع', i.ok === false && i.errs.some((e) => e.includes('مقتطعة')) && threw, { ok: i.ok, errs: i.errs, normalizeThrew: threw });
+  }
+  /* 5) chunk قبل data (إزاحات مزاحة) — الكود القديم كان يقرأ قيمًا خاطئة */
+  {
+    const pcm = tone(1.5);
+    const f = write('list-before.wav', riff([fmtChunk(), chunk('LIST', Buffer.alloc(100, 0x42)), dataChunk(pcm)]));
+    const i = inspectWav(f);
+    check('5. LIST قبل data', i.ok && i.pcmBytes === pcm.length && i.durationSec === 1.5, { ok: i.ok, pcmBytes: i.pcmBytes, dur: i.durationSec, chunks: i.chunks });
+  }
+  /* 6) fmt بحجم 18 (WAVE_FORMAT_EXTENSIBLE) */
+  {
+    const pcm = tone(1.5);
+    const f = write('fmt18.wav', riff([fmtChunk(18), dataChunk(pcm)]));
+    const i = inspectWav(f);
+    check('6. fmt=18', i.pcmBytes === pcm.length && i.channels === 1 && i.rate === 24000, { pcmBytes: i.pcmBytes, ok: i.ok, errs: i.errs });
+  }
+  /* 7) RIFF size خاطئ والباقي سليم ⇒ تصحيح بلا لمس PCM */
+  {
+    const pcm = tone(2.0);
+    const f = write('riffsize.wav', riff([fmtChunk(), dataChunk(pcm)], 36 + pcm.length - 400));
+    const i = inspectWav(f);
+    const n = normalizeWav(fs.readFileSync(f));
+    check('7. RIFF size خاطئ', i.ok && i.notes.some((x) => x.includes('RIFF size')) && n.fix.action === 'rewrite-header' && n.bytes.subarray(44).equals(pcm),
+      { ok: i.ok, notes: i.notes, action: n.fix.action });
+  }
+  /* 8) صامت ⇒ يجب أن يفشل كما قبل */
+  {
+    const f = write('silent.wav', riff([fmtChunk(), dataChunk(Buffer.alloc(rate * 2 * 2))]));
+    const i = inspectWav(f);
+    check('8. صامت مرفوض', i.ok === false && i.errs.some((e) => e.includes('صامت')), { ok: i.ok, errs: i.errs });
+  }
+  /* 9) طول PCM فردي */
+  {
+    const pcm = Buffer.concat([tone(1.2), Buffer.from([0])]);
+    const f = write('odd.wav', riff([fmtChunk(), dataChunk(pcm)]));
+    const i = inspectWav(f);
+    check('9. طول فردي مرفوض', i.ok === false && i.errs.some((e) => e.includes('فردي')), { ok: i.ok, errs: i.errs });
+  }
+  /* 10) بايتات عشوائية بعد data ⇒ ليست chunk مشروع ⇒ تُعامل PCM (لا اقتطاع) */
+  {
+    const pcm = tone(1.0);
+    const junk = Buffer.from([0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a]);
+    const f = write('junk-after.wav', riff([fmtChunk(), dataChunk(pcm.subarray(0, pcm.length - junk.length), pcm.length - junk.length), junk]));
+    const i = inspectWav(f);
+    check('10. ذيل غير مفهوم ⇒ PCM', i.headerStale === true && i.pcmBytes === pcm.length, { headerStale: i.headerStale, pcmBytes: i.pcmBytes, ok: i.ok, errs: i.errs });
+  }
+
+  const failed = results.filter((r) => !r.pass);
+  for (const r of results) console.log(`${r.pass ? '✅' : '❌'} ${r.name}`, JSON.stringify(r.detail));
+  console.log(`\nselftest-wav — ${results.length - failed.length}/${results.length} ناجح`);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  process.exit(failed.length ? 1 : 0);
+}
+
+if (SELFTEST_WAV) selftestWav();
 if (SELFTEST) selftest();
 
 /* ------------------- اختبار retry + WAV بلا أي استهلاك API ------------------- */
@@ -401,20 +664,22 @@ async function selftestHttp() {
   const { json, attempts } = await generateWithRetry(clip);
   const pack = extractAudio(json);
   const f1 = path.join(tmp, 'passthrough.wav');
-  fs.writeFileSync(f1, toWavBytes(pack));
+  const w1 = toWavBytes(pack);
+  fs.writeFileSync(f1, w1.bytes);
   const i1 = inspectWav(f1);
 
   const json2 = JSON.parse(await (await globalThis.fetch()).text());
   const pack2 = extractAudio(json2);
   const f2 = path.join(tmp, 'wrapped.wav');
-  fs.writeFileSync(f2, toWavBytes(pack2));
+  const w2 = toWavBytes(pack2);
+  fs.writeFileSync(f2, w2.bytes);
   const i2 = inspectWav(f2);
 
   const riffCount = (buf) => buf.toString('latin1').split('RIFF').length - 1;
   const noDoubleWrap = riffCount(fs.readFileSync(f1)) === 1;
 
   console.log('selftest-http — 429 ثم نجاح:', { attempts, expected: 2 });
-  console.log('selftest-http — WAV جاهز (بلا تغليف مزدوج):', { riffHeaders: riffCount(fs.readFileSync(f1)), ok: i1.ok, dur: i1.durationSec });
+  console.log('selftest-http — WAV جاهز (بلا تغليف مزدوج):', { riffHeaders: riffCount(fs.readFileSync(f1)), ok: i1.ok, dur: i1.durationSec, fix: w1.fix.action });
   console.log('selftest-http — PCM خام (تغليف تلقائي):', { ok: i2.ok, dur: i2.durationSec });
 
   const body = buildBody(clip);
@@ -493,9 +758,10 @@ for (let i = 0; i < PLAN.length; i++) {
   try {
     const { json, attempts } = await generateWithRetry(c);
     const pack = extractAudio(json);
-    fs.writeFileSync(out, toWavBytes(pack));
+    const wav = toWavBytes(pack);
+    fs.writeFileSync(out, wav.bytes);
     const info = inspectWav(out);
-    results.push({ ...c, voice: VOICES[c.ch].voice, charName: VOICES[c.ch].name, attempts, wavPassthrough: pack.isWav, ...info });
+    results.push({ ...c, voice: VOICES[c.ch].voice, charName: VOICES[c.ch].name, attempts, wavPassthrough: pack.isWav, wavFix: wav.fix, ...info });
     progress.clips[c.id] = { status: info.ok ? 'done' : 'invalid', attempts, at: new Date().toISOString(), errs: info.errs };
     saveProgress(progress);
     console.log(`${info.ok ? '✅' : '⚠️'} ${c.id}  ${info.durationSec}s · ${(info.bytes / 1024).toFixed(0)}KB · ${VOICES[c.ch].voice}${info.ok ? '' : ' — ' + info.errs.join(' | ')}`);
@@ -539,7 +805,7 @@ const md = [
   '',
   '| # | المقطع | الشخصية | الصوت | المدة | الحجم | Peak | RMS | WAV جاهز | النتيجة |',
   '|---|---|---|---|---|---|---|---|---|---|',
-  ...results.map((r) => `| ${r.id} | «${r.line}» | ${r.charName} | ${r.voice} | ${r.durationSec}s | ${(r.bytes / 1024).toFixed(0)}KB | ${r.peak} | ${r.rms} | ${r.wavPassthrough === undefined ? '—' : r.wavPassthrough ? 'نعم' : 'لا (PCM)'} | ${r.ok ? '✅' : '⚠️ ' + r.errs.join(' / ')} |`),
+  ...results.map((r) => `| ${r.id} | «${r.line}» | ${r.charName} | ${r.voice} | ${r.durationSec}s | ${(r.bytes / 1024).toFixed(0)}KB | ${r.peak} | ${r.rms} | ${r.wavPassthrough === undefined ? '—' : r.wavPassthrough ? 'نعم' : 'لا (PCM)'}${r.wavFix && r.wavFix.action === 'rewrite-header' ? ' · صُحّحت الترويسة' : ''} | ${r.ok ? '✅' : '⚠️ ' + r.errs.join(' / ')} |`),
   ...(failures.length ? ['', '## فشل', ...failures.map((f) => `- ${f.id} (محاولات: ${f.attempts}): ${f.error}`)] : []),
 ].join('\n');
 fs.writeFileSync(path.join(REPORT_DIR, 'samples10.md'), md + '\n', 'utf8');
