@@ -638,7 +638,7 @@ export function CornerArt({ kind, className = '' }: { kind: CornerKind; classNam
           <rect x={0} y={0} width={100} height={7} fill="#9aa0b8" stroke={INK} strokeWidth={1.3} />
           <rect x={0} y={93} width={100} height={7} fill="#9aa0b8" stroke={INK} strokeWidth={1.3} />
           <g transform="scale(1)"><PrisonerHands xl={17} xr={83} y={58} /></g>
-          <g transform="translate(77 14)"><circle r={9} fill="#d6334a" stroke={INK} strokeWidth={1.4} /><path d="M-4 0 L4 0 M0 -4 L0 4" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" transform="rotate(45)" /></g>
+          <g transform="translate(50 50)" />
         </g>
       )}
     </svg>

@@ -170,6 +170,7 @@ export function JailDialog({ engine, onManage }: { engine: Engine; onManage: () 
   return (
     <Dialog dw={600} dh={360} z={42}>
       <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+        <button onClick={onManage} aria-label="إغلاق وفتح اللوحة" title="افتح اللوحة" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
         <div className="flex w-[210px] flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#d6334a55] to-[#FFF8E8] p-3">
           <div className="h-[150px] w-[150px] overflow-hidden rounded-3xl border-4 border-white shadow-lg"><CornerArt kind="jail" className="h-full w-full" /></div>
           <h2 className="font-display text-[28px] font-extrabold leading-none">السجن</h2>
