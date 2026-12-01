@@ -172,6 +172,34 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
   const jailMin = s.popup?.type === 'jail' && jailHidden;
   const modalOpen = (!!s.popup && !jailMin) || !!s.auction || !!s.card || s.showDice || s.phase === 'over';
 
+  const hideBar = modalOpen || tradeOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit;
+  const toolbar = (() => {
+    const base = 'relative flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border-2 border-[#d9cff2] bg-[#f3f0ff] px-2 text-[11px] font-black text-[#2b2670] shadow-[0_2px_0_#cdbff0] transition-colors hover:bg-white active:translate-y-[1px] active:shadow-none disabled:opacity-45';
+    const ic = { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+    const mine = engine.ownedTiles(engine.human.idx).length;
+    return (
+      <div dir="rtl" className={`flex items-center gap-1.5 ${hideBar ? 'pointer-events-none invisible' : ''}`}>
+        <button disabled={!engine.canManage || tradeOpen} onClick={() => setTradeOpen(true)} title="تداول مع لاعب (قبل رمي النرد)"
+          className={`${base} !border-[#4a22c4] !bg-gradient-to-b !from-[#8a63ff] !to-[#6a3df0] !text-white !shadow-[0_2px_0_#3b1ca0]`}>
+          <svg {...ic}><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" /></svg>تداول
+        </button>
+        <button onClick={() => setDrawer(true)} title="لاعبك · عقاراتي · الأحداث" className={base}>
+          <svg {...ic}><path d="M4 6h16M4 12h16M4 18h16" /></svg>القائمة
+          {mine > 0 && <span className="grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[#6a3df0] px-[3px] text-[9px] font-black leading-none text-white">{mine}</span>}
+        </button>
+        <button onClick={() => { sfx.click(); engine.togglePause(); }} title={s.paused ? 'استئناف اللعبة' : 'إيقاف مؤقت للعبة'} className={base}>
+          {s.paused ? <svg {...ic}><path d="M7 4l13 8-13 8z" fill="currentColor" /></svg> : <svg {...ic}><path d="M8 5v14M16 5v14" strokeWidth={3} /></svg>}{s.paused ? 'استئناف' : 'إيقاف'}
+        </button>
+        <button onClick={() => { setDrawer(false); setPrefsOpen(true); }} title="الإعدادات: الصوت · السرعة · الحركات" className={base}>
+          <svg {...ic}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>الإعدادات
+        </button>
+        <button onClick={toggleFull} title={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة: اللوح يكبر'} className={base}>
+          {full ? <svg {...ic}><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg> : <svg {...ic}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>}{full ? 'تصغير' : 'ملء الشاشة'}
+        </button>
+      </div>
+    );
+  })();
+
   return (
     <div className={`bg-felt relative h-full w-full overflow-hidden ${s.paused ? 'game-paused' : ''}`}>
       <div className="absolute inset-0 flex items-center justify-center" dir="rtl">
@@ -184,41 +212,13 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
               onSound={() => { setMuted(!muted); setM(!muted); if (muted) sfx.click(); }}
               onExit={() => setConfirmExit(true)}
               tx={tx}
+              toolbar={toolbar}
             />
           </div>
         </div>
       </div>
 
       {/* شريط عائم: زر المعلومات + عدد عقاراتي */}
-      <div className={`absolute left-[45.2%] top-[15.9%] z-30 flex flex-row items-center gap-1.5 rounded-2xl border-[2.5px] border-[#FFC928] bg-gradient-to-b from-[#5a30d8] to-[#2a1180] p-1 shadow-[0_3px_0_#14084a] ${(modalOpen || tradeOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit) ? 'pointer-events-none invisible' : ''}`} dir="ltr">
-        {(() => {
-          const base = 'relative grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#1d0b6b]/70 text-white ring-1 ring-[#FFC928]/55 transition-colors hover:bg-white/20 active:bg-white/30 disabled:opacity-40';
-          const ic = { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
-          const mine = engine.ownedTiles(engine.human.idx).length;
-          return (
-            <>
-              <button disabled={!engine.canManage || tradeOpen} onClick={() => setTradeOpen(true)} aria-label="تداول" title="تداول مع لاعب (قبل رمي النرد)"
-                className={`${base} !text-[#FFD23F] !ring-2 !ring-[#FFC928] shadow-[0_0_8px_rgba(255,201,40,.55)]`}>
-                <svg {...ic}><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" /></svg>
-              </button>
-              <button onClick={() => setDrawer(true)} aria-label="لاعبك · عقاراتي · الأحداث" title="لاعبك · عقاراتي · الأحداث" className={base}>
-                <svg {...ic}><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-                {mine > 0 && <span className="absolute -right-1 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[#6a3df0] px-[3px] text-[9px] font-black leading-none text-white ring-2 ring-white/70">{mine}</span>}
-              </button>
-              <button onClick={() => { sfx.click(); engine.togglePause(); }} aria-label={s.paused ? 'استئناف' : 'إيقاف مؤقت'} title={s.paused ? 'استئناف اللعبة' : 'إيقاف مؤقت للعبة'} className={base}>
-                {s.paused ? <svg {...ic}><path d="M7 4l13 8-13 8z" fill="currentColor" /></svg> : <svg {...ic}><path d="M8 5v14M16 5v14" strokeWidth={3} /></svg>}
-              </button>
-              <button onClick={() => { setDrawer(false); setPrefsOpen(true); }} aria-label="الإعدادات" title="الإعدادات: الصوت · السرعة · الحركات" className={base}>
-                <svg {...ic}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
-              </button>
-              <button onClick={toggleFull} aria-label={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة'} title={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة: اللوح يكبر'} className={base}>
-                {full ? <svg {...ic}><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg> : <svg {...ic}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>}
-              </button>
-            </>
-          );
-        })()}
-      </div>
-
       {prefsOpen && (
         <div className="absolute inset-0 z-[60]">
           <SettingsScreen onBack={() => setPrefsOpen(false)} />

@@ -391,7 +391,7 @@ function TurnCard({ engine }: { engine: Engine }) {
   );
 }
 
-export function Board({ engine, onTile, onSound, onExit, muted, tx }: { engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean; tx: number }) {
+export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar }: { toolbar?: React.ReactNode; engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean; tx: number }) {
   const { BW, BH } = boardSize(tx);
   const s = engine.s;
   const [volOpen, setVolOpen] = useState(false);
@@ -420,7 +420,8 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx }: { engine: 
             <FlagBadge id={engine.country.id} size={26} title={`علم ${engine.country.nameAr}`} />
             <span className="text-[16px] font-black text-[#2b2670]">{engine.country.nameAr}</span>
             <span className="rounded-full bg-[#6a3df0] px-2 py-0.5 text-[11px] font-black text-white">{engine.country.currency.symbol} {engine.country.currency.nameAr}</span>
-            <span className="flex-1 truncate text-[11px] font-bold text-[#6b5fa3]">{engine.country.places.length} عقار · {engine.country.groupNames.sky}</span>
+            <span className="flex-1" />
+            {toolbar}
           </div>
           <div className="relative min-h-[200px] flex-1 overflow-hidden rounded-[26px] border-[5px] border-white shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]">
             <CityIllustration className="h-full w-full" />
