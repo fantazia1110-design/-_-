@@ -1,5 +1,5 @@
 import { PropertyArt } from '../art/Landmarks';
-import { contentFitBox, contentRectOf, naturalAspectOf, placeImageUrl } from '../game/place-images';
+import { contentFitBox, contentRectOf, naturalAspectOf, placeImageUrl, type ImageVariant } from '../game/place-images';
 
 /**
  * صورة المحافظة/المعلم الحقيقية محل الرسمة المتجهة القديمة — في نفس الموضع
@@ -24,6 +24,7 @@ export function PlacePhoto({
   lazy = false,
   boxRatio = 1,
   zoom = 1,
+  variant = 'thumb',
 }: {
   countryId: string;
   tile: number;
@@ -32,8 +33,10 @@ export function PlacePhoto({
   lazy?: boolean;
   boxRatio?: number;
   zoom?: number;
+  /** thumb (256px · افتراضي للخانات) · mid (512px · النوافذ) · full (PNG الأصلي) */
+  variant?: ImageVariant;
 }) {
-  const src = placeImageUrl(countryId, tile);
+  const src = placeImageUrl(countryId, tile, variant);
   if (!src) return <PropertyArt tile={tile} animate={animate} className={className} />;
 
   const box = contentFitBox(contentRectOf(countryId, tile), {

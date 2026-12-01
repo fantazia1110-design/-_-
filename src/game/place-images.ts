@@ -145,15 +145,28 @@ function asset(relPath: string): string {
   return `/${clean}`;
 }
 
+/**
+ * نسخ الصورة:
+ *   full  = PNG الأصلي (1147×1147 · ~1.3MB) — لا يُحمَّل تلقائيًا في الواجهة
+ *   thumb = WebP 256px (~14KB)  — خانات اللوح الصغيرة
+ *   mid   = WebP 512px (~50KB)  — نوافذ التفاصيل
+ * النسخ تُولَّد بـ: node scripts/make-place-thumbs.mjs
+ */
+export type ImageVariant = 'full' | 'thumb' | 'mid';
+
 /** مسار الملف داخل public (بلا base) — null لو الخانة بلا صورة */
-export function placeImagePath(countryId: string, tile: number): string | null {
+export function placeImagePath(countryId: string, tile: number, variant: ImageVariant = 'full'): string | null {
   const rec = BY_COUNTRY[countryId]?.get(tile);
-  return rec ? `images/${imageFolderOf(countryId)}/${rec.file}` : null;
+  if (!rec) return null;
+  const folder = `images/${imageFolderOf(countryId)}`;
+  if (variant === 'full') return `${folder}/${rec.file}`;
+  const sub = variant === 'thumb' ? 'thumbs' : 'mids';
+  return `${folder}/${sub}/${rec.file.replace(/\.[a-z0-9]+$/i, '.webp')}`;
 }
 
-/** الرابط الجاهز لعرض الصورة داخل الخانة — null لو لا توجد صورة */
-export function placeImageUrl(countryId: string, tile: number): string | null {
-  const p = placeImagePath(countryId, tile);
+/** الرابط الجاهز لعرض الصورة — null لو لا توجد صورة */
+export function placeImageUrl(countryId: string, tile: number, variant: ImageVariant = 'thumb'): string | null {
+  const p = placeImagePath(countryId, tile, variant);
   return p ? asset(p) : null;
 }
 
