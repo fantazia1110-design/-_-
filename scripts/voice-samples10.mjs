@@ -17,6 +17,8 @@
  *   node scripts/voice-samples10.mjs --selftest                      # اختبار المشفّر والمدقّق
  *   node scripts/voice-samples10.mjs --selftest-http                 # اختبار retry/WAV بلا API
  *   ... --force                                                      # تجاهل الموجود وأعد التوليد
+ *   ... --limit 1                                                    # أول مقطع فقط (اختبار آمن للحصة)
+ *   ... --limit 3                                                    # أول ثلاثة بترتيب القائمة
  *   متغيّرات: TTS_MODEL · TTS_DELAY_MS (≥22000) · TTS_RETRY_MAX · TTS_PROMPT_MODE=legacy
  */
 import fs from 'fs';
@@ -40,6 +42,15 @@ const SELFTEST = has('--selftest');
 const SELFTEST_HTTP = has('--selftest-http');
 const FORCE = has('--force');
 const FAST = process.env.TTS_FAST === '1' || SELFTEST_HTTP;
+
+/** --limit N : توليد أول N مقطع فقط بترتيب القائمة (افتراضيًا الكل) */
+function readLimit() {
+  const i = process.argv.findIndex((a) => a === '--limit' || a.startsWith('--limit='));
+  if (i < 0) return { value: null, raw: null };
+  const raw = process.argv[i].includes('=') ? process.argv[i].split('=')[1] : process.argv[i + 1];
+  return { value: raw, raw };
+}
+const LIMIT_ARG = readLimit();
 
 /** حد أدنى صارم لتأخير الطلبات: 22 ثانية (الحصة المجانية RPM=3) */
 const MIN_DELAY_MS = 22_000;
@@ -423,10 +434,23 @@ if (CLIPS.length !== 10) {
   process.exit(1);
 }
 
+/* --limit: تحقق صارم ثم خطة بترتيب القائمة الأصلي */
+let LIMIT = CLIPS.length;
+if (LIMIT_ARG.value !== null) {
+  const n = Number(LIMIT_ARG.value);
+  if (!Number.isInteger(n) || n < 1) {
+    console.error(`❌ قيمة --limit غير صالحة: «${LIMIT_ARG.value ?? ''}» — لازم عدد صحيح ≥ 1.`);
+    process.exit(1);
+  }
+  LIMIT = Math.min(n, CLIPS.length);
+}
+/** المقاطع المطلوبة فعلًا في هذه الجولة (بنفس الترتيب) */
+const PLAN = CLIPS.slice(0, LIMIT);
+
 if (DRY) {
-  console.log(`🧪 عرض جاف — ${CLIPS.length} مقطعًا · الموديل: ${MODEL} · الوضع: ${PROMPT_MODE}`);
+  console.log(`🧪 عرض جاف — ${PLAN.length} من ${CLIPS.length} مقطعًا${LIMIT < CLIPS.length ? ` (--limit ${LIMIT})` : ''} · الموديل: ${MODEL} · الوضع: ${PROMPT_MODE}`);
   console.log(`   تأخير بين الطلبات: ${(DELAY_MS / 1000).toFixed(0)}s · إعادة محاولة عند 429: حتى ${RETRY_MAX}\n`);
-  for (const c of CLIPS) {
+  for (const c of PLAN) {
     const body = buildBody(c);
     const part = body.contents[0].parts[0];
     console.log(`— ${c.id}  [${VOICES[c.ch].name} · ${VOICES[c.ch].voice}]`);
@@ -451,8 +475,8 @@ let skipped = 0;
 
 console.log(`الموديل: ${MODEL} · الوضع: ${PROMPT_MODE} · تأخير ${(DELAY_MS / 1000).toFixed(0)}s · استكمال: ${FORCE ? 'لا (--force)' : 'نعم'}\n`);
 
-for (let i = 0; i < CLIPS.length; i++) {
-  const c = CLIPS[i];
+for (let i = 0; i < PLAN.length; i++) {
+  const c = PLAN[i];
   const out = path.join(OUT_DIR, `${c.id}.wav`);
 
   /* استكمال: تخطّي أي ملف سليم موجود */
@@ -486,7 +510,7 @@ for (let i = 0; i < CLIPS.length; i++) {
     }
   }
 
-  if (i < CLIPS.length - 1) await sleep(DELAY_MS);
+  if (i < PLAN.length - 1) await sleep(DELAY_MS);
 }
 
 const report = {
@@ -495,7 +519,9 @@ const report = {
   promptMode: PROMPT_MODE,
   delayMs: DELAY_MS,
   mode: 'samples10',
-  requested: CLIPS.length,
+  limit: LIMIT,
+  totalClips: CLIPS.length,
+  requested: PLAN.length,
   produced: results.length,
   skipped,
   good: results.filter((r) => r.ok).length,
@@ -508,7 +534,8 @@ const md = [
   '# تقرير فحص المقاطع العشرة',
   '',
   `- الموديل: \`${MODEL}\` · الوضع: ${PROMPT_MODE}`,
-  `- طُلب: ${report.requested} · أُنتج: ${report.produced} (منها ${skipped} مُستكمل) · سليم: ${report.good}`,
+  `- الخطة: **${report.requested}** من ${report.totalClips}${report.limit < report.totalClips ? ` (--limit ${report.limit})` : ''}`,
+  `- أُنتج فعلًا: **${report.produced}** · مُتخطّى (موجود سليم): **${skipped}** · فاشل: ${failures.length} · سليم: ${report.good}`,
   '',
   '| # | المقطع | الشخصية | الصوت | المدة | الحجم | Peak | RMS | WAV جاهز | النتيجة |',
   '|---|---|---|---|---|---|---|---|---|---|',
@@ -517,5 +544,5 @@ const md = [
 ].join('\n');
 fs.writeFileSync(path.join(REPORT_DIR, 'samples10.md'), md + '\n', 'utf8');
 
-console.log(`\nالنتيجة: ${results.filter((r) => r.ok).length}/${CLIPS.length} سليم · ${skipped} مُستكمل · تقرير: voice-reports/samples10.md`);
+console.log(`\nالنتيجة: ${results.filter((r) => r.ok).length}/${PLAN.length} سليم · ${skipped} مُتخطّى · تقرير: voice-reports/samples10.md`);
 process.exit(failures.length || results.some((r) => !r.ok) ? 1 : 0);
