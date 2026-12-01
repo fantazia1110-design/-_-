@@ -186,9 +186,9 @@ export function Toast0({ text, kind = 'info', card }: { text: string; kind?: Toa
   if (card) return <NoticeCardView card={card} kind={kind} />;
   return <div className={`a-slide-down w-full rounded-2xl px-4 py-1.5 text-center text-[14px] font-extrabold leading-snug text-white shadow-xl ring-[3px] ring-white/80 ${TOAST_BG[kind]}`}>{text}</div>;
 }
-export function Toasts({ items }: { items: ToastItem[] }) {
+export function Toasts({ items, compact }: { items: ToastItem[]; compact?: boolean }) {
   return (
-    <div className="pointer-events-none flex w-full flex-col items-center gap-2">
+    <div className="pointer-events-none flex w-full flex-col items-center gap-2" style={compact ? { transform: 'scale(.68)', transformOrigin: 'top center' } : undefined}>
       {items.map((t) => <Toast0 key={t.id} text={t.text} kind={t.kind} card={t.card} />)}
     </div>
   );

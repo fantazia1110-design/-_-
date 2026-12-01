@@ -246,7 +246,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
             </span>
           </div>
         )}
-        {!s.showDice && <Toasts items={s.toasts} />}
+        {!s.showDice && <Toasts items={s.toasts} compact={h < 500} />}
       </div>
       {s.showDice && <DiceOverlay engine={engine} />}
       {s.popup?.type === 'buy' && <BuyDialog engine={engine} />}
