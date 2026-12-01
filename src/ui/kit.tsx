@@ -3,6 +3,9 @@ import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { Character } from '../art/Characters';
 import { PropertyArt } from '../art/Landmarks';
 import { CHARS, GROUPS, TILES, fmt } from '../game/data';
+import { hasPlaceImage } from '../game/place-images';
+import { DEFAULT_COUNTRY_ID } from '../game/countries';
+import { PlacePhoto } from './PlacePhoto';
 import type { CharId, Mood } from '../game/data';
 import type { ToastItem } from '../game/engine';
 
@@ -218,15 +221,50 @@ export function MiniDie({ value, size = 30 }: { value: number; size?: number }) 
 }
 
 /* ---------------- Property card ---------------- */
-export function PropertyCard({ tile, owner, onClick, compact }: { tile: number; owner?: string; onClick?: () => void; compact?: boolean }) {
+export function PropertyCard({ tile, owner, onClick, compact, countryId = DEFAULT_COUNTRY_ID }: {
+  tile: number; owner?: string; onClick?: () => void; compact?: boolean; countryId?: string;
+}) {
   const t = TILES[tile];
   const g = t.group ? GROUPS[t.group] : null;
+  const color = g?.color ?? '#1d2a8a';
+  const dark = g?.dark ?? '#0c1457';
+  const hasPic = hasPlaceImage(countryId, tile);
+  const w = compact ? 118 : 152;
   return (
-    <button onClick={onClick} className="relative flex flex-col items-center overflow-hidden rounded-2xl bg-[#FFF8E8] text-[#1b1147] shadow-[0_5px_0_rgba(20,10,70,.5)] transition active:translate-y-0.5" style={{ width: compact ? 104 : 140, border: `3px solid ${owner ?? g?.color ?? '#1d2a8a'}` }}>
-      <span className="h-2 w-full" style={{ background: g?.color }} />
-      <PropertyArt tile={tile} className={compact ? 'h-16 w-16' : 'h-24 w-24'} />
-      <span className="px-1 text-sm font-black leading-tight">{t.name}</span>
-      <span className="mb-1.5 text-xs font-extrabold opacity-70" dir="rtl">{fmt(t.price)}</span>
+    <button
+      onClick={onClick}
+      className="group relative flex flex-col overflow-hidden rounded-[20px] bg-[#FFFBF0] text-[#1b1147] transition-transform duration-150 hover:-translate-y-1 active:translate-y-0"
+      style={{ width: w, border: `3px solid ${color}`, boxShadow: `0 5px 0 ${dark}, 0 10px 18px rgba(20,10,70,.26)` }}
+    >
+      {/* شريط علوي بلون المجموعة */}
+      <span
+        className="flex h-[22px] items-center justify-between gap-1 px-2 text-[9.5px] font-black text-white"
+        style={{ background: `linear-gradient(180deg,${color},${dark})` }}
+      >
+        <span className="truncate">{g?.name ?? 'لوحة'}</span>
+        {owner && <span className="shrink-0 rounded-full bg-white/30 px-1.5 py-px text-[8.5px]">{owner}</span>}
+      </span>
+
+      {/* الصورة كاملة بلا قص */}
+      <span
+        className="relative grid place-items-center py-1"
+        style={{ background: `radial-gradient(circle at 50% 62%, ${color}26, transparent 72%)` }}
+      >
+        {hasPic ? (
+          <PlacePhoto countryId={countryId} tile={tile} boxRatio={1} zoom={1} className={compact ? 'h-[70px] w-[70px]' : 'h-[92px] w-[92px]'} />
+        ) : (
+          <PropertyArt tile={tile} className={`${compact ? 'h-16 w-16' : 'h-20 w-20'} shrink-0`} />
+        )}
+      </span>
+
+      <span className="px-1 text-center text-[12.5px] font-black leading-tight">{t.name}</span>
+      <span
+        className="mx-1.5 mb-1.5 mt-1 flex items-center justify-center gap-1 rounded-lg px-1 py-[1px] text-[11px] font-extrabold tabular-nums"
+        style={{ background: `${color}1f`, color: dark }}
+      >
+        <Coin size={11} />{fmt(t.price)}
+      </span>
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px]" style={{ background: `linear-gradient(90deg,${color},${dark})` }} aria-hidden />
     </button>
   );
 }

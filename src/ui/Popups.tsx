@@ -344,30 +344,85 @@ export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile:
   const prop = t.kind === 'prop' ? s.props[tile] : null;
   const owner = prop && prop.owner !== null ? s.players[prop.owner] : null;
   const g = t.group ? GROUPS[t.group] : null;
+  /* ألوان النافذة من كارت المكان نفسه */
+  const accent = g?.dark ?? '#1d2a8a';
+  const color = g?.color ?? '#6a3df0';
   const canBuild = !!prop && !!owner && owner.human && prop.level < 3 && s.phase === 'awaitRoll' && s.players[s.turn].human;
   const cost = buildCost(t);
   const cornerKind = t.kind === 'start' || t.kind === 'club' || t.kind === 'monorail' || t.kind === 'traffic';
   return (
-    <Dialog dw={640} dh={380} z={38}>
-      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-        <button onClick={onClose} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
-        <div className="flex w-[240px] flex-col items-center justify-center gap-1 px-3" style={{ background: `linear-gradient(180deg, ${(g?.color ?? '#8E6BF2')}66, #FFF8E8)` }}>
-          {t.kind === 'prop' ? <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[170px] w-[170px]" /> : cornerKind ? <CornerThumb kind={t.kind as 'start'} /> : <SpecialArt kind={t.kind === 'chance' ? 'chance' : t.kind === 'stamp' ? 'stamp' : t.kind === 'mixed' ? 'mixed' : 'disaster'} className="h-[170px] w-[170px]" />}
-          <h2 className="text-center font-display text-[30px] font-extrabold leading-none">{t.name}</h2>
-          {g && <Chip color={g.dark}>{t.tag}</Chip>}
+    <Dialog dw={660} dh={392} z={38}>
+      <div
+        dir="rtl"
+        className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] bg-[#FFF8E8] text-[#1b1147]"
+        style={{ borderColor: accent, boxShadow: `0 10px 0 ${accent}, 0 22px 40px rgba(10,5,50,.45)` }}
+      >
+        {/* شريط علوي بلون الكارت */}
+        <div
+          className="absolute inset-x-0 top-0 z-10 flex h-[42px] items-center gap-2 px-3"
+          style={{ background: `linear-gradient(160deg, ${color}, ${accent})` }}
+        >
+          <span className="pointer-events-none absolute inset-x-0 top-0 h-[45%] bg-white/20" aria-hidden />
+          <span className="relative grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-white/25 text-[11px] ring-1 ring-white/40" aria-hidden>🏙️</span>
+          <span className="relative truncate text-[13px] font-black text-white drop-shadow-[0_1px_0_rgba(0,0,0,.28)]">
+            {g?.name ?? t.name}
+          </span>
+          {g && (
+            <span className="relative shrink-0 rounded-full bg-white/25 px-2 py-px text-[10px] font-black text-white ring-1 ring-white/30">{t.tag}</span>
+          )}
+          <button
+            onClick={onClose}
+            aria-label="إغلاق"
+            className="relative mr-auto grid h-7 w-7 shrink-0 place-items-center rounded-full bg-black/25 text-[13px] font-black text-white ring-1 ring-white/35 transition-transform active:translate-y-[1px]"
+          >✕</button>
         </div>
-        <div className="flex flex-1 flex-col justify-center gap-2 p-5 pt-12">
+
+        {/* اللوحة اليمنى: الصورة كاملة بلون المجموعة */}
+        <div
+          className="flex w-[250px] shrink-0 flex-col items-center justify-center gap-1.5 px-3 pt-[46px]"
+          style={{ background: `linear-gradient(180deg, ${color}59, #FFF8E8 78%)` }}
+        >
+          <span
+            className="grid h-[186px] w-[186px] place-items-center rounded-[26px]"
+            style={{ background: `radial-gradient(circle at 50% 58%, #ffffffaa, ${color}1a 62%, transparent 76%)` }}
+          >
+            {t.kind === 'prop'
+              ? <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.98} variant="mid" className="h-[176px] w-[176px]" />
+              : cornerKind
+                ? <CornerThumb kind={t.kind as 'start'} />
+                : <SpecialArt kind={t.kind === 'chance' ? 'chance' : t.kind === 'stamp' ? 'stamp' : t.kind === 'mixed' ? 'mixed' : 'disaster'} className="h-[170px] w-[170px]" />}
+          </span>
+          <h2 className="text-center font-display text-[29px] font-extrabold leading-none" style={{ color: accent }}>{t.name}</h2>
+          <span className="rounded-full bg-white/80 px-2 py-px text-[11px] font-black" style={{ color: accent }}>
+            {g ? `${g.name}` : 'خانة خاصة'}
+          </span>
+        </div>
+
+        {/* المحتوى */}
+        <div className="flex flex-1 flex-col justify-center gap-2 p-4 pt-[52px]">
           {prop ? (
             <>
-              <p className="text-[14px] font-bold text-[#4a3f86]">{t.desc}</p>
-              <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 ring-1 ring-[#e3dcf5]">
-                {owner ? <><Avatar id={owner.id} size={34} /><div className="leading-tight"><div className="text-[12px] font-bold text-[#6b5fa3]">المالك</div><div className="text-[17px] font-black">{owner.name} · {LEVEL_NAMES[prop.level]}</div></div></> : <div className="text-[16px] font-black text-[#13803A]">متاحة للشراء بـ {fmt(t.price)}</div>}
-                {prop.debt && <Chip color="#B06A00">أقساط باقية: {prop.debt.left}</Chip>}
+              <p className="text-[13.5px] font-bold leading-snug text-[#4a3f86]">{t.desc}</p>
+              <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 ring-1" style={{ borderColor: `${color}55`, boxShadow: `inset 0 0 0 1.5px ${color}44` }}>
+                {owner ? (
+                  <>
+                    <Avatar id={owner.id} size={34} />
+                    <div className="leading-tight">
+                      <div className="text-[11.5px] font-bold text-[#6b5fa3]">المالك</div>
+                      <div className="text-[16px] font-black">{owner.name} · {LEVEL_NAMES[prop.level]}</div>
+                    </div>
+                  </>
+                ) : <div className="text-[15.5px] font-black text-[#13803A]">متاحة للشراء بـ {fmt(t.price)}</div>}
+                {prop.debt && <span className="mr-auto rounded-lg px-2 py-px text-[11px] font-black text-white" style={{ background: '#B06A00' }}>أقساط باقية: {prop.debt.left}</span>}
               </div>
               <div className="grid grid-cols-4 gap-1.5">
-                {LEVEL_NAMES.map((n, i) => <div key={n} className={`rounded-xl ${owner && prop.level === i ? 'ring-2 ring-[#6a3df0]' : ''}`}><Stat label={n} value={fmt(Math.round((t.rent * RENT_MULT[i]) / 10000) * 10000)} tone={i ? 'good' : 'neutral'} /></div>)}
+                {LEVEL_NAMES.map((n, i) => (
+                  <div key={n} className="rounded-xl" style={owner && prop.level === i ? { boxShadow: `0 0 0 2.5px ${color}` } : undefined}>
+                    <Stat label={n} value={fmt(Math.round((t.rent * RENT_MULT[i]) / 10000) * 10000)} tone={i ? 'good' : 'neutral'} />
+                  </div>
+                ))}
               </div>
-              <div className="text-[12px] font-bold text-[#6b5fa3]">لو جمعت كل عقارات «{engine.groupName(t.group!)}» الإيجار الأساسي بيتضاعف ×2.</div>
+              <div className="text-[11.5px] font-bold text-[#6b5fa3]">لو جمعت كل عقارات «{engine.groupName(t.group!)}» الإيجار الأساسي بيتضاعف ×2.</div>
               {owner && owner.human && prop.mortgaged && (
                 <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} className="w-full !py-2">💵 فك الرهن بـ {fmt(Math.round(t.price * 0.55))}</Button>
               )}
@@ -379,13 +434,14 @@ export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile:
               ) : null}
             </>
           ) : (
-            <p className="text-[17px] font-bold leading-relaxed text-[#4a3f86]">{SPECIAL_TEXT[t.kind]}</p>
+            <p className="text-[16px] font-bold leading-relaxed text-[#4a3f86]">{SPECIAL_TEXT[t.kind]}</p>
           )}
         </div>
       </div>
     </Dialog>
   );
 }
+
 function CornerThumb({ kind }: { kind: 'start' | 'club' | 'monorail' | 'traffic' }) {
   return <div className="h-[170px] w-[170px] overflow-hidden rounded-3xl border-4 border-white shadow-lg"><CornerArt kind={kind} className="h-full w-full" /></div>;
 }

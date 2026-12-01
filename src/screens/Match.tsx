@@ -6,6 +6,7 @@ import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, Inspect
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
 import { VoiceToggleButton } from '../ui/VoiceControl';
 import { SettingsScreen } from './Settings';
+import { PlacePhoto } from '../ui/PlacePhoto';
 import { Engine } from '../game/engine';
 import type { Settings } from '../game/engine';
 import { GROUPS, LEVEL_NAMES, charOf, fmt } from '../game/data';
@@ -83,12 +84,30 @@ function GameDrawer({ engine, onTile, onClose }: { engine: Engine; onTile: (i: n
             <div className="py-6 text-center text-[12px] font-bold text-white/50">لسه ما اشتريتش حاجة</div>
           ) : (
             <div className="flex flex-col gap-1">
-              {mine.map((k) => (
-                <button key={k} onClick={() => onTile(k)} className="flex items-center justify-between gap-1 rounded-lg bg-white px-2 py-1.5 text-[12px] font-black text-[#1b1147]" style={{ borderRight: `5px solid ${GROUPS[engine.board[k].group!].color}` }}>
-                  <span className="truncate">{engine.board[k].name}</span>
-                  {s.props[k].level > 0 && <span className="shrink-0 text-[10px] text-[#6a3df0]">{LEVEL_NAMES[s.props[k].level]}</span>}
-                </button>
-              ))}
+              {mine.map((k) => {
+                const col = GROUPS[engine.board[k].group!].color;
+                return (
+                  <button
+                    key={k}
+                    onClick={() => onTile(k)}
+                    className="group flex items-center gap-2 rounded-xl bg-white px-1.5 py-1 text-right text-[#1b1147] ring-1 ring-black/5 transition-transform active:translate-y-[1px]"
+                    style={{ borderRight: `5px solid ${col}` }}
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `${col}20` }}>
+                      <PlacePhoto countryId={engine.country.id} tile={k} boxRatio={1} zoom={1} className="h-9 w-9" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[12px] font-black leading-tight">{engine.board[k].name}</span>
+                      <span className="block truncate text-[10px] font-bold text-[#6b5fa3]">
+                        {LEVEL_NAMES[s.props[k].level]} · إيجار {fmt(engine.rentOf(k))}
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-md px-1.5 py-px text-[9.5px] font-black text-white" style={{ background: col }}>
+                      {s.props[k].level > 0 ? '★'.repeat(s.props[k].level) : '—'}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           )
         )}
