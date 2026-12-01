@@ -149,3 +149,18 @@ input { font-family: inherit; }
   background: linear-gradient(180deg,#fff,#f3f5fb); border: 2.5px solid #FF9A1F;
   box-shadow: 0 2px 5px rgba(0,0,0,.4), 0 0 0 3px rgba(255,154,31,.18); cursor: pointer;
 }
+
+/* سكرول بلون وشكل اللعبة (بنفسجي/دهبي، رفيع، حواف مدورة، مسار هادي) */
+* { scrollbar-width: thin; scrollbar-color: #7b52ff rgba(123, 82, 255, .12); }
+@supports selector(::-webkit-scrollbar) {
+  * { scrollbar-width: auto; scrollbar-color: auto; }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-track { background: rgba(123, 82, 255, .12); border-radius: 999px; margin: 4px 0; }
+  *::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #9a7bff, #6a3df0);
+    border-radius: 999px; border: 1.5px solid #FFC928;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  *::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #b39bff, #7b52ff); }
+  *::-webkit-scrollbar-corner { background: transparent; }
+}
