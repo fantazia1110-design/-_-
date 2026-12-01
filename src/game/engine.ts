@@ -1,4 +1,5 @@
-import { CARDS, CHARS, JAIL_FEE, LEVEL_NAMES, JAIL_MAX_TRIES, MAX_LEVEL, N, RENT_MULT, buildCost, charOf, fmt } from './data';
+import { CARDS, CHARS, JAIL_FEE, LEVEL_NAMES, JAIL_MAX_TRIES, LEGEND_CARDS, LEGEND_CHANCE, LEGEND_ENABLED, MAX_LEVEL, N, RENT_MULT, buildCost, charOf, fmt } from './data';
+import type { LegendDef } from './data';
 import type { CardDef, CharId, GroupId, Mood, Tile } from './data';
 import { DEFAULT_COUNTRY_ID, countryOf } from './countries';
 import type { Country } from './countries';
@@ -114,7 +115,10 @@ export interface State {
   popup: Popup;
   trade: TradeThread | null;
   auction: AuctionState | null;
-  card: { card: CardDef; id: number } | null;
+  card: { card: CardDef | LegendDef; id: number } | null;
+  /** كومة الكروت الأسطورية المخلوطة (بدون إرجاع) + آخر كارت اتسحب لمنع التكرار المتتالي */
+  legendBag: string[];
+  legendLast: string | null;
   toasts: ToastItem[];
   log: ToastItem[];
   pops: PopItem[];
@@ -282,7 +286,7 @@ export class Engine {
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
       dice: null, rollId: 0, showDice: false, paused: false, popup: null, trade: null, auction: null, card: null,
-      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, groupCele: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4, alliances: [],
+      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, groupCele: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4, alliances: [], legendBag: [], legendLast: null,
     };
     if (resume) this.restore(resume);
   }
@@ -1507,8 +1511,12 @@ export class Engine {
   /* ---------- cards ---------- */
   private async drawCard(idx: number, deck: 'chance' | 'stamp', depth: number) {
     const p = this.P(idx);
-    const pool = CARDS.filter((c) => c.deck === deck);
-    const card = pool[Math.floor(Math.random() * pool.length)];
+    /* نقطة سحب مؤهلة: فرصة 6% يكون الكارت أسطوريًا من المجموعة المنفصلة */
+    const legendary = LEGEND_ENABLED.size > 0 && Math.random() < LEGEND_CHANCE;
+    const legendId = legendary ? this.drawLegendId() : null;
+    const card: CardDef | LegendDef = legendId
+      ? LEGEND_CARDS.find((c) => c.id === legendId)!
+      : CARDS.filter((c) => c.deck === deck)[Math.floor(Math.random() * CARDS.filter((c) => c.deck === deck).length)];
     this.s.card = { card, id: this.uid++ };
     this.s.phase = 'card';
     sfx.card();
@@ -1521,7 +1529,133 @@ export class Engine {
     this.emit();
     if (this.appliedCards.has(cardId)) return;
     this.appliedCards.add(cardId);
-    await this.applyCard(idx, card, depth);
+    if (card.deck === 'legend') await this.applyLegend(idx, card as LegendDef, depth);
+    else await this.applyCard(idx, card as CardDef, depth);
+  }
+
+  /** سحب من كومة الأسطورية: مخلوطة بدون إرجاع، ونفس الكارت مبيتكررش ورا بعض */
+  private drawLegendId(): string {
+    const bag = this.s.legendBag;
+    if (!bag.length) {
+      bag.push(...LEGEND_CARDS.filter((c) => LEGEND_ENABLED.has(c.id)).map((c) => c.id));
+      for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      if (this.s.legendLast && bag[0] === this.s.legendLast && bag.length > 1) {
+        const k = bag.findIndex((x) => x !== this.s.legendLast);
+        [bag[0], bag[k]] = [bag[k], bag[0]];
+      }
+    }
+    const id = bag.shift()!;
+    this.s.legendLast = id;
+    return id;
+  }
+
+  /** سطر «اللي هيحصل» للكارت الأسطوري — بنفس أسلوب كروت الإشعار/الختم */
+  legendEffect(card: LegendDef, idx: number): { text: string; kind: 'good' | 'bad' | 'warn' | 'info'; amount?: number; sign?: '+' | '-' } {
+    const p = this.P(idx);
+    switch (card.fx.t) {
+      case 'richTax': {
+        const target = this.s.players.filter((o) => o.idx !== idx && !o.bankrupt).sort((a, b) => b.money - a.money)[0];
+        if (!target) return { text: 'مفيش منافس مؤهل — الكارت بلا أثر', kind: 'info' };
+        const v = roundTo(Math.max(0, target.money) * card.fx.pct / 100, this.step);
+        return { text: `هتاخد ${card.fx.pct}% من كاش ${target.name} (أغنى منافس)`, kind: 'good', amount: v, sign: '+' };
+      }
+      case 'bankBonus': { const v = roundTo(this.economy.salary * card.fx.salaryMult, this.step); return { text: 'البنك هيديك مكافأة استثنائية', kind: 'good', amount: v, sign: '+' }; }
+      case 'marketCrash': { const v = roundTo(Math.max(0, p.money) * card.fx.pct / 100, this.step); return { text: `كل اللاعبين هيخسروا ${card.fx.pct}% من كاشهم للبنك (نصيبك إنت: ${fmt(v)})`, kind: 'bad', amount: v, sign: '-' }; }
+      case 'disasterStrike': { const v = roundTo(this.economy.salary * card.fx.salaryMult, this.step); return { text: `الكل يخسر ${card.fx.pct}% من كاشه، وإنت تاخد مكافأة من البنك`, kind: 'warn', amount: v, sign: '+' }; }
+      case 'inherit': {
+        const free = this.board.filter((t) => t.kind === 'prop' && this.s.props[t.i]?.owner === null && !this.s.props[t.i]?.mortgaged);
+        return free.length ? { text: 'هتاخد عقارًا عشوائيًا غير مملوك هدية من البنك', kind: 'good' } : { text: 'مفيش عقار فاضي عند البنك — هتاخد تعويض نص مرتب بدلها', kind: 'info' };
+      }
+      default: return { text: card.text, kind: 'info' };
+    }
+  }
+
+  /** تنفيذ الكارت الأسطوري — كل عملية مالية ذرية ومتقيدة في الدفتر */
+  private async applyLegend(idx: number, card: LegendDef, depth: number) {
+    const p = this.P(idx);
+    switch (card.fx.t) {
+      case 'richTax': {
+        const target = this.s.players.filter((o) => o.idx !== idx && !o.bankrupt).sort((a, b) => b.money - a.money)[0];
+        if (!target) { this.toast(`${card.title}: مفيش منافس مؤهل — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name }); break; }
+        const v = roundTo(Math.max(0, target.money) * card.fx.pct / 100, this.step);
+        this.transfer(target.idx, idx, v);
+        this.book('كارت أسطوري', target.idx, idx, v, `${card.title} (${card.fx.pct}% من كاش الأغنى)`);
+        this.mood(idx, 'cheer'); this.mood(target.idx, 'sad');
+        voice.playAny(p.id, ['reward', 'good-luck']);
+        this.toast(`${p.name} قلّب الترابيزة على ${target.name} واخد ${fmt(v)} 👑`, 'good', { icon: card.icon, title: card.title, reason: `${card.fx.pct}% من كاش ${target.name}`, amount: v, sign: '+', who: p.name });
+        await this.wait(1300);
+        break;
+      }
+      case 'bankBonus': {
+        const v = roundTo(this.economy.salary * card.fx.salaryMult, this.step);
+        this.gain(idx, v);
+        this.book('كارت أسطوري', null, idx, v, `${card.title} (مكافأة = مرتب)`);
+        this.mood(idx, 'cheer');
+        voice.playAny(p.id, ['reward', 'good-luck']);
+        this.toast(`خزنة البنك اتفتحت لـ ${p.name}: +${fmt(v)} 🏦`, 'good', { icon: card.icon, title: card.title, reason: 'مكافأة استثنائية من البنك', amount: v, sign: '+', who: p.name });
+        await this.wait(1200);
+        break;
+      }
+      case 'marketCrash': {
+        voice.playAny(p.id, ['tax', 'bad-luck']);
+        for (const o of this.s.players) {
+          if (o.bankrupt) continue;
+          const loss = roundTo(Math.max(0, o.money) * card.fx.pct / 100, this.step);
+          if (loss <= 0) continue;
+          o.money -= loss; this.pop(o.idx, -loss);
+          this.book('كارت أسطوري', o.idx, null, loss, `${card.title} (${card.fx.pct}% من الكاش)`);
+          this.mood(o.idx, 'sad');
+        }
+        this.toast(`انهيار السوق! كل اللاعبين خسروا ${card.fx.pct}% من كاشهم للبنك 📉`, 'bad', { icon: card.icon, title: card.title, reason: `${card.fx.pct}% من كاش كل لاعب للبنك`, who: p.name });
+        await this.wait(1500);
+        break;
+      }
+      case 'disasterStrike': {
+        voice.playAny(p.id, ['tax', 'bad-luck']);
+        for (const o of this.s.players) {
+          if (o.bankrupt || o.idx === idx) continue;
+          const loss = roundTo(Math.max(0, o.money) * card.fx.pct / 100, this.step);
+          if (loss <= 0) continue;
+          o.money -= loss; this.pop(o.idx, -loss);
+          this.book('كارت أسطوري', o.idx, null, loss, `${card.title} (${card.fx.pct}% من الكاش)`);
+          this.mood(o.idx, 'sad');
+        }
+        const v = roundTo(this.economy.salary * card.fx.salaryMult, this.step);
+        this.gain(idx, v);
+        this.book('كارت أسطوري', null, idx, v, `${card.title} (مكافأة = نص مرتب)`);
+        this.mood(idx, 'cheer');
+        this.toast(`ضربة الكارثة! الكل خسر ${card.fx.pct}% من كاشه، و${p.name} كسب ${fmt(v)} من البنك ☄️`, 'warn', { icon: card.icon, title: card.title, reason: `${card.fx.pct}% من الكل + مكافأة لصاحب الكارت`, amount: v, sign: '+', who: p.name });
+        await this.wait(1500);
+        break;
+      }
+      case 'inherit': {
+        const free = this.board.filter((t) => t.kind === 'prop' && this.s.props[t.i]?.owner === null && !this.s.props[t.i]?.mortgaged);
+        if (!free.length) {
+          /* بديل متوازن عند التعذر: تعويض نص مرتب */
+          const v = roundTo(this.economy.salary * 0.5, this.step);
+          this.gain(idx, v);
+          this.book('كارت أسطوري', null, idx, v, `${card.title} (تعذر: لا عقار متاح — تعويض نص مرتب)`);
+          this.toast(`${card.title}: مفيش عقار فاضي عند البنك — ${p.name} اخد تعويض ${fmt(v)}`, 'info', { icon: card.icon, title: card.title, reason: 'تعذر التنفيذ: لا عقارات متاحة', amount: v, sign: '+', who: p.name });
+          await this.wait(1200);
+          break;
+        }
+        const t = free[Math.floor(Math.random() * free.length)];
+        this.s.props[t.i] = { owner: idx, level: 0, debt: null };
+        this.book('كارت أسطوري', null, idx, 0, `${card.title}: ملّك ${t.name} (هدية بلا مقابل)`);
+        this.persist();
+        this.burst(t.i, p.color);
+        this.checkGroupCele(idx, t.i);
+        this.mood(idx, 'cheer');
+        sfx.buy();
+        voice.playAny(p.id, ['reward', 'good-luck']);
+        this.toast(`ميراث مفاجئ! ${p.name} ورس ${t.name} من البنك 🎁`, 'good', { icon: card.icon, title: card.title, reason: `${t.name} بقت ملك ${p.name} بلا مقابل`, who: p.name });
+        await this.wait(1500);
+        break;
+      }
+      default:
+        this.toast(`${card.title}: الكارت لسه بيتجهّز`, 'info', { icon: card.icon, title: card.title, reason: 'قيد التفعيل', who: p.name });
+    }
+    void depth;
   }
 
   /** سطر يشرح اللي هيحصل لما تتسحب البطاقة */

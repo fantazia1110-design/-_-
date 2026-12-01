@@ -181,3 +181,68 @@ export const CARDS: CardDef[] = [
   { id: 's9', deck: 'stamp', icon: '🗝️', title: 'كارت خروج من السجن', text: 'ختم النسر: احتفظ بالكارت واستعمله تخرج من السجن ببلاش.', fx: { t: 'jailfree' } },
   { id: 's8', deck: 'stamp', icon: '🤝', title: 'مناقصة ناجحة', text: 'كل لاعب يدفعلك 250 ألف.', fx: { t: 'collectAll', v: 250_000 } },
 ];
+
+/* ==================== كروت المفاجآت الأسطورية (19 كارت) ====================
+   القيم كلها نسب موثقة على أساس من اقتصاد اللعبة الفعلي (ممنوع مبالغ مخترعة):
+   · % من كاش اللاعب وقت التنفيذ (أساس: كارثة الدائري 6%)
+   · % من رأس المال الابتدائي (أساس: كفالة السجن 600k = 4%، بونص البداية 300k = 2%، الضريبة العقارية 150k = 1%)
+   · وحدة المرتب = 10% من رأس المال (أساس: كروت المكاسب الموجودة 1.6M ≈ مرتب)
+   · المدد = جولة واحدة (أساس: مدة السجن) */
+export type LegendGroup = 'wealth' | 'attack' | 'estate' | 'shield' | 'chaos';
+export type LegendFx =
+  | { t: 'richTax'; pct: number }        // انقلاب الثروة: % من كاش أغنى منافس (أساس نسبة الإيجار 12%)
+  | { t: 'bankBonus'; salaryMult: number } // خزنة البنك: مكافأة = مرتب × المعامل
+  | { t: 'marketCrash'; pct: number }    // انهيار السوق: الكل يخسر % من كاشه للبنك (كارت فقط، مش حدث عشوائي)
+  | { t: 'swapCash' }                    // الملك الجديد: تبادل الكاش مع منافس مختار (ملخص قبل التنفيذ)
+  | { t: 'disasterStrike'; pct: number; salaryMult: number } // ضربة الكارثة: الكل يخسر % + صاحب الكارت مكافأة
+  | { t: 'freeze'; rounds: number }      // تجميد الثروة: منع شراء/بناء/تداول جولة (أساس مدة السجن)
+  | { t: 'seizeRents'; rounds: number }  // مصادرة الأرباح: إيجارات المستهدف المؤهلة لصاحب الكارت جولة
+  | { t: 'blackPaper'; startPct: number }// الورقة السوداء: مطالبة = % من رأس المال (أساس كفالة السجن 4%)
+  | { t: 'duel'; startPct: number }      // تحدي الملوك: الفائز من الخاسر % من رأس المال (أساس بونص البداية 2%)
+  | { t: 'courtFine'; pct: number }      // محكمة الطوارئ: غرامة % من كاش المستهدف (أساس كارثة الدائري)
+  | { t: 'inherit' }                     // ميراث مفاجئ: عقار عشوائي غير مملوك وغير مرهون
+  | { t: 'forceAuction' }                // مزاد إجباري لعقار منافس مؤهل (بقواعد المزاد الموجودة)
+  | { t: 'buyOffer' }                    // مفتاح الاستحواذ: عرض بالسعر الأساسي وللمالك القبول أو الرفض
+  | { t: 'estateFire'; startPctPerLevel: number } // حريق العقارات: صيانة % من رأس المال لكل مستوى (أساس الضريبة العقارية 1%)
+  | { t: 'royalImmunity'; rounds: number } // الحصانة الملكية: حصانة من الإيجارات والضرائب جولة (محتفظ به)
+  | { t: 'rentFreeze'; rounds: number }  // تجميد الإيجار: محدش يحصل إيجار من صاحبه جولة (محتفظ به)
+  | { t: 'rescue'; salaryMult: number }  // عودة من الإفلاس: دعم = مرتب × المعامل، مرة واحدة في الماتش (محتفظ به)
+  | { t: 'forceMove' }                   // انتقال إجباري: نقل منافس لخانة محددة وتطبيق قواعدها
+  | { t: 'goldenDice' };                 // النرد الذهبي: دور إضافي فوري واحد بلا تسلسل (محتفظ به)
+
+export interface LegendDef { id: string; deck: 'legend'; group: LegendGroup; title: string; text: string; icon: string; fx: LegendFx; holdable?: boolean }
+
+/** فرصة ظهور كارت أسطوري عند نقاط السحب المؤهلة (داخل نطاق 5-8% المعتمد) */
+export const LEGEND_CHANCE = 0.06;
+/** الحد الأقصى للكروت المحتفظ بها لدى اللاعب */
+export const LEGEND_HAND_MAX = 2;
+
+export const LEGEND_CARDS: LegendDef[] = [
+  /* المجموعة الأولى: الثروة والانقلابات المالية */
+  { id: 'L1', deck: 'legend', group: 'wealth', icon: '👑', title: 'انقلاب الثروة', text: 'تاخد 12% من كاش أغنى منافس ليك.', fx: { t: 'richTax', pct: 12 } },
+  { id: 'L2', deck: 'legend', group: 'wealth', icon: '🏦', title: 'خزنة البنك', text: 'مكافأة استثنائية من البنك = مرتب كامل.', fx: { t: 'bankBonus', salaryMult: 1 } },
+  { id: 'L3', deck: 'legend', group: 'wealth', icon: '📉', title: 'انهيار السوق', text: 'كل اللاعبين (ومنهم إنت) يخسروا 8% من كاشهم للبنك.', fx: { t: 'marketCrash', pct: 8 } },
+  { id: 'L4', deck: 'legend', group: 'wealth', icon: '🔄', title: 'الملك الجديد', text: 'تبادل الكاش كاملًا مع منافس تختاره. العقارات والديون لا تنتقل.', fx: { t: 'swapCash' } },
+  { id: 'L5', deck: 'legend', group: 'wealth', icon: '☄️', title: 'ضربة الكارثة', text: 'الكل يخسر 6% من كاشه، وإنت تاخد نص مرتب من البنك.', fx: { t: 'disasterStrike', pct: 6, salaryMult: 0.5 } },
+  /* المجموعة الثانية: الهجوم والسيطرة */
+  { id: 'L6', deck: 'legend', group: 'attack', icon: '🧊', title: 'تجميد الثروة', text: 'جمّد منافسًا جولة كاملة: ممنوع شراء وبناء وتداول (الإيجار وتسوية الديون شغالين).', fx: { t: 'freeze', rounds: 1 } },
+  { id: 'L7', deck: 'legend', group: 'attack', icon: '🏴', title: 'مصادرة الأرباح', text: 'إيجارات عقارات منافس تروح ليك جولة كاملة. الملكية لا تنتقل.', fx: { t: 'seizeRents', rounds: 1 } },
+  { id: 'L8', deck: 'legend', group: 'attack', icon: '📜', title: 'الورقة السوداء', text: 'طالب منافسًا بتسوية = 4% من رأس المال. المش قادر يقدر يبيع عقارًا للبنك بإرادته.', fx: { t: 'blackPaper', startPct: 4 } },
+  { id: 'L9', deck: 'legend', group: 'attack', icon: '⚔️', title: 'تحدي الملوك', text: 'تحدي نرد مع منافس: الفائز ياخد من الخاسر 2% من رأس المال. التعادل = إعادة.', fx: { t: 'duel', startPct: 2 } },
+  { id: 'L10', deck: 'legend', group: 'attack', icon: '⚖️', title: 'محكمة الطوارئ', text: 'أحِل منافسًا لمحكمة: غرامة = 6% من كاشه. التفاصيل تظهر قبل التنفيذ.', fx: { t: 'courtFine', pct: 6 } },
+  /* المجموعة الثالثة: العقارات والاستحواذ */
+  { id: 'L11', deck: 'legend', group: 'estate', icon: '🎁', title: 'ميراث مفاجئ', text: 'عقار عشوائي غير مملوك وغير مرهون هدية من البنك.', fx: { t: 'inherit' } },
+  { id: 'L12', deck: 'legend', group: 'estate', icon: '🔨', title: 'مزاد إجباري', text: 'اطرح عقار منافس مؤهل في مزاد عام. المالك يحتفظ به لو مفيش بيع صحيح.', fx: { t: 'forceAuction' } },
+  { id: 'L13', deck: 'legend', group: 'estate', icon: '🗝️', title: 'مفتاح الاستحواذ', text: 'قدّم عرض شراء بالسعر الأساسي لعقار منافس — وللمالك القبول أو الرفض.', fx: { t: 'buyOffer' } },
+  { id: 'L14', deck: 'legend', group: 'estate', icon: '🔥', title: 'حريق العقارات', text: 'كارثة عقارية على منافس: صيانة = 1% من رأس المال عن كل مستوى تطوير عنده.', fx: { t: 'estateFire', startPctPerLevel: 1 } },
+  /* المجموعة الرابعة: الحماية والنجاة (محتفظ بها) */
+  { id: 'L15', deck: 'legend', group: 'shield', icon: '🛡️', title: 'الحصانة الملكية', text: 'حصانة من الإيجارات والضرائب المؤهلة جولة كاملة. لا تشمل ديونًا سابقة.', fx: { t: 'royalImmunity', rounds: 1 }, holdable: true },
+  { id: 'L16', deck: 'legend', group: 'shield', icon: '🧾', title: 'تجميد الإيجار', text: 'محدش يحصل إيجار منك جولة كاملة. الإيجارات المؤجلة لا تتراكم.', fx: { t: 'rentFreeze', rounds: 1 }, holdable: true },
+  { id: 'L17', deck: 'legend', group: 'shield', icon: '🚑', title: 'عودة من الإفلاس', text: 'دعم من البنك = مرتب كامل لتسوية التزاماتك. مرة واحدة في الماتش.', fx: { t: 'rescue', salaryMult: 1 }, holdable: true },
+  /* المجموعة الخامسة: الحركة والفوضى */
+  { id: 'L18', deck: 'legend', group: 'chaos', icon: '🧲', title: 'انتقال إجباري', text: 'انقل منافسًا لخانة تختارها على اللوحة، وقواعد الخانة تتطبق طبيعي.', fx: { t: 'forceMove' } },
+  { id: 'L19', deck: 'legend', group: 'chaos', icon: '🎲', title: 'النرد الذهبي', text: 'دور إضافي فوري واحد. ممنوع تلعبه جوه دور إضافي.', fx: { t: 'goldenDice' }, holdable: true },
+];
+
+/** الكروت المفعّلة حاليًا في كومة السحب (الفورية أولًا؛ المستهدفة والمحتفظ بها تتفعّل مع واجهتها) */
+export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L3', 'L5', 'L11']);

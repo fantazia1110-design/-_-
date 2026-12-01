@@ -330,23 +330,26 @@ export function CardDialog({ engine }: { engine: Engine }) {
   const s = engine.s;
   const { card } = s.card!;
   const p = s.players[s.turn];
+  const legend = card.deck === 'legend';
   const chance = card.deck === 'chance';
   return (
     <Dialog dw={460} dh={420} z={42}>
       <div className="flex h-full w-full flex-col items-center justify-center gap-3" dir="rtl">
-        <div key={s.card!.id} className="relative w-[340px] overflow-hidden rounded-[30px] border-[5px] bg-[#FFFDF4] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: chance ? '#6a3df0' : '#B58300', animation: 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both' }}>
-          <div className="relative flex h-[104px] items-center justify-center" style={{ background: chance ? 'linear-gradient(135deg,#7b52ff,#4a22c4)' : 'linear-gradient(135deg,#ffd45e,#e5a000)' }}>
+        <div key={s.card!.id} className="relative w-[340px] overflow-hidden rounded-[30px] border-[5px] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: legend ? '#0c0a14' : chance ? '#6a3df0' : '#B58300', background: legend ? 'linear-gradient(165deg,#1a1428,#0c0a14)' : '#FFFDF4', animation: 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both', boxShadow: legend ? '0 0 0 2px #E9C25B, 0 0 34px 8px #E9C25B66, 0 10px 0 rgba(10,5,50,.5)' : undefined }}>
+          <div className="relative flex h-[104px] items-center justify-center" style={{ background: legend ? 'linear-gradient(135deg,#3a2a08,#8a6200 45%,#E9C25B)' : chance ? 'linear-gradient(135deg,#7b52ff,#4a22c4)' : 'linear-gradient(135deg,#ffd45e,#e5a000)' }}>
             <span className="absolute inset-0 opacity-25" style={{ background: 'repeating-linear-gradient(135deg,#fff 0 6px,transparent 6px 14px)' }} />
-            <SpecialArt kind={chance ? 'chance' : 'stamp'} className="relative h-[110px] w-[110px] translate-y-3" />
-            <span className="absolute right-3 top-2 rounded-full bg-white px-3 py-0.5 text-[13px] font-black" style={{ color: chance ? '#4a22c4' : '#8a6200' }}>{chance ? 'إشعار' : 'ختم النسر'}</span>
-            {!chance && <svg className="absolute left-3 top-2" width={34} height={34} viewBox="-14 -14 28 28"><Eagle /></svg>}
+            {legend
+              ? <span className="relative text-[64px] leading-none" style={{ filter: 'drop-shadow(0 0 10px #E9C25B)' }}>{card.icon}</span>
+              : <SpecialArt kind={chance ? 'chance' : 'stamp'} className="relative h-[110px] w-[110px] translate-y-3" />}
+            <span className="absolute right-3 top-2 rounded-full px-3 py-0.5 text-[13px] font-black" style={{ background: legend ? '#E9C25B' : '#fff', color: legend ? '#1a1428' : chance ? '#4a22c4' : '#8a6200' }}>{legend ? 'كارت أسطوري ⚡' : chance ? 'إشعار' : 'ختم النسر'}</span>
+            {!chance && !legend && <svg className="absolute left-3 top-2" width={34} height={34} viewBox="-14 -14 28 28"><Eagle /></svg>}
           </div>
           <div className="flex flex-col items-center gap-1.5 px-5 pb-5 pt-3 text-center">
-            <div className="text-[44px] leading-none a-float-sm">{card.icon}</div>
-            <h3 className="font-display text-[28px] font-extrabold leading-tight">{card.title}</h3>
-            <p className="text-[16px] font-bold leading-snug text-[#4a3f86]">{card.text}</p>
+            {!legend && <div className="text-[44px] leading-none a-float-sm">{card.icon}</div>}
+            <h3 className="font-display text-[28px] font-extrabold leading-tight" style={legend ? { color: '#E9C25B' } : undefined}>{card.title}</h3>
+            <p className="text-[16px] font-bold leading-snug" style={{ color: legend ? '#e8ddf5' : '#4a3f86' }}>{card.text}</p>
             {(() => {
-              const ef = engine.cardEffect(card, s.turn);
+              const ef = legend ? engine.legendEffect(card as import('../game/data').LegendDef, s.turn) : engine.cardEffect(card as import('../game/data').CardDef, s.turn);
               const col = { good: ['#e5fbe9', '#13803A'], bad: ['#ffe3e6', '#d6334a'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', '#1d2a8a'] }[ef.kind];
               return (
                 <div className="mt-1 flex w-full items-center justify-between gap-2 rounded-2xl border-2 px-3 py-1.5" style={{ background: col[0], borderColor: col[1], color: col[1] }}>

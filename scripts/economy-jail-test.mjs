@@ -600,5 +600,74 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   e.checkGroupCele(0, tiles[1].i);
   ok(e.s.groupCele !== null && e.s.groupCele.group === gid, 'اكتمال المجموعة بعد نقل ملكية يشعّل الاحتفال');
 }
+/* الكروت الأسطورية: كومة السحب + التأثيرات الفورية + القيود */
+{
+  const { LEGEND_CARDS, LEGEND_ENABLED } = await import('../src/game/data.ts').catch(() => ({}));
+}
+{
+  const e = mk({});
+  const enabled = 5; /* الدفعة الأولى: L1 L2 L3 L5 L11 */
+  const drawn = [];
+  for (let i = 0; i < enabled; i++) drawn.push(e.drawLegendId());
+  ok(new Set(drawn).size === enabled, 'كومة الأسطورية: سحب بلا تكرار حتى نفاد الكومة');
+  const after = e.drawLegendId();
+  ok(after !== drawn[enabled - 1] || enabled === 1, 'بعد إعادة الخلط: أول كارت مش هو آخر واحد اتسحب');
+}
+{
+  /* انقلاب الثروة: 12% من كاش الأغنى — قيد دفتر + بلا رصيد سالب */
+  const e = mk({});
+  const [a, b] = e.s.players;
+  a.money = 12 * M; b.money = 8 * M;
+  const before = e.s.ledger.length;
+  await e.applyLegend(1, { id: 'L1', deck: 'legend', group: 'wealth', icon: '', title: 'انقلاب الثروة', text: '', fx: { t: 'richTax', pct: 12 } }, 0);
+  const exp = Math.round(12 * M * 0.12 / e.step) * e.step;
+  ok(b.money === 8 * M + exp && a.money === 12 * M - exp, 'انقلاب الثروة: نقل 12% من كاش الأغنى');
+  ok(e.s.ledger.length === before + 1 && e.s.ledger[0].kind === 'كارت أسطوري' && e.s.ledger[0].from === 0 && e.s.ledger[0].to === 1, 'انقلاب الثروة متقيد في الدفتر');
+  ok(a.money >= 0, 'انقلاب الثروة: لا رصيد سالب');
+}
+{
+  /* خزنة البنك: مكافأة = مرتب */
+  const e = mk({});
+  const a = e.s.players[0]; const m0 = a.money;
+  await e.applyLegend(0, { id: 'L2', deck: 'legend', group: 'wealth', icon: '', title: 'خزنة البنك', text: '', fx: { t: 'bankBonus', salaryMult: 1 } }, 0);
+  ok(a.money === m0 + e.economy.salary && e.s.ledger[0].kind === 'كارت أسطوري', 'خزنة البنك: +مرتب ومتقيد');
+}
+{
+  /* انهيار السوق: الكل يخسر 8% من الكاش للبنك */
+  const e = mk({});
+  e.s.players.forEach((pl, i) => { pl.money = (10 + i) * M; });
+  const m0 = e.s.players.map((pl) => pl.money);
+  const before = e.s.ledger.length;
+  await e.applyLegend(0, { id: 'L3', deck: 'legend', group: 'wealth', icon: '', title: 'انهيار السوق', text: '', fx: { t: 'marketCrash', pct: 8 } }, 0);
+  const okAll = e.s.players.every((pl, i) => pl.money === m0[i] - Math.round(m0[i] * 0.08 / e.step) * e.step && pl.money >= 0);
+  ok(okAll, 'انهيار السوق: كل لاعب خسر 8% من كاشه بالظبط');
+  ok(e.s.ledger.length === before + e.s.players.filter((pl) => !pl.bankrupt).length, 'انهيار السوق: قيد لكل لاعب');
+}
+{
+  /* ضربة الكارثة: الكل (ما عدا صاحب الكارت) يخسر 6% + صاحبه ياخد نص مرتب */
+  const e = mk({});
+  e.s.players.forEach((pl, i) => { pl.money = 10 * M; });
+  const before = e.s.ledger.length;
+  await e.applyLegend(1, { id: 'L5', deck: 'legend', group: 'wealth', icon: '', title: 'ضربة الكارثة', text: '', fx: { t: 'disasterStrike', pct: 6, salaryMult: 0.5 } }, 0);
+  const bonus = Math.round(e.economy.salary * 0.5 / e.step) * e.step;
+  ok(e.s.players[1].money === 10 * M + bonus, 'ضربة الكارثة: صاحب الكارت +نص مرتب');
+  ok(e.s.players.every((pl, i) => i === 1 || pl.money === 10 * M - Math.round(10 * M * 0.06 / e.step) * e.step), 'ضربة الكارثة: الباقي -6%');
+  ok(e.s.ledger.length === before + 2, 'ضربة الكارثة: خصم المنافس + مكافأة صاحب الكارت في الدفتر');
+}
+{
+  /* ميراث مفاجئ: عقار عشوائي غير مملوك + احتفال المجموعة لو اكتملت */
+  const e = mk({});
+  const before = e.s.ledger.length;
+  await e.applyLegend(0, { id: 'L11', deck: 'legend', group: 'estate', icon: '', title: 'ميراث مفاجئ', text: '', fx: { t: 'inherit' } }, 0);
+  const owned = Object.values(e.s.props).filter((st) => st.owner === 0).length;
+  ok(owned === 1 && e.s.ledger.length === before + 1, 'ميراث مفاجئ: عقار واحد انتقل ومتقيد');
+  /* تعذر التنفيذ: كل العقارات مملوكة → تعويض نص مرتب */
+  const e2 = mk({});
+  e2.board.forEach((t) => { if (t.kind === 'prop') e2.s.props[t.i] = { owner: 1, level: 0, debt: null }; });
+  const m0 = e2.s.players[0].money;
+  await e2.applyLegend(0, { id: 'L11', deck: 'legend', group: 'estate', icon: '', title: 'ميراث مفاجئ', text: '', fx: { t: 'inherit' } }, 0);
+  ok(e2.s.players[0].money === m0 + Math.round(e2.economy.salary * 0.5 / e2.step) * e2.step, 'ميراث مفاجئ بلا عقار متاح: تعويض نص مرتب');
+  ok(Object.values(e2.s.props).every((st) => st.owner === 1), 'ميراث مفاجئ المتعذر: لا نقل ملكية');
+}
 console.log(`\nالنتيجة: ${pass} ناجح · ${fail} فاشل`);
 process.exit(fail ? 1 : 0);
