@@ -44,14 +44,28 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: تثبيت مكوّنات SDK المطلوبة
+      # SDK أندرويد مثبّت مسبقًا على ubuntu-latest — لا حاجة لأكشن خارجي.
+      - name: ضبط Android SDK والتحقق منه
         run: |
-          set -euo pipefail
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          set -uo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "SDK=$SDK"
+          ls "$SDK" || true
+          echo "ANDROID_HOME=$SDK"  >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "--- المنصّات المثبّتة ---"
+          ls "$SDK/platforms" 2>/dev/null || echo "(لا شيء)"
+          echo "--- build-tools ---"
+          ls "$SDK/build-tools" 2>/dev/null || echo "(لا شيء)"
+          if command -v sdkmanager >/dev/null 2>&1; then
+            yes | sdkmanager --licenses > /dev/null 2>&1 || true
+            sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" 2>&1 | tail -5 || \
+              echo "::warning title=android-sdk::تعذّر تثبيت مكوّنات إضافية — سنعتمد على ما هو مثبّت وعلى التنزيل التلقائي من AGP"
+          else
+            echo "::warning title=android-sdk::sdkmanager غير موجود في PATH — سنعتمد على SDK المسبق"
+          fi
 
       - name: الاعتماديات
         run: npm ci
