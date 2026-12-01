@@ -163,7 +163,7 @@ export interface CardDef { id: string; deck: 'chance' | 'stamp'; title: string; 
 export const CARDS: CardDef[] = [
   { id: 'c1', deck: 'chance', icon: '💸', title: 'تحويل بنكي', text: 'وصلك إشعار تحويل من عميل قديم: 1.6 مليون.', fx: { t: 'gain', v: 1_600_000 } },
   { id: 'c2', deck: 'chance', icon: '📈', title: 'أسهمك طلعت!', text: 'اشتريت أسهم صح في الوقت الصح: +1.6 مليون.', fx: { t: 'gain', v: 1_600_000 } },
-  { id: 'c3', deck: 'chance', icon: '💡', title: 'فاتورة الكهرباء', text: 'الفاتورة جت نار الشهر ده: ادفع 1.2 مليون.', fx: { t: 'pay', v: 1_200_000 } },
+  { id: 'c3', deck: 'chance', icon: '💡', title: 'فاتورة الكهرباء', text: 'الفاتورة جت نار الشهر ده: ادفع 450 ألف.', fx: { t: 'pay', v: 450_000 } },
   { id: 'c4', deck: 'chance', icon: '📸', title: 'رادار الدائري', text: 'غرامة سرعة على الدائري: ادفع 300 ألف.', fx: { t: 'pay', v: 300_000 } },
   { id: 'c5', deck: 'chance', icon: '⏪', title: 'رجّع 3 خطوات', text: 'سكتك اتغيّرت! ارجع 3 خانات لورا.', fx: { t: 'move', v: -3 } },
   { id: 'c6', deck: 'chance', icon: '🚀', title: 'اتقدّم 4 خطوات', text: 'مواصلة سريعة: اتقدم 4 خانات.', fx: { t: 'move', v: 4 } },
@@ -172,7 +172,7 @@ export const CARDS: CardDef[] = [
   { id: 'c9', deck: 'chance', icon: '🍰', title: 'عزومة الشلة', text: 'عزمت الشلة كلها: ادفع 200 ألف لكل لاعب.', fx: { t: 'payAll', v: 200_000 } },
   { id: 'c10', deck: 'chance', icon: '🚔', title: 'اذهب إلى السجن حالًا', text: 'وقفوك في كمين وودّوك السجن: ادخل السجن على طول (من غير ما تقبض المرتب).', fx: { t: 'jail' } },
   { id: 's1', deck: 'stamp', icon: '🦅', title: 'رد ضرايب', text: 'ختم النسر: استرديت ضرايب 1.6 مليون.', fx: { t: 'gain', v: 1_600_000 } },
-  { id: 's2', deck: 'stamp', icon: '📜', title: 'رسوم ترخيص', text: 'ختم النسر: رسوم تسجيل 1.2 مليون.', fx: { t: 'pay', v: 1_200_000 } },
+  { id: 's2', deck: 'stamp', icon: '📜', title: 'رسوم ترخيص', text: 'ختم النسر: رسوم تسجيل 450 ألف.', fx: { t: 'pay', v: 450_000 } },
   { id: 's3', deck: 'stamp', icon: '🏅', title: 'مكافأة حكومية', text: 'ختم النسر: مكافأة استثمار 1.6 مليون.', fx: { t: 'gain', v: 1_600_000 } },
   { id: 's4', deck: 'stamp', icon: '🏛️', title: 'ضريبة عقارية', text: 'ادفع 150 ألف عن كل عقار تملكه.', fx: { t: 'propTax', v: 150_000 } },
   { id: 's5', deck: 'stamp', icon: '🛡️', title: 'تعويض تأمين', text: 'شركة التأمين دفعتلك 1.6 مليون.', fx: { t: 'gain', v: 1_600_000 } },
