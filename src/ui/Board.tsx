@@ -15,7 +15,17 @@ import type { Engine } from '../game/engine';
 export const BOARD_COLS = 11;
 export const BOARD_ROWS = 8;
 export const TY = 100;
-export const tileWidthFor = (w: number, h: number) => (h > 0 && w / h >= 1.45 ? 120 : 100);
+/**
+ * عرض الخانة يُختار بحيث تطابق نسبة اللوح نسبة الشاشة المتاحة تمامًا
+ *   نسبة اللوح = (11 × tx) / 800  ⇒  tx = 800 × (عرض/ارتفاع المتاح) / 11
+ * النتيجة: اللوح يملأ الشاشة في الاتجاهين، بحد أدنى 100 (شاشات ضيقة) وأقصى 140 (شاشات عريضة جدًا).
+ */
+export const tileWidthFor = (w: number, h: number) => {
+  const aw = w - 16, ah = h - 16;
+  if (!(aw > 0 && ah > 0)) return 120;
+  const ideal = Math.round((800 * aw) / (11 * ah));
+  return Math.max(100, Math.min(140, ideal));
+};
 export const boardSize = (tx: number) => ({ BW: BOARD_COLS * tx, BH: BOARD_ROWS * TY });
 
 const CORNER: Record<string, { label: string; short?: string; bg: string; top: boolean; kind: 'start' | 'club' | 'monorail' | 'traffic' }> = {

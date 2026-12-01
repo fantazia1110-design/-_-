@@ -163,18 +163,19 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
       </div>
 
       {/* شريط عائم: زر المعلومات + عدد عقاراتي */}
+      <div className="absolute left-2 top-2 z-40 flex flex-col items-center gap-1.5">
       <button
         onClick={toggleFull}
         aria-label={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة'}
         title={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة — اللوح يكبر'}
-        className="absolute left-2 top-2 z-40 grid h-8 w-8 place-items-center rounded-full bg-[#241a5e]/85 text-[14px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
+        className="relative grid h-8 w-8 place-items-center rounded-full bg-[#241a5e]/85 text-[14px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
       >{full ? '⤢' : '⛶'}</button>
 
       <button
         onClick={() => setDrawer(true)}
         aria-label="لاعبك · عقاراتي · الأحداث"
         title="لاعبك · عقاراتي · الأحداث"
-        className="absolute left-11 top-2 z-40 grid h-8 w-8 place-items-center rounded-full bg-[#241a5e]/85 text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
+        className="relative grid h-8 w-8 place-items-center rounded-full bg-[#241a5e]/85 text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
       >
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" aria-hidden>
           <path d="M4 6h16M4 12h16M4 18h16" />
@@ -185,6 +186,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
           </span>
         )}
       </button>
+      </div>
 
       {drawer && (
         <>
