@@ -54,7 +54,9 @@ const STORAGE_KEY = 'bank-elhaz-voice-v1';
 
 type Listener = () => void;
 
-interface Queued { path: string; priority: number; key: string; file: string; }
+interface Queued { path: string; priority: number; key: string; file: string; at?: number; }
+/** جملة وقفت في الطابور أكتر من كده تبقى متأخرة عن الحدث فتتشال (بدل ما تتقال في مكان غلط) */
+const STALE_MS = 3500;
 
 const isBrowser = () => typeof window !== 'undefined' && typeof Audio !== 'undefined';
 
@@ -199,7 +201,8 @@ class VoiceManager {
     this.el = null;
     this.playingKey = '';
     this.playingPriority = 0;
-    const item = this.queue.shift();
+    let item = this.queue.shift();
+    while (item && item.at && Date.now() - item.at > STALE_MS) item = this.queue.shift();
     if (item) this.start(item);
   }
 
@@ -207,6 +210,7 @@ class VoiceManager {
 
   private enqueue(item: Queued) {
     if (this.muted || this.volume <= 0) return;
+    item.at = Date.now();
     if (!this.busy()) { this.start(item); return; }
     // الأهم يقطع الأقل أهمية
     if (item.priority > this.playingPriority || item.priority >= PRIORITY.critical) {
@@ -332,7 +336,7 @@ class VoiceManager {
   }
 
   /** التعليق على المكان عند التوقف عليه */
-  playPlace(countryId: string, tile: number): boolean {
+  playPlace(countryId: string, tile: number, audioTile: number = tile): boolean {
     if (!isBrowser()) return false;
     if (!this.places) return false;
     if (this.muted || this.volume <= 0) return false;
@@ -342,7 +346,7 @@ class VoiceManager {
     const key = `place:${countryId}:${tile}`;
     if (Date.now() - (this.lastAt.get(key) ?? 0) < DEDUPE_MS) return false;
     const kind = placeTypeAt(countryId, tile) ?? 'default';
-    const found = resolvePlace(this.index, countryId, tile, kind, Math.random);
+    const found = resolvePlace(this.index, countryId, audioTile, kind, Math.random);
     if (!found) return false;
     // الأولوية منخفضة: لا تقطع تعليقًا مهمًا
     if (this.busy() && this.playingPriority > PRIORITY.place) return false;

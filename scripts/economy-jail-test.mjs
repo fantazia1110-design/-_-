@@ -145,6 +145,14 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   h.respondTrade(true);
   ok(h.s.props[b].owner === 0 && !h.s.popup, 'قبول البشري ينفذ');
 }
+/* أصوات الأماكن: كل محافظة تتنطق باسمها (الملفات على ترتيب اللوحة القديم) */
+{
+  const oldFile = { 'القاهرة': 1, 'الجيزة': 2, 'الإسكندرية': 4, 'بورسعيد': 7, 'السويس': 6, 'الإسماعيلية': 8, 'البحر الأحمر': 9, 'القليوبية': 12, 'الشرقية': 11, 'الدقهلية': 15, 'الغربية': 14, 'المنوفية': 16, 'الفيوم': 18, 'المنيا': 19, 'بني سويف': 21, 'أسيوط': 23, 'سوهاج': 26, 'الأقصر': 25, 'الأهرامات': 28, 'برج القاهرة': 29, 'أسوان': 32, 'دمياط': 31, 'كفر الشيخ': 33 };
+  const { EG_PLACE_AUDIO } = await import(bundle('src/game/engine.ts', 'e2.mjs'));
+  let bad = [];
+  for (const t of props) { if (EG_PLACE_AUDIO[t.i] !== oldFile[t.name]) bad.push(t.name + ':' + t.i); if (!fs.existsSync(path.join(root, 'public/audio/places/eg', EG_PLACE_AUDIO[t.i] + '.mp3'))) bad.push('missing' + t.i); }
+  ok(bad.length === 0 && Object.keys(EG_PLACE_AUDIO).length === 23, 'صوت كل محافظة على خانتها: ' + bad.join(' '));
+}
 /* لعب كامل بوتات بسرعة */
 {
   const e = new Engine({ humanId: 'youssef', rounds: 40, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',

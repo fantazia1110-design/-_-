@@ -113,6 +113,11 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const roundTo = (v: number, step: number) => Math.round(v / step) * step;
 
 const TRADING_ON = true;
+/** ملفات تعليق الأماكن لمصر متسجلة على ترتيب اللوحة القديم؛ ده بيربط خانة اللوحة الجديدة بملف نفس المحافظة */
+export const EG_PLACE_AUDIO: Record<number, number> = {
+  4: 1, 2: 2, 1: 4, 9: 7, 8: 6, 7: 8, 6: 9, 12: 12, 11: 11, 16: 15, 15: 14, 14: 16, 21: 18, 19: 19, 18: 21,
+  26: 23, 25: 26, 23: 25, 28: 28, 29: 29, 33: 32, 32: 31, 31: 33,
+};
 export class Engine {
   s: State;
   version = 0;
@@ -891,7 +896,7 @@ export class Engine {
     this.s.phase = 'landing';
     this.emit();
     /* تعليق صوتي على المكان الذي توقف عليه اللاعب فعليًا (لا أثناء المرور) */
-    if (t.kind === 'prop') voice.playPlace(this.country.id, t.i);
+    if (t.kind === 'prop') voice.playPlace(this.country.id, t.i, this.country.id === 'eg' ? (EG_PLACE_AUDIO[t.i] ?? t.i) : t.i);
     switch (t.kind) {
       case 'prop': await this.landProp(idx, t); break;
       case 'start':
