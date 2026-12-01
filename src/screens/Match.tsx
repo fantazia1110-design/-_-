@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
-import { Board, BH, BW } from '../ui/Board';
+import { Board, boardSize, tileWidthFor } from '../ui/Board';
 import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, ResultsDialog } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
 import { VoiceToggleButton } from '../ui/VoiceControl';
@@ -133,6 +133,8 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
   /* اللوح يأخذ كل المساحة: لا لوحة جانبية ثابتة (صاحب الدور/عقاراتي/الأحداث
      انتقلت إلى لوحة منسدلة تُفتح بزر واحد)، والحشو صغير ليكبر اللوح. */
   const pad = 8;
+  const tx = tileWidthFor(w, h);          // 120 على العريض · 100 على الضيق
+  const { BW, BH } = boardSize(tx);
   const ratio = BW / BH;
   const availW = w - pad * 2;
   const availH = h - pad * 2;
@@ -154,6 +156,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
               onTile={(i) => { sfx.click(); setInspect(i); }}
               onSound={() => { setMuted(!muted); setM(!muted); if (muted) sfx.click(); }}
               onExit={() => setConfirmExit(true)}
+              tx={tx}
             />
           </div>
         </div>

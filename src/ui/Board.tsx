@@ -10,9 +10,13 @@ import { PlacePhoto } from './PlacePhoto';
 import type { Tile } from '../game/data';
 import type { Engine } from '../game/engine';
 
-export const BW = 1100;
-export const BH = 800;
-const T = 100;
+/* حجم اللوح مرن: الشاشات العريضة تأخذ خانات 120 × 100 (نسبة 1.65 ⇒ يملأ الشاشة)،
+   والشاشات الضيقة/الطولية تبقى 100 × 100 حتى لا يصغر اللوح. */
+export const BOARD_COLS = 11;
+export const BOARD_ROWS = 8;
+export const TY = 100;
+export const tileWidthFor = (w: number, h: number) => (h > 0 && w / h >= 1.45 ? 120 : 100);
+export const boardSize = (tx: number) => ({ BW: BOARD_COLS * tx, BH: BOARD_ROWS * TY });
 
 const CORNER: Record<string, { label: string; bg: string; top: boolean; kind: 'start' | 'club' | 'monorail' | 'traffic' }> = {
   start: { label: 'البداية', bg: '#1FA855', top: false, kind: 'start' },
@@ -44,11 +48,11 @@ function Houses({ level, color }: { level: number; color: string }) {
   );
 }
 
-function TileView({ t, engine, onClick }: { t: Tile; engine: Engine; onClick: () => void }) {
+function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick: () => void; tx: number }) {
   const s = engine.s;
-  const left = t.col * T;
-  const top = t.row * T;
-  const base = { left, top, width: T, height: T, animationDelay: `${t.i * 22}ms` };
+  const left = t.col * tx;
+  const top = t.row * TY;
+  const base = { left, top, width: tx, height: TY, animationDelay: `${t.i * 22}ms` };
 
   if (t.side === 'corner') {
     const c = CORNER[t.kind === 'start' ? 'start' : t.kind];
@@ -137,7 +141,7 @@ function TileView({ t, engine, onClick }: { t: Tile; engine: Engine; onClick: ()
 
 const OFFS: [number, number][] = [[-17, -12], [17, -12], [-17, 14], [17, 14]];
 
-function Tokens({ engine }: { engine: Engine }) {
+function Tokens({ engine, tx }: { engine: Engine; tx: number }) {
   const s = engine.s;
   return (
     <>
@@ -154,7 +158,7 @@ function Tokens({ engine }: { engine: Engine }) {
             key={p.idx}
             className="pointer-events-none absolute z-20"
             style={{
-              left: t.col * T + T / 2 + ox, top: t.row * T + T / 2 + oy + 10, transition: 'left .25s linear, top .25s linear',
+              left: t.col * tx + tx / 2 + ox, top: t.row * TY + TY / 2 + oy + 10, transition: 'left .25s linear, top .25s linear',
               transform: 'translate(-50%,-62%)',
               animation: moving ? 'token-hop .26s ease-in-out infinite' : active ? 'token-idle 1.2s ease-in-out infinite' : undefined,
               zIndex: active ? 25 : 20,
@@ -172,14 +176,14 @@ function Tokens({ engine }: { engine: Engine }) {
   );
 }
 
-function Effects({ engine }: { engine: Engine }) {
+function Effects({ engine, tx }: { engine: Engine; tx: number }) {
   const s = engine.s;
   return (
     <>
       {s.fx.map((f) => {
         const t = engine.board[f.tile];
         return (
-          <div key={f.id} className="pointer-events-none absolute z-30" style={{ left: t.col * T + 50, top: t.row * T + 50 }}>
+          <div key={f.id} className="pointer-events-none absolute z-30" style={{ left: t.col * tx + tx / 2, top: t.row * TY + TY / 2 }}>
             <span className="absolute -left-12 -top-12 block h-24 w-24 rounded-full" style={{ border: `6px solid ${f.color}`, animation: 'buy-burst .9s ease-out both' }} />
             <span className="absolute -left-12 -top-12 block h-24 w-24 rounded-full" style={{ background: `${f.color}55`, animation: 'buy-burst .9s .15s ease-out both' }} />
             {Array.from({ length: 8 }).map((_, i) => {
@@ -194,7 +198,7 @@ function Effects({ engine }: { engine: Engine }) {
         const pl = s.players[p.pid];
         return (
           <div key={p.id} className="pointer-events-none absolute z-40 -mt-6 whitespace-nowrap rounded-full px-3 py-1 text-[22px] font-black text-white shadow-lg ring-2 ring-white" dir="rtl"
-            style={{ left: t.col * T + 50, top: t.row * T + 22, background: p.amount > 0 ? '#1c9a49' : '#d6334a', animation: 'money-rise 2s ease-out both', borderColor: pl.color }}>
+            style={{ left: t.col * tx + tx / 2, top: t.row * TY + 22, background: p.amount > 0 ? '#1c9a49' : '#d6334a', animation: 'money-rise 2s ease-out both', borderColor: pl.color }}>
             {p.amount > 0 ? '+' : '−'}{fmt(Math.abs(p.amount))} <Coin size={20} />
           </div>
         );
@@ -332,7 +336,8 @@ function TurnCard({ engine }: { engine: Engine }) {
   );
 }
 
-export function Board({ engine, onTile, onSound, onExit, muted }: { engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean }) {
+export function Board({ engine, onTile, onSound, onExit, muted, tx }: { engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean; tx: number }) {
+  const { BW, BH } = boardSize(tx);
   const s = engine.s;
   const [volOpen, setVolOpen] = useState(false);
   return (
@@ -345,13 +350,13 @@ export function Board({ engine, onTile, onSound, onExit, muted }: { engine: Engi
             <path d="M0 0 L120 120" stroke="#e9e3fa" strokeWidth="3" />
           </pattern>
         </defs>
-        <rect x={T} y={T} width={BW - 2 * T} height={BH - 2 * T} fill="url(#streets)" />
-        <rect x={T + 3} y={T + 3} width={BW - 2 * T - 6} height={BH - 2 * T - 6} fill="none" stroke="#d3c7f3" strokeWidth={4} rx={14} />
+        <rect x={tx} y={TY} width={BW - 2 * tx} height={BH - 2 * TY} fill="url(#streets)" />
+        <rect x={tx + 3} y={TY + 3} width={BW - 2 * tx - 6} height={BH - 2 * TY - 6} fill="none" stroke="#d3c7f3" strokeWidth={4} rx={14} />
       </svg>
 
       {/* centre HUD */}
-      <div className="absolute flex gap-5 p-5" style={{ left: T, top: T, width: BW - 2 * T, height: BH - 2 * T }}>
-        <div className="flex w-[430px] flex-col gap-4">
+      <div className="absolute flex gap-5 p-5" style={{ left: tx, top: TY, width: BW - 2 * tx, height: BH - 2 * TY }}>
+        <div className="flex w-[470px] flex-col gap-4">
           <TurnCard engine={engine} />
           <Standings engine={engine} />
         </div>
@@ -362,7 +367,7 @@ export function Board({ engine, onTile, onSound, onExit, muted }: { engine: Engi
             <span className="rounded-full bg-[#6a3df0] px-2 py-0.5 text-[11px] font-black text-white">{engine.country.currency.symbol} {engine.country.currency.nameAr}</span>
             <span className="flex-1 truncate text-[11px] font-bold text-[#6b5fa3]">{engine.country.places.length} عقار · {engine.country.groupNames.sky}</span>
           </div>
-          <div className="relative overflow-hidden rounded-[26px] border-[5px] border-white shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]" style={{ height: 300 }}>
+          <div className="relative min-h-[200px] flex-1 overflow-hidden rounded-[26px] border-[5px] border-white shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]">
             <CityIllustration className="h-full w-full" />
             <span dir="rtl" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-4 py-0.5 text-[16px] font-black text-[#2b2670] shadow">
               الجولة {Math.min(s.round, s.total)} من {s.total}
@@ -393,9 +398,9 @@ export function Board({ engine, onTile, onSound, onExit, muted }: { engine: Engi
         </div>
       </div>
 
-      {engine.board.map((t) => <TileView key={t.i} t={t} engine={engine} onClick={() => onTile(t.i)} />)}
-      <Tokens engine={engine} />
-      <Effects engine={engine} />
+      {engine.board.map((t) => <TileView key={t.i} t={t} engine={engine} tx={tx} onClick={() => onTile(t.i)} />)}
+      <Tokens engine={engine} tx={tx} />
+      <Effects engine={engine} tx={tx} />
     </div>
   );
 }
