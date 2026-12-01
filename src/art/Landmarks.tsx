@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PrisonerFigure, PrisonerHands } from './Characters';
 
 const INK = '#2a1a3a';
 type Pal = { a: string; b: string; c: string; d: string };
@@ -626,26 +627,18 @@ export function CornerArt({ kind, className = '' }: { kind: CornerKind; classNam
       )}
       {kind === 'jail' && (
         <g>
-          <rect width={100} height={100} fill="#4b4f6e" />
-          <rect x={0} y={0} width={100} height={100} fill="#6c7090" />
-          <rect x={0} y={78} width={100} height={22} fill="#3c3f5a" />
-          {[0, 1, 2, 3].map((i) => <path key={i} d={`M0 ${i * 26 + 10} L100 ${i * 26 + 10}`} stroke="#5a5e7e" strokeWidth={1} />)}
-          {/* the prisoner */}
-          <g>
-            <path d="M32 100 L32 74 Q32 62 50 62 Q68 62 68 74 L68 100Z" fill="#FF9F2E" stroke={INK} strokeWidth={1.6} />
-            {[70, 78, 86, 94].map((y) => <path key={y} d={`M33 ${y} L67 ${y}`} stroke={INK} strokeWidth={3} opacity={0.85} />)}
-            <circle cx={50} cy={46} r={16} fill="#F2C9A0" stroke={INK} strokeWidth={1.6} />
-            <path d="M34 44 Q38 28 50 28 Q62 28 66 44 Q58 36 50 36 Q42 36 34 44Z" fill="#3a2a1a" stroke={INK} strokeWidth={1.2} />
-            <circle cx={44} cy={47} r={2} fill={INK} /><circle cx={56} cy={47} r={2} fill={INK} />
-            <path d="M44 56 Q50 52 56 56" stroke={INK} strokeWidth={1.6} fill="none" strokeLinecap="round" />
-            <path d="M30 80 Q24 70 28 62" stroke="#F2C9A0" strokeWidth={5} fill="none" strokeLinecap="round" />
-            <path d="M70 80 Q76 70 72 62" stroke="#F2C9A0" strokeWidth={5} fill="none" strokeLinecap="round" />
-          </g>
-          {/* bars in front */}
-          <rect x={4} y={4} width={92} height={92} rx={3} fill="none" stroke={INK} strokeWidth={2} />
-          {[14, 26, 38, 62, 74, 86].map((x) => <rect key={x} x={x - 2.2} y={4} width={4.4} height={92} fill="#C9CEDD" stroke={INK} strokeWidth={1.2} />)}
-          <rect x={4} y={4} width={92} height={6} fill="#9aa0b8" stroke={INK} strokeWidth={1.2} />
-          <rect x={4} y={90} width={92} height={6} fill="#9aa0b8" stroke={INK} strokeWidth={1.2} />
+          <rect width={100} height={100} fill="#8d92b4" />
+          <rect y={62} width={100} height={38} fill="#6e7396" />
+          {[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => (
+            <rect key={`${r}${c}`} x={c * 26 + (r % 2 ? -13 : 0)} y={r * 12 + 2} width={24} height={10} rx={1.5} fill="#a3a8c8" stroke="#7a7fa2" strokeWidth={0.8} />
+          )))}
+          <circle cx={50} cy={46} r={36} fill="#FFE9A8" opacity={0.35} />
+          <g transform="translate(15 8) scale(0.58)"><PrisonerFigure /></g>
+          {[17, 31, 69, 83].map((x) => <rect key={x} x={x - 2.4} y={0} width={4.8} height={100} fill="#C9CEDD" stroke={INK} strokeWidth={1.3} />)}
+          <rect x={0} y={0} width={100} height={7} fill="#9aa0b8" stroke={INK} strokeWidth={1.3} />
+          <rect x={0} y={93} width={100} height={7} fill="#9aa0b8" stroke={INK} strokeWidth={1.3} />
+          <g transform="scale(1)"><PrisonerHands xl={17} xr={83} y={58} /></g>
+          <g transform="translate(77 14)"><circle r={9} fill="#d6334a" stroke={INK} strokeWidth={1.4} /><path d="M-4 0 L4 0 M0 -4 L0 4" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" transform="rotate(45)" /></g>
         </g>
       )}
     </svg>

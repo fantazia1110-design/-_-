@@ -245,6 +245,52 @@ export function Character({
   );
 }
 
+
+/* ---------------- المسجون (نفس ستايل شخصيات اللعبة) ---------------- */
+/** جسم + وش المسجون في مساحة 120×140 — بيتحط جوه <svg> أو <g> (زي رسمة خانة السجن) */
+export function PrisonerFigure() {
+  const sk = { s: '#D9A066', d: '#BC834D' };
+  const torso = 'M14 140 Q14 104 44 98 L76 98 Q106 104 106 140Z';
+  return (
+    <g>
+      <defs><clipPath id="prz-torso"><path d={torso} /></clipPath></defs>
+      <rect x={50} y={86} width={20} height={20} rx={6} fill={sk.d} />
+      <path d={torso} fill="#fff" stroke={INK} strokeWidth={2} />
+      <g clipPath="url(#prz-torso)">
+        {[100, 112, 124, 136].map((y) => <rect key={y} x={0} y={y} width={120} height={6.5} fill={INK} />)}
+      </g>
+      <path d={torso} fill="none" stroke={INK} strokeWidth={2} />
+      <path d="M46 98 Q60 108 74 98" fill="#fff" stroke={INK} strokeWidth={1.6} />
+      <rect x={52} y={116} width={16} height={12} rx={2.5} fill="#FFE27A" stroke={INK} strokeWidth={1.4} />
+      <text x={60} y={125.4} textAnchor="middle" fontSize={8.5} fontWeight={900} fill={INK} fontFamily="Cairo, sans-serif">١٠١</text>
+      <ellipse cx={27} cy={64} rx={5} ry={7} fill={sk.s} stroke={INK} strokeWidth={1.6} />
+      <ellipse cx={93} cy={64} rx={5} ry={7} fill={sk.s} stroke={INK} strokeWidth={1.6} />
+      <circle cx={60} cy={62} r={32} fill={sk.s} stroke={INK} strokeWidth={2.2} />
+      <ellipse cx={39} cy={73} rx={6} ry={3.6} fill="#ff6b81" opacity={0.32} />
+      <ellipse cx={81} cy={73} rx={6} ry={3.6} fill="#ff6b81" opacity={0.32} />
+      <path d="M36 80 Q60 104 84 80 Q60 92 36 80Z" fill="#241a2e" opacity={0.28} />
+      <Eyes mood="sad" />
+      <Mouth mood="sad" />
+      <Brows mood="sad" c="#241a2e" />
+      <path d="M28 54 Q27 24 60 22 Q93 24 92 54 Q84 38 60 36 Q36 38 28 54Z" fill="#241a2e" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+      <path d="M44 28 Q60 20 76 28" fill="none" stroke="#4a3a5a" strokeWidth={2} strokeLinecap="round" />
+    </g>
+  );
+}
+/** إيدين المسجون ماسكة القضبان (تترسم فوق القضبان) */
+export function PrisonerHands({ xl = 24, xr = 96, y = 96 }: { xl?: number; xr?: number; y?: number }) {
+  return (
+    <g>
+      {[xl, xr].map((x) => (
+        <g key={x}>
+          <rect x={x - 6} y={y - 4} width={12} height={16} rx={6} fill="#D9A066" stroke={INK} strokeWidth={1.8} />
+          <path d={`M${x - 6} ${y + 2} L${x + 6} ${y + 2} M${x - 6} ${y + 7} L${x + 6} ${y + 7}`} stroke={INK} strokeWidth={1.2} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 /* ---------------- Dallal (auctioneer) ---------------- */
 /**
  * الدلال — راجل المزاد بثلاث هيئات (يختار اللاعب من الإعدادات)

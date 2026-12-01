@@ -63,14 +63,10 @@ export function BuyDialog({ engine }: { engine: Engine }) {
   const me = engine.human;
   const plan = engine.installmentPlan(t);
   const [left, setLeft] = useState(() => Math.max(0, (pop.deadline - Date.now()) / 1000));
-  const [deed, setDeed] = useState(false);
   useEffect(() => {
     const id = setInterval(() => setLeft(Math.max(0, (pop.deadline - Date.now()) / 1000)), 250);
     return () => clearInterval(id);
   }, [pop.deadline]);
-  const alive = s.players.filter((p) => !p.bankrupt).length;
-  const roundsLeft = Math.max(1, s.total - s.round);
-  const profit = Math.round((t.rent * 0.205 * (alive - 1) * roundsLeft) / 100000) * 100000;
   const after = me.money - t.price;
   const pr = splitMoney(t.price);
   const canCash = me.money >= t.price;
@@ -97,17 +93,21 @@ export function BuyDialog({ engine }: { engine: Engine }) {
                 <div className="text-[18px] font-black" style={{ color: after >= 0 ? '#13803A' : '#d6334a' }}>{after >= 0 ? fmt(after) : 'مش كفاية'}</div>
               </div>
             </div>
-            {deed ? (
-              <div className="grid grid-cols-3 gap-1">
-                {LEVEL_NAMES.map((n, i) => <Stat key={n} label={n} value={fmt(engine.rentAt(t.i, i))} tone={i === 0 ? 'neutral' : 'good'} />)}
+            <div className="rounded-2xl border-2 border-[#1d2a8a]/25 bg-white px-3 py-2">
+              <div className="mb-1 flex items-center justify-between text-[13px] font-black text-[#1b1147]">
+                <span>💰 هتقبض إيجار من كل لاعب يقف هنا</span>
+                <span className="text-[12px] text-[#6b5fa3]">بناء: {fmt(buildCost(t))} للمستوى</span>
               </div>
-            ) : (
-              <div className="grid grid-cols-3 gap-1.5">
-                <Stat label="الإيجار" value={fmt(t.rent)} />
-                <Stat label="أرباح متوقعة" value={fmt(profit)} tone="good" />
-                <Stat label="تكلفة البناء" value={fmt(buildCost(t))} tone="warn" />
+              <div className="grid grid-cols-6 gap-1">
+                {LEVEL_NAMES.map((n, i) => (
+                  <div key={n} className={`rounded-lg px-0.5 py-1 text-center leading-tight ${i === 0 ? 'bg-[#FFF3C4] ring-2 ring-[#f0b400]' : 'bg-[#f3f0ff]'}`}>
+                    <div className="text-[11px] font-bold text-[#6b5fa3]">{n}</div>
+                    <div className="text-[13.5px] font-black text-[#13803A]">{fmt(engine.rentAt(t.i, i))}</div>
+                  </div>
+                ))}
               </div>
-            )}
+              <div className="mt-1 text-[11.5px] font-bold text-[#6b5fa3]">الإيجار الأساسي (أرض) {fmt(t.rent)} · ×2 لو جمعت كل المجموعة</div>
+            </div>
             {engine.settings.installments && (
               <div className="rounded-xl border border-[#f0d98a] bg-[#FFF3C4] px-3 py-1.5 text-[13px] font-extrabold leading-snug">
                 أو بالتقسيط: مقدّم {fmt(plan.down)} + {plan.count} أقساط × {fmt(plan.amount)} مع كل لفة
@@ -123,7 +123,6 @@ export function BuyDialog({ engine }: { engine: Engine }) {
                 <Button variant="white" onClick={() => engine.chooseBuy('close')} className="flex-1 !py-2">مش دلوقتي</Button>
               )}
             </div>
-            <button onClick={() => setDeed((d) => !d)} className="mx-auto text-[13px] font-black text-[#3b2fd0] underline">{deed ? 'رجوع للتفاصيل' : 'شوف صك الملكية'}</button>
           </div>
         </div>
       </div>

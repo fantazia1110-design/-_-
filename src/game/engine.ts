@@ -73,10 +73,13 @@ export interface AuctionState {
 }
 export interface ToastItem { id: number; text: string; kind: 'info' | 'good' | 'bad' | 'warn' }
 export interface PopItem { id: number; pid: number; tile: number; amount: number }
-export type Popup = { type: 'buy'; tile: number; deadline: number } | { type: 'build'; tile: number } | { type: 'jail'; tries: number; fee: number; canPay: boolean; hasCard: boolean } | null;
+export type Popup = { type: 'buy'; tile: number; deadline: number } | { type: 'build'; tile: number } | { type: 'jail'; tries: number; fee: number; canPay: boolean; hasCard: boolean } | { type: 'trade'; offer: TradeOffer } | null;
 export type Phase = 'idle' | 'awaitRoll' | 'rolling' | 'moving' | 'landing' | 'decision' | 'auction' | 'card' | 'over';
 export type BuyChoice = 'cash' | 'install' | 'auction' | 'close' | 'timeout';
 export type JailChoice = 'pay' | 'card' | 'roll';
+/** عرض تداول: `from` بيدّي give (+giveCash) ويستلم want (+wantCash) من `to` */
+export interface TradeOffer { from: number; to: number; give: number[]; want: number[]; giveCash: number; wantCash: number }
+export type TradeResult = 'accepted' | 'rejected' | 'pending' | 'invalid';
 
 export interface State {
   players: Player[];
@@ -109,6 +112,7 @@ const STOP = new Error('stopped');
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const roundTo = (v: number, step: number) => Math.round(v / step) * step;
 
+const TRADING_ON = false;
 export class Engine {
   s: State;
   version = 0;
@@ -130,6 +134,7 @@ export class Engine {
     card?: () => void;
     build?: (b: boolean) => void;
     jail?: (c: JailChoice) => void;
+    trade?: (accept: boolean) => void;
     result?: () => void;
   } = {};
   private moodTimers: Record<number, ReturnType<typeof setTimeout>> = {};
@@ -139,6 +144,9 @@ export class Engine {
   /** من زايد فعلًا في المزاد الحالي — جملة الخسارة لهؤلاء فقط (لا يُحفظ) */
   private auctionBidders = new Set<number>();
   private decisionTimer: ReturnType<typeof setTimeout> | null = null;
+  /** آخر جولة عرض فيها كل بوت تداول — وعروض اترفضت (عشان مايكررش) */
+  private tradeLast = new Map<number, number>();
+  private tradeRefused = new Map<string, number>();
 
   constructor(public settings: Settings) {
     const resume = settings.resume ?? null;
@@ -445,6 +453,149 @@ export class Engine {
     }
   }
 
+  /* ---------- التداول بين اللاعبين ---------- */
+  /** عقار قابل للتداول: له مالك، بدون مباني في عقار أو مجموعته */
+  tradable(k: number): boolean {
+    const st = this.s.props[k]; const t = this.board[k];
+    if (!st || st.owner === null || t.kind !== 'prop') return false;
+    if (this.P(st.owner).bankrupt) return false;
+    return !t.group || this.groupTiles(t.group).every((g) => (this.s.props[g.i]?.level ?? 0) === 0);
+  }
+  private validTrade(o: TradeOffer): boolean {
+    const a = this.P(o.from); const b = this.P(o.to);
+    if (!a || !b || o.from === o.to || a.bankrupt || b.bankrupt) return false;
+    if (!o.give.length && !o.want.length && !o.giveCash && !o.wantCash) return false;
+    if (o.giveCash < 0 || o.wantCash < 0 || (o.giveCash > 0 && o.wantCash > 0)) return false;
+    if (a.money < o.giveCash || b.money < o.wantCash) return false;
+    if (new Set(o.give).size !== o.give.length || new Set(o.want).size !== o.want.length) return false;
+    return o.give.every((k) => this.tradable(k) && this.s.props[k].owner === o.from)
+      && o.want.every((k) => this.tradable(k) && this.s.props[k].owner === o.to);
+  }
+  /** القيمة الصافية للصفقة من وجهة نظر اللاعب idx (موجب = في صالحه) */
+  tradeNet(idx: number, o: TradeOffer): number {
+    const mine = idx === o.from;
+    const recv = mine ? o.want : o.give; const gave = mine ? o.give : o.want;
+    const recvCash = mine ? o.wantCash : o.giveCash; const gaveCash = mine ? o.giveCash : o.wantCash;
+    const other = mine ? o.to : o.from;
+    const val = (k: number) => this.board[k].price * (this.s.props[k].mortgaged ? 0.45 : 0.9);
+    let net = recv.reduce((a, k) => a + val(k), 0) - gave.reduce((a, k) => a + val(k), 0) + recvCash - gaveCash;
+    const groups = new Set([...recv, ...gave].map((k) => this.board[k].group!));
+    for (const g of groups) {
+      const tiles = this.groupTiles(g);
+      const gp = tiles.reduce((a, t) => a + t.price, 0);
+      const cnt = (who: number) => tiles.filter((t) => this.s.props[t.i]?.owner === who).length;
+      const r = recv.filter((k) => this.board[k].group === g).length;
+      const gv = gave.filter((k) => this.board[k].group === g).length;
+      const before = cnt(idx); const after = before + r - gv;
+      if (after === tiles.length && before < tiles.length) net += gp * 0.6;
+      if (before === tiles.length && after < tiles.length) net -= gp * 0.6;
+      const ob = cnt(other); const oa = ob - r + gv;
+      if (oa === tiles.length && ob < tiles.length) net -= gp * 0.45;
+    }
+    return net;
+  }
+  /** هل البوت idx يقبل العرض؟ */
+  private botAccepts(idx: number, o: TradeOffer): boolean {
+    const mine = idx === o.from;
+    const gaveCash = mine ? o.giveCash : o.wantCash;
+    const p = this.P(idx);
+    if (p.money - gaveCash < this.botAI(idx).buildReserve * 0.3) return false;
+    const margin = ({ easy: -0.03, medium: 0.05, hard: 0.12 } as const)[p.level ?? this.settings.botLevel ?? 'medium'];
+    const gross = [...o.give, ...o.want].reduce((a, k) => a + this.board[k].price * 0.9, 0) + o.giveCash + o.wantCash;
+    return this.tradeNet(idx, o) >= margin * gross;
+  }
+  private executeTrade(o: TradeOffer) {
+    const a = this.P(o.from); const b = this.P(o.to);
+    o.give.forEach((k) => { this.s.props[k].owner = o.to; });
+    o.want.forEach((k) => { this.s.props[k].owner = o.from; });
+    if (o.giveCash) { a.money -= o.giveCash; b.money += o.giveCash; this.pop(o.from, -o.giveCash); this.pop(o.to, o.giveCash); }
+    if (o.wantCash) { b.money -= o.wantCash; a.money += o.wantCash; this.pop(o.to, -o.wantCash); this.pop(o.from, o.wantCash); }
+    const names = (ks: number[]) => ks.map((k) => this.board[k].name).join(' + ');
+    const part = (ks: number[], c: number) => [names(ks), c ? fmt(c) : ''].filter(Boolean).join(' + ') || 'لا شيء';
+    this.toast(`🤝 صفقة: ${a.name} ادّى ${part(o.give, o.giveCash)} وخد ${part(o.want, o.wantCash)} من ${b.name}`, 'good');
+    sfx.buy();
+    this.mood(o.from, 'cheer'); this.mood(o.to, 'cheer');
+    this.persist(); this.emit();
+  }
+  /** اقتراح صفقة. لو الطرف التاني بوت بيرد فورًا، لو بشري بتظهر له نافذة قبول/رفض */
+  proposeTrade(o: TradeOffer): TradeResult {
+    if (!this.validTrade(o)) return 'invalid';
+    const to = this.P(o.to);
+    if (!to.human) {
+      if (this.botAccepts(o.to, o)) { this.executeTrade(o); return 'accepted'; }
+      this.toast(`${to.name} رفض العرض ❌`, 'warn');
+      this.mood(o.to, 'idle');
+      return 'rejected';
+    }
+    if (this.s.popup) return 'invalid';
+    this.s.popup = { type: 'trade', offer: o };
+    this.emit();
+    return 'pending';
+  }
+  respondTrade(accept: boolean) {
+    const pop = this.s.popup;
+    if (!pop || pop.type !== 'trade') return;
+    const o = pop.offer;
+    this.s.popup = null;
+    if (accept && this.validTrade(o)) this.executeTrade(o);
+    else if (accept) this.toast('الصفقة اتلغت: حاجة اتغيّرت (ملكية أو رصيد)', 'warn');
+    else this.toast(`${this.P(o.to).name} رفض العرض ❌`, 'warn');
+    this.emit();
+    const r = this.res.trade; this.res.trade = undefined;
+    if (r) r(accept);
+  }
+  /** البوت بيدوّر على عقار ناقص يكمّل به مجموعة ويعرض عليه سعر أعلى شوية */
+  private async botTradeRound(idx: number) {
+    const p = this.P(idx);
+    if (p.bankrupt) return;
+    if (this.s.round - (this.tradeLast.get(idx) ?? -9) < 3) return;
+    const ai = this.botAI(idx);
+    if (Math.random() > Math.min(0.9, ai.buildChance)) return;
+    const groups = Array.from(new Set(this.board.filter((t) => t.kind === 'prop' && t.group).map((t) => t.group!)));
+    let best: TradeOffer | null = null;
+    for (const g of groups) {
+      const tiles = this.groupTiles(g);
+      const mine = tiles.filter((t) => this.s.props[t.i]?.owner === idx);
+      const missing = tiles.filter((t) => this.s.props[t.i]?.owner !== idx);
+      if (missing.length !== 1 || mine.length < 1) continue;
+      const k = missing[0].i; const st = this.s.props[k];
+      if (st.owner === null || !this.tradable(k)) continue;
+      const cash = roundTo(this.board[k].price * 1.35, this.step);
+      let offer: TradeOffer = { from: idx, to: st.owner, give: [], want: [k], giveCash: cash, wantCash: 0 };
+      if (p.money - cash < ai.buildReserve * 0.3) {
+        /* مفيش كاش كفاية: يجرب عقار زيادة (مش في مجموعة قريبة من الاكتمال) + كاش أقل */
+        const spare = this.ownedTiles(idx).filter((x) => this.tradable(x) && !tiles.some((t) => t.i === x)
+          && this.groupTiles(this.board[x].group!).filter((t) => this.s.props[t.i]?.owner === idx).length === 1)
+          .sort((a, b) => this.board[b].price - this.board[a].price)[0];
+        if (spare === undefined) continue;
+        const rest = Math.max(0, roundTo(this.board[k].price * 1.35 - this.board[spare].price, this.step));
+        offer = { from: idx, to: st.owner, give: [spare], want: [k], giveCash: rest, wantCash: 0 };
+        if (p.money - rest < ai.buildReserve * 0.3) continue;
+      }
+      const key = `${idx}>${offer.to}:${k}`;
+      if (this.s.round - (this.tradeRefused.get(key) ?? -9) < 6) continue;
+      if (!best || this.board[k].price > this.board[best.want[0]].price) best = offer;
+    }
+    if (!best || !this.validTrade(best)) return;
+    this.tradeLast.set(idx, this.s.round);
+    const to = this.P(best.to);
+    const key = `${idx}>${best.to}:${best.want[0]}`;
+    const tname = this.board[best.want[0]].name;
+    if (!to.human) {
+      if (this.botAccepts(best.to, best)) { this.executeTrade(best); await this.wait(1200); }
+      else this.tradeRefused.set(key, this.s.round);
+      return;
+    }
+    this.toast(`${p.name} بيعرض عليك صفقة على ${tname} 🤝`, 'info');
+    this.s.popup = { type: 'trade', offer: best };
+    this.s.phase = 'decision';
+    this.emit();
+    const yes = await new Promise<boolean>((res) => { this.res.trade = res; });
+    if (!yes) this.tradeRefused.set(key, this.s.round);
+    this.s.phase = 'idle';
+    await this.wait(600);
+  }
+
   /* ---------- أحداث اقتصادية بعد كل دورة (50%) ---------- */
   private showEvent(icon: string, title: string, text: string, kind: 'good' | 'bad' | 'info') {
     const id = this.uid++;
@@ -532,7 +683,7 @@ export class Engine {
       await this.wait(1500);
       return;
     }
-    if (!p.human && !p.bankrupt) this.botBuildRound(idx);
+    if (!p.human && !p.bankrupt) { if (TRADING_ON) await this.botTradeRound(idx); this.botBuildRound(idx); }
     if (p.inJail && !p.bankrupt) {
       const out = await this.jailTurn(idx);
       if (out !== 'free') {
