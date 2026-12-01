@@ -98,12 +98,12 @@ ok('6. المكان لا يقطع الأهم', place === false && voice.queueLen
 /* 7) المكان يعمل عندما لا يوجد صوت */
 voice.stop();
 const place2 = voice.playPlace('eg', 1);
-ok('7. المكان يعمل في الهدوء', place2 === true && cur().includes('places/eg/1.wav'), { place2, cur: cur() });
+ok('7. المكان يعمل في الهدوء', place2 === true && cur().includes('places/eg/1.mp3'), { place2, cur: cur() });
 
 /* 8) بديل المكان داخل الدولة */
 voice.stop();
 voice.playPlace('sa', 9);
-ok('8. بديل المكان داخل الدولة', cur().includes('places/sa/default.wav'), { cur: cur() });
+ok('8. بديل المكان داخل الدولة', cur().includes('places/sa/default.mp3'), { cur: cur() });
 
 /* 9) لا شيء عند غياب التعليق */
 voice.stop();
@@ -114,7 +114,7 @@ ok('9. صمت عند عدم وجود ملف', none === false && cur() === '', { 
 voice.stop();
 const au1 = voice.playAuction('auction-start');
 const au2 = voice.playAuction('lot-announce');
-ok('10. تسلسل راجل المزاد', au1 === true && au2 === true && cur().includes('auctioneer/auction-start.wav') && voice.queueLength() === 1,
+ok('10. تسلسل راجل المزاد', au1 === true && au2 === true && cur().includes('auctioneer/auction-start.mp3') && voice.queueLength() === 1,
   { cur: cur(), q: voice.queueLength() });
 
 /* 11) الأولوية العالية تقطع المنخفضة */
@@ -122,7 +122,7 @@ voice.stop();
 voice.playPlace('sa', 1);                    // 20 → places/sa/default.wav
 const lowCur = cur();
 const high = voice.play('youssef', 'pay-rent'); // 60
-ok('11. الأعلى أولوية يقطع الأقل', high === true && lowCur.includes('places/sa/default.wav') && cur().includes('youssef/pay-rent'),
+ok('11. الأعلى أولوية يقطع الأقل', high === true && lowCur.includes('places/sa/default.mp3') && cur().includes('youssef/pay-rent'),
   { lowCur, cur: cur() });
 
 /* 12) الكتم يوقف كل شيء */

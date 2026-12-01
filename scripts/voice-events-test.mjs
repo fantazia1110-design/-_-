@@ -207,7 +207,7 @@ const since = () => FakeAudio.instances.length;
 /* 10) F2: صوت البناء عند البناء الفعلي فقط */
 {
   voice.stop();
-  g.s.props[1] = { owner: 0, level: 0, debt: null };
+  g.groupTiles(g.board[1].group).forEach((t) => { g.s.props[t.i] = { owner: 0, level: 0, debt: null }; });
   g.s.players[0].money = 20_000_000;
   const before = since();
   const built = g.doBuild(0, 1);
