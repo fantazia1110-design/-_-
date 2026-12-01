@@ -578,6 +578,13 @@ const byId = new Map(COUNTRIES.map((c) => [c.id, c]));
 export const countryOf = (id?: string | null): Country => byId.get(id ?? '') ?? byId.get(DEFAULT_COUNTRY_ID)!;
 export const hasCountry = (id?: string | null): boolean => !!id && byId.has(id);
 
+/** نوع المكان (محافظة/مدينة/منطقة/معلم) على اللوحة — للتعليق الصوتي العام */
+export function placeTypeAt(countryId: string, tile: number): PlaceType | null {
+  const c = byId.get(countryId);
+  const p = c?.places.find((x) => x.tile === tile);
+  return p ? p.type : null;
+}
+
 /** بحث بالاسم العربي أو الإنجليزي أو رمز العملة */
 export function searchCountries(q: string): Country[] {
   const s = q.trim().toLowerCase();

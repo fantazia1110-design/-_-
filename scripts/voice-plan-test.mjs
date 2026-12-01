@@ -59,25 +59,25 @@ const ok = (name, cond, detail) => {
 {
   const idx = P.normalizeIndex({ clips: { mona: ['buy'] } });
   const p = P.resolveChar(idx, 'mona', 'buy');
-  ok('5. مسار شخصية', p.length === 1 && p[0] === 'audio/characters/mona/buy.wav', p);
+  ok('5. مسار شخصية', p.length === 1 && p[0] === 'audio/characters/mona/buy.mp3', p);
 }
 /* 6) مسار راجل المزاد مستقل عن اللاعبين */
 {
   const idx = P.normalizeIndex({ auction: ['sold'] });
   const p = P.resolveAuction(idx, 'sold');
-  ok('6. مسار المزاد', p.length === 1 && p[0] === 'audio/auctioneer/sold.wav', p);
+  ok('6. مسار المزاد', p.length === 1 && p[0] === 'audio/auctioneer/sold.mp3', p);
 }
 /* 7) تعليق المكان: الخانة نفسها */
 {
   const idx = P.normalizeIndex({ places: { eg: ['1'] } });
   const r = P.resolvePlace(idx, 'eg', 1);
-  ok('7. مكان محدد', r && r.path === 'audio/places/eg/1.wav', r);
+  ok('7. مكان محدد', r && r.path === 'audio/places/eg/1.mp3', r);
 }
 /* 8) تعليق المكان: الافتراضي داخل الدولة */
 {
   const idx = P.normalizeIndex({ places: { sa: ['default'] } });
   const r = P.resolvePlace(idx, 'sa', 9);
-  ok('8. بديل داخل الدولة', r && r.path === 'audio/places/sa/default.wav', r);
+  ok('8. بديل داخل الدولة', r && r.path === 'audio/places/sa/default.mp3', r);
 }
 /* 9) تعليق المكان: لا ملفات → صمت بلا خطأ */
 {
@@ -113,11 +113,11 @@ const ok = (name, cond, detail) => {
   const byId = Object.fromEntries(s.map((c) => [c.id, c]));
   const checks = [
     s.length === 6,
-    byId['s1-youssef-dice']?.voice === 'Puck' && byId['s1-youssef-dice'].path === 'audio/characters/youssef/dice-roll.wav',
-    byId['s2-auction-start']?.path === 'audio/auctioneer/auction-start.wav',
-    byId['s3-auction-raise']?.path === 'audio/auctioneer/raise-bid.wav',
-    byId['s4-place-eg-1']?.path === 'audio/places/eg/1.wav',
-    byId['s5-layla-pay-rent']?.voice === 'Kore' && byId['s5-layla-pay-rent'].path === 'audio/characters/layla/pay-rent.wav',
+    byId['s1-youssef-dice']?.voice === 'Puck' && byId['s1-youssef-dice'].path === 'audio/characters/youssef/dice-roll.mp3',
+    byId['s2-auction-start']?.path === 'audio/auctioneer/auction-start.mp3',
+    byId['s3-auction-raise']?.path === 'audio/auctioneer/raise-bid.mp3',
+    byId['s4-place-eg-1']?.path === 'audio/places/eg/1.mp3',
+    byId['s5-layla-pay-rent']?.voice === 'Kore' && byId['s5-layla-pay-rent'].path === 'audio/characters/layla/pay-rent.mp3',
     byId['s6-karim-collect-rent']?.voice === 'Charon',
   ];
   ok('13. خطة المرحلة الأولى', checks.every(Boolean), { n: s.length, failed: checks.map((c, i) => (c ? null : i)).filter((x) => x !== null) });
@@ -163,7 +163,7 @@ const ok = (name, cond, detail) => {
     if (r) paths.push(r.path);
   }
   const unique = new Set(paths);
-  const bad = paths.filter((p) => !/audio\/places\/[a-z0-9]+\/\d+\.wav$/.test(p));
+  const bad = paths.filter((p) => !/audio\/places\/[a-z0-9]+\/\d+\.mp3$/.test(p));
   ok('17. تغطية 506 مكانًا', paths.length === 506 && unique.size === 506 && bad.length === 0,
     { n: paths.length, unique: unique.size, bad: bad.slice(0, 2) });
 }
@@ -173,13 +173,13 @@ const ok = (name, cond, detail) => {
   const v2 = P.normalizeIndex({ version: 2, clips: { youssef: ['dice-roll', 'pay-rent'] }, auction: [], places: {} });
   const a = P.resolveChar(v1, 'youssef', 'pay-rent').join(',');
   const b = P.resolveChar(v2, 'youssef', 'pay-rent').join(',');
-  ok('18. تكافؤ v1 و v2', a === b && a === 'audio/characters/youssef/pay-rent.wav', { a, b });
+  ok('18. تكافؤ v1 و v2', a === b && a === 'audio/characters/youssef/pay-rent.mp3', { a, b });
 }
 /* 19) البديل العام للمكان */
 {
   const idx = P.normalizeIndex({ places: { default: ['default'] } });
   const r = P.resolvePlace(idx, 'tn', 5);
-  ok('19. البديل العام', r && r.path === 'audio/places/default/default.wav', r);
+  ok('19. البديل العام', r && r.path === 'audio/places/default/default.mp3', r);
 }
 /* 20) الملفات المستقبلية: شخصية جديدة بصيغة v2 تعمل بلا تعديل كود */
 {

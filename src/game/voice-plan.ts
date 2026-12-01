@@ -59,11 +59,11 @@ export const VOICE_EVENT_AR: Record<VoiceEvent, string> = {
 /* ------------------------------ راجل المزاد ------------------------------ */
 export type AuctionEvent =
   | 'auction-start' | 'lot-announce' | 'open-bid' | 'raise-bid' | 'no-bids'
-  | 'going-once' | 'going-twice' | 'sold' | 'passed-in';
+  | 'going-once' | 'going-twice' | 'sold' | 'passed-in' | 'round-start';
 
 export const AUCTION_EVENTS: AuctionEvent[] = [
   'auction-start', 'lot-announce', 'open-bid', 'raise-bid', 'no-bids',
-  'going-once', 'going-twice', 'sold', 'passed-in',
+  'going-once', 'going-twice', 'sold', 'passed-in', 'round-start',
 ];
 
 export const AUCTION_EVENT_AR: Record<AuctionEvent, string> = {
@@ -75,6 +75,7 @@ export const AUCTION_EVENT_AR: Record<AuctionEvent, string> = {
   'going-once': 'العد التنازلي — مرة أولى',
   'going-twice': 'العد التنازلي — مرة ثانية',
   sold: 'إعلان البيع والفائز',
+  'round-start': 'استعداد دورة المزاد',
   'passed-in': 'انتهاء المزاد دون بيع',
 };
 
@@ -123,9 +124,9 @@ export const charDir = (c: CharId | string) => `${AUDIO_ROOT}/characters/${c}`;
 export const auctionDir = () => `${AUDIO_ROOT}/auctioneer`;
 export const placeDir = (countryId: string) => `${AUDIO_ROOT}/places/${countryId}`;
 
-export const charPath = (c: CharId | string, file: string) => `${charDir(c)}/${file}.wav`;
-export const auctionPath = (file: string) => `${auctionDir()}/${file}.wav`;
-export const placePath = (countryId: string, file: string) => `${placeDir(countryId)}/${file}.wav`;
+export const charPath = (c: CharId | string, file: string) => `${charDir(c)}/${file}.mp3`;
+export const auctionPath = (file: string) => `${auctionDir()}/${file}.mp3`;
+export const placePath = (countryId: string, file: string) => `${placeDir(countryId)}/${file}.mp3`;
 
 /** أسماء الملفات المسموح بها في الفهرس (حماية من مسارات غريبة) */
 const FILE_RE = /^[a-z0-9][a-z0-9-]{0,63}$/i;
@@ -194,12 +195,34 @@ export function hasAuction(index: VoiceIndex, event: AuctionEvent): boolean {
  *   3) العام                            audio/places/default.wav
  *   (لا شيء) → صمت تام بلا أي خطأ
  */
-export function resolvePlace(index: VoiceIndex, countryId: string, tile: number): { path: string; file: string } | null {
-  const own = index.places[countryId] ?? [];
-  if (own.includes(String(tile))) return { path: placePath(countryId, String(tile)), file: String(tile) };
-  if (own.includes('default')) return { path: placePath(countryId, 'default'), file: 'default' };
-  const generic = index.places.default ?? [];
-  if (generic.includes('default')) return { path: placePath('default', 'default'), file: 'default' };
+/** نوع المكان عندهم اسمه district، وعندنا region */
+const kindFile = (kind: string) => (kind === 'region' ? 'district' : kind);
+
+export function resolvePlace(
+  index: VoiceIndex,
+  countryId: string,
+  tile: number,
+  kind: string = 'default',
+  rnd: () => number = () => 0
+): { path: string; file: string } | null {
+  const pick = (arr: string[]) => arr[Math.min(arr.length - 1, Math.floor(rnd() * arr.length))];
+
+  // 1) ملف الخانة نفسها داخل الدولة: places/eg/12.mp3 و12-2.mp3
+  const own = variantsOf(index.places[countryId], String(tile));
+  if (own.length) return { path: placePath(countryId, pick(own)), file: own[0] };
+
+  // 2) افتراضي الدولة: places/eg/default.mp3
+  const def = variantsOf(index.places[countryId], 'default');
+  if (def.length) return { path: placePath(countryId, pick(def)), file: 'default' };
+
+  // 3) العام حسب النوع: places/default/governorate.mp3 · city · district · landmark
+  const generic = variantsOf(index.places.default, kindFile(kind));
+  if (generic.length) return { path: placePath('default', pick(generic)), file: kindFile(kind) };
+
+  // 4) العام المطلق: places/default/default.mp3
+  const fallback = variantsOf(index.places.default, 'default');
+  if (fallback.length) return { path: placePath('default', pick(fallback)), file: 'default' };
+
   return null;
 }
 

@@ -30,6 +30,7 @@ import {
 } from './voice-plan';
 import type { AuctionEvent, VoiceEvent, VoiceIndex } from './voice-plan';
 import { SAMPLE_INDEX_PATH, parseSampleIndex, samplePath } from './voice-samples';
+import { placeTypeAt } from './countries';
 
 export type { VoiceEvent, AuctionEvent, VoiceIndex } from './voice-plan';
 export { VOICE_EVENTS, VOICE_EVENT_AR, AUCTION_EVENTS, AUCTION_EVENT_AR, STAGE1 } from './voice-plan';
@@ -335,7 +336,8 @@ class VoiceManager {
 
     const key = `place:${countryId}:${tile}`;
     if (Date.now() - (this.lastAt.get(key) ?? 0) < DEDUPE_MS) return false;
-    const found = resolvePlace(this.index, countryId, tile);
+    const kind = placeTypeAt(countryId, tile) ?? 'default';
+    const found = resolvePlace(this.index, countryId, tile, kind, Math.random);
     if (!found) return false;
     // الأولوية منخفضة: لا تقطع تعليقًا مهمًا
     if (this.busy() && this.playingPriority > PRIORITY.place) return false;

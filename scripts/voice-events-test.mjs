@@ -95,7 +95,7 @@ const since = () => FakeAudio.instances.length;
   g.s.turn = 0;
   await g.rollDice();
   const made = FakeAudio.instances.slice(before).map((a) => a.src);
-  ok('1. رمي النرد → youssef/dice-roll', made.length >= 1 && made[0].includes('characters/youssef/dice-roll.wav'), made);
+  ok('1. رمي النرد → youssef/dice-roll', made.length >= 1 && made[0].includes('characters/youssef/dice-roll.mp3'), made);
 }
 
 /* 2) بدء المزاد → راجل المزاد (صوت مستقل) */
@@ -106,7 +106,7 @@ const since = () => FakeAudio.instances.length;
   void g.runAuction(1, 0);           // لا ننتظر: النية هي فحص النداء الصوتي في بداية المزاد
   const made = FakeAudio.instances.slice(before).map((a) => a.src);
   ok('2. بدء المزاد → auctioneer/auction-start',
-    made[0]?.includes('auctioneer/auction-start.wav') && !made[0].includes('characters/'), made);
+    made[0]?.includes('auctioneer/auction-start.mp3') && !made[0].includes('characters/'), made);
   ok('2ب. صوت المزاد ليس من أصوات اللاعبين',
     made.filter((s) => s.includes('auctioneer/')).length >= 1 && !made.some((s) => /auctioneer\/.*(Puck|Kore|Charon|Aoede)/.test(s)), made);
   if (g.auctionTimer) clearInterval(g.auctionTimer);
@@ -120,7 +120,7 @@ const since = () => FakeAudio.instances.length;
   const before = since();
   g.placeBid(2, a.bid + 100_000);
   const made = FakeAudio.instances.slice(before).map((x) => x.src);
-  ok('3. مزايدة → auctioneer/raise-bid', made.some((s) => s.includes('auctioneer/raise-bid.wav')), made);
+  ok('3. مزايدة → auctioneer/raise-bid', made.some((s) => s.includes('auctioneer/raise-bid.mp3')), made);
   g.s.auction = null;
 }
 
@@ -133,7 +133,7 @@ const since = () => FakeAudio.instances.length;
   const before = since();
   await g.resolveTile(0, 0);
   const made = FakeAudio.instances.slice(before).map((x) => x.src);
-  ok('4. الوقوف على القاهرة → places/eg/1.wav', made.some((s) => s.includes('places/eg/1.wav')), made);
+  ok('4. الوقوف على القاهرة → places/eg/1.mp3', made.some((s) => s.includes('places/eg/1.mp3')), made);
 }
 
 /* 5) دفع واستلام الإيجار → ليلى تدفع ثم كريم يستلم (بلا تداخل) */
@@ -146,14 +146,14 @@ const since = () => FakeAudio.instances.length;
   await g.resolveTile(1, 0);
   const made = FakeAudio.instances.slice(before).map((x) => x.src);
   const nowPlaying = playingNow();
-  ok('5. دفع الإيجار → layla/pay-rent', made.some((s) => s.includes('characters/layla/pay-rent.wav')), made);
+  ok('5. دفع الإيجار → layla/pay-rent', made.some((s) => s.includes('characters/layla/pay-rent.mp3')), made);
   const queued = voice.queueLength();
   ok('5ب. استلام الإيجار في الطابور (لم يقطع الدافع)', queued === 1 && voice.currentKey() === 'layla:pay-rent', { queued, key: voice.currentKey() });
   ok('5ج. صوت واحد فقط في نفس اللحظة', cur().length === 1, { playing: cur() });
   ok('5د. الدافع يبدأ أولًا ثم المالك', nowPlaying.includes('layla/pay-rent'), { nowPlaying });
   /* إنهاء صوت الدافع ⇒ يبدأ صوت المالك تلقائيًا */
   FakeAudio.instances.filter((a) => !a.paused && !a.ended)[0].finish();
-  ok('5هـ. ثم يستلم المالك (karim/collect-rent)', playingNow().includes('characters/karim/collect-rent.wav') && voice.currentKey() === 'karim:collect-rent',
+  ok('5هـ. ثم يستلم المالك (karim/collect-rent)', playingNow().includes('characters/karim/collect-rent.mp3') && voice.currentKey() === 'karim:collect-rent',
     { nowPlaying: playingNow(), key: voice.currentKey() });
 }
 
@@ -184,7 +184,7 @@ const since = () => FakeAudio.instances.length;
   await g.playTurn(0);
   const made = FakeAudio.instances.slice(before).map((x) => x.src);
   ok('8. استمرار الحجز ⇒ لا jail-out (bad-luck بدلًا منه)',
-    !made.some((s2) => s2.includes('/jail-out.wav')) && made.some((s2) => s2.includes('youssef/bad-luck.wav')), made);
+    !made.some((s2) => s2.includes('/jail-out.mp3')) && made.some((s2) => s2.includes('youssef/bad-luck.mp3')), made);
   ok('8ب. الحجز لم يُلغَ من المتتبِّع قبل الخروج', g.jailed.has(0) === true, { jailed: [...g.jailed] });
 }
 
@@ -198,7 +198,7 @@ const since = () => FakeAudio.instances.length;
   try { await g.playTurn(2); } catch { /* يكفي ما شُغّل في بداية الدور */ }
   const made = FakeAudio.instances.slice(before).map((x) => x.src);
   ok('9. الخروج الفعلي ⇒ karim/jail-out مرة واحدة',
-    made.filter((s2) => s2.includes('karim/jail-out.wav')).length === 1, made);
+    made.filter((s2) => s2.includes('karim/jail-out.mp3')).length === 1, made);
   /* بعد الخروج قد يدخل حجزًا جديدًا في نفس الدور (3 دبل) — إذًا لا يبقى في المتتبِّع إلا بحجز جديد */
   ok('9ب. أُزيل من المتتبِّع بعد الخروج (إلا لو دخل حجزًا جديدًا)',
     g.jailed.has(2) === false || g.s.players[2].skip > 0, { jailed: [...g.jailed], skip: g.s.players[2].skip, made });
@@ -212,12 +212,12 @@ const since = () => FakeAudio.instances.length;
   const before = since();
   const built = g.doBuild(0, 1);
   const made = FakeAudio.instances.slice(before).map((x) => x.src);
-  ok('10. البناء الفعلي ⇒ youssef/build', built === true && made.some((s2) => s2.includes('youssef/build.wav')), { built, made });
+  ok('10. البناء الفعلي ⇒ youssef/build', built === true && made.some((s2) => s2.includes('youssef/build.mp3')), { built, made });
 
   const before2 = since();
   const failed = g.doBuild(1, 1);           // ليست ملك ليلى ⇒ بناء غير صالح
   const made2 = FakeAudio.instances.slice(before2).map((x) => x.src);
-  ok('10ب. مجرد ملكية/بناء غير صالح ⇒ لا صوت بناء', failed === false && !made2.some((s2) => s2.includes('/build.wav')), { failed, made2 });
+  ok('10ب. مجرد ملكية/بناء غير صالح ⇒ لا صوت بناء', failed === false && !made2.some((s2) => s2.includes('/build.mp3')), { failed, made2 });
 }
 
 /* 11) F4: auction-lose لمن زايد فعلًا وخسر — ولا شيء لمن لم يزايد */
@@ -246,13 +246,13 @@ const since = () => FakeAudio.instances.length;
   }
   const made = FakeAudio.instances.slice(before).map((x) => x.src);
   ok('11. auction-lose للذين زايدوا وخسروا فقط (يوسف + كريم)',
-    made.some((s2) => s2.includes('youssef/auction-lose.wav'))
-    && made.some((s2) => s2.includes('karim/auction-lose.wav'))
-    && made.some((s2) => s2.includes('layla/auction-win.wav'))
-    && !made.some((s2) => s2.includes('layla/auction-lose.wav')),
+    made.some((s2) => s2.includes('youssef/auction-lose.mp3'))
+    && made.some((s2) => s2.includes('karim/auction-lose.mp3'))
+    && made.some((s2) => s2.includes('layla/auction-win.mp3'))
+    && !made.some((s2) => s2.includes('layla/auction-lose.mp3')),
     { made, queuedAfter });
   ok('11ب. من لم يزايد (منى) لا يسمع جملة خسارة',
-    !made.some((s2) => s2.includes('mona/auction-lose.wav')), { made });
+    !made.some((s2) => s2.includes('mona/auction-lose.mp3')), { made });
   ok('11ج. صوت واحد في اللحظة أثناء تفريغ المزاد', cur().length <= 1, { playing: cur() });
   g.s.auction = null;
 }
@@ -279,7 +279,7 @@ const since = () => FakeAudio.instances.length;
   }
   const made = FakeAudio.instances.slice(before).map((x) => x.src);
   ok('12. مفلس أو غير مزايد ⇒ لا auction-lose',
-    !made.some((s2) => s2.includes('mona/auction-lose.wav')) && made.some((s2) => s2.includes('youssef/auction-win.wav')),
+    !made.some((s2) => s2.includes('mona/auction-lose.mp3')) && made.some((s2) => s2.includes('youssef/auction-win.mp3')),
     { made });
   g.s.players[3].bankrupt = false;
 
