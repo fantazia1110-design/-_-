@@ -358,7 +358,7 @@ export function Board({ engine, onTile, onSound, onExit, muted }: { engine: Engi
               {volOpen && (
                 <div dir="rtl" className="absolute bottom-[58px] right-0 z-40 w-[236px] rounded-2xl border-2 border-white/25 bg-[#2b1b7a] p-2 shadow-[0_8px_20px_rgba(0,0,0,.45)]">
                   <div className="mb-1 text-[11px] font-black text-white/85">صوت الشخصيات</div>
-                  <VoiceControl />
+                  <VoiceControl showPreview />
                   <button
                     onClick={onSound}
                     className="btn-3d mt-1 w-full rounded-lg bg-white/15 px-2 py-1 text-[10.5px] font-black text-white"
