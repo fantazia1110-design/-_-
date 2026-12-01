@@ -220,6 +220,12 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
         title="الإعدادات — الصوت · السرعة · الحركات"
         className="relative grid h-8 w-8 place-items-center rounded-full bg-[#241a5e]/85 text-[14px] leading-none text-white shadow-[0_3px_0_rgba(0,0,0,.35)] ring-1 ring-white/25"
       >⚙</button>
+      <button
+        disabled={!engine.canManage || tradeOpen}
+        onClick={() => setTradeOpen(true)}
+        title="تداول مع لاعب (قبل رمي النرد)"
+        className="btn-3d relative h-8 whitespace-nowrap rounded-full bg-gradient-to-b from-[#FFD23F] to-[#F5A300] px-3 text-[14px] font-black text-[#3a2400] shadow-[0_3px_0_#9a6200] ring-1 ring-white/60 disabled:opacity-45"
+      >🤝 تداول</button>
       </div>
 
       {prefsOpen && (
