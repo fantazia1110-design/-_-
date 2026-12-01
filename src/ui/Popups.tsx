@@ -768,8 +768,28 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
               </div>
             );
           })}
+          {s.ledger.length > 0 && (
+            <div className="pt-1">
+              <div className="mb-1 text-[13px] font-black text-[#6b5fa3]">📒 سجل العمليات</div>
+              <div className="space-y-1">
+                {s.ledger.slice(0, 12).map((en) => {
+                  const from = en.from === null ? 'البنك' : s.players[en.from]?.name ?? '—';
+                  const to = en.to === null ? 'البنك' : s.players[en.to]?.name ?? '—';
+                  const mineIn = en.to === me.idx; const mineOut = en.from === me.idx;
+                  return (
+                    <div key={en.id} className="flex items-center gap-1.5 rounded-xl bg-white px-2 py-1 text-[11.5px] font-bold shadow-[inset_0_0_0_1.5px_#e3dcf5]">
+                      <span className="shrink-0 font-black">{en.kind}</span>
+                      {en.note && <span className="truncate text-[#6b5fa3]">{en.note}</span>}
+                      <span dir="ltr" className="mr-auto shrink-0 text-[10.5px] text-[#6b5fa3]">{from} → {to}</span>
+                      {en.amount > 0 && <span className="shrink-0 font-black" style={{ color: mineIn ? '#13803A' : mineOut ? '#d6334a' : '#3a2a00' }}>{fmt(en.amount)}</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <div className="space-y-1.5 pt-1 opacity-75">
-            {[['🤝', 'قروض بضمان عقار'], ['💳', 'التقسيط المطوّر'], ['📒', 'سجل العمليات مع البنك']].map(([icon, name]) => (
+            {[['🤝', 'قروض بضمان عقار'], ['💳', 'التقسيط المطوّر']].map(([icon, name]) => (
               <div key={name} className="flex items-center gap-2 rounded-2xl bg-[#f3edda] p-2 shadow-[inset_0_0_0_1.5px_#e0d5b8]">
                 <span className="text-[16px]">{icon}</span>
                 <span className="text-[13.5px] font-black text-[#6b5fa3]">{name}</span>

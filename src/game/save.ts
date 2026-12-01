@@ -50,6 +50,17 @@ export interface SavedSettings {
   endMode?: 'timed' | 'open';
 }
 
+/** قيد في دفتر المعاملات: كل عملية فلوس أو ملكية مع البنك أو بين اللاعبين */
+export interface SavedLedgerEntry {
+  id: number;
+  round: number;
+  kind: string;
+  from: number | null;
+  to: number | null;
+  amount: number;
+  note: string;
+}
+
 export interface MatchSave {
   v: number;
   savedAt: number;
@@ -62,6 +73,7 @@ export interface MatchSave {
   total: number;
   turn: number;
   marks?: Record<string, { mult: number; left: number }>;
+  ledger?: SavedLedgerEntry[];
 }
 
 const store = (): Storage | null => {

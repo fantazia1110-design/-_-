@@ -45,6 +45,59 @@ console.log('   الذهبية:', props.filter((t) => t.group === 'gold').map((t
   ok(timed.s.total === 20, 'خيار 20 جولة بيتخزن');
 }
 
+/* بند 6: منع غش + سجل معاملات */
+{
+  const e6 = new Engine({ humanId: 'youssef', rounds: 6, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
+    seats: [{ id: 'youssef', kind: 'human' }, { id: 'layla', kind: 'bot', level: 'medium' }] });
+  e6.wait = async () => {}; e6.later = () => {};
+  const q = e6.s.players[0];
+  const t0 = props.find((t) => t.price > 1000);
+  /* شراء بدون رصيد: ذرّي — لا خصم ولا ملكية ولا قيد */
+  q.money = 1000;
+  const before = e6.s.ledger.length;
+  e6.purchase(0, e6.board[t0.i], false);
+  ok(e6.s.props[t0.i].owner === null && q.money === 1000 && e6.s.ledger.length === before, 'شراء بلا رصيد مرفوع بالكامل');
+  /* شراء سليم يتقيد في الدفتر */
+  q.money = 15 * M;
+  e6.purchase(0, e6.board[t0.i], false);
+  ok(e6.s.props[t0.i].owner === 0 && q.money === 15 * M - t0.price, 'الشراء السليم خصم صح');
+  ok(e6.s.ledger[0].kind === 'شراء' && e6.s.ledger[0].amount === t0.price && e6.s.ledger[0].from === 0 && e6.s.ledger[0].to === null, 'الشراء بيتقيد في الدفتر');
+  /* الرهن بيتقيد */
+  e6.mortgage(t0.i);
+  ok(e6.s.ledger[0].kind === 'رهن' && e6.s.ledger[0].amount === e6.mortgageValue(t0.i) && e6.s.ledger[0].from === null && e6.s.ledger[0].to === 0, 'الرهن بيتقيد (فلوس داخلة)');
+  ok(e6.s.ledger[0].round >= 1, 'القيد فيه رقم الجولة');
+  /* صفقة ذرّية: فلوس ناقصة عند طرف → تتلغي كاملة بدون أي تغيير */
+  const b1 = e6.s.players[1];
+  b1.money = 0; q.money = 100;
+  const t1 = props.find((t) => t.i !== t0.i);
+  e6.s.props[t1.i] = { owner: 1, level: 0, debt: null };
+  e6.executeTrade({ from: 0, to: 1, give: [], want: [t1.i], giveCash: 500 * M, wantCash: 0 });
+  ok(e6.s.props[t1.i].owner === 1 && q.money === 100 && b1.money === 0, 'صفقة بفلوس ناقصة بتتلغي كاملة');
+  /* صفقة سليمة بتتنفذ وتتقيد */
+  q.money = 15 * M;
+  e6.executeTrade({ from: 0, to: 1, give: [], want: [t1.i], giveCash: 2 * M, wantCash: 0 });
+  ok(e6.s.props[t1.i].owner === 0 && q.money === 13 * M && b1.money === 2 * M, 'الصفقة السليمة اتنفذت');
+  ok(e6.s.ledger[0].kind === 'صفقة عقارات' || e6.s.ledger.some((en) => en.kind === 'صفقة'), 'الصفقة بتتقيد');
+  /* ملكية مغشوشة في العرض → إلغاء */
+  e6.s.props[t1.i] = { owner: 1, level: 0, debt: null };
+  q.money = 15 * M; b1.money = 0;
+  e6.executeTrade({ from: 0, to: 1, give: [t0.i], want: [t1.i], giveCash: 0, wantCash: 0 });
+  ok(e6.s.props[t0.i].owner === 1 && e6.s.props[t1.i].owner === 0, 'صفقة سليمة بعقارين اتنفذت');
+  e6.executeTrade({ from: 0, to: 1, give: [t0.i], want: [], giveCash: 0, wantCash: 0 });
+  ok(e6.s.props[t0.i].owner === 1, 'عرض بعقار مش بتاعك بيتلغي');
+  /* مبالغ سالبة أو NaN مترفوضة */
+  const m0 = q.money;
+  e6.charge(0, -5); e6.gain(0, NaN); e6.transfer(0, 1, -100);
+  ok(q.money === m0, 'مبلغ سالب أو NaN مرفوض');
+  /* رصيد سالب مستحيل بعد التصفية/المحكمة */
+  q.money = 0.01 * M;
+  e6.charge(0, 900 * M);
+  ok(q.money >= 0, 'رصيد سالب مستحيل');
+  /* الدفتر بيتحفظ في اللقطة */
+  const snap = e6.snapshot();
+  ok(Array.isArray(snap.ledger) && snap.ledger.length > 0 && snap.ledger.length <= 60, 'الدفتر بيتحفظ');
+}
+
 const mk = () => {
   const e = new Engine({ humanId: 'youssef', rounds: 6, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
     seats: [{ id: 'youssef', kind: 'human' }, { id: 'layla', kind: 'bot', level: 'medium' }] });

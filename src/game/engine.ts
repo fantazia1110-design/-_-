@@ -3,7 +3,7 @@ import type { CardDef, CharId, GroupId, Mood, Tile } from './data';
 import { DEFAULT_COUNTRY_ID, countryOf } from './countries';
 import type { Country } from './countries';
 import { saveMatch, clearSave } from './save';
-import type { MatchSave, SavedProp } from './save';
+import type { MatchSave, SavedProp, SavedLedgerEntry } from './save';
 import { BOT_AI } from './modes';
 import type { BotLevel, GameMode, SeatConfig } from './modes';
 import { sfx } from './sfx';
@@ -117,6 +117,8 @@ export interface State {
   marks: Partial<Record<GroupId, { mult: number; left: number }>>;
   /** حدث اقتصادي بيظهر على الشاشة */
   event: { id: number; icon: string; title: string; text: string; kind: 'good' | 'bad' | 'info' } | null;
+  /** دفتر المعاملات: كل عملية فلوس/ملكية (الأحدث أولًا) */
+  ledger: SavedLedgerEntry[];
 }
 
 const STOP = new Error('stopped');
@@ -202,6 +204,8 @@ export class Engine {
   private auctionTimer: ReturnType<typeof setInterval> | null = null;
   /** من هم داخل الحجز/الزحمة الآن — لتشغيل صوت الخروج عند الخروج الفعلي فقط (لا يُحفظ) */
   private jailed = new Set<number>();
+  /** معرّفات الكروت اللي اتطبقت فعلًا — بتمنع تطبيق نفس الكارت مرتين */
+  private appliedCards = new Set<number>();
   /** من زايد فعلًا في المزاد الحالي — جملة الخسارة لهؤلاء فقط (لا يُحفظ) */
   private auctionBidders = new Set<number>();
   private decisionTimer: number | null = null;
@@ -252,7 +256,7 @@ export class Engine {
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
       dice: null, rollId: 0, showDice: false, paused: false, popup: null, trade: null, auction: null, card: null,
-      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [], marks: {}, event: null,
+      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [], marks: {}, event: null, ledger: [],
     };
     if (resume) this.restore(resume);
   }
@@ -286,6 +290,7 @@ export class Engine {
     this.s.total = r.total || this.s.total;
     this.s.turn = Math.min(Math.max(0, r.turn || 0), this.s.players.length - 1);
     this.s.marks = r.marks && typeof r.marks === 'object' ? (r.marks as State['marks']) : {};
+    this.s.ledger = Array.isArray(r.ledger) ? r.ledger.filter((en) => en && typeof en.amount === 'number').slice(0, 120) : [];
   }
 
   /** لقطة قابلة للحفظ (بدون مؤقتات أو حالة واجهة) */
@@ -308,6 +313,7 @@ export class Engine {
       total: this.s.total,
       turn: this.s.turn,
       marks: { ...this.s.marks },
+      ledger: this.s.ledger.slice(0, 60),
     };
   }
 
@@ -434,9 +440,11 @@ export class Engine {
     if (!st || st.owner === null || !this.canSellBuilding(st.owner, tile)) return false;
     const t = this.board[tile];
     const v = this.buildingSaleValue(tile);
+    const ownerIdx = st.owner;
     st.level--;
-    this.gain(st.owner, v);
-    this.toast(`${this.P(st.owner).name} باع مبنى في ${t.name} للبنك بـ ${fmt(v)} 🏚️`, 'warn', { icon: '🏚️', title: 'بيع مبنى للبنك', reason: `مبنى في ${t.name}`, amount: v, sign: '+', who: this.P(st.owner).name });
+    this.gain(ownerIdx, v);
+    this.book('بيع مبنى', null, ownerIdx, v, t.name);
+    this.toast(`${this.P(ownerIdx).name} باع مبنى في ${t.name} للبنك بـ ${fmt(v)} 🏚️`, 'warn', { icon: '🏚️', title: 'بيع مبنى للبنك', reason: `مبنى في ${t.name}`, amount: v, sign: '+', who: this.P(st.owner).name });
     this.persist(); this.emit();
     return true;
   }
@@ -470,10 +478,25 @@ export class Engine {
     });
   }
 
-  private gain(idx: number, amount: number) { this.P(idx).money += amount; this.pop(idx, amount); }
+  /** قيد في دفتر المعاملات (الأحدث أولًا، بحد أقصى 120 قيد) */
+  private book(kind: string, from: number | null, to: number | null, amount: number, note: string) {
+    this.s.ledger = [{ id: this.uid++, round: this.s.round, kind, from, to, amount: Math.max(0, Math.round(amount) || 0), note }, ...this.s.ledger].slice(0, 120);
+  }
+
+  private gain(idx: number, amount: number) {
+    amount = Math.round(amount);
+    if (!Number.isFinite(amount) || amount <= 0) return; // منع غش: مبلغ مش صحيح ميتنفذش
+    this.P(idx).money += amount; this.pop(idx, amount);
+  }
   /** خصم من لاعب: `creditor` هو صاحب الدين (لاعب) أو null لو الدين للبنك */
-  private charge(idx: number, amount: number, creditor: number | null = null) { this.P(idx).money -= amount; this.pop(idx, -amount); this.ensureSolvent(idx, creditor); }
+  private charge(idx: number, amount: number, creditor: number | null = null) {
+    amount = Math.round(amount);
+    if (!Number.isFinite(amount) || amount <= 0) return; // منع غش
+    this.P(idx).money -= amount; this.pop(idx, -amount); this.ensureSolvent(idx, creditor);
+  }
   private transfer(from: number, to: number, amount: number) {
+    amount = Math.round(amount);
+    if (!Number.isFinite(amount) || amount <= 0 || from === to) return; // منع غش
     this.P(from).money -= amount; this.P(to).money += amount;
     this.pop(from, -amount); this.pop(to, amount);
     this.ensureSolvent(from, to);
@@ -490,6 +513,7 @@ export class Engine {
         const k = built[0]; const st = this.s.props[k]; const t = this.board[k];
         const val = this.buildingSaleValue(k);
         p.money += val; st.level--;
+        this.book('بيع مبنى إجباري', null, idx, val, t.name);
         this.toast(`${p.name} باع مبنى في ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn', { icon: '🏚️', title: 'بيع مبنى لسداد دين', reason: `مبنى في ${t.name}`, amount: val, sign: '+', who: p.name });
         continue;
       }
@@ -500,6 +524,7 @@ export class Engine {
       const k = owned[0]; const st = this.s.props[k]; const t = this.board[k];
       const val = this.mortgageValue(k);
       p.money += val; st.mortgaged = true;
+      this.book('رهن إجباري', null, idx, val, t.name);
       this.toast(`${p.name} رهن ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn', { icon: '🏦', title: 'رهن لسداد دين', reason: `${t.name} اترهن للبنك`, amount: val, sign: '+', who: p.name });
     }
     if (p.money < 0) this.enterCourt(idx, creditor);
@@ -530,6 +555,7 @@ export class Engine {
       p.money -= c.amount;
       this.pop(idx, -c.amount);
       if (c.creditor !== null && !this.P(c.creditor).bankrupt) { this.P(c.creditor).money += c.amount; this.pop(c.creditor, c.amount); }
+      this.book('سداد دين محكمة', idx, c.creditor, c.amount, '');
       this.toast(`⚖️ ${p.name} سدد دين المحكمة ${fmt(c.amount)} واتبرئ ✅`, 'good', { icon: '✅', title: 'سداد دين المحكمة', reason: `دين ${fmt(c.amount)}`, amount: c.amount, sign: '-', who: p.name });
       p.court = undefined;
       this.persist(); this.emit();
@@ -566,6 +592,7 @@ export class Engine {
         this.toast(`عقارات ${p.name} (${tiles.length}) هتتباع في مزاد البنك 🔨`, 'info', { icon: '🔨', title: 'مزاد البنك', reason: `${tiles.length} عقار من إفلاس ${p.name}` });
       }
     }
+    this.book('إفلاس', idx, creditor !== null && creditor !== idx ? creditor : null, 0, creditor !== null && creditor !== idx ? `عقاراته ل${this.P(creditor).name}` : 'عقاراته للبنك');
     voice.play(p.id, 'bankruptcy');
     this.mood(idx, 'lose', 0);
     sfx.lose();
@@ -660,10 +687,18 @@ export class Engine {
   }
   private executeTrade(o: TradeOffer) {
     const a = this.P(o.from); const b = this.P(o.to);
+    /* منع غش: الصفقة ذرّية — نراجع كل الشروط قبل أي تغيير، ولو شرط واحد اتكسر تتلغي كاملة */
+    const owns = (who: number, ks: number[]) => ks.every((k) => this.s.props[k]?.owner === who);
+    if (a.bankrupt || b.bankrupt || !owns(o.from, o.give) || !owns(o.to, o.want)
+      || a.money < o.giveCash || b.money < o.wantCash) {
+      this.toast('الصفقة اتلغت: الشروط اتغيرت قبل التنفيذ', 'warn');
+      return;
+    }
     o.give.forEach((k) => { this.s.props[k].owner = o.to; });
     o.want.forEach((k) => { this.s.props[k].owner = o.from; });
-    if (o.giveCash) { a.money -= o.giveCash; b.money += o.giveCash; this.pop(o.from, -o.giveCash); this.pop(o.to, o.giveCash); }
-    if (o.wantCash) { b.money -= o.wantCash; a.money += o.wantCash; this.pop(o.to, -o.wantCash); this.pop(o.from, o.wantCash); }
+    if (o.giveCash) { a.money -= o.giveCash; b.money += o.giveCash; this.pop(o.from, -o.giveCash); this.pop(o.to, o.giveCash); this.book('صفقة', o.from, o.to, o.giveCash, 'نقدي في مقايضة'); }
+    if (o.wantCash) { b.money -= o.wantCash; a.money += o.wantCash; this.pop(o.to, -o.wantCash); this.pop(o.from, o.wantCash); this.book('صفقة', o.to, o.from, o.wantCash, 'نقدي في مقايضة'); }
+    if (o.give.length || o.want.length) this.book('صفقة عقارات', o.from, o.to, 0, [...o.give, ...o.want].map((k) => this.board[k].name).join(' ↔ '));
     const names = (ks: number[]) => ks.map((k) => this.board[k].name).join(' + ');
     const part = (ks: number[], c: number) => [names(ks), c ? fmt(c) : ''].filter(Boolean).join(' + ') || 'لا شيء';
     this.toast(`🤝 صفقة: ${a.name} ادّى ${part(o.give, o.giveCash)} وخد ${part(o.want, o.wantCash)} من ${b.name}`, 'good');
@@ -1113,6 +1148,7 @@ export class Engine {
   private passStart(idx: number) {
     const p = this.P(idx);
     this.gain(idx, this.economy.salary);
+    this.book('راتب', null, idx, this.economy.salary, 'عدّى البداية');
     this.toast(`${p.name} عدّى البداية واستلم ${fmt(this.economy.salary)} 🏁`, 'good', { icon: '🏁', title: 'الراتب', reason: 'عدّى على خانة البداية', amount: this.economy.salary, sign: '+', who: p.name });
     this.ownedTiles(idx).forEach((k) => {
       const st = this.s.props[k]; const t = this.board[k];
@@ -1121,11 +1157,13 @@ export class Engine {
         p.money -= st.debt.amount;
         this.pop(idx, -st.debt.amount);
         st.debt.left--;
+        this.book('قسط', idx, null, st.debt.amount, t.name);
         if (st.debt.left <= 0) { st.debt = null; this.toast(`${p.name} سدد آخر قسط على ${t.name} ✅`, 'good'); }
         else this.toast(`قسط ${t.name}: ${fmt(st.debt.amount)} (باقي ${st.debt.left})`, 'warn');
       } else {
         this.toast(`${p.name} ما قدرش يسدد قسط ${t.name} والبنك سحب العقار!`, 'bad');
         this.s.props[k] = { owner: null, level: 0, debt: null };
+        this.book('سحب عقار', idx, null, 0, t.name);
       }
     });
   }
@@ -1249,6 +1287,7 @@ export class Engine {
       this.mood(idx, 'sad');
       this.mood(owner.idx, 'cheer');
       this.transfer(idx, owner.idx, rent);
+      this.book('إيجار', idx, owner.idx, rent, t.name);
       this.persist();
       await this.wait(1600);
     }
@@ -1256,16 +1295,21 @@ export class Engine {
 
   private purchase(idx: number, t: Tile, inst: boolean) {
     const p = this.P(idx);
-    voice.play(p.id, 'buy');
     const st = this.s.props[t.i];
+    /* منع غش: الشراء ذرّي — رصيد مش كافي يعني لا خصم ولا ملكية ولا قيد */
+    const due = inst ? this.installmentPlan(t).down : t.price;
+    if (p.money < due) { this.toast(`${p.name} رصيده مش كفاية لشراء ${t.name}`, 'warn'); return; }
+    voice.play(p.id, 'buy');
     if (!inst) {
       p.money -= t.price;
       this.pop(idx, -t.price);
+      this.book('شراء', idx, null, t.price, t.name);
     } else {
       const plan = this.installmentPlan(t);
       p.money -= plan.down;
       this.pop(idx, -plan.down);
       st.debt = { left: plan.count, amount: plan.amount };
+      this.book('شراء بالتقسيط', idx, null, plan.down, `${t.name} (مقدّم)`);
     }
     st.owner = idx; st.level = 0;
     this.persist();
@@ -1300,6 +1344,7 @@ export class Engine {
     if (!st || !this.canBuild(idx, tile) || p.money < cost) return false;
     p.money -= cost;
     st.level++;
+    this.book('بناء', idx, null, cost, `${LEVEL_NAMES[st.level]} في ${t.name}`);
     this.persist();
     this.pop(idx, -cost);
     this.burst(tile, p.color);
@@ -1321,8 +1366,12 @@ export class Engine {
     this.emit();
     if (p.human) await new Promise<void>((res) => { this.res.card = res; });
     else await this.wait(2800);
+    /* منع غش: نفس الكارت (بنفس id) ميتطبقش مرتين */
+    const cardId = this.s.card!.id;
     this.s.card = null;
     this.emit();
+    if (this.appliedCards.has(cardId)) return;
+    this.appliedCards.add(cardId);
     await this.applyCard(idx, card, depth);
   }
 
@@ -1486,6 +1535,7 @@ export class Engine {
       const w = this.P(a.bidder);
       w.money -= a.bid;
       this.s.props[a.tile] = { owner: w.idx, level: 0, debt: null };
+      this.book('مزاد', w.idx, null, a.bid, t.name);
       a.status = 'sold';
       a.message = `${t.name} ل${w.name} — اتباعت بـ ${fmt(a.bid)} · الفلوس للبنك`;
       sfx.bang();
@@ -1580,6 +1630,7 @@ export class Engine {
     const value = this.mortgageValue(tile);
     this.gain(st.owner, value);
     st.mortgaged = true;
+    this.book('رهن', null, st.owner, value, t.name);
     this.toast(`${p.name} رهن ${t.name} للبنك واستلم ${fmt(value)} 🏦`, 'warn', { icon: '🏦', title: 'رهن عقار', reason: `${t.name} اترهن للبنك`, amount: value, sign: '+', who: p.name });
     this.persist();
     this.emit();
@@ -1597,6 +1648,7 @@ export class Engine {
     p.money -= cost;
     this.pop(st.owner, -cost);
     st.mortgaged = false;
+    this.book('فك رهن', st.owner, null, cost, t.name);
     this.toast(`${p.name} فك رهن ${t.name} بـ ${fmt(cost)} ✅`, 'good', { icon: '🔓', title: 'فك رهن', reason: `${t.name} رجع ملكك`, amount: cost, sign: '-', who: p.name });
     this.persist();
     this.emit();
