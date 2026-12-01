@@ -103,7 +103,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
               )}
             </div>
           )}
-          <Button variant="gold" size={short ? 'lg' : 'xl'} glow shine onClick={() => { sfx.click(); onPlay(); }} className="w-full max-w-[340px]">▶ ابدأ اللعب</Button>
+          <Button variant="gold" size={short ? 'lg' : 'xl'} glow shine onClick={() => { sfx.click(); onPlay(); }} className="w-full max-w-[340px]">◀ ابدأ اللعب</Button>
           <div className="flex w-full max-w-[340px] gap-3">
             <Button variant="white" size="md" onClick={() => setHow(true)} className="flex-1">📖 طريقة اللعب</Button>
             <Button variant="dark" size="md" onClick={onGallery} className="flex-1">🧩 العناصر</Button>

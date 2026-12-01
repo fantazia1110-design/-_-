@@ -67,7 +67,7 @@ function ModeCard({
       </div>
 
       <span className="shine relative mt-1 w-full overflow-hidden rounded-xl bg-[#FFC928] py-1.5 font-display text-[17px] font-extrabold text-[#3a2200] shadow-[0_4px_0_#b27400]">
-        <span className="relative z-10">يلا نختار ▶</span>
+        <span className="relative z-10">يلا نختار ◀</span>
       </span>
     </button>
   );

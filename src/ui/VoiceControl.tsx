@@ -118,7 +118,7 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
         <span
           className="absolute top-[3px] grid h-4 w-4 place-items-center rounded-full text-[9px] font-black transition-[right,box-shadow] duration-200 ease-out"
           style={{
-            right: muted ? 3 : 21,
+            right: muted ? 21 : 3,
             color: muted ? '#6b7089' : '#12874a',
             background: 'linear-gradient(180deg,#ffffff,#e9ecf4)',
             boxShadow: '0 1px 3px rgba(0,0,0,.4)',

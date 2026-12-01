@@ -32,7 +32,7 @@ function Requirements({ onClose }: { onClose: () => void }) {
           <h2 className="font-display text-[28px] font-extrabold">تشغيل الأونلاين — المتطلبات</h2>
           <button onClick={onClose} className="btn-3d grid h-9 w-9 place-items-center rounded-full bg-[#1d2a8a] text-lg font-black text-white">✕</button>
         </div>
-        <div className="scroll-y mt-2 flex flex-1 flex-col gap-2 overflow-y-auto pr-1">
+        <div className="scroll-y mt-2 flex flex-1 flex-col gap-2 overflow-y-auto pl-1">
           {steps.map(([i, t]) => (
             <div key={t} className="flex items-start gap-2 rounded-2xl bg-white px-3 py-2 ring-1 ring-[#e3dcf5]">
               <span className="text-[20px] leading-none">{i}</span>

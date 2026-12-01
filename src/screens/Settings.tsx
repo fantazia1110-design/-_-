@@ -70,7 +70,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
       <span
         className="absolute top-[3px] grid h-[19px] w-[19px] place-items-center rounded-full text-[10px] font-black transition-[right,box-shadow] duration-200 ease-out"
         style={{
-          right: on ? 25 : 4,
+          right: on ? 4 : 25,
           color: on ? '#0f8a48' : '#6b7089',
           background: 'linear-gradient(180deg,#ffffff,#e8ebf3)',
           boxShadow: on ? '0 2px 5px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.6)' : '0 2px 4px rgba(0,0,0,.35)',

@@ -91,7 +91,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
                 <span className="font-display text-[44px] font-extrabold leading-none">{pr.num}</span>
                 <span className="text-[19px] font-black">{pr.unit}</span>
               </div>
-              <div className="text-left leading-tight">
+              <div className="text-right leading-tight">
                 <div className="text-[12px] font-bold text-[#6b5fa3]">رصيدك بعد الشراء</div>
                 <div className="text-[18px] font-black" style={{ color: after >= 0 ? '#13803A' : '#d6334a' }}>{after >= 0 ? fmt(after) : 'مش كفاية'}</div>
               </div>
@@ -224,7 +224,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                 </div>
                 {bidder && bd ? (
                   <div key={bidder.idx + '-' + a.bids} className="a-pop flex items-center gap-2">
-                    <div className="text-left leading-tight"><div className="text-[12px] font-bold text-[#6b5fa3]">صاحب العرض</div><div className="text-[20px] font-black" style={{ color: bd.dark }}>{bidder.name}</div></div>
+                    <div className="text-right leading-tight"><div className="text-[12px] font-bold text-[#6b5fa3]">صاحب العرض</div><div className="text-[20px] font-black" style={{ color: bd.dark }}>{bidder.name}</div></div>
                     <Avatar id={bidder.id} size={52} mood="cheer" still={false} />
                   </div>
                 ) : <span className="text-[34px] a-float-sm">🔨</span>}
@@ -263,7 +263,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                 </div>
               </>
             ) : (
-              <Button variant="gold" size="md" onClick={() => engine.skipAuctionResult()} className="w-full !py-2.5 !text-xl">متابعة ▶</Button>
+              <Button variant="gold" size="md" onClick={() => engine.skipAuctionResult()} className="w-full !py-2.5 !text-xl">متابعة ◀</Button>
             )}
 
             <div className="grid grid-cols-4 gap-1.5">
