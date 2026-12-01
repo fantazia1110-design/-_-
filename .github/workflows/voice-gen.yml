@@ -101,6 +101,41 @@ jobs:
             node scripts/voice-verify.mjs --update-index
           fi
 
+      - name: فحص صوتي آلي لكل شخصية (voice-audit) — قبل الـArtifact
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          set -euo pipefail
+          DIR="public/audio/characters"
+          if [ ! -d "$DIR" ]; then
+            echo "::error title=voice-audit::المجلد $DIR غير موجود — التوليد لم ينتج أي ملف صوتي."
+            { echo "## 🎧 فحص صوتي آلي للعيّنات (voice-audit)"; echo ""; echo "❌ المجلد \`$DIR\` غير موجود — لا ملفات لفحصها. راجع خطوة التوليد أعلاه."; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          mkdir -p voice-reports
+          python3 --version
+          set +e
+          python3 scripts/voice-audit.py "$DIR" \
+            --json  voice-reports/voice-audit.json \
+            --md    voice-reports/voice-audit.md \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            --tts-report voice-reports/tts-report.json
+          CODE=$?
+          set -e
+          if [ "$CODE" -eq 0 ]; then
+            echo "✅ الفحص الصوتي: لا يوجد FAIL (PASS/WARN فقط)."
+          elif [ "$CODE" -eq 1 ]; then
+            echo "::error title=voice-audit::الفحص الصوتي رصد FAIL — الأسباب لكل شخصية في Summary وفي السجل أدناه."
+            if [ -f voice-reports/voice-audit.md ]; then
+              echo "----- أسباب الفشل -----"
+              grep -E '^### |^- ❌' voice-reports/voice-audit.md || true
+              echo "-----------------------"
+            fi
+          else
+            echo "::error title=voice-audit::لا ملفات WAV للفحص (رمز الخروج $CODE). راجع خطوة التوليد."
+          fi
+          exit "$CODE"
+
       - name: تأكيد عدم تسرّب المفتاح إلى المخرجات
         if: always()
         env:
@@ -127,7 +162,7 @@ jobs:
             echo ""
             echo "- الوضع: \`${{ inputs.mode }}\`"
             echo "- الفرع: \`${{ github.ref_name }}\`"
-            echo "- الملفات: \`$(find public/audio/characters -name '*.wav' | wc -l)\` WAV"
+            echo "- الملفات: \`$(find public/audio/characters -name '*.wav' 2>/dev/null | wc -l)\` WAV"
             echo ""
             if [ -f voice-reports/verify-full.md ]; then echo "\`\`\`"; tail -n 12 voice-reports/verify-full.md; echo "\`\`\`"; fi
             if [ -f voice-reports/verify-samples.md ]; then echo "\`\`\`"; tail -n 12 voice-reports/verify-samples.md; echo "\`\`\`"; fi
@@ -148,6 +183,8 @@ jobs:
             voice-reports/verify-samples.json
             voice-reports/verify-samples.md
             voice-reports/tts-report.json
+            voice-reports/voice-audit.json
+            voice-reports/voice-audit.md
 
       - name: تنظيف بيئة التشغيل
         if: always()
