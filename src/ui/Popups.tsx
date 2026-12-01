@@ -461,13 +461,13 @@ export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile:
               </div>
               <div className="text-[11.5px] font-bold text-[#6b5fa3]">لو جمعت كل عقارات «{engine.groupName(t.group!)}» الإيجار الأساسي بيتضاعف ×2.</div>
               {owner && owner.human && prop.mortgaged && (
-                <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} className="w-full !py-2">💵 فك الرهن بـ {fmt(Math.round(t.price * 0.55))}</Button>
+                <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} disabled={owner.money < engine.unmortgageCost(tile)} className="w-full !py-2">💵 فك الرهن بـ {fmt(engine.unmortgageCost(tile))}</Button>
               )}
               {owner && owner.human && !prop.mortgaged && prop.level === 0 && engine.canManage && (t.group ? engine.groupTiles(t.group).every((g) => (s.props[g.i]?.level ?? 0) === 0) : true) && (
-                <Button variant="dark" onClick={() => { if (engine.mortgage(tile)) onClose(); }} className="w-full !py-2">🏦 ارهن العقار بـ {fmt(Math.round(t.price * 0.5))}</Button>
+                <Button variant="dark" onClick={() => { if (engine.mortgage(tile)) onClose(); }} className="w-full !py-2">🏦 ارهن العقار بـ {fmt(engine.mortgageValue(tile))}</Button>
               )}
               {owner && owner.human && engine.canManage && engine.canSellBuilding(owner.idx, tile) && (
-                <Button variant="dark" onClick={() => { if (engine.sellBuilding(tile)) onClose(); }} className="w-full !py-2">🏚️ بيع {LEVEL_NAMES[prop.level]} للبنك بـ {fmt(Math.round(buildCost(t) * 0.5))}</Button>
+                <Button variant="dark" onClick={() => { if (engine.sellBuilding(tile)) onClose(); }} className="w-full !py-2">🏚️ بيع {LEVEL_NAMES[prop.level]} للبنك بـ {fmt(engine.buildingSaleValue(tile))}</Button>
               )}
               {canBuild ? (
                 <Button variant="green" onClick={() => { if (engine.buildNow(tile)) onClose(); }} disabled={engine.human.money < cost} className="w-full !py-2">🏗️ ابنِ {LEVEL_NAMES[prop.level + 1]} بـ {fmt(cost)}</Button>

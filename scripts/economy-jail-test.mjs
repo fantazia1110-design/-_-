@@ -60,8 +60,18 @@ ok(!e.mortgage(a), 'مفيش رهن مع بناء');
 const m1 = p0.money; ok(e.sellBuilding(a) && p0.money - m1 === Math.round(e.board[a].price * 0.5 * 0.5 / e.step) * e.step && e.s.props[a].level === 4, 'بيع مبنى 50%');
 e.s.props[a].level = e.s.props[b].level = e.s.props[c].level = 0;
 const m2 = p0.money; ok(e.mortgage(a) && p0.money - m2 === Math.round(e.board[a].price * 0.5 / e.step) * e.step, 'رهن 50%');
+ok(p0.money - m2 === e.mortgageValue(a), 'mortgageValue = 50%');
 ok(!e.canBuild(0, b), 'مفيش بناء مع مرهون في المجموعة');
+ok(e.rentOf(a) === 0, 'المرهون بلا إيجار');
+ok(!e.mortgage(a), 'ممنوع رهن عقار مرهون أصلًا');
+{ const keep = p0.money; p0.money = 0; ok(!e.unmortgage(a), 'فك الرهن ممنوع من غير فلوس كافية'); p0.money = keep; }
+{ e.s.props[b].level = 1; ok(!e.mortgage(c), 'ممنوع رهن ومجموعته فيها بناء'); e.s.props[b].level = 0; }
 const m3 = p0.money; ok(e.unmortgage(a) && m3 - p0.money === Math.round(e.board[a].price * 0.55 / e.step) * e.step, 'فك رهن 55%');
+ok(m3 - p0.money === e.unmortgageCost(a), 'unmortgageCost = 55%');
+ok(D.RENT_MULT.join(',') === '1,4,10,22,36,55', 'مضاعفات المستويات 1/4/10/22/36/55');
+ok(D.LEVEL_NAMES.join('|') === 'أرض فاضية|بيت|عمارة|برج|فندق|مشروع', 'أسماء المستويات 0..5');
+{ const g = e.board[a].group; const tiles = e.groupTiles(g); const lost = tiles[0].i; const keepO = e.s.props[lost].owner; e.s.props[lost].owner = 1;
+  ok(!e.canBuild(0, a), 'البناء لمالك المجموعة كاملة فقط'); e.s.props[lost].owner = keepO; }
 
 /* سجن: بوت */
 const jailTest = async (name, setup, dice, check) => {

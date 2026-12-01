@@ -410,11 +410,17 @@ export class Engine {
     if (!st || st.owner !== idx || st.level <= 0 || !t.group) return false;
     return st.level >= Math.max(...this.groupTiles(t.group).map((g) => this.s.props[g.i].level));
   }
+  /** قيمة رهن العقار: 50% من سعره */
+  mortgageValue(tile: number) { return roundTo(this.board[tile].price * 0.5, this.step); }
+  /** تكلفة فك الرهن: 55% من السعر */
+  unmortgageCost(tile: number) { return roundTo(this.board[tile].price * 0.55, this.step); }
+  /** قيمة بيع مبنى للبنك: 50% من تكلفة بنائه */
+  buildingSaleValue(tile: number) { return roundTo(buildCost(this.board[tile]) * 0.5, this.step); }
   sellBuilding(tile: number): boolean {
     const st = this.s.props[tile];
     if (!st || st.owner === null || !this.canSellBuilding(st.owner, tile)) return false;
     const t = this.board[tile];
-    const v = roundTo(buildCost(t) * 0.5, this.step);
+    const v = this.buildingSaleValue(tile);
     st.level--;
     this.gain(st.owner, v);
     this.toast(`${this.P(st.owner).name} باع مبنى في ${t.name} للبنك بـ ${fmt(v)} 🏚️`, 'warn', { icon: '🏚️', title: 'بيع مبنى للبنك', reason: `مبنى في ${t.name}`, amount: v, sign: '+', who: this.P(st.owner).name });
@@ -466,7 +472,7 @@ export class Engine {
         .sort((a, b) => this.s.props[b].level - this.s.props[a].level || this.board[a].price - this.board[b].price);
       if (built.length) {
         const k = built[0]; const st = this.s.props[k]; const t = this.board[k];
-        const val = roundTo(buildCost(t) * 0.5, this.step);
+        const val = this.buildingSaleValue(k);
         p.money += val; st.level--;
         this.toast(`${p.name} باع مبنى في ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn', { icon: '🏚️', title: 'بيع مبنى لسداد دين', reason: `مبنى في ${t.name}`, amount: val, sign: '+', who: p.name });
         continue;
@@ -1481,7 +1487,7 @@ export class Engine {
     const p = this.P(st.owner);
     const t = this.board[tile];
     if (t.group && this.groupTiles(t.group).some((g) => (this.s.props[g.i]?.level ?? 0) > 0)) return false;
-    const value = roundTo(t.price * 0.5, this.step);
+    const value = this.mortgageValue(tile);
     this.gain(st.owner, value);
     st.mortgaged = true;
     this.toast(`${p.name} رهن ${t.name} للبنك واستلم ${fmt(value)} 🏦`, 'warn', { icon: '🏦', title: 'رهن عقار', reason: `${t.name} اترهن للبنك`, amount: value, sign: '+', who: p.name });
@@ -1496,7 +1502,7 @@ export class Engine {
     if (!st || st.owner === null || !st.mortgaged) return false;
     const p = this.P(st.owner);
     const t = this.board[tile];
-    const cost = roundTo(t.price * 0.55, this.step);
+    const cost = this.unmortgageCost(tile);
     if (p.money < cost) return false;
     p.money -= cost;
     this.pop(st.owner, -cost);
