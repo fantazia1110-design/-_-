@@ -1,0 +1,157 @@
+name: Character Voices (Gemini TTS)
+
+# توليد أصوات شخصيات «بنك الحظ 2027» عبر Gemini TTS — تشغيل يدوي فقط.
+# لا نشر · لا Push · لا Commit · لا تعديل لـ GitHub Pages أو Vite أو المنفذ 7000.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'samples = عيّنة لكل شخصية · all = التسجيلات الـ60'
+        type: choice
+        options:
+          - samples
+          - all
+        default: samples
+      characters:
+        description: 'شخصيات مفصولة بفاصلة (فارغ = الأربعة) مثال: youssef,layla'
+        type: string
+        required: false
+        default: ''
+      event:
+        description: 'حدث واحد فقط (اختياري) مثال: victory'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voices-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  generate:
+    name: Generate character voices
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout (بدون حفظ بيانات الاعتماد)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: التحقق من وجود السر (بدون طباعته)
+        env:
+          KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "${KEY}" ]; then
+            echo "::error::GEMINI_API_KEY غير مضاف — Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          echo "::add-mask::${KEY}"
+          echo "✅ السر موجود (${#KEY} حرفًا) — لن يُطبع ولن يُحفظ في أي ملف."
+
+      - name: فحص الاتصال والموديلات المتاحة
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/gemini-tts.mjs --doctor
+
+      - name: توليد الأصوات
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODE: ${{ inputs.mode }}
+          CHARS: ${{ inputs.characters }}
+          EVENT: ${{ inputs.event }}
+        run: |
+          set -euo pipefail
+          ARGS=()
+          if [ "${MODE}" = "samples" ]; then ARGS+=(--samples); fi
+          if [ -n "${EVENT}" ]; then ARGS+=(--event "${EVENT}"); fi
+
+          if [ -z "${CHARS}" ]; then
+            node scripts/gemini-tts.mjs "${ARGS[@]}"
+          else
+            IFS=',' read -ra LIST <<< "${CHARS}"
+            for c in "${LIST[@]}"; do
+              c="$(echo "$c" | tr -d '[:space:]')"
+              [ -z "$c" ] && continue
+              node scripts/gemini-tts.mjs "${ARGS[@]}" --only "$c"
+            done
+          fi
+
+      - name: تحقق من الملفات (WAV · Mono · 24kHz · 16bit · غير صامت)
+        run: |
+          set -euo pipefail
+          MODE="${{ inputs.mode }}"
+          if [ "${MODE}" = "samples" ]; then
+            node scripts/voice-verify.mjs --samples
+          else
+            node scripts/voice-verify.mjs --update-index
+          fi
+
+      - name: تأكيد عدم تسرّب المفتاح إلى المخرجات
+        if: always()
+        env:
+          KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEY:-}" ]; then echo "لا مفتاح في هذه الجلسة — لا شيء لفحصه."; exit 0; fi
+          LEAK=0
+          for d in public/audio voice-reports; do
+            [ -d "$d" ] || continue
+            if grep -rIlF -- "$KEY" "$d" 2>/dev/null | grep -q .; then LEAK=1; fi
+          done
+          if [ "$LEAK" = "1" ]; then
+            echo "::error::تم رصد المفتاح داخل ملفات المخرجات — إيقاف فوري."
+            exit 1
+          fi
+          echo "✅ لا أثر للمفتاح في المخرجات."
+
+      - name: ملخص في صفحة التشغيل
+        if: always()
+        run: |
+          {
+            echo "## أصوات الشخصيات"
+            echo ""
+            echo "- الوضع: \`${{ inputs.mode }}\`"
+            echo "- الفرع: \`${{ github.ref_name }}\`"
+            echo "- الملفات: \`$(find public/audio/characters -name '*.wav' | wc -l)\` WAV"
+            echo ""
+            if [ -f voice-reports/verify-full.md ]; then echo "\`\`\`"; tail -n 12 voice-reports/verify-full.md; echo "\`\`\`"; fi
+            if [ -f voice-reports/verify-samples.md ]; then echo "\`\`\`"; tail -n 12 voice-reports/verify-samples.md; echo "\`\`\`"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: رفع Artifact (بدون أي أسرار)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bravo-2027-character-voices
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            public/audio/characters/**/*.wav
+            public/audio/characters/voice-index.json
+            voice-reports/verify-full.json
+            voice-reports/verify-full.md
+            voice-reports/verify-samples.json
+            voice-reports/verify-samples.md
+            voice-reports/tts-report.json
+
+      - name: تنظيف بيئة التشغيل
+        if: always()
+        run: |
+          unset GEMINI_API_KEY KEY || true
+          rm -rf "$RUNNER_TEMP"/* 2>/dev/null || true
+          echo "تم مسح متغيّرات المفتاح من هذه الخطوة (ملاحظة: GitHub Secret نفسه يبقى محفوظًا حتى تحذفه يدويًا)."
