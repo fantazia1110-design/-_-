@@ -523,7 +523,7 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
 /* ============================ TRADE ============================ */
 function PropPick({ engine, owner, picked, toggle }: { engine: Engine; owner: number; picked: number[]; toggle: (k: number) => void }) {
   const list = engine.ownedTiles(owner).filter((k) => engine.tradable(k));
-  if (!list.length) return <div className="py-3 text-center text-[12px] font-bold text-[#6b5fa3]">مفيش عقارات تتبادل (المجموعات اللي فيها مباني مش بتتبادل)</div>;
+  if (!list.length) return <div className="py-3 text-center text-[12px] font-bold text-[#6b5fa3]">مفيش عقارات متاحة للتداول (اللي فيها مباني مش بتتبادل)</div>;
   return (
     <div className="flex max-h-[150px] flex-col gap-1 overflow-y-auto pr-1">
       {list.map((k) => {
