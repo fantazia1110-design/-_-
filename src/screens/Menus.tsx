@@ -139,6 +139,10 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
   useEffect(() => { setCash(country.economy.startingBalance); }, [country.id, country.economy.startingBalance]);
   const [inst, setInst] = useState(() => getPrefs().installments);
   const [auc, setAuc] = useState(() => getPrefs().auctions);
+  const [evts, setEvts] = useState(() => getPrefs().events);
+  const [rtax, setRtax] = useState(() => getPrefs().rentTax);
+  const [loans, setLoans] = useState(() => getPrefs().loans);
+  const [ally, setAlly] = useState(() => getPrefs().alliances);
   const [botCount, setBotCount] = useState(3);
   const [level, setLevel] = useState<BotLevel>('medium');
   const [courtG, setCourtG] = useState(2);
@@ -170,12 +174,14 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
     if (isLocal) {
       onStart({
         mode: 'local', humanId: localChars[0], rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
+        events: evts, rentTax: rtax, loans, alliances: ally,
         countryId: country.id,
         seats: localChars.map((id, i) => ({ id, kind: 'human' as const, label: `لاعب ${i + 1}` })),
       });
     } else {
       onStart({
         mode: 'bots', humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
+        events: evts, rentTax: rtax, loans, alliances: ally,
         countryId: country.id,
         botLevel: level, seats: botSeats(sel, botCount, level, allIds),
       });
@@ -322,6 +328,10 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
             </div>
             <Toggle on={inst} onChange={setInst} label="التقسيط" hint="مقدّم 30% + 4 أقساط مع كل لفة" />
             <Toggle on={auc} onChange={setAuc} label="المزادات" hint="العقار اللي ما اتشتراش بيتباع بالمزاد" />
+            <Toggle on={evts} onChange={setEvts} label="الأحداث الاقتصادية" hint="طفرة وانهيار وأزمات بعد كل دورة" />
+            <Toggle on={rtax} onChange={setRtax} label="ضريبة الإيجار المتغيرة" hint="من 2% لـ 8% من الإيجار للبنك حسب الحدث" />
+            <Toggle on={loans} onChange={setLoans} label="القروض بضمان عقار" hint="قرض لحد 50% من قيمة الرهن بفايدة 10% كل لفة" />
+            <Toggle on={ally} onChange={setAlly} label="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" />
           </Card>
           <Button variant="gold" size="xl" glow shine onClick={start} className="w-full">🎲 ابدأ المباراة</Button>
           <p className="text-center text-xs font-bold text-white/60">

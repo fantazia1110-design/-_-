@@ -373,5 +373,20 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   const lv = Math.max(...Object.values(e.s.props).map((p) => p.level));
   console.log(`   ماتش بوتات: جولات ${e.s.round} · حبس ${jails} · أعلى مستوى ${lv} · ترتيب ${e.s.ranking.map((i) => e.s.players[i].name + ':' + Math.round(e.net(i) / M)).join(' ')}`);
 }
+/* بند 7+9: مفاتيح الأنظمة المتقدمة والأحداث الاقتصادية */
+{
+  const base = { humanId: 'youssef', rounds: 6, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
+    seats: [{ id: 'youssef', kind: 'human' }, { id: 'layla', kind: 'bot', level: 'medium' }] };
+  const e7 = new Engine({ ...base, events: false, rentTax: false, loans: true, alliances: true });
+  const snap = e7.snapshot().settings;
+  ok(snap.events === false && snap.rentTax === false && snap.loans === true && snap.alliances === true, 'مفاتيح الأنظمة بتتحفظ في اللقطة');
+  const e8 = new Engine({ ...base });
+  e8.wait = async () => {}; e8.later = () => {};
+  const rnd = Math.random; Math.random = () => 0.1;
+  let fired = 0;
+  for (let i = 0; i < 8; i++) { const b = e8.s.toasts.length + (e8.s.event ? 1 : 0); await e8.roundEvent(); if (e8.s.toasts.length + (e8.s.event ? 1 : 0) > b) fired++; }
+  Math.random = rnd;
+  ok(fired > 0, 'حدث اقتصادي بيشتغل باحتمال 50% (متعلّق بالمفتاح في حلقة اللعب)');
+}
 console.log(`\nالنتيجة: ${pass} ناجح · ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

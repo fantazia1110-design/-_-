@@ -48,6 +48,10 @@ export interface SavedSettings {
   roomCode?: string;
   courtGrace?: number;
   endMode?: 'timed' | 'open';
+  events?: boolean;
+  rentTax?: boolean;
+  loans?: boolean;
+  alliances?: boolean;
 }
 
 /** قيد في دفتر المعاملات: كل عملية فلوس أو ملكية مع البنك أو بين اللاعبين */

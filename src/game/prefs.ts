@@ -32,6 +32,14 @@ export interface Prefs {
   installments: boolean;
   /** المزاد مسموح في المباريات الجديدة */
   auctions: boolean;
+  /** الأحداث الاقتصادية في المباريات الجديدة */
+  events: boolean;
+  /** ضريبة الإيجار المتغيرة في المباريات الجديدة */
+  rentTax: boolean;
+  /** القروض بضمان عقار في المباريات الجديدة */
+  loans: boolean;
+  /** التحالفات بين اللاعبين في المباريات الجديدة */
+  alliances: boolean;
   /** شكل راجل المزاد */
   dallal: 'saeedi' | 'beach' | 'suit' | 'bahary';
 }
@@ -46,6 +54,10 @@ export const DEFAULT_PREFS: Prefs = {
   anim: true,
   installments: true,
   auctions: true,
+  events: true,
+  rentTax: true,
+  loans: false,
+  alliances: false,
   dallal: 'saeedi',
 };
 
@@ -70,6 +82,10 @@ function read(): Prefs {
       anim: bool(j.anim, DEFAULT_PREFS.anim),
       installments: bool(j.installments, DEFAULT_PREFS.installments),
       auctions: bool(j.auctions, DEFAULT_PREFS.auctions),
+      events: bool(j.events, DEFAULT_PREFS.events),
+      rentTax: bool(j.rentTax, DEFAULT_PREFS.rentTax),
+      loans: bool(j.loans, DEFAULT_PREFS.loans),
+      alliances: bool(j.alliances, DEFAULT_PREFS.alliances),
       dallal: j.dallal === 'beach' || j.dallal === 'suit' || j.dallal === 'bahary' ? j.dallal : 'saeedi',
     };
   } catch {

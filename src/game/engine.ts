@@ -33,6 +33,14 @@ export interface Settings {
   countryId?: string;
   /** استئناف مباراة محفوظة */
   resume?: MatchSave | null;
+  /** الأحداث الاقتصادية بين الجولات — الافتراضي شغال */
+  events?: boolean;
+  /** ضريبة إيجار متغيرة (2-8% حسب الحدث) — الافتراضي شغال */
+  rentTax?: boolean;
+  /** القروض بضمان عقار — الافتراضي مقفول */
+  loans?: boolean;
+  /** التحالفات بين اللاعبين — الافتراضي مقفول */
+  alliances?: boolean;
 }
 export interface Player {
   idx: number;
@@ -306,6 +314,8 @@ export class Engine {
         startCash: this.settings.startCash, mode: this.settings.mode, seats: this.settings.seats,
         botLevel: this.settings.botLevel, roomCode: this.settings.roomCode,
         courtGrace: this.settings.courtGrace, endMode: this.settings.endMode,
+        events: this.settings.events, rentTax: this.settings.rentTax,
+        loans: this.settings.loans, alliances: this.settings.alliances,
       },
       players: this.s.players.map((p) => ({ ...p })),
       props,
@@ -625,7 +635,7 @@ export class Engine {
           await this.playTurn(p.idx);
           await this.drainBankAuctions();
         }
-        if (this.aliveCount() > 1 && r < this.totalRounds()) await this.roundEvent();
+        if (this.aliveCount() > 1 && r < this.totalRounds() && this.settings.events !== false) await this.roundEvent();
         await this.drainBankAuctions();
       }
       this.finish();

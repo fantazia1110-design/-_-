@@ -221,6 +221,18 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           <Row icon="🔨" title="السماح بالمزاد" hint="تسريب العقار للدلال" tint="#b0324a">
             <Switch on={p.auctions} onChange={(v) => up({ auctions: v })} label="المزاد" />
           </Row>
+          <Row icon="📈" title="الأحداث الاقتصادية" hint="طفرة وانهيار وأزمات بين الجولات" tint="#12803a">
+            <Switch on={p.events} onChange={(v) => up({ events: v })} label="الأحداث" />
+          </Row>
+          <Row icon="💰" title="ضريبة الإيجار المتغيرة" hint="من 2% لـ 8% من الإيجار للبنك حسب الحدث" tint="#6a3df0">
+            <Switch on={p.rentTax} onChange={(v) => up({ rentTax: v })} label="ضريبة الإيجار" />
+          </Row>
+          <Row icon="🤝" title="القروض بضمان عقار" hint="قرض بفايدة 10% كل لفة من شاشة البنك" tint="#B06A00">
+            <Switch on={p.loans} onChange={(v) => up({ loans: v })} label="القروض" />
+          </Row>
+          <Row icon="🛡️" title="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" tint="#0e8f6b">
+            <Switch on={p.alliances} onChange={(v) => up({ alliances: v })} label="التحالفات" />
+          </Row>
         </Section>
 
         {/* السرعة والحركة */}
