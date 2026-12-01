@@ -1,11 +1,18 @@
 name: Voice Samples 10 (Phase 2)
 
-# المرحلة الثانية فقط: توليد 10 مقاطع تجريبية تفاعلية ورفعها في Artifact مستقل.
+# المرحلة الثانية فقط: توليد عدد محدود من العينات التجريبية ورفعها في Artifact مستقل.
 # لا يلمس أصوات اللعبة القديمة ولا voice-index.json ولا voice-data.mjs.
-# تشغيل يدوي فقط — ولا يولّد المكتبة الكاملة.
+# تشغيل يدوي فقط — والافتراضي مقطع واحد (عينة يوسف) لتوفير الحصة المجانية.
+# الحد الأقصى 10 مقاطع (يساوي طول قائمة العينات في السكربت).
 
 on:
   workflow_dispatch:
+    inputs:
+      limit:
+        description: 'عدد العينات المطلوب توليدها من 1 إلى 10'
+        type: number
+        required: true
+        default: 1
 
 permissions:
   contents: read
@@ -20,7 +27,7 @@ defaults:
 
 jobs:
   samples10:
-    name: Generate 10 interactive samples
+    name: Generate interactive samples (--limit)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -46,10 +53,24 @@ jobs:
           echo "::add-mask::${KEY}"
           echo "✅ السر موجود (${#KEY} حرفًا)."
 
-      - name: توليد 10 مقاطع (وفحص WAV آليًا)
+      - name: التحقق من حد العينات (1–10)
+        env:
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          if ! [[ "${LIMIT}" =~ ^[0-9]+$ ]]; then
+            echo "::error::قيمة limit غير صالحة: «${LIMIT}» — لازم عدد صحيح من 1 إلى 10."
+            exit 1
+          fi
+          if [ "${LIMIT}" -lt 1 ] || [ "${LIMIT}" -gt 10 ]; then
+            echo "::error::قيمة limit خارج النطاق: ${LIMIT} — المسموح من 1 إلى 10 فقط. لن يُرسَل أي طلب."
+            exit 1
+          fi
+          echo "✅ عدد العينات المطلوبة: ${LIMIT} من 10 (الافتراضي 1 = عينة يوسف)"
+
+      - name: توليد العينات المطلوبة (وفحص WAV آليًا)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: node scripts/voice-samples10.mjs
+        run: node scripts/voice-samples10.mjs --limit "${{ inputs.limit }}"
 
       - name: ملخص في صفحة التشغيل
         if: always()
@@ -58,7 +79,8 @@ jobs:
             echo "## عيّنات المرحلة الثانية"
             echo ""
             echo "- الفرع: \`${{ github.ref_name }}\`"
-            echo "- الملفات: \`$(find public/audio/samples10 -name '*.wav' 2>/dev/null | wc -l)\` / 10"
+            echo "- المطلوب: \`${{ inputs.limit }}\` من 10"
+            echo "- الملفات: \`$(find public/audio/samples10 -name '*.wav' 2>/dev/null | wc -l)\` / ${{ inputs.limit }}"
             echo ""
             if [ -f voice-reports/samples10.md ]; then cat voice-reports/samples10.md; fi
           } >> "$GITHUB_STEP_SUMMARY"
