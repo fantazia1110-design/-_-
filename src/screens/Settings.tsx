@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, useStage } from '../ui/kit';
+import { Dallal } from '../art/Characters';
+import type { DallalVariant } from '../art/Characters';
 import { VoiceToggleButton } from '../ui/VoiceControl';
 import { DEFAULT_PREFS, getPrefs, resetPrefs, setPrefs, subscribePrefs } from '../game/prefs';
 import type { Prefs, Speed } from '../game/prefs';
@@ -242,6 +244,31 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           <Row icon="🎞️" title="الحركات والانتقالات" hint="إيقافها يخفّف الحمل على الأجهزة الضعيفة" tint="#6a3df0">
             <Switch on={p.anim} onChange={(v) => up({ anim: v })} label="الحركات" />
           </Row>
+        </Section>
+
+        {/* شكل راجل المزاد */}
+        <Section icon="🎭" title="شكل راجل المزاد" note="يظهر في نافذة المزاد" tint={['#c05a2a', '#8a3a12']}>
+          <div className="grid grid-cols-3 gap-1.5">
+            {([['saeedi', 'صعيدي'], ['beach', 'قميص بحر'], ['suit', 'بدلة']] as [DallalVariant, string][]).map(([v, name]) => {
+              const on = p.dallal === v;
+              return (
+                <button
+                  key={v}
+                  onClick={() => { sfx.click(); up({ dallal: v }); }}
+                  className="flex flex-col items-center gap-1 rounded-2xl px-1 pb-1.5 pt-1 transition-transform active:translate-y-[1px]"
+                  style={{
+                    background: on ? 'linear-gradient(180deg,#FFD23F33,#FF9A1F22)' : 'rgba(43,38,112,.06)',
+                    boxShadow: on ? 'inset 0 0 0 2.5px #FF9A1F' : 'inset 0 0 0 1.5px rgba(43,38,112,.12)',
+                  }}
+                  aria-pressed={on}
+                >
+                  <Dallal size={62} variant={v} />
+                  <span className="text-[11px] font-black text-[#2b2670]">{name}</span>
+                  <span className="text-[9px] font-bold" style={{ color: on ? '#C46A06' : '#2b267066' }}>{on ? '✓ مختار' : 'اختار'}</span>
+                </button>
+              );
+            })}
+          </div>
         </Section>
 
         {/* البيانات */}

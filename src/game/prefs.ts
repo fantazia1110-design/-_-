@@ -32,6 +32,8 @@ export interface Prefs {
   installments: boolean;
   /** المزاد مسموح في المباريات الجديدة */
   auctions: boolean;
+  /** شكل راجل المزاد */
+  dallal: 'saeedi' | 'beach' | 'suit';
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -44,6 +46,7 @@ export const DEFAULT_PREFS: Prefs = {
   anim: true,
   installments: true,
   auctions: true,
+  dallal: 'saeedi',
 };
 
 const KEY = 'bank-elhaz-prefs';
@@ -67,6 +70,7 @@ function read(): Prefs {
       anim: bool(j.anim, DEFAULT_PREFS.anim),
       installments: bool(j.installments, DEFAULT_PREFS.installments),
       auctions: bool(j.auctions, DEFAULT_PREFS.auctions),
+      dallal: j.dallal === 'beach' || j.dallal === 'suit' ? j.dallal : 'saeedi',
     };
   } catch {
     return { ...DEFAULT_PREFS };
