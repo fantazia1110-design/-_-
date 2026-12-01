@@ -170,7 +170,7 @@ export const CARDS: CardDef[] = [
   { id: 'c7', deck: 'chance', icon: '🏁', title: 'ارجع البداية', text: 'روح للبداية واقبض مرتبك.', fx: { t: 'goto', v: 0 } },
   { id: 'c8', deck: 'chance', icon: '🎂', title: 'عيد ميلادك', text: 'كل لاعب يديك 300 ألف هدية!', fx: { t: 'collectAll', v: 300_000 } },
   { id: 'c9', deck: 'chance', icon: '🍰', title: 'عزومة الشلة', text: 'عزمت الشلة كلها: ادفع 200 ألف لكل لاعب.', fx: { t: 'payAll', v: 200_000 } },
-  { id: 'c10', deck: 'chance', icon: '🚔', title: 'روح السجن', text: 'وقفوك في كمين وودّوك السجن: ادخل السجن على طول (من غير ما تقبض المرتب).', fx: { t: 'jail' } },
+  { id: 'c10', deck: 'chance', icon: '🚔', title: 'اذهب إلى السجن حالًا', text: 'وقفوك في كمين وودّوك السجن: ادخل السجن على طول (من غير ما تقبض المرتب).', fx: { t: 'jail' } },
   { id: 's1', deck: 'stamp', icon: '🦅', title: 'رد ضرايب', text: 'ختم النسر: استرديت ضرايب 1.6 مليون.', fx: { t: 'gain', v: 1_600_000 } },
   { id: 's2', deck: 'stamp', icon: '📜', title: 'رسوم ترخيص', text: 'ختم النسر: رسوم تسجيل 1.2 مليون.', fx: { t: 'pay', v: 1_200_000 } },
   { id: 's3', deck: 'stamp', icon: '🏅', title: 'مكافأة حكومية', text: 'ختم النسر: مكافأة استثمار 1.6 مليون.', fx: { t: 'gain', v: 1_600_000 } },

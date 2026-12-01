@@ -123,6 +123,28 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   ok(fired > 100 && fired < 200, `نسبة الحدوث ~50%: ${fired}/300`);
   const e3 = mk(); e3.s.marks.sky = { mult: 1.4, left: 1 }; const R = Math.random; Math.random = () => 0.99; await e3.roundEvent(); Math.random = R; ok(!e3.s.marks.sky, 'التأثير بينتهي بعد مدته');
 }
+/* التداول */
+{
+  const e = mk(); e.toast = () => {}; const ps = props;
+  const a = ps[0].i, b = ps[5].i;
+  e.s.props[a] = { owner: 0, level: 0, debt: null }; e.s.props[b] = { owner: 1, level: 0, debt: null };
+  ok(e.tradable(a) && e.tradable(b), 'قابل للتداول');
+  e.s.players[1].level = 'medium';
+  const fair = { from: 0, to: 1, give: [a], want: [b], giveCash: 0, wantCash: 0 };
+  const rBad = e.proposeTrade({ from: 0, to: 1, give: [], want: [b], giveCash: 0, wantCash: 0 });
+  ok(rBad === 'rejected' && e.s.props[b].owner === 1, 'بوت يرفض عقار ببلاش');
+  const r2 = e.proposeTrade({ from: 0, to: 1, give: [], want: [b], giveCash: Math.round(ps[5].price * 1.6 / e.step) * e.step, wantCash: 0 });
+  ok(r2 === 'accepted' && e.s.props[b].owner === 0, 'بوت يقبل سعر عالي');
+  e.s.props[a].level = 2;
+  ok(!e.tradable(a), 'عقار مبني مش بيتداول');
+  ok(e.proposeTrade(fair) === 'invalid', 'عرض باطل');
+  const h = mk(); h.toast = () => {};
+  h.s.props[b] = { owner: 1, level: 0, debt: null }; h.s.props[a] = { owner: 0, level: 0, debt: null };
+  const rr = h.proposeTrade({ from: 1, to: 0, give: [b], want: [], giveCash: 0, wantCash: Math.round(ps[5].price * 0.5 / h.step) * h.step });
+  ok(rr === 'pending' && h.s.popup?.type === 'trade', 'عرض لبشري يفتح نافذة');
+  h.respondTrade(true);
+  ok(h.s.props[b].owner === 0 && !h.s.popup, 'قبول البشري ينفذ');
+}
 /* لعب كامل بوتات بسرعة */
 {
   const e = new Engine({ humanId: 'youssef', rounds: 40, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',

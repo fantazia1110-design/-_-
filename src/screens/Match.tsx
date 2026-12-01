@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Board, boardSize, tileWidthFor } from '../ui/Board';
-import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog } from '../ui/Popups';
+import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog, TradeDialog, TradeOfferDialog } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
 import { VoiceToggleButton } from '../ui/VoiceControl';
 import { SettingsScreen } from './Settings';
@@ -26,7 +26,7 @@ export function Match({ settings, onExit, onRestart }: { settings: Settings; onE
 
 /* لوحة منسدلة: لاعبك · عقاراتي · الأحداث — تُفتح عند الطلب فقط،
    فيأخذ اللوح كل المساحة المتاحة بدل أن تزاحمه لوحة جانبية ثابتة. */
-function GameDrawer({ engine, onTile, onClose }: { engine: Engine; onTile: (i: number) => void; onClose: () => void }) {
+function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTile: (i: number) => void; onClose: () => void; onTrade: () => void }) {
   const s = engine.s;
   const me = engine.human;
   const c = charOf(me.id);
@@ -75,7 +75,9 @@ function GameDrawer({ engine, onTile, onClose }: { engine: Engine; onTile: (i: n
                 </div>
               </div>
             </div>
-            <div className="mt-2"><VoiceToggleButton /></div>
+            <div className="mt-2 flex flex-wrap gap-1.5"><VoiceToggleButton />
+              <button disabled={!engine.canManage} onClick={onTrade} className="rounded-full bg-white px-3 py-1 text-[12px] font-black text-[#1d2a8a] shadow-[0_3px_0_rgba(0,0,0,.3)] disabled:opacity-40">🤝 تداول</button>
+            </div>
           </div>
         )}
 
@@ -139,6 +141,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
   const [drawer, setDrawer] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [jailHidden, setJailHidden] = useState(false);
+  const [tradeOpen, setTradeOpen] = useState(false);
   useEffect(() => { if (s.popup?.type !== 'jail') setJailHidden(false); }, [s.popup?.type]);
   const [full, setFull] = useState(!!document.fullscreenElement);
   useEffect(() => {
@@ -229,7 +232,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
         <>
           <div className="absolute inset-0 z-40 bg-black/55" onClick={() => setDrawer(false)} aria-hidden />
           <div className="absolute inset-y-0 right-0 z-50 w-[290px] max-w-[88%] shadow-2xl">
-            <GameDrawer engine={engine} onTile={(i) => { setInspect(i); setDrawer(false); }} onClose={() => setDrawer(false)} />
+            <GameDrawer engine={engine} onTile={(i) => { setInspect(i); setDrawer(false); }} onClose={() => setDrawer(false)} onTrade={() => { setTradeOpen(true); setDrawer(false); }} />
           </div>
         </>
       )}
@@ -260,6 +263,8 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
       )}
       {s.showDice && <DiceOverlay engine={engine} />}
       {s.popup?.type === 'buy' && <BuyDialog engine={engine} />}
+      {s.popup?.type === 'trade' && <TradeOfferDialog engine={engine} />}
+      {tradeOpen && !s.popup && <TradeDialog engine={engine} onClose={() => setTradeOpen(false)} />}
       {s.popup?.type === 'build' && <BuildDialog engine={engine} />}
       {s.popup?.type === 'jail' && !jailHidden && <JailDialog engine={engine} onManage={() => setJailHidden(true)} />}
       {jailMin && (

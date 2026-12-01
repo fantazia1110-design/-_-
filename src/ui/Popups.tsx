@@ -518,3 +518,114 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
     </Dialog>
   );
 }
+
+
+/* ============================ TRADE ============================ */
+function PropPick({ engine, owner, picked, toggle }: { engine: Engine; owner: number; picked: number[]; toggle: (k: number) => void }) {
+  const list = engine.ownedTiles(owner).filter((k) => engine.tradable(k));
+  if (!list.length) return <div className="py-3 text-center text-[12px] font-bold text-[#6b5fa3]">مفيش عقارات تتبادل (المجموعات اللي فيها مباني مش بتتبادل)</div>;
+  return (
+    <div className="flex max-h-[150px] flex-col gap-1 overflow-y-auto pr-1">
+      {list.map((k) => {
+        const t = engine.board[k]; const on = picked.includes(k);
+        return (
+          <button key={k} onClick={() => toggle(k)} className={`flex items-center gap-2 rounded-xl border-2 px-2 py-1 text-right text-[13px] font-black ${on ? 'border-[#13803A] bg-[#e5fbe9]' : 'border-transparent bg-[#f3f0ff]'}`}>
+            <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: GROUPS[t.group!].color }} />
+            <span className="flex-1 truncate">{t.name}</span>
+            <span className="text-[11px] text-[#6b5fa3]">{fmt(t.price)}</span>
+            <span>{on ? '✅' : ''}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+function CashStep({ label, value, max, step, onChange }: { label: string; value: number; max: number; step: number; onChange: (v: number) => void }) {
+  const d = step * 50;
+  return (
+    <div className="flex items-center justify-between gap-2 rounded-xl bg-white px-2 py-1">
+      <span className="text-[12px] font-black text-[#6b5fa3]">{label}</span>
+      <div className="flex items-center gap-1">
+        <button onClick={() => onChange(Math.max(0, value - d))} className="h-7 w-7 rounded-full bg-[#1d2a8a] font-black text-white">−</button>
+        <span className="min-w-[78px] text-center text-[14px] font-black tabular-nums">{value ? fmt(value) : '0'}</span>
+        <button onClick={() => onChange(Math.min(max, value + d))} className="h-7 w-7 rounded-full bg-[#1d2a8a] font-black text-white">+</button>
+      </div>
+    </div>
+  );
+}
+export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () => void }) {
+  const me = engine.human;
+  const others = engine.s.players.filter((p) => !p.bankrupt && p.idx !== me.idx);
+  const [to, setTo] = useState(others[0]?.idx ?? 0);
+  const [give, setGive] = useState<number[]>([]);
+  const [want, setWant] = useState<number[]>([]);
+  const [giveCash, setGiveCash] = useState(0);
+  const [wantCash, setWantCash] = useState(0);
+  const tog = (arr: number[], set: (a: number[]) => void) => (k: number) => set(arr.includes(k) ? arr.filter((x) => x !== k) : [...arr, k]);
+  const partner = engine.s.players[to];
+  const offer = { from: me.idx, to, give, want, giveCash, wantCash };
+  const empty = !give.length && !want.length && !giveCash && !wantCash;
+  const send = () => {
+    const r = engine.proposeTrade(offer);
+    if (r === 'invalid') return;
+    onClose();
+  };
+  return (
+    <Dialog dw={760} dh={470} z={41}>
+      <div dir="rtl" className="relative h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] p-4 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+        <button onClick={onClose} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
+        <h2 className="font-display text-[26px] font-extrabold">🤝 تداول مع لاعب</h2>
+        <div className="mt-1 flex gap-2">
+          {others.map((p) => (
+            <button key={p.idx} onClick={() => { setTo(p.idx); setWant([]); setWantCash(0); }} className={`flex items-center gap-1.5 rounded-full border-2 px-2 py-0.5 text-[13px] font-black ${to === p.idx ? 'border-[#1d2a8a] bg-[#e6e9ff]' : 'border-transparent bg-white'}`}>
+              <Avatar id={p.id} size={26} />{p.name}
+            </button>
+          ))}
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5 rounded-2xl bg-white/70 p-2">
+            <div className="text-[14px] font-black text-[#d6334a]">انت بتدّي</div>
+            <PropPick engine={engine} owner={me.idx} picked={give} toggle={tog(give, setGive)} />
+            <CashStep label="فلوس" value={giveCash} max={me.money} step={engine.step} onChange={(v) => { setGiveCash(v); if (v) setWantCash(0); }} />
+          </div>
+          <div className="flex flex-col gap-1.5 rounded-2xl bg-white/70 p-2">
+            <div className="text-[14px] font-black text-[#13803A]">انت عايز من {partner.name}</div>
+            <PropPick engine={engine} owner={to} picked={want} toggle={tog(want, setWant)} />
+            <CashStep label="فلوس" value={wantCash} max={partner.money} step={engine.step} onChange={(v) => { setWantCash(v); if (v) setGiveCash(0); }} />
+          </div>
+        </div>
+        <div className="mt-3 flex gap-2">
+          <Button variant="primary" disabled={empty} onClick={send} className="flex-1 !py-2">ابعت العرض 🤝</Button>
+          <Button variant="white" onClick={onClose} className="!py-2">إلغاء</Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+export function TradeOfferDialog({ engine }: { engine: Engine }) {
+  const pop = engine.s.popup as { type: 'trade'; offer: import('../game/engine').TradeOffer };
+  const o = pop.offer;
+  const from = engine.s.players[o.from];
+  const list = (ks: number[], cash: number) => (
+    <div className="flex flex-col gap-1">
+      {ks.map((k) => <div key={k} className="rounded-xl bg-white px-2 py-1 text-[14px] font-black">{engine.board[k].name} <span className="text-[11px] text-[#6b5fa3]">{fmt(engine.board[k].price)}</span></div>)}
+      {cash > 0 && <div className="rounded-xl bg-[#FFF3C4] px-2 py-1 text-[14px] font-black">💵 {fmt(cash)}</div>}
+      {!ks.length && !cash && <div className="text-[13px] font-bold text-[#6b5fa3]">لا شيء</div>}
+    </div>
+  );
+  return (
+    <Dialog dw={620} dh={400} z={43}>
+      <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] p-4 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+        <h2 className="font-display text-[24px] font-extrabold">🤝 {from.name} عارض عليك صفقة</h2>
+        <div className="grid flex-1 grid-cols-2 gap-3 overflow-y-auto">
+          <div><div className="mb-1 text-[14px] font-black text-[#13803A]">هتاخد</div>{list(o.give, o.giveCash)}</div>
+          <div><div className="mb-1 text-[14px] font-black text-[#d6334a]">هتدّي</div>{list(o.want, o.wantCash)}</div>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="green" onClick={() => engine.respondTrade(true)} className="flex-1 !py-2">اقبل ✅</Button>
+          <Button variant="white" onClick={() => engine.respondTrade(false)} className="flex-1 !py-2">ارفض ❌</Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}

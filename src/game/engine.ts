@@ -112,7 +112,7 @@ const STOP = new Error('stopped');
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const roundTo = (v: number, step: number) => Math.round(v / step) * step;
 
-const TRADING_ON = false;
+const TRADING_ON = true;
 export class Engine {
   s: State;
   version = 0;
