@@ -122,6 +122,8 @@ export interface State {
   fx: { id: number; tile: number; color: string }[];
   moving: number | null;
   banner: { id: number; text: string; idx: number } | null;
+  /** احتفال اكتمال مجموعة لون: يُضيء كل بلاطات المجموعة لثوانٍ */
+  groupCele: { id: number; group: GroupId; idx: number } | null;
   ranking: number[];
   /** تأثيرات إيجار نشطة على مجموعات (طفرة/انهيار) */
   marks: Partial<Record<GroupId, { mult: number; left: number }>>;
@@ -280,7 +282,7 @@ export class Engine {
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
       dice: null, rollId: 0, showDice: false, paused: false, popup: null, trade: null, auction: null, card: null,
-      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4, alliances: [],
+      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, groupCele: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4, alliances: [],
     };
     if (resume) this.restore(resume);
   }
@@ -433,6 +435,20 @@ export class Engine {
     const id = this.uid++;
     this.s.fx = [...this.s.fx, { id, tile, color }];
     this.later(() => { this.s.fx = this.s.fx.filter((f) => f.id !== id); this.emit(); }, 1200);
+    this.emit();
+  }
+  /** لو البلاطة دي كمّلت مجموعة لون كاملة للاعب: احتفال مبهِر — شرارة على كل بلاطة + نبض ذهبي + فانفار + تسجيل */
+  private checkGroupCele(idx: number, tileIdx: number) {
+    const t = this.board[tileIdx];
+    if (!t.group || !this.ownsGroup(idx, t)) return;
+    const p = this.P(idx);
+    this.s.groupCele = { id: this.uid++, group: t.group, idx };
+    this.later(() => { this.s.groupCele = null; this.emit(); }, 4200);
+    for (const gt of this.groupTiles(t.group)) this.burst(gt.i, p.color);
+    this.mood(idx, 'cheer', 4200);
+    sfx.win();
+    const gname = this.groupName(t.group);
+    this.toast(`${p.name} كمّل مجموعة «${gname}» كلها ⚡👑`, 'good', { icon: '👑', title: 'مجموعة كاملة!', reason: `كل عقارات «${gname}» بقت ملك ${p.name} — الإيجار الأساسي فيها ×2`, who: p.name });
     this.emit();
   }
 
@@ -691,7 +707,7 @@ export class Engine {
     const tiles = this.ownedTiles(idx);
     if (creditor !== null && creditor !== idx && !this.P(creditor).bankrupt) {
       /* إفلاس لصالح لاعب: كل العقارات تنتقل للدائن زي ما هي (المرهون يفضل مرهون، والبنك يلغي أقساطها) */
-      tiles.forEach((k) => { const st = this.s.props[k]; st.owner = creditor; st.debt = null; });
+      tiles.forEach((k) => { const st = this.s.props[k]; st.owner = creditor; st.debt = null; this.checkGroupCele(creditor, k); });
       if (tiles.length) this.toast(`عقارات ${p.name} (${tiles.length}) انتقلت ل${this.P(creditor).name} صاحب الدين 📑`, 'warn', { icon: '📑', title: 'نقل ملكية للدائن', reason: `${tiles.length} عقار من إفلاس ${p.name}`, who: this.P(creditor).name });
     } else {
       /* إفلاس لصالح البنك: العقارات تتباع في مزاد البنك (البنك بيفك رهنها قبل البيع) */
@@ -806,6 +822,8 @@ export class Engine {
     }
     o.give.forEach((k) => { this.s.props[k].owner = o.to; });
     o.want.forEach((k) => { this.s.props[k].owner = o.from; });
+    o.give.forEach((k) => this.checkGroupCele(o.to, k));
+    o.want.forEach((k) => this.checkGroupCele(o.from, k));
     if (o.giveCash) { a.money -= o.giveCash; b.money += o.giveCash; this.pop(o.from, -o.giveCash); this.pop(o.to, o.giveCash); this.book('صفقة', o.from, o.to, o.giveCash, 'نقدي في مقايضة'); }
     if (o.wantCash) { b.money -= o.wantCash; a.money += o.wantCash; this.pop(o.to, -o.wantCash); this.pop(o.from, o.wantCash); this.book('صفقة', o.to, o.from, o.wantCash, 'نقدي في مقايضة'); }
     if (o.give.length || o.want.length) this.book('صفقة عقارات', o.from, o.to, 0, [...o.give, ...o.want].map((k) => this.board[k].name).join(' ↔ '));
@@ -1444,6 +1462,7 @@ export class Engine {
     st.owner = idx; st.level = 0;
     this.persist();
     this.burst(t.i, p.color);
+    this.checkGroupCele(idx, t.i);
     this.mood(idx, 'cheer');
     sfx.buy();
     this.toast(`${p.name} اشترى ${t.name} ${inst ? 'بالتقسيط' : 'كاش'} 🎉`, 'good', { icon: '🎉', title: 'شراء عقار', reason: `${t.name} ${inst ? '(بالتقسيط)' : '(كاش)'}`, amount: inst ? this.installmentPlan(t).down : t.price, sign: '-', who: p.name });
@@ -1665,6 +1684,7 @@ export class Engine {
       const w = this.P(a.bidder);
       w.money -= a.bid;
       this.s.props[a.tile] = { owner: w.idx, level: 0, debt: null };
+      this.checkGroupCele(w.idx, a.tile);
       this.book('مزاد', w.idx, null, a.bid, t.name);
       a.status = 'sold';
       a.message = `${t.name} ل${w.name} — اتباعت بـ ${fmt(a.bid)} · الفلوس للبنك`;

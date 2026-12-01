@@ -167,3 +167,12 @@ input { font-family: inherit; }
 
 /* إيقاف مؤقت: كل الأنيميشن يقف مكانه */
 .game-paused *:not(.pause-ui):not(.pause-ui *) { animation-play-state: paused !important; }
+
+/* -------- الشغشان الكهربائي للعقارات المملوكة + احتفال اكتمال المجموعة -------- */
+@keyframes spark-flicker { 0%,100% { opacity: .12 } 7% { opacity: .95 } 11% { opacity: .18 } 19% { opacity: 1 } 24% { opacity: .1 } 54% { opacity: .75 } 59% { opacity: .14 } 82% { opacity: .9 } 86% { opacity: .2 } }
+@keyframes spark-pulse { 0%,100% { opacity: .35 } 50% { opacity: .9 } }
+@keyframes cele-pulse {
+  0%,100% { box-shadow: 0 0 0 3px #FFD23F, 0 0 22px 8px #FFD23Fcc, inset 0 0 14px #FFD23F88; }
+  50% { box-shadow: 0 0 0 3px #FFF6C9, 0 0 36px 15px #FFD23F, inset 0 0 24px #FFD23Fdd; }
+}
+.a-cele { animation: cele-pulse .55s ease-in-out infinite; z-index: 6; }

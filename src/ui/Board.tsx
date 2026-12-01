@@ -89,6 +89,42 @@ function fitFont(text: string, usable: number, min = 9, max = 15): number {
 /** سعر العقار/الإيجار: يصغر تلقائيًا لو النص طويل */
 const priceFont = (text: string) => (text.length > 16 ? 10.5 : text.length > 13 ? 11 : 12);
 
+/* شرارة كهربائية صغيرة (برق) — بتترمش في مكانها */
+function Bolt({ x, y, w, color, delay, dur }: { x: string; y: string; w: number; color: string; delay: number; dur: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 40" width={w} height={w * 1.66} className="pointer-events-none absolute"
+      style={{ left: x, top: y, filter: `drop-shadow(0 0 ${2 + w / 6}px #FFE873) drop-shadow(0 0 1px #fff)`, animation: `spark-flicker ${dur}s linear ${delay}s infinite` }}
+    >
+      <path d="M14 1 L5 22 h6 L8 39 L20 16 h-6 L18 1 Z" fill="#FFF6C9" stroke={color} strokeWidth={2} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/* الشغشان الكهربائي للعقار المملوك — بيزيد ويفخم مع كل مستوى تطوير:
+   م1 وهج نابض · م2 +شرارة · م3 +شرارتين · م4 +3 شرارات أسرع · م5 عاصفة كاملة */
+function Electric({ level, color }: { level: number; color: string }) {
+  if (level <= 0) return null;
+  const fast = level >= 4;
+  const dur = fast ? 1.05 : 1.7;
+  const count = Math.min(level, 4);
+  const spots: [string, string][] = [['3%', '6%'], ['86%', '6%'], ['3%', '72%'], ['86%', '72%']];
+  const w = 9 + level * 2.5;
+  const glow = 6 + level * 4;
+  return (
+    <span className="pointer-events-none absolute inset-0" style={{ zIndex: 5 }}>
+      <span
+        className="absolute inset-0 rounded-[inherit]"
+        style={{ boxShadow: `inset 0 0 ${glow}px ${color}, inset 0 0 ${glow * 2.2}px ${color}88, 0 0 ${glow * 1.4}px ${color}66`, animation: `spark-pulse ${fast ? 0.8 : 1.4}s ease-in-out infinite` }}
+      />
+      {spots.slice(0, count).map(([x, y], i) => (
+        <Bolt key={i} x={x} y={y} w={w} color={color} delay={i * 0.37} dur={dur} />
+      ))}
+      {level >= 5 && <Bolt x="44%" y="-4%" w={w + 4} color="#FFE873" delay={0.19} dur={0.9} />}
+    </span>
+  );
+}
+
 function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick: () => void; tx: number }) {
   const s = engine.s;
   const base = {
@@ -141,7 +177,7 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
   return (
     <button
       onClick={onClick}
-      className="a-tile absolute flex flex-col items-center overflow-hidden text-[#2a1a3a]"
+      className={`a-tile absolute flex flex-col items-center overflow-hidden text-[#2a1a3a]${s.groupCele?.group === t.group ? ' a-cele' : ''}`}
       style={{
         ...base,
         background: `linear-gradient(180deg, ${g.color}33, #FFF8E6 75%)`,
@@ -159,6 +195,7 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
       <span className="absolute" style={bandStyle(t.side, g.color)} />
       {owner && <span className="absolute right-1 top-1 z-10"><Avatar id={owner.id} size={22} still /></span>}
       {owner && <Houses level={st.level} color={owner.color} />}
+      {owner && !st.mortgaged && <Electric level={st.level} color={owner.color} />}
       {st.debt && <span className="absolute bottom-[14px] right-1 z-10 text-[11px]">⏳</span>}
       {st.mortgaged && <span className="absolute left-1 bottom-[14px] z-10 text-[11px]">🏦</span>}
       <span

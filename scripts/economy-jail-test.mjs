@@ -566,5 +566,39 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   e.pause();
   ok(e.quietPause() === false, 'فتح الإعدادات واللعبة واقفة أصلًا → مبيستأنفش عند القفل');
 }
+/* احتفال اكتمال المجموعة: شراء آخر بلاطة في مجموعة يشعّل groupCele مرة واحدة */
+{
+  const e = mk({});
+  const gid = 'orange'; /* مجموعة من بلاطتين: القاهرة والقليوبية */
+  const tiles = e.groupTiles(gid);
+  ok(tiles.length === 2, 'مجموعة orange فيها بلاطتين');
+  const q = e.s.players[0]; q.money = 100 * M;
+  e.purchase(0, e.board[tiles[0].i], false);
+  ok(e.s.groupCele === null, 'بلاطة واحدة من مجموعة → مفيش احتفال');
+  e.purchase(0, e.board[tiles[1].i], false);
+  ok(e.s.groupCele !== null && e.s.groupCele.group === gid && e.s.groupCele.idx === 0, 'اكتمال المجموعة بالشراء يشعّل الاحتفال');
+  const celeId = e.s.groupCele.id;
+  /* الاحتفال مش بيتكرر لو الملكية اتأكدت تاني على نفس المجموعة المكتملة */
+  e.checkGroupCele(0, tiles[0].i);
+  ok(e.s.groupCele.id !== celeId, 'إعادة التحقق بتجدد الاحتفال (id جديد)');
+  ok(e.ownsGroup(0, e.board[tiles[0].i]) === true, 'ownsGroup مؤكدة بعد الاكتمال');
+}
+/* اكتمال المجموعة عبر صفقة تبادل */
+{
+  const e = mk({});
+  const gid = 'orange';
+  const tiles = e.groupTiles(gid);
+  const q = e.s.players[0], b = e.s.players[1];
+  q.money = 100 * M; b.money = 100 * M;
+  e.s.props[tiles[0].i].owner = 1;
+  e.s.props[tiles[1].i].owner = 1;
+  ok(e.ownsGroup(1, e.board[tiles[0].i]) === true, 'الخصم مالك المجموعة قبل التبادل');
+  e.s.props[tiles[0].i].owner = 0;
+  e.checkGroupCele(0, tiles[0].i);
+  ok(e.s.groupCele === null, 'بلاطة لكل واحد → مفيش احتفال');
+  e.s.props[tiles[1].i].owner = 0;
+  e.checkGroupCele(0, tiles[1].i);
+  ok(e.s.groupCele !== null && e.s.groupCele.group === gid, 'اكتمال المجموعة بعد نقل ملكية يشعّل الاحتفال');
+}
 console.log(`\nالنتيجة: ${pass} ناجح · ${fail} فاشل`);
 process.exit(fail ? 1 : 0);
