@@ -1,0 +1,50 @@
+أنت مصمّم أصوات لمشروع لعبة «بنك الحظ 2027».
+الشخصية: ليلى (شابة مصرية هادية وذكية، شخصية ساخرة باردة الأعصاب، عينها على المعادي).
+
+اصنع صوتًا واحدًا ثابت الهوية يُستخدم في كل تسجيلات هذه الشخصية:
+- النوع: أنثى · العمر الصوتي: 25–32 سنة
+- طبقة الصوت: متوسط منخفض، ناعم وواضح، فيه برود ذكي (calm & crisp)
+- الحدة (pitch): متوسط منخفض
+- سرعة الكلام: متمهل وواثق (125–140 كلمة/دقيقة)
+- التعبير: هادية، ساخرة بذكاء، ابتسامة مسموعة في الصوت، من غير صراخ
+
+اللهجة: عربية مصرية عامية (ar-EG) — لهجة القاهرة، وليست الفصحى.
+طريقة النطق: لهجة القاهرة العامة، نطق واضح للحروف، «الجيم» مصرية (g)، مدّ طبيعي، كلمات: طب / خليها / حسبتها / ميرسي
+
+تجنّب تمامًا: الصوت الحاد، الانفعال الزائد، الأداء التمثيلي المبالغ فيه.
+جودة التسجيل: استوديو نظيف، بدون موسيقى أو مؤثرات أو صدى، مونو، 24kHz WAV.
+الأداء: طبيعي كأنه بيتكلم في لعبة مع أصحابه، مدة كل جملة من 1.5 إلى 4 ثوانٍ.
+
+# الجمل المطلوب تسجيلها (كل جملة ملف منفصل)
+[turn-start] دوري… خليني أفكر بهدوء قبل ما أرمي.
+[dice-roll] النرد بيتكلم، وأنا بسمع كويس.
+[good-luck] مش وحش… أنا كنت حاسبة كده من الأول.
+[bad-luck] طبعًا… كله إلا الحظ معايا.
+[buy] عقار منطقي والسعر يستاهل. اشتريت.
+[refuse] لأ، الرقم ده مش داخل حساباتي.
+[pay-rent] دفعت… ومسجّل عندي كل قرش.
+[collect-rent] ميرسي، الإيجار وصل في وقته.
+[auction-enter] أنا موجودة، وبزايد بذكاء مش بصوت عالي.
+[auction-win] اتقفلت الحسبة، والعقار ليا.
+[auction-lose] سيبتهالك… المكسب مش بالغلاء.
+[jail-in] معقولة الحجز؟! يعني أضيّع دور كامل.
+[jail-out] رجعنا للشغل، واللي فات مات.
+[bankruptcy] الخسارة درس… بس تقيل قوي.
+[victory] التخطيط بيكسب دايمًا… حتى هنا.
+
+# أسماء الملفات المطلوبة
+public/audio/characters/layla/turn-start.wav
+public/audio/characters/layla/dice-roll.wav
+public/audio/characters/layla/good-luck.wav
+public/audio/characters/layla/bad-luck.wav
+public/audio/characters/layla/buy.wav
+public/audio/characters/layla/refuse.wav
+public/audio/characters/layla/pay-rent.wav
+public/audio/characters/layla/collect-rent.wav
+public/audio/characters/layla/auction-enter.wav
+public/audio/characters/layla/auction-win.wav
+public/audio/characters/layla/auction-lose.wav
+public/audio/characters/layla/jail-in.wav
+public/audio/characters/layla/jail-out.wav
+public/audio/characters/layla/bankruptcy.wav
+public/audio/characters/layla/victory.wav

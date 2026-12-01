@@ -1,0 +1,114 @@
+name: Voice Stage 1 (6 clips)
+
+# المرحلة التجريبية الأولى فقط: مقطع واحد في كل تشغيل، باختيار صريح.
+# لا يلمس أي صوت قديم، ولا يولّد تعليقات الدول الـ506، ولا المكتبة الكاملة.
+
+on:
+  workflow_dispatch:
+    inputs:
+      clip:
+        description: 'المقطع المطلوب توليده (واحد فقط لكل تشغيل)'
+        type: choice
+        required: true
+        default: 's1-youssef-dice'
+        options:
+          - s1-youssef-dice
+          - s2-auction-start
+          - s3-auction-raise
+          - s4-place-cairo
+          - s5-layla-pay-rent
+          - s6-karim-collect-rent
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage1-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  stage1:
+    name: Generate one stage-1 clip
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: التحقق من وجود السر (بدون طباعته)
+        env:
+          KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "${KEY}" ]; then
+            echo "::error::GEMINI_API_KEY غير مضاف — Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          echo "::add-mask::${KEY}"
+          echo "✅ السر موجود (${#KEY} حرفًا)."
+
+      - name: فحص مدخلات السكربت بلا شبكة
+        run: node scripts/voice-stage1.mjs --selftest
+
+      - name: توليد مقطع واحد فقط (وفحص WAV آليًا)
+        id: gen
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLIP: ${{ inputs.clip }}
+        run: node scripts/voice-stage1.mjs --only "$CLIP"
+
+      - name: تحديث فهرس الأصوات (v2)
+        if: always()
+        run: node scripts/voice-status.mjs
+
+      - name: ملخص في صفحة التشغيل
+        if: always()
+        env:
+          CLIP: ${{ inputs.clip }}
+        run: |
+          {
+            echo "## المرحلة الأولى — مقطع واحد"
+            echo ""
+            echo "- الفرع: \`${{ github.ref_name }}\`"
+            echo "- المقطع: \`$CLIP\`"
+            echo "- الملف: \`${{ steps.gen.outputs.wav }}\` (${{ steps.gen.outputs.state }})"
+            echo "- ملفات WAV: \`$(find public/audio -name '*.wav' 2>/dev/null | wc -l)\`"
+            echo ""
+            if [ -f voice-reports/stage1.json ]; then
+              node -e "const r=require('./voice-reports/stage1.json');console.log('- '+r.clip.id+' · '+r.clip.voice+' · '+r.wav.durationSec+'s · peak '+r.wav.peak+' · RMS '+r.wav.rms+' · '+(r.wav.ok?'سليم ✅':'خطأ ⚠️'));"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: رفع Artifact مستقل
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-stage1-${{ inputs.clip }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            public/audio/characters/youssef/dice-roll.wav
+            public/audio/characters/layla/pay-rent.wav
+            public/audio/characters/karim/collect-rent.wav
+            public/audio/auctioneer/auction-start.wav
+            public/audio/auctioneer/raise-bid.wav
+            public/audio/places/eg/1.wav
+            public/audio/characters/voice-index.json
+            voice-reports/stage1.json
+
+      - name: تنظيف بيئة التشغيل
+        if: always()
+        run: |
+          unset GEMINI_API_KEY KEY || true
+          echo "تم مسح متغيّرات المفتاح من هذه الخطوة."

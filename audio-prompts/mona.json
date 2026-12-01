@@ -1,0 +1,127 @@
+{
+  "character": {
+    "id": "mona",
+    "name": "منى",
+    "looks": "سيدة مصرية مرحة وحيوية، عملية، حاسبة كل قرش وبتبني بسرعة"
+  },
+  "voiceDesign": {
+    "gender": "أنثى",
+    "age": "30–38 سنة",
+    "timbre": "متوسط فاتح، فيه طاقة ودفء أمومي شبابي (energetic & warm)",
+    "pitch": "متوسط مرتفع قليلًا",
+    "pace": "سريع وحيوي (150–170 كلمة/دقيقة) مع ضحك متقطع",
+    "expression": "مرحة جدًا، حماسية، واثقة، بتحوّل الخسارة لنكتة",
+    "egyptian": "لهجة القاهرة الشعبية، «الجيم» مصرية قوية، نداءات: يا حبيبي / يا سيدي / يا باشا / اللهم زيد وبارك",
+    "avoid": "الصوت الرسمي، البرود، النطق الفصيح، البطء"
+  },
+  "language": "ar-EG",
+  "model": "Gemini TTS (Google AI Studio → Voice Design / Text-to-speech)",
+  "designPrompt": "أنت مصمّم أصوات لمشروع لعبة «بنك الحظ 2027».\nالشخصية: منى (سيدة مصرية مرحة وحيوية، عملية، حاسبة كل قرش وبتبني بسرعة).\n\nاصنع صوتًا واحدًا ثابت الهوية يُستخدم في كل تسجيلات هذه الشخصية:\n- النوع: أنثى · العمر الصوتي: 30–38 سنة\n- طبقة الصوت: متوسط فاتح، فيه طاقة ودفء أمومي شبابي (energetic & warm)\n- الحدة (pitch): متوسط مرتفع قليلًا\n- سرعة الكلام: سريع وحيوي (150–170 كلمة/دقيقة) مع ضحك متقطع\n- التعبير: مرحة جدًا، حماسية، واثقة، بتحوّل الخسارة لنكتة\n\nاللهجة: عربية مصرية عامية (ar-EG) — لهجة القاهرة، وليست الفصحى.\nطريقة النطق: لهجة القاهرة الشعبية، «الجيم» مصرية قوية، نداءات: يا حبيبي / يا سيدي / يا باشا / اللهم زيد وبارك\n\nتجنّب تمامًا: الصوت الرسمي، البرود، النطق الفصيح، البطء.\nجودة التسجيل: استوديو نظيف، بدون موسيقى أو مؤثرات أو صدى، مونو، 24kHz WAV.\nالأداء: طبيعي كأنه بيتكلم في لعبة مع أصحابه، مدة كل جملة من 1.5 إلى 4 ثوانٍ.",
+  "clips": [
+    {
+      "event": "turn-start",
+      "eventAr": "بداية الدور",
+      "file": "public/audio/characters/mona/turn-start.wav",
+      "text": "جاهزة! وشوفوا إزاي هعمل المستحيل.",
+      "styleHint": ""
+    },
+    {
+      "event": "dice-roll",
+      "eventAr": "رمي النرد",
+      "file": "public/audio/characters/mona/dice-roll.wav",
+      "text": "ارمي يا حبيبي، وربنا كريم!",
+      "styleHint": ""
+    },
+    {
+      "event": "good-luck",
+      "eventAr": "الحظ الجيد",
+      "file": "public/audio/characters/mona/good-luck.wav",
+      "text": "أهو ده الكلام! جامد جدًا!",
+      "styleHint": ""
+    },
+    {
+      "event": "bad-luck",
+      "eventAr": "الحظ السيئ",
+      "file": "public/audio/characters/mona/bad-luck.wav",
+      "text": "يا نهار أسود… لا لا، أنا مكمّلة.",
+      "styleHint": ""
+    },
+    {
+      "event": "buy",
+      "eventAr": "شراء عقار",
+      "file": "public/audio/characters/mona/buy.wav",
+      "text": "اشتريت! وحسبتها صح كمان.",
+      "styleHint": ""
+    },
+    {
+      "event": "refuse",
+      "eventAr": "رفض الشراء",
+      "file": "public/audio/characters/mona/refuse.wav",
+      "text": "مش بالسعر ده يا حبيبي، أنا بحسبها.",
+      "styleHint": ""
+    },
+    {
+      "event": "pay-rent",
+      "eventAr": "دفع الإيجار",
+      "file": "public/audio/characters/mona/pay-rent.wav",
+      "text": "خد يا سيدي… بس هتقبضها مني تاني.",
+      "styleHint": ""
+    },
+    {
+      "event": "collect-rent",
+      "eventAr": "تحصيل الإيجار",
+      "file": "public/audio/characters/mona/collect-rent.wav",
+      "text": "الفلوس وصلت! شكرًا يا باشا.",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-enter",
+      "eventAr": "دخول المزاد",
+      "file": "public/audio/characters/mona/auction-enter.wav",
+      "text": "أنا في المزاد، وحذّر يا جماعة!",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-win",
+      "eventAr": "الفوز بالمزاد",
+      "file": "public/audio/characters/mona/auction-win.wav",
+      "text": "اللهم زيد وبارك! العقار بقى بتاعي.",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-lose",
+      "eventAr": "الخسارة بالمزاد",
+      "file": "public/audio/characters/mona/auction-lose.wav",
+      "text": "ابتسامة… والجاي أحلى إن شاء الله.",
+      "styleHint": ""
+    },
+    {
+      "event": "jail-in",
+      "eventAr": "دخول الحجز/الزحمة",
+      "file": "public/audio/characters/mona/jail-in.wav",
+      "text": "حبسوني؟! طب أنا هفضى الحساب.",
+      "styleHint": ""
+    },
+    {
+      "event": "jail-out",
+      "eventAr": "الخروج من الحجز",
+      "file": "public/audio/characters/mona/jail-out.wav",
+      "text": "خرجت… وجبتوا معاكم قهوة؟ يلا!",
+      "styleHint": ""
+    },
+    {
+      "event": "bankruptcy",
+      "eventAr": "الإفلاس",
+      "file": "public/audio/characters/mona/bankruptcy.wav",
+      "text": "خلص الكاش… بس هنرجع أحسن.",
+      "styleHint": ""
+    },
+    {
+      "event": "victory",
+      "eventAr": "الفوز بالمباراة",
+      "file": "public/audio/characters/mona/victory.wav",
+      "text": "مليونيرة القاهرة! الحمد لله!",
+      "styleHint": ""
+    }
+  ]
+}

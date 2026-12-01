@@ -12,3 +12,6 @@ android/build
 android/app/build
 android/local.properties
 android/app/src/main/assets/capacitor.config.json
+
+# نسخ احتياطية محلية (لا تُرفع)
+.backups

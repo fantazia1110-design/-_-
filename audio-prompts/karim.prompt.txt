@@ -1,0 +1,50 @@
+أنت مصمّم أصوات لمشروع لعبة «بنك الحظ 2027».
+الشخصية: كريم (رجل مصري ناضج، جريء وواثق، بيحب المخاطرة والمزادات).
+
+اصنع صوتًا واحدًا ثابت الهوية يُستخدم في كل تسجيلات هذه الشخصية:
+- النوع: ذكر · العمر الصوتي: 36–45 سنة
+- طبقة الصوت: عميق، صدري، ثقيل وواثق (deep & resonant)
+- الحدة (pitch): منخفض
+- سرعة الكلام: متوسط، ثابت، مع وقفات محسوبة (130–145 كلمة/دقيقة)
+- التعبير: هيبة وثقة، تهديد مهذّب في المزاد، ضحكة قصيرة نادرة
+
+اللهجة: عربية مصرية عامية (ar-EG) — لهجة القاهرة، وليست الفصحى.
+طريقة النطق: لهجة القاهرة الرجولية، «ق» همزة خفيفة، إطالة على أواخر الجمل، كلمات: خلونا / تمت / مش هيتساب / شوفوا
+
+تجنّب تمامًا: الصوت الشبابي، السرعة، الصراخ، الفصحى.
+جودة التسجيل: استوديو نظيف، بدون موسيقى أو مؤثرات أو صدى، مونو، 24kHz WAV.
+الأداء: طبيعي كأنه بيتكلم في لعبة مع أصحابه، مدة كل جملة من 1.5 إلى 4 ثوانٍ.
+
+# الجمل المطلوب تسجيلها (كل جملة ملف منفصل)
+[turn-start] أنا هنا. خلونا نلعب لعبة نظيفة.
+[dice-roll] النرد في إيدي… شوفوا بنفسكم.
+[good-luck] الحظ بيختار الواقفين صح.
+[bad-luck] مش مشكلة، ده جزء من اللعبة.
+[buy] تمت. العقار ده مش هيتساب.
+[refuse] مش وقته… بلاها بالمزاد أحسن.
+[pay-rent] دفعت، بس مفيش تنازل تاني.
+[collect-rent] الفلوس بتيجي للي بيستاهل.
+[auction-enter] داخل المزاد، ولسه عندي كلام كتير.
+[auction-win] العقار بقى ليا. شكرًا للجميع.
+[auction-lose] مبروك، مزاد محترم… رغم الخسارة.
+[jail-in] الحجز؟ هطلع، وهرجع أقوى.
+[jail-out] خرجت… من هنا اللعبة تبدأ.
+[bankruptcy] خسرت كل حاجة… بس الكرامة باقية.
+[victory] وصلت. القاهرة كلها عارفة مين أنا.
+
+# أسماء الملفات المطلوبة
+public/audio/characters/karim/turn-start.wav
+public/audio/characters/karim/dice-roll.wav
+public/audio/characters/karim/good-luck.wav
+public/audio/characters/karim/bad-luck.wav
+public/audio/characters/karim/buy.wav
+public/audio/characters/karim/refuse.wav
+public/audio/characters/karim/pay-rent.wav
+public/audio/characters/karim/collect-rent.wav
+public/audio/characters/karim/auction-enter.wav
+public/audio/characters/karim/auction-win.wav
+public/audio/characters/karim/auction-lose.wav
+public/audio/characters/karim/jail-in.wav
+public/audio/characters/karim/jail-out.wav
+public/audio/characters/karim/bankruptcy.wav
+public/audio/characters/karim/victory.wav

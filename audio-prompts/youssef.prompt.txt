@@ -1,0 +1,50 @@
+أنت مصمّم أصوات لمشروع لعبة «بنك الحظ 2027».
+الشخصية: يوسف (شاب مصري، قميص مفتوح، ابتسامة دائمة، شخصية مرحة وسريعة البديهة).
+
+اصنع صوتًا واحدًا ثابت الهوية يُستخدم في كل تسجيلات هذه الشخصية:
+- النوع: ذكر · العمر الصوتي: 26–30 سنة
+- طبقة الصوت: متوسط فاتح، دافئ وفيه لمعة خفيفة (bright & warm)
+- الحدة (pitch): متوسط إلى مرتفع قليلًا
+- سرعة الكلام: سريع وحيوي (150–165 كلمة/دقيقة)
+- التعبير: مرح، متحمس، ساخر بخفة، يضحك بالكلام
+
+اللهجة: عربية مصرية عامية (ar-EG) — لهجة القاهرة، وليست الفصحى.
+طريقة النطق: لهجة القاهرة العامية، «ق» تُنطق همزة (قال → آال)، إدغام سريع، «ال» تشديد طبيعي، كلمات: يلا بينا / يا معلم / خد بالك
+
+تجنّب تمامًا: الفصحى، النطق الرسمي، الصوت الإذاعي، البطء.
+جودة التسجيل: استوديو نظيف، بدون موسيقى أو مؤثرات أو صدى، مونو، 24kHz WAV.
+الأداء: طبيعي كأنه بيتكلم في لعبة مع أصحابه، مدة كل جملة من 1.5 إلى 4 ثوانٍ.
+
+# الجمل المطلوب تسجيلها (كل جملة ملف منفصل)
+[turn-start] يلا بينا! دوري أنا، نشوف النرد هيقول إيه النهاردة.
+[dice-roll] هز يا معلم… وقعها صح المرة دي!
+[good-luck] يا سلام! الحظ بيحبني الأيام دي.
+[bad-luck] إيه الحظ الأسود ده يا جماعة؟!
+[buy] اتفضل يا باشا، العقار ده بقى بتاعي أنا.
+[refuse] لأ لأ، مش هدفع السعر ده… سيبها للمزاد.
+[pay-rent] خد الإيجار… بس أنا جاي آخده منك تاني.
+[collect-rent] صباح الفلوس! الإيجار على حسابك يا صاحبي.
+[auction-enter] أنا داخل المزاد وفي إيدي، خلي بالكم.
+[auction-win] كسبتها! قلتلكم محدش يقدر عليّا.
+[auction-lose] خسارة… مبروك عليك، والجايات أكتر.
+[jail-in] زحمة إيه دي؟! أنا محبوس في الدائري بقى.
+[jail-out] أخيرًا طلعت من الزحمة، يلا نكمل.
+[bankruptcy] خلصت الخزنة… لازم أرجع من الأول.
+[victory] مليونير القاهرة! قلتلكم يا جماعة!
+
+# أسماء الملفات المطلوبة
+public/audio/characters/youssef/turn-start.wav
+public/audio/characters/youssef/dice-roll.wav
+public/audio/characters/youssef/good-luck.wav
+public/audio/characters/youssef/bad-luck.wav
+public/audio/characters/youssef/buy.wav
+public/audio/characters/youssef/refuse.wav
+public/audio/characters/youssef/pay-rent.wav
+public/audio/characters/youssef/collect-rent.wav
+public/audio/characters/youssef/auction-enter.wav
+public/audio/characters/youssef/auction-win.wav
+public/audio/characters/youssef/auction-lose.wav
+public/audio/characters/youssef/jail-in.wav
+public/audio/characters/youssef/jail-out.wav
+public/audio/characters/youssef/bankruptcy.wav
+public/audio/characters/youssef/victory.wav
