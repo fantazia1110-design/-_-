@@ -216,7 +216,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
   const pr = splitMoney(t.price);
   const bd = bidder ? charOf(bidder.id) : null;
   return (
-    <Dialog dw={800} dh={short ? 540 : 450} z={45}>
+    <Dialog dw={800} dh={450} z={45}>
       {sold && <Confetti count={60} />}
       <div className="relative h-full w-full" dir="rtl">
         <div className="absolute inset-0 overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
@@ -278,7 +278,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                     ))}
                   </div>
                 )}
-                <div className={`grid gap-1.5 ${short ? 'grid-cols-2' : 'grid-cols-4'}`}>
+                <div className="grid grid-cols-4 gap-1.5">
                   {bumps.map(([d, label]) => (
                     <Button key={d} variant="white" size="sm" disabled={!canBid || me.money < cur + d} onClick={() => engine.raiseBid(d, me.idx)} className="!px-1 !py-1.5 !text-[14px]">{label}</Button>
                   ))}
@@ -296,16 +296,17 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
               <Button variant="gold" size="md" onClick={() => engine.skipAuctionResult()} className="w-full !py-2.5 !text-xl">متابعة ◀</Button>
             )}
 
-            <div className={`grid gap-1.5 ${short ? 'grid-cols-2' : 'grid-cols-4'}`}>
+            {/* الأربع شخصيات في صف واحد بجوار بعض حتى على الموبايل — نسخة مدمجة (أفاتار + اسم مختصر) على المسارح القصيرة */}
+            <div className="grid grid-cols-4 gap-1.5">
               {s.players.map((p) => {
                 const top = a.bidder === p.idx;
                 const out = a.withdrawn[p.idx];
                 return (
                   <div key={p.idx} className={`flex items-center gap-1.5 rounded-xl px-1.5 py-1 transition ${top ? 'bg-[#FFF0B0] ring-2 ring-[#F5B700]' : 'bg-white ring-1 ring-[#e3dcf5]'} ${out ? 'opacity-45 grayscale' : ''}`}>
-                    <Avatar id={p.id} size={30} />
+                    <Avatar id={p.id} size={short ? 22 : 30} />
                     <div className="min-w-0 leading-tight">
-                      <div className="truncate text-[13px] font-black">{p.name}{p.human ? (p.label && p.label !== 'أنت' ? ` (${p.label})` : ' (أنت)') : ''}</div>
-                      <div className="truncate text-[11px] font-bold text-[#6b5fa3]">{top ? `أعلى مزايدة` : out ? 'انسحب' : 'بيزايد'}</div>
+                      <div className={`truncate font-black ${short ? 'text-[11px]' : 'text-[13px]'}`}>{p.name}{p.human ? (p.label && p.label !== 'أنت' ? ` (${p.label})` : ' (أنت)') : ''}</div>
+                      {!short && <div className="truncate text-[11px] font-bold text-[#6b5fa3]">{top ? `أعلى مزايدة` : out ? 'انسحب' : 'بيزايد'}</div>}
                     </div>
                   </div>
                 );
