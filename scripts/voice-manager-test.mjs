@@ -93,7 +93,7 @@ ok('5. منع تكرار إعادة الرسم', accepted === 1 && diceInstances
 voice.stop();
 voice.play('youssef', 'victory');           // critical
 const place = voice.playPlace('eg', 1);
-ok('6. المكان لا يقطع الأهم', place === false && voice.queueLength() === 0 && cur().includes('victory'), { place, cur: cur() });
+ok('6. المكان لا يقطع الصوت الشغال (بيستنى دوره)', place === true && voice.queueLength() === 1 && cur().includes('victory'), { place, cur: cur() });
 
 /* 7) المكان يعمل عندما لا يوجد صوت */
 voice.stop();
@@ -122,8 +122,7 @@ voice.stop();
 voice.playPlace('sa', 1);                    // 20 → places/sa/default.wav
 const lowCur = cur();
 const high = voice.play('youssef', 'pay-rent'); // 60
-ok('11. الأعلى أولوية يقطع الأقل', high === true && lowCur.includes('places/sa/default.mp3') && cur().includes('youssef/pay-rent'),
-  { lowCur, cur: cur() });
+ok('11. الأعلى أولوية ما يقطعش الشغال: بيتقال بعده بالترتيب', high === true && lowCur.includes('places/sa/default.mp3') && cur().includes('places/sa/default.mp3') && voice.queueLength() === 1, { lowCur, cur: cur(), q: voice.queueLength() });
 
 /* 12) الكتم يوقف كل شيء */
 voice.stop();

@@ -36,7 +36,6 @@ export type { VoiceEvent, AuctionEvent, VoiceIndex } from './voice-plan';
 export { VOICE_EVENTS, VOICE_EVENT_AR, AUCTION_EVENTS, AUCTION_EVENT_AR, STAGE1 } from './voice-plan';
 
 /** الأحداث التي تقطع أي تسجيل شغّال */
-const INTERRUPTIVE: VoiceEvent[] = ['victory', 'bankruptcy'];
 
 /** منع تكرار نفس الملف لنفس الشخصية خلال هذه المدة */
 const REPEAT_COOLDOWN_MS = 5000;
@@ -48,15 +47,14 @@ const DEDUPE_MS = 1200;
  */
 const TURN_START_COOLDOWN_MS = 6000;
 /** أقصى طول لطابور الانتظار */
-const QUEUE_MAX = 4;
+/** ملفات تعليقها مش مناسب للوحة الجديدة (زحمة الدائري) فمش بتتشغل */
+const BLOCKED_CLIPS = ['/youssef/jail-in.mp3'];
 
 const STORAGE_KEY = 'bank-elhaz-voice-v1';
 
 type Listener = () => void;
 
 interface Queued { path: string; priority: number; key: string; file: string; at?: number; }
-/** جملة وقفت في الطابور أكتر من كده تبقى متأخرة عن الحدث فتتشال (بدل ما تتقال في مكان غلط) */
-const STALE_MS = 3500;
 
 const isBrowser = () => typeof window !== 'undefined' && typeof Audio !== 'undefined';
 
@@ -78,7 +76,6 @@ class VoiceManager {
   private indexState: 'idle' | 'loading' | 'ready' | 'missing' = 'idle';
   private el: HTMLAudioElement | null = null;
   private playingKey = '';
-  private playingPriority = 0;
   private queue: Queued[] = [];
   private lastAt = new Map<string, number>();   // مفتاح الحدث → آخر تشغيل
   private lastFileAt = new Map<string, number>(); // مسار الملف → آخر تشغيل
@@ -193,38 +190,23 @@ class VoiceManager {
       this.el = null;
     }
     this.playingKey = '';
-    this.playingPriority = 0;
   }
 
   /** يوقف التسجيل الحالي وينتقل للتالي في الطابور */
   private next() {
     this.el = null;
     this.playingKey = '';
-    this.playingPriority = 0;
-    let item = this.queue.shift();
-    while (item && item.at && Date.now() - item.at > STALE_MS) item = this.queue.shift();
+    const item = this.queue.shift();
     if (item) this.start(item);
   }
 
   private busy() { return !!this.el && !this.el.paused && !this.el.ended; }
 
+  /** الصوت اللي بدأ يكمل للآخر: مفيش قطع ولا إسقاط. أي جملة جديدة بتستنى دورها في الطابور بالترتيب. */
   private enqueue(item: Queued) {
     if (this.muted || this.volume <= 0) return;
     item.at = Date.now();
     if (!this.busy()) { this.start(item); return; }
-    // الأهم يقطع الأقل أهمية
-    if (item.priority > this.playingPriority || item.priority >= PRIORITY.critical) {
-      this.stop();
-      this.start(item);
-      return;
-    }
-    if (item.priority < this.playingPriority) return; // الأقل أهمية يُسقط بدل ما يزاحم
-    if (this.queue.length >= QUEUE_MAX) {
-      let lowest = 0;
-      for (let i = 1; i < this.queue.length; i++) if (this.queue[i].priority < this.queue[lowest].priority) lowest = i;
-      if (this.queue[lowest].priority >= item.priority) return;
-      this.queue.splice(lowest, 1);
-    }
     this.queue.push(item);
   }
 
@@ -241,7 +223,6 @@ class VoiceManager {
     };
     this.el = audio;
     this.playingKey = item.key;
-    this.playingPriority = item.priority;
     this.lastAt.set(item.key, Date.now());
     this.lastFileAt.set(item.path, Date.now());
     const p = audio.play();
@@ -304,12 +285,11 @@ class VoiceManager {
     const now = Date.now();
     // منع تكرار فوري بسبب إعادة رسم الواجهة
     if (now - (this.lastAt.get(key) ?? 0) < DEDUPE_MS) return false;
-    const candidates = resolveChar(this.index, charId, event);
+    const candidates = resolveChar(this.index, charId, event).filter((c) => !BLOCKED_CLIPS.some((b) => c.endsWith(b)));
     const file = this.choose(candidates, key);
     if (!file) return false;
 
     const priority = priorityOfChar(event);
-    if (INTERRUPTIVE.includes(event)) { this.stop(); }
     this.enqueue({ path: file, priority, key, file });
     return true;
   }
@@ -349,7 +329,6 @@ class VoiceManager {
     const found = resolvePlace(this.index, countryId, audioTile, kind, Math.random);
     if (!found) return false;
     // الأولوية منخفضة: لا تقطع تعليقًا مهمًا
-    if (this.busy() && this.playingPriority > PRIORITY.place) return false;
     this.enqueue({ path: found.path, priority: PRIORITY.place, key, file: found.path });
     return true;
   }
