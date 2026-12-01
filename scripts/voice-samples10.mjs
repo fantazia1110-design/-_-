@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 const KEY = process.env.GEMINI_API_KEY;
-const MODEL = 'gemini-2.5-flash-preview-tts';
+const MODEL = 'gemini-3.1-flash-tts-preview';
 const list = JSON.parse(fs.readFileSync('scripts/all.json', 'utf8'));
 for (const c of ['youssef','layla','karim','mona','orus','zephyr']) fs.mkdirSync('public/audio/samples10/'+c, { recursive: true });
 function wav(pcm) {
