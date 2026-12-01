@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { PrisonerFigure, PrisonerHands } from './Characters';
+import { metroImageUrl } from '../game/place-images';
 
 const INK = '#2a1a3a';
 type Pal = { a: string; b: string; c: string; d: string };
@@ -568,6 +569,9 @@ export function SpecialArt({ kind, className = '' }: { kind: SpecialKind; classN
 /* ---------- corners (full-bleed) ---------- */
 export type CornerKind = 'start' | 'club' | 'monorail' | 'jail';
 export function CornerArt({ kind, className = '' }: { kind: CornerKind; className?: string }) {
+  if (kind === 'monorail') {
+    return <img src={metroImageUrl()} alt="المترو" draggable={false} className={className} style={{ objectFit: 'cover', background: '#6b3fe0' }} />;
+  }
   return (
     <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" className={className}>
       {kind === 'start' && (
@@ -605,56 +609,6 @@ export function CornerArt({ kind, className = '' }: { kind: CornerKind; classNam
             <rect x={-2} y={3} width={4} height={8} fill="#E5A200" stroke={INK} strokeWidth={1} /><rect x={-7} y={11} width={14} height={4} rx={1.5} fill="#7B4A22" stroke={INK} strokeWidth={1} />
           </g>
           <Palm x={88} y={72} s={0.7} /><Palm x={8} y={60} s={0.6} />
-        </g>
-      )}
-      {kind === 'monorail' && (
-        <g>
-          <defs>
-            <linearGradient id="mt-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a4f80" /><stop offset="1" stopColor="#33375c" /></linearGradient>
-            <radialGradient id="mt-dark" cx="0.5" cy="0.55" r="0.75"><stop offset="0" stopColor="#2a2d4e" /><stop offset="1" stopColor="#14162c" /></radialGradient>
-            <linearGradient id="mt-arch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7c82b8" /><stop offset="0.5" stopColor="#565b8c" /><stop offset="1" stopColor="#3e4270" /></linearGradient>
-            <linearGradient id="mt-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="0.55" stopColor="#e8ecf6" /><stop offset="1" stopColor="#b9c2da" /></linearGradient>
-            <linearGradient id="mt-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c3cade" /><stop offset="1" stopColor="#8f98b8" /></linearGradient>
-            <linearGradient id="mt-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d9f1ff" /><stop offset="0.4" stopColor="#8fc7ee" /><stop offset="1" stopColor="#4a7ab8" /></linearGradient>
-            <linearGradient id="mt-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff6a5e" /><stop offset="1" stopColor="#c62f28" /></linearGradient>
-            <radialGradient id="mt-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#fff3b0" stopOpacity="0.9" /><stop offset="1" stopColor="#fff3b0" stopOpacity="0" /></radialGradient>
-          </defs>
-          <rect width={100} height={100} fill="url(#mt-wall)" />
-          {[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => (
-            <rect key={`${r}${c}`} x={c * 26 + (r % 2 ? -13 : 0)} y={r * 11 + 1} width={24} height={9} rx={1.5} fill="#545982" stroke="#3c4066" strokeWidth={0.7} />
-          )))}
-          <rect y={76} width={100} height={24} fill="#262945" />
-          <ellipse cx={50} cy={58} rx={36} ry={28} fill="url(#mt-glow)" opacity={0.45} />
-          <path d="M6 78 L6 44 Q50 4 94 44 L94 78Z" fill="url(#mt-arch)" stroke={INK} strokeWidth={1.8} />
-          <path d="M14 78 L14 48 Q50 14 86 48 L86 78Z" fill="url(#mt-dark)" />
-          <path d="M20 78 L20 51 Q50 22 80 51 L80 78Z" fill="#101228" />
-          {/* كشافات سقف النفق بتصغر مع العمق */}
-          {[[19, 2.6], [27.5, 1.8]].map(([y, r]) => (
-            <g key={y as number}><circle cx={50} cy={y as number} r={(r as number) * 3.4} fill="url(#mt-glow)" /><circle cx={50} cy={y as number} r={r as number} fill="#FFE9A8" stroke={INK} strokeWidth={0.6} /></g>
-          ))}
-          {/* لمبات على عمودي الكوبري */}
-          {[11, 89].map((x) => (
-            <g key={x}><circle cx={x} cy={54} r={5} fill="url(#mt-glow)" /><rect x={x - 1.7} y={50.5} width={3.4} height={5.4} rx={1.4} fill="#FFD98C" stroke={INK} strokeWidth={0.7} /></g>
-          ))}
-          <path d="M30 100 L46 74 M70 100 L54 74" stroke="#c8cede" strokeWidth={2.6} strokeLinecap="round" />
-          <path d="M30 100 L46 74 M70 100 L54 74" stroke="#767c9c" strokeWidth={1.1} strokeLinecap="round" />
-          {[97, 91, 85].map((y, i) => <path key={y} d={`M${31 - i * 3} ${y} L${69 + i * 3} ${y}`} stroke="#4a4360" strokeWidth={2.4} />)}
-          <ellipse cx={50} cy={79} rx={27} ry={5} fill="#000" opacity={0.35} />
-          <path d="M62 40 L76 33 Q80 32 80 38 L80 64 Q80 70 74 71 L62 74Z" fill="url(#mt-side)" stroke={INK} strokeWidth={1.4} />
-          <path d="M62 53 L80 46.5 L80 53.5 L62 60Z" fill="#a52822" />
-          <path d="M66 38.5 L70.5 37 L70.5 42.5 L66 44Z" fill="#3f5f8e" stroke={INK} strokeWidth={0.7} />
-          <path d="M73 35.8 L77 34.6 L77 40 L73 41.2Z" fill="#3f5f8e" stroke={INK} strokeWidth={0.7} />
-          <rect x={22} y={34} width={40} height={40} rx={9} fill="url(#mt-body)" stroke={INK} strokeWidth={1.8} />
-          <path d="M29 37 Q42 31.5 55 37" stroke="#fff" strokeWidth={2.4} fill="none" opacity={0.8} strokeLinecap="round" />
-          <rect x={27} y={39} width={30} height={11} rx={3.5} fill="url(#mt-glass)" stroke={INK} strokeWidth={1.1} />
-          <path d="M31 48 L39 40" stroke="#fff" strokeWidth={2.2} opacity={0.65} strokeLinecap="round" />
-          <rect x={22} y={53} width={40} height={8} fill="url(#mt-red)" />
-          <path d="M42 61 L42 74" stroke={INK} strokeWidth={1.1} />
-          <circle cx={31} cy={66} r={5.5} fill="url(#mt-glow)" />
-          <circle cx={53} cy={66} r={5.5} fill="url(#mt-glow)" />
-          <circle cx={31} cy={66} r={2.7} fill="#FFE27A" stroke={INK} strokeWidth={0.9} />
-          <circle cx={53} cy={66} r={2.7} fill="#FFE27A" stroke={INK} strokeWidth={0.9} />
-          <rect x={25} y={71} width={34} height={4} rx={2} fill="#5d6690" stroke={INK} strokeWidth={0.9} />
         </g>
       )}
       {kind === 'jail' && (

@@ -170,6 +170,11 @@ export function placeImageUrl(countryId: string, tile: number, variant: ImageVar
   return p ? asset(p) : null;
 }
 
+/** صورة مجسم المترو الأيزومتريك (ركن اللوحة + نافذة التفاصيل) — WebP شفاف 512px */
+export function metroImageUrl(countryId: string = 'egypt'): string {
+  return asset(`images/${imageFolderOf(countryId)}/metro_island.webp`);
+}
+
 export function hasPlaceImage(countryId: string, tile: number): boolean {
   return !!BY_COUNTRY[countryId]?.get(tile);
 }
