@@ -1,4 +1,4 @@
-import { CARDS, CHARS, N, RENT_MULT, buildCost, charOf, fmt } from './data';
+import { CARDS, CHARS, JAIL_FEE, LEVEL_NAMES, JAIL_MAX_TRIES, MAX_LEVEL, N, RENT_MULT, buildCost, charOf, fmt } from './data';
 import type { CardDef, CharId, Mood, Tile } from './data';
 import { DEFAULT_COUNTRY_ID, countryOf } from './countries';
 import type { Country } from './countries';
@@ -39,6 +39,12 @@ export interface Player {
   money: number;
   pos: number;
   skip: number;
+  /** محبوس في السجن */
+  inJail?: boolean;
+  /** عدد محاولات الخروج الفاشلة (رمي دبل) */
+  jailTries?: number;
+  /** كروت خروج من السجن في الإيد */
+  jailFree?: number;
   bankrupt: boolean;
   /** مستوى ذكاء الكمبيوتر (للاعبين الآليين فقط) */
   level?: BotLevel;
@@ -67,9 +73,10 @@ export interface AuctionState {
 }
 export interface ToastItem { id: number; text: string; kind: 'info' | 'good' | 'bad' | 'warn' }
 export interface PopItem { id: number; pid: number; tile: number; amount: number }
-export type Popup = { type: 'buy'; tile: number; deadline: number } | { type: 'build'; tile: number } | null;
+export type Popup = { type: 'buy'; tile: number; deadline: number } | { type: 'build'; tile: number } | { type: 'jail'; tries: number; fee: number; canPay: boolean; hasCard: boolean } | null;
 export type Phase = 'idle' | 'awaitRoll' | 'rolling' | 'moving' | 'landing' | 'decision' | 'auction' | 'card' | 'over';
 export type BuyChoice = 'cash' | 'install' | 'auction' | 'close' | 'timeout';
+export type JailChoice = 'pay' | 'card' | 'roll';
 
 export interface State {
   players: Player[];
@@ -118,6 +125,7 @@ export class Engine {
     buy?: (c: BuyChoice) => void;
     card?: () => void;
     build?: (b: boolean) => void;
+    jail?: (c: JailChoice) => void;
     result?: () => void;
   } = {};
   private moodTimers: Record<number, ReturnType<typeof setTimeout>> = {};
@@ -134,7 +142,7 @@ export class Engine {
     this.board = this.country.board;
     this.economy = this.country.economy;
     this.step = this.country.economy.step;
-    this.scale = this.country.economy.startingBalance / 20_000_000;
+    this.scale = this.country.economy.startingBalance / 15_000_000;
 
     const seats = settings.seats && settings.seats.length >= 2 ? settings.seats.slice(0, 4) : null;
     let players: Player[];
@@ -183,10 +191,11 @@ export class Engine {
       this.s.players = r.players.map((p, idx) => ({
         idx, id: p.id, name: p.name, color: p.color, human: !!p.human,
         money: Number(p.money) || 0, pos: Number(p.pos) || 0,
-        skip: Number(p.skip) || 0, bankrupt: !!p.bankrupt, level: p.level, label: p.label,
+        skip: Number(p.skip) || 0, inJail: !!p.inJail, jailTries: Number(p.jailTries) || 0, jailFree: Number(p.jailFree) || 0,
+        bankrupt: !!p.bankrupt, level: p.level, label: p.label,
       }));
     }
-    this.s.players.forEach((pp) => { if (pp.skip > 0) this.jailed.add(pp.idx); });
+    this.s.players.forEach((pp) => { if (pp.skip > 0 || pp.inJail) this.jailed.add(pp.idx); });
     Object.entries(r.props || {}).forEach(([k, v]) => {
       const i = Number(k);
       if (!this.s.props[i]) return; // عقار غير موجود في هذه اللوحة → يُتجاهل بأمان
@@ -194,7 +203,7 @@ export class Engine {
       const owner = sp.owner !== null && sp.owner >= 0 && sp.owner < this.s.players.length ? sp.owner : null;
       this.s.props[i] = {
         owner,
-        level: Math.max(0, Math.min(3, Number(sp.level) || 0)),
+        level: Math.max(0, Math.min(MAX_LEVEL, Number(sp.level) || 0)),
         debt: sp.debt && sp.debt.left > 0 ? { left: sp.debt.left, amount: sp.debt.amount } : null,
         mortgaged: !!sp.mortgaged,
       };
@@ -313,6 +322,31 @@ export class Engine {
   /** عقارات نفس المجموعة على لوحة الدولة الحالية */
   groupTiles(g: NonNullable<Tile['group']>) { return this.board.filter((t) => t.kind === 'prop' && t.group === g); }
   ownsGroup(idx: number, t: Tile) { return !!t.group && this.groupTiles(t.group).every((g) => this.s.props[g.i]?.owner === idx); }
+  /** شروط البناء: مجموعة كاملة، بدون رهن في المجموعة، بناء متساوي، وأقل من أعلى مستوى */
+  canBuild(idx: number, tile: number): boolean {
+    const t = this.board[tile]; const st = this.s.props[tile];
+    if (!st || t.kind !== 'prop' || !t.group || st.owner !== idx || st.mortgaged || st.level >= MAX_LEVEL) return false;
+    const grp = this.groupTiles(t.group);
+    if (!grp.every((g) => this.s.props[g.i]?.owner === idx && !this.s.props[g.i]?.mortgaged)) return false;
+    return st.level <= Math.min(...grp.map((g) => this.s.props[g.i].level));
+  }
+  /** بيع مبنى للبنك: بيرجع 50% من تكلفته، والبيع متساوي (من الأعلى مستوى في المجموعة) */
+  canSellBuilding(idx: number, tile: number): boolean {
+    const t = this.board[tile]; const st = this.s.props[tile];
+    if (!st || st.owner !== idx || st.level <= 0 || !t.group) return false;
+    return st.level >= Math.max(...this.groupTiles(t.group).map((g) => this.s.props[g.i].level));
+  }
+  sellBuilding(tile: number): boolean {
+    const st = this.s.props[tile];
+    if (!st || st.owner === null || !this.canSellBuilding(st.owner, tile)) return false;
+    const t = this.board[tile];
+    const v = roundTo(buildCost(t) * 0.5, this.step);
+    st.level--;
+    this.gain(st.owner, v);
+    this.toast(`${this.P(st.owner).name} باع مبنى في ${t.name} للبنك بـ ${fmt(v)} 🏚️`, 'warn');
+    this.persist(); this.emit();
+    return true;
+  }
   rentOf(tile: number) {
     const t = this.board[tile]; const st = this.s.props[tile];
     if (st.mortgaged) return 0;
@@ -324,7 +358,7 @@ export class Engine {
   rentAt(tile: number, level = 0) {
     const t = this.board[tile];
     if (this.s.props[tile]?.mortgaged) return 0;
-    return roundTo(t.rent * RENT_MULT[Math.max(0, Math.min(3, level))], this.step);
+    return roundTo(t.rent * RENT_MULT[Math.max(0, Math.min(MAX_LEVEL, level))], this.step);
   }
   /** اسم المجموعة اللونية في الدولة الحالية */
   groupName(gid: NonNullable<Tile['group']>) { return this.country.groupNames[gid]; }
@@ -351,19 +385,30 @@ export class Engine {
   private ensureSolvent(idx: number) {
     const p = this.P(idx);
     while (p.money < 0) {
+      /* 1) بيع مباني للبنك بـ 50% من تكلفتها (من الأعلى مستوى) */
+      const built = this.ownedTiles(idx).filter((k) => this.s.props[k].level > 0)
+        .sort((a, b) => this.s.props[b].level - this.s.props[a].level || this.board[a].price - this.board[b].price);
+      if (built.length) {
+        const k = built[0]; const st = this.s.props[k]; const t = this.board[k];
+        const val = roundTo(buildCost(t) * 0.5, this.step);
+        p.money += val; st.level--;
+        this.toast(`${p.name} باع مبنى في ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn');
+        continue;
+      }
+      /* 2) بيع عقار للبنك بـ 50% من سعره (المرهون ما بيرجعش فلوس) */
       const owned = this.ownedTiles(idx).sort((a, b) => this.board[a].price - this.board[b].price);
       if (!owned.length) break;
       const k = owned[0]; const st = this.s.props[k]; const t = this.board[k];
-      const val = Math.round((t.price + st.level * buildCost(t)) * 0.5);
-      p.money += val; st.owner = null; st.level = 0; st.debt = null;
-      this.toast(`${p.name} باع ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn');
+      const val = st.mortgaged ? 0 : roundTo(t.price * 0.5, this.step);
+      p.money += val; st.owner = null; st.level = 0; st.debt = null; st.mortgaged = false;
+      this.toast(`${p.name} باع ${t.name} للبنك${val ? ` بـ ${fmt(val)}` : ''} عشان يسدد ديونه`, 'warn');
     }
     if (p.money < 0) this.goBankrupt(idx);
   }
   private goBankrupt(idx: number) {
     const p = this.P(idx);
     this.jailed.delete(idx);
-    p.bankrupt = true; p.money = 0;
+    p.bankrupt = true; p.money = 0; p.inJail = false; p.jailFree = 0;
     this.ownedTiles(idx).forEach((k) => { this.s.props[k] = { owner: null, level: 0, debt: null }; });
     voice.play(p.id, 'bankruptcy');
     this.mood(idx, 'lose', 0);
@@ -411,7 +456,7 @@ export class Engine {
     this.s.phase = 'idle';
     this.emit();
     /* خرج من الحجز فعليًا (انتهت مدة التفويت) → صوت الخروج الآن فقط */
-    if (p.skip === 0 && this.jailed.delete(idx)) voice.play(p.id, 'jail-out');
+    if (p.skip === 0 && !p.inJail && this.jailed.delete(idx)) voice.play(p.id, 'jail-out');
     voice.play(p.id, 'turn-start');
     this.later(() => { this.s.banner = null; this.emit(); }, 1500);
     await this.wait(700);
@@ -422,6 +467,16 @@ export class Engine {
       this.mood(idx, 'sad');
       await this.wait(1500);
       return;
+    }
+    if (!p.human && !p.bankrupt) this.botBuildRound(idx);
+    if (p.inJail && !p.bankrupt) {
+      const out = await this.jailTurn(idx);
+      if (out !== 'free') {
+        this.s.phase = 'idle';
+        this.emit();
+        await this.wait(500);
+        return;
+      }
     }
     let again = true;
     let doubles = 0;
@@ -436,11 +491,9 @@ export class Engine {
       if (a === b) {
         doubles++;
         if (doubles >= 3) {
-          voice.play(p.id, 'jail-in');
-          this.toast('3 مرات دبل ورا بعض! رايح زحمة الدائري 🚦', 'bad');
+          this.toast('3 مرات دبل ورا بعض! رايح السجن 🚔', 'bad');
           this.s.moving = idx;
-          p.pos = 10; p.skip = 1;
-          this.jailed.add(idx);
+          this.goJail(idx);
           this.emit();
           await this.wait(1200);
           this.s.moving = null;
@@ -451,11 +504,115 @@ export class Engine {
       }
       await this.moveBy(idx, a + b);
       await this.resolveTile(idx, 0);
-      if (p.skip > 0) again = false;
+      if (p.skip > 0 || p.inJail) again = false;
     }
     this.s.phase = 'idle';
     this.emit();
     await this.wait(500);
+  }
+
+  /* ---------- السجن ---------- */
+  /** البوت بيبني في مجموعاته الكاملة (بناء متساوي) قبل رمي النرد، بنفس قواعد اللاعب */
+  private botBuildRound(idx: number) {
+    const p = this.P(idx);
+    const ai = this.botAI(idx);
+    for (let guard = 0; guard < 6; guard++) {
+      const cands = this.ownedTiles(idx).filter((k) => this.canBuild(idx, k))
+        .sort((a, b) => this.s.props[a].level - this.s.props[b].level || this.board[a].price - this.board[b].price);
+      if (!cands.length) return;
+      const k = cands[0];
+      if (p.money - buildCost(this.board[k]) < ai.buildReserve || Math.random() >= ai.buildChance) return;
+      if (!this.doBuild(idx, k)) return;
+    }
+  }
+  private goJail(idx: number) {
+    const p = this.P(idx);
+    voice.play(p.id, 'jail-in');
+    p.pos = 10; p.inJail = true; p.jailTries = 0; p.skip = 0;
+    this.jailed.add(idx);
+    this.mood(idx, 'sad');
+    this.persist();
+    this.emit();
+  }
+  private releaseJail(idx: number, how: string) {
+    const p = this.P(idx);
+    p.inJail = false; p.jailTries = 0;
+    this.jailed.delete(idx);
+    voice.play(p.id, 'jail-out');
+    this.toast(`${p.name} خرج من السجن (${how}) 🔓`, 'good');
+    this.persist();
+    this.emit();
+  }
+  /** دور اللاعب المحبوس: ادفع / كارت خروج / ارمي دبل. بيرجع 'free' لو يكمل دوره عادي */
+  private async jailTurn(idx: number): Promise<'free' | 'moved' | 'stay'> {
+    const p = this.P(idx);
+    const fee = this.money(JAIL_FEE);
+    const tries = p.jailTries ?? 0;
+    const hasCard = (p.jailFree ?? 0) > 0;
+    let choice: JailChoice;
+    this.s.phase = 'decision';
+    if (p.human) {
+      this.s.popup = { type: 'jail', tries, fee, canPay: p.money >= fee, hasCard };
+      this.emit();
+      choice = await new Promise<JailChoice>((res) => { this.res.jail = res; });
+    } else {
+      this.toast(`${p.name} محبوس في السجن ⛓️`, 'warn');
+      this.emit();
+      await this.wait(1100);
+      choice = hasCard ? 'card' : p.money >= fee * 4 ? 'pay' : 'roll';
+    }
+    if (choice === 'card' && hasCard) {
+      p.jailFree = (p.jailFree ?? 1) - 1;
+      this.releaseJail(idx, 'كارت خروج');
+      await this.wait(900);
+      return 'free';
+    }
+    if (choice === 'pay' && p.money >= fee) {
+      this.charge(idx, fee);
+      this.toast(`${p.name} دفع ${fmt(fee)} وخرج من السجن`, 'warn');
+      if (p.bankrupt) return 'stay';
+      this.releaseJail(idx, 'دفع الكفالة');
+      await this.wait(900);
+      return 'free';
+    }
+    const [a, b] = await this.rollDice();
+    if (a === b) {
+      this.releaseJail(idx, `دبل ${a}`);
+      await this.moveBy(idx, a + b);
+      await this.resolveTile(idx, 0);
+      return 'moved';
+    }
+    p.jailTries = tries + 1;
+    if (p.jailTries >= JAIL_MAX_TRIES) {
+      this.toast(`${p.name} فشل ${JAIL_MAX_TRIES} مرات: بيدفع ${fmt(fee)} مضطر ويخرج`, 'bad');
+      this.charge(idx, fee);
+      if (p.bankrupt) return 'stay';
+      this.releaseJail(idx, 'دفع مضطر');
+      await this.moveBy(idx, a + b);
+      await this.resolveTile(idx, 0);
+      return 'moved';
+    }
+    this.toast(`${p.name} ما جابش دبل (محاولة ${p.jailTries} من ${JAIL_MAX_TRIES}) ⛓️`, 'warn');
+    this.mood(idx, 'sad');
+    await this.wait(1300);
+    return 'stay';
+  }
+  chooseJail(c: JailChoice) {
+    const pop = this.s.popup;
+    if (!pop || pop.type !== 'jail' || !this.res.jail) return;
+    const p = this.human;
+    if (c === 'pay' && p.money < pop.fee) { this.toast('رصيدك مش كفاية للكفالة', 'warn'); return; }
+    if (c === 'card' && !(p.jailFree && p.jailFree > 0)) return;
+    this.s.popup = null;
+    const r = this.res.jail; this.res.jail = undefined;
+    this.emit();
+    r(c);
+  }
+  /** هل اللاعب البشري يقدر يبني/يرهن/يبيع الآن (قبل رمي النرد أو وهو في قرار السجن) */
+  get canManage(): boolean {
+    const cur = this.P(this.s.turn);
+    if (!cur.human) return false;
+    return this.s.phase === 'awaitRoll' || (this.s.phase === 'decision' && this.s.popup?.type === 'jail');
   }
 
   private async rollDice(): Promise<[number, number]> {
@@ -523,15 +680,15 @@ export class Engine {
     switch (t.kind) {
       case 'prop': await this.landProp(idx, t); break;
       case 'start':
-        this.gain(idx, this.money(500_000));
+        this.gain(idx, this.money(300_000));
         this.mood(idx, 'cheer');
-        this.toast(`${p.name} وقف على البداية: بونص ${fmt(this.money(500_000))} 🎁`, 'good');
+        this.toast(`${p.name} وقف على البداية: بونص ${fmt(this.money(300_000))} 🎁`, 'good');
         await this.wait(1100);
         break;
       case 'club':
-        this.gain(idx, this.money(400_000));
+        this.gain(idx, this.money(300_000));
         this.mood(idx, 'cheer');
-        this.toast(`${p.name} استمتع بالنادي واستلم ${fmt(this.money(400_000))} 🏊`, 'good');
+        this.toast(`${p.name} استمتع بالنادي واستلم ${fmt(this.money(300_000))} 🏊`, 'good');
         await this.wait(1200);
         break;
       case 'chance':
@@ -540,7 +697,7 @@ export class Engine {
         await this.drawCard(idx, t.kind === 'mixed' ? (Math.random() < 0.5 ? 'chance' : 'stamp') : t.kind, depth);
         break;
       case 'disaster': {
-        const amt = Math.max(this.money(500_000), roundTo(p.money * 0.08, this.step));
+        const amt = Math.max(this.money(500_000), roundTo(Math.max(0, p.money) * 0.06, this.step));
         voice.play(p.id, 'bad-luck');
         this.toast(`كارثة على الدائري! ${p.name} يدفع ${fmt(amt)} 🔧`, 'bad');
         this.mood(idx, 'wow', 1200);
@@ -550,13 +707,9 @@ export class Engine {
         await this.wait(1300);
         break;
       }
-      case 'traffic':
-        voice.play(p.id, 'jail-in');
-        p.skip = 1;
-        this.jailed.add(idx);
-        this.mood(idx, 'sad');
-        this.toast(`${p.name} علق في زحمة الدائري ويفوّت دوره الجاي 🚗`, 'warn');
-        await this.wait(1300);
+      case 'jail':
+        this.toast(`${p.name} بيزور السجن… زيارة بس 🚔`, 'info');
+        await this.wait(1000);
         break;
       case 'monorail': {
         const steps = 3 + Math.floor(Math.random() * 6);
@@ -660,8 +813,7 @@ export class Engine {
 
   private async offerBuild(idx: number, t: Tile) {
     const p = this.P(idx);
-    const st = this.s.props[t.i];
-    if (st.level >= 3) { await this.wait(500); return; }
+    if (!this.canBuild(idx, t.i)) { await this.wait(500); return; }
     const cost = buildCost(t);
     if (p.human) {
       if (p.money < cost) { this.toast(`وصلت لعقارك ${t.name} (رصيدك مش كفاية للبناء)`, 'info'); await this.wait(900); return; }
@@ -681,7 +833,7 @@ export class Engine {
   private doBuild(idx: number, tile: number): boolean {
     const p = this.P(idx); const t = this.board[tile]; const st = this.s.props[tile];
     const cost = buildCost(t);
-    if (!st || st.owner !== idx || st.level >= 3 || p.money < cost) return false;
+    if (!st || !this.canBuild(idx, tile) || p.money < cost) return false;
     p.money -= cost;
     st.level++;
     this.persist();
@@ -690,7 +842,7 @@ export class Engine {
     this.mood(idx, 'cheer');
     sfx.buy();
     voice.play(p.id, 'build');
-    this.toast(`${p.name} بنى ${['', 'بيت', 'عمارة', 'برج'][st.level]} في ${t.name} 🏗️`, 'good');
+    this.toast(`${p.name} بنى ${LEVEL_NAMES[st.level]} في ${t.name} 🏗️`, 'good');
     return true;
   }
 
@@ -755,6 +907,18 @@ export class Engine {
         p.skip = 1; this.mood(idx, 'sad');
         this.jailed.add(idx);
         this.toast(`${p.name} هيفوّت دوره الجاي 🚧`, 'warn');
+        await this.wait(1100);
+        break;
+      case 'jail':
+        this.toast(`${p.name} اتقبض عليه وراح السجن 🚔`, 'bad');
+        this.goJail(idx);
+        await this.wait(1300);
+        break;
+      case 'jailfree':
+        p.jailFree = (p.jailFree ?? 0) + 1;
+        this.mood(idx, 'cheer');
+        this.toast(`${p.name} خد كارت خروج من السجن 🗝️`, 'good');
+        this.persist();
         await this.wait(1100);
         break;
       case 'propTax': {
@@ -929,6 +1093,7 @@ export class Engine {
     if (!st || st.owner === null || st.mortgaged || st.level > 0) return false;
     const p = this.P(st.owner);
     const t = this.board[tile];
+    if (t.group && this.groupTiles(t.group).some((g) => (this.s.props[g.i]?.level ?? 0) > 0)) return false;
     const value = roundTo(t.price * 0.5, this.step);
     this.gain(st.owner, value);
     st.mortgaged = true;
@@ -957,7 +1122,7 @@ export class Engine {
 
   buildNow(tile: number): boolean {
     const cur = this.P(this.s.turn);
-    if (this.s.phase !== 'awaitRoll' || !cur.human) return false;
+    if (!this.canManage) return false;
     return this.doBuild(cur.idx, tile);
   }
 }

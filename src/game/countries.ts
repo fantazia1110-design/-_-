@@ -99,7 +99,7 @@ export const GROUP_SLOTS: Record<GroupId, number> = { sky: 3, red: 4, orange: 2,
 export const BOARD_PROPERTIES = 23;
 
 /** رأس المال المرجعي الذي بُنيت عليه أسعار لوحة القاهرة الأصلية */
-const BASE_START = 20_000_000;
+const BASE_START = 15_000_000;
 
 /* ------------------------------ helpers ------------------------------ */
 const digits = (n: number) => Math.floor(Math.log10(Math.max(1, n))) + 1;
@@ -108,7 +108,7 @@ export const moneyStep = (start: number) => Math.pow(10, digits(start) - 4);
 /** تقريب لرقمين معنويين — يعطي أرقامًا "نظيفة" بأي عملة */
 export function nice(v: number): number {
   if (!isFinite(v) || v <= 0) return 0;
-  const p = Math.pow(10, Math.floor(Math.log10(v)) - 1);
+  const p = Math.pow(10, Math.floor(Math.log10(v)) - 2);
   return Math.max(p, Math.round(v / p) * p);
 }
 
@@ -137,7 +137,7 @@ const RAW: RawCountry[] = [
   {
     id: 'eg', nameAr: 'مصر', nameEn: 'Egypt', flag: '🇪🇬',
     currency: ['EGP', 'ج.م', 'الجنيه المصري'],
-    start: 20_000_000,
+    start: 15_000_000,
     groups: ['النيل والزمالك', 'القاهرة الكبرى', 'قلب الجيزة', 'الدلتا والساحل', 'الصعيد الأخضر', 'القناة والبحر', 'هضبة الأهرامات', 'المحافظات الشعبية'],
     places: {
       sky: [G('القاهرة', 'governorate'), G('الجيزة', 'governorate'), G('الإسكندرية', 'governorate')],
@@ -524,7 +524,7 @@ const groupSlots: Record<GroupId, { tile: number; frac: number }[]> = GROUP_ORDE
 }, {} as Record<GroupId, { tile: number; frac: number }[]>);
 
 function buildCountry(raw: RawCountry): Country {
-  const economy = { startingBalance: raw.start, salary: nice(raw.start * 0.075), step: moneyStep(raw.start) };
+  const economy = { startingBalance: raw.start, salary: nice(raw.start * 0.1), step: moneyStep(raw.start) };
   const groupNames = GROUP_ORDER.reduce((acc, g, i) => { acc[g] = raw.groups[i]; return acc; }, {} as Record<GroupId, string>);
 
   const places: CountryPlace[] = [];
@@ -537,7 +537,8 @@ function buildCountry(raw: RawCountry): Country {
       if (!row) return;
       const [nameAr, type, note] = row;
       const price = nice(raw.start * slot.frac);
-      const rent = nice(price * 0.075);
+      const unit = Math.max(1, economy.step / 10);
+      const rent = Math.max(unit, Math.round((price * 0.12) / unit) * unit);
       places.push({ id: placeId(raw.id, g, k), nameAr, type, group: g, note, tile: slot.tile });
       board[slot.tile] = {
         ...board[slot.tile],
@@ -571,7 +572,9 @@ function buildCountry(raw: RawCountry): Country {
   };
 }
 
-export const COUNTRIES: Country[] = RAW.map(buildCountry);
+/** مصر فقط في المرحلة الحالية — باقي الدول جاهزة في RAW وتتفعّل بإضافة معرّفها هنا */
+export const ENABLED_COUNTRY_IDS: string[] = ['eg'];
+export const COUNTRIES: Country[] = RAW.filter((r) => ENABLED_COUNTRY_IDS.includes(r.id)).map(buildCountry);
 export const DEFAULT_COUNTRY_ID = 'eg';
 
 const byId = new Map(COUNTRIES.map((c) => [c.id, c]));
@@ -604,7 +607,7 @@ export const alphabetical = (list: Country[]): Country[] =>
 /** فحص سلامة البيانات — يُستخدم في الاختبارات */
 export function validateCountries(): string[] {
   const errs: string[] = [];
-  if (COUNTRIES.length !== 22) errs.push(`عدد الدول ${COUNTRIES.length} بدل 22`);
+  if (COUNTRIES.length !== ENABLED_COUNTRY_IDS.length) errs.push(`عدد الدول ${COUNTRIES.length} بدل ${ENABLED_COUNTRY_IDS.length}`);
   const ids = new Set<string>();
   for (const c of COUNTRIES) {
     if (ids.has(c.id)) errs.push(`معرف دولة مكرر: ${c.id}`);

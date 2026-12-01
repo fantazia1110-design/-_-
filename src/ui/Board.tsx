@@ -28,11 +28,11 @@ export const tileWidthFor = (w: number, h: number) => {
 };
 export const boardSize = (tx: number) => ({ BW: BOARD_COLS * tx, BH: BOARD_ROWS * TY });
 
-const CORNER: Record<string, { label: string; short?: string; bg: string; top: boolean; kind: 'start' | 'club' | 'monorail' | 'traffic' }> = {
+const CORNER: Record<string, { label: string; short?: string; bg: string; top: boolean; kind: 'start' | 'club' | 'monorail' | 'jail' }> = {
   start: { label: 'البداية', bg: '#1FA855', top: false, kind: 'start' },
   club: { label: 'النادي', bg: '#1d2a8a', top: true, kind: 'club' },
   monorail: { label: 'المونوريل', bg: '#6b3fe0', top: true, kind: 'monorail' },
-  traffic: { label: 'زحمة الدائري', short: 'الزحمة', bg: '#d6334a', top: false, kind: 'traffic' },
+  jail: { label: 'السجن', short: 'السجن', bg: '#d6334a', top: false, kind: 'jail' },
 };
 
 function bandStyle(side: Tile['side'], color: string) {
@@ -45,12 +45,30 @@ function bandStyle(side: Tile['side'], color: string) {
 
 function Houses({ level, color }: { level: number; color: string }) {
   if (!level) return null;
+  const ink = '#2a1a3a';
+  /* 1-2: بيوت صغيرة · 3: برج ذهبي · 4: فندق (أزرق بنجمة) · 5: مشروع (بنفسجي بتاج) */
+  if (level >= 4) {
+    const hotel = level === 4;
+    const body = hotel ? '#3B82F6' : '#8E3FE0';
+    return (
+      <span className="absolute left-1 top-1 z-10 flex">
+        <svg width={24} height={22} viewBox="0 0 24 22" className="a-pop">
+          <rect x={4} y={7} width={16} height={14} rx={2} fill={body} stroke={ink} strokeWidth={1.6} />
+          <rect x={7} y={10} width={3} height={3} fill="#fff" opacity={0.9} /><rect x={14} y={10} width={3} height={3} fill="#fff" opacity={0.9} />
+          <rect x={10.5} y={15} width={3} height={6} fill="#FFC928" />
+          {hotel
+            ? <path d="M12 0.8 L13.6 4.2 L17.2 4.6 L14.5 7 L15.3 10.5 L12 8.7 L8.7 10.5 L9.5 7 L6.8 4.6 L10.4 4.2Z" fill="#FFC928" stroke={ink} strokeWidth={1} strokeLinejoin="round" transform="translate(0 -3) scale(1 0.9)" />
+            : <path d="M4 5 L7 0.8 L12 4 L17 0.8 L20 5 Z" fill="#FFC928" stroke={ink} strokeWidth={1.2} strokeLinejoin="round" />}
+        </svg>
+      </span>
+    );
+  }
   const c = level === 3 ? '#FFC928' : color;
   return (
     <span className="absolute left-1 top-1 z-10 flex gap-[2px]">
       {Array.from({ length: level }).map((_, i) => (
         <svg key={i} width={level === 3 ? 18 : 17} height={17} viewBox="0 0 20 20" className="a-pop" style={{ animationDelay: `${i * 0.08}s` }}>
-          {level === 3 ? <path d="M4 18 V8 L10 2 L16 8 V18Z" fill={c} stroke="#2a1a3a" strokeWidth={1.6} strokeLinejoin="round" /> : <path d="M2 18 V9 L10 2 L18 9 V18Z" fill={c} stroke="#2a1a3a" strokeWidth={1.6} strokeLinejoin="round" />}
+          {level === 3 ? <path d="M4 18 V8 L10 2 L16 8 V18Z" fill={c} stroke={ink} strokeWidth={1.6} strokeLinejoin="round" /> : <path d="M2 18 V9 L10 2 L18 9 V18Z" fill={c} stroke={ink} strokeWidth={1.6} strokeLinejoin="round" />}
           <rect x={8} y={12} width={4} height={6} fill="#fff" opacity={0.85} />
         </svg>
       ))}
@@ -287,6 +305,8 @@ function Standings({ engine }: { engine: Engine }) {
               <div className="flex min-w-0 items-center gap-1">
                 <span title={p.name} className="min-w-0 truncate text-[20px] font-black leading-[1.2] text-[#1b1147]">{p.name}</span>
                 {r === 0 && !p.bankrupt && <span title="المتصدّر" className="shrink-0 text-[13px] leading-none">👑</span>}
+                {p.inJail && <span title="محبوس في السجن" className="shrink-0 text-[12px] leading-none">⛓️</span>}
+                {(p.jailFree ?? 0) > 0 && <span title="كارت خروج من السجن" className="shrink-0 text-[12px] leading-none">🗝️</span>}
                 {p.skip > 0 && <span title="موقوف دور" className="shrink-0 text-[12px] leading-none">⏳</span>}
               </div>
 

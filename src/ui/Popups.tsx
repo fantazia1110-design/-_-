@@ -98,7 +98,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
               </div>
             </div>
             {deed ? (
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-3 gap-1">
                 {LEVEL_NAMES.map((n, i) => <Stat key={n} label={n} value={fmt(engine.rentAt(t.i, i))} tone={i === 0 ? 'neutral' : 'good'} />)}
               </div>
             ) : (
@@ -157,6 +157,31 @@ export function BuildDialog({ engine }: { engine: Engine }) {
           </div>
           <Button variant="green" size="lg" onClick={() => engine.chooseBuild(true)} className="w-full !py-2.5">ابنِ دلوقتي</Button>
           <Button variant="white" onClick={() => engine.chooseBuild(false)} className="w-full !py-2">مش دلوقتي</Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+/* ============================ JAIL ============================ */
+export function JailDialog({ engine, onManage }: { engine: Engine; onManage: () => void }) {
+  const pop = engine.s.popup as { type: 'jail'; tries: number; fee: number; canPay: boolean; hasCard: boolean };
+  const p = engine.human;
+  const left = 3 - pop.tries;
+  return (
+    <Dialog dw={600} dh={360} z={42}>
+      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+        <div className="flex w-[210px] flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#d6334a55] to-[#FFF8E8] p-3">
+          <div className="h-[150px] w-[150px] overflow-hidden rounded-3xl border-4 border-white shadow-lg"><CornerArt kind="jail" className="h-full w-full" /></div>
+          <h2 className="font-display text-[28px] font-extrabold leading-none">السجن</h2>
+          <span className="rounded-full bg-white/80 px-2 py-px text-[12px] font-black text-[#d6334a]">محاولات باقية: {left} من 3</span>
+        </div>
+        <div className="flex flex-1 flex-col justify-center gap-2 p-4">
+          <h3 className="text-[22px] font-black">{p.name} محبوس ⛓️ اختار تخرج إزاي</h3>
+          <Button variant="gold" onClick={() => engine.chooseJail('pay')} disabled={!pop.canPay} className="w-full !py-2.5">💵 ادفع {fmt(pop.fee)} وكمّل دورك</Button>
+          <Button variant="green" onClick={() => engine.chooseJail('card')} disabled={!pop.hasCard} className="w-full !py-2.5">🗝️ استعمل كارت خروج {pop.hasCard ? `(معاك ${p.jailFree})` : '(معكش)'}</Button>
+          <Button variant="white" onClick={() => engine.chooseJail('roll')} className="w-full !py-2.5">🎲 ارمي النرد (دبل = تخرج){left === 1 ? ' · آخر محاولة، لو فشلت هتدفع غصب' : ''}</Button>
+          <button onClick={onManage} className="text-[12.5px] font-black text-[#6b5fa3] underline">🏗️ عايز أبني أو أرهن الأول؟ (افتح اللوحة)</button>
         </div>
       </div>
     </Dialog>
@@ -333,8 +358,8 @@ const SPECIAL_TEXT: Record<string, string> = {
   chance: 'اسحب بطاقة إشعار: ممكن تكسب فلوس، تدفع فاتورة، أو تتحرك فجأة على اللوحة.',
   stamp: 'ختم النسر: قرارات رسمية ممكن تفيدك بمكافأة أو تكلفك رسوم وضرايب.',
   mixed: 'ممكن تطلعلك بطاقة إشعار أو ختم النسر — الحظ هو اللي يحدد!',
-  disaster: 'كارثة على الطريق! بتدفع حوالي 8% من كاشك بحد أدنى بسيط.',
-  traffic: 'علقت في زحمة الدائري! هتفوّت دورك الجاي.',
+  disaster: 'كارثة على الطريق! بتدفع 6% من كاشك.',
+  jail: 'السجن: لو وقفت عليه تبقى زيارة بس وما فيش عقاب. الحبس بييجي من 3 دبل ورا بعض أو كارت «روح السجن». وانت محبوس بتخرج بـ: دفع الكفالة، أو كارت خروج (من ختم النسر)، أو رمي دبل. بعد 3 محاولات فاشلة بتدفع الكفالة غصب عنك. وانت محبوس بتقبض إيجار وتبني وتزايد عادي.',
   monorail: 'ركبت المونوريل! بتتقدم من 3 لـ 8 خانات مجاناً وتنفّذ الخانة اللي توصلها.',
   club: 'اتفسح في النادي واقبض مكافأة صغيرة. راحة حلوة بين الجولات!',
 };
@@ -348,9 +373,9 @@ export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile:
   /* ألوان النافذة من كارت المكان نفسه */
   const accent = g?.dark ?? '#1d2a8a';
   const color = g?.color ?? '#6a3df0';
-  const canBuild = !!prop && !!owner && owner.human && prop.level < 3 && s.phase === 'awaitRoll' && s.players[s.turn].human;
+  const canBuild = !!prop && !!owner && owner.human && engine.canBuild(owner.idx, tile) && engine.canManage;
   const cost = buildCost(t);
-  const cornerKind = t.kind === 'start' || t.kind === 'club' || t.kind === 'monorail' || t.kind === 'traffic';
+  const cornerKind = t.kind === 'start' || t.kind === 'club' || t.kind === 'monorail' || t.kind === 'jail';
   return (
     <Dialog dw={660} dh={392} z={38}>
       <div
@@ -416,10 +441,10 @@ export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile:
                 ) : <div className="text-[15.5px] font-black text-[#13803A]">متاحة للشراء بـ {fmt(t.price)}</div>}
                 {prop.debt && <span className="mr-auto rounded-lg px-2 py-px text-[11px] font-black text-white" style={{ background: '#B06A00' }}>أقساط باقية: {prop.debt.left}</span>}
               </div>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-3 gap-1">
                 {LEVEL_NAMES.map((n, i) => (
                   <div key={n} className="rounded-xl" style={owner && prop.level === i ? { boxShadow: `0 0 0 2.5px ${color}` } : undefined}>
-                    <Stat label={n} value={fmt(Math.round((t.rent * RENT_MULT[i]) / 10000) * 10000)} tone={i ? 'good' : 'neutral'} />
+                    <Stat label={n} value={fmt(Math.round((t.rent * RENT_MULT[i]) / engine.step) * engine.step)} tone={i ? 'good' : 'neutral'} />
                   </div>
                 ))}
               </div>
@@ -427,8 +452,11 @@ export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile:
               {owner && owner.human && prop.mortgaged && (
                 <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} className="w-full !py-2">💵 فك الرهن بـ {fmt(Math.round(t.price * 0.55))}</Button>
               )}
-              {owner && owner.human && !prop.mortgaged && prop.level === 0 && s.phase === 'awaitRoll' && s.players[s.turn].human && (
+              {owner && owner.human && !prop.mortgaged && prop.level === 0 && engine.canManage && (t.group ? engine.groupTiles(t.group).every((g) => (s.props[g.i]?.level ?? 0) === 0) : true) && (
                 <Button variant="dark" onClick={() => { if (engine.mortgage(tile)) onClose(); }} className="w-full !py-2">🏦 ارهن العقار بـ {fmt(Math.round(t.price * 0.5))}</Button>
+              )}
+              {owner && owner.human && engine.canManage && engine.canSellBuilding(owner.idx, tile) && (
+                <Button variant="dark" onClick={() => { if (engine.sellBuilding(tile)) onClose(); }} className="w-full !py-2">🏚️ بيع {LEVEL_NAMES[prop.level]} للبنك بـ {fmt(Math.round(buildCost(t) * 0.5))}</Button>
               )}
               {canBuild ? (
                 <Button variant="green" onClick={() => { if (engine.buildNow(tile)) onClose(); }} disabled={engine.human.money < cost} className="w-full !py-2">🏗️ ابنِ {LEVEL_NAMES[prop.level + 1]} بـ {fmt(cost)}</Button>
@@ -443,7 +471,7 @@ export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile:
   );
 }
 
-function CornerThumb({ kind }: { kind: 'start' | 'club' | 'monorail' | 'traffic' }) {
+function CornerThumb({ kind }: { kind: 'start' | 'club' | 'monorail' | 'jail' }) {
   return <div className="h-[170px] w-[170px] overflow-hidden rounded-3xl border-4 border-white shadow-lg"><CornerArt kind={kind} className="h-full w-full" /></div>;
 }
 

@@ -34,7 +34,7 @@ function useViewport() {
 }
 
 /** إعدادات مباراة الأونلاين — بتُبنى من مقاعد الغرفة الحقيقية بعد اتصال الخادم */
-const ONLINE_DEFAULTS = { rounds: 30, startCash: 20_000_000, installments: true, auctions: true, countryId: DEFAULT_COUNTRY_ID };
+const ONLINE_DEFAULTS = { rounds: 30, startCash: 15_000_000, installments: true, auctions: true, countryId: DEFAULT_COUNTRY_ID };
 
 export default function App() {
   const vp = useViewport();

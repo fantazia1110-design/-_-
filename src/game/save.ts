@@ -19,6 +19,9 @@ export interface SavedPlayer {
   money: number;
   pos: number;
   skip: number;
+  inJail?: boolean;
+  jailTries?: number;
+  jailFree?: number;
   bankrupt: boolean;
   level?: BotLevel;
   label?: string;

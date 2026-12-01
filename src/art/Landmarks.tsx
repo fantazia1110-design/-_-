@@ -565,17 +565,7 @@ export function SpecialArt({ kind, className = '' }: { kind: SpecialKind; classN
 }
 
 /* ---------- corners (full-bleed) ---------- */
-export type CornerKind = 'start' | 'club' | 'monorail' | 'traffic';
-const Car = ({ x, y, c, taxi, bus }: { x: number; y: number; c: string; taxi?: boolean; bus?: boolean }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <rect x={0} y={bus ? -3 : 0} width={bus ? 22 : 17} height={bus ? 14 : 9} rx={3} fill={c} stroke={INK} strokeWidth={1.1} />
-    <rect x={bus ? 3 : 3} y={bus ? -1 : 1.4} width={bus ? 16 : 11} height={bus ? 5 : 3.4} rx={1.4} fill="#cfeaff" stroke={INK} strokeWidth={0.7} />
-    {taxi && <rect x={6} y={-2} width={5} height={2.4} rx={0.8} fill="#fff" stroke={INK} strokeWidth={0.6} />}
-    <circle cx={4} cy={bus ? 11 : 9} r={2.2} fill={INK} /><circle cx={bus ? 18 : 13} cy={bus ? 11 : 9} r={2.2} fill={INK} />
-    <rect x={bus ? 21 : 16} y={bus ? 5 : 3} width={1.6} height={3} fill="#ff4a4a" />
-  </g>
-);
-
+export type CornerKind = 'start' | 'club' | 'monorail' | 'jail';
 export function CornerArt({ kind, className = '' }: { kind: CornerKind; className?: string }) {
   return (
     <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" className={className}>
@@ -634,17 +624,28 @@ export function CornerArt({ kind, className = '' }: { kind: CornerKind; classNam
           </g>
         </g>
       )}
-      {kind === 'traffic' && (
+      {kind === 'jail' && (
         <g>
-          <rect width={100} height={100} fill="#6d6d7e" />
-          <rect width={100} height={22} fill="#8bd0ff" />
-          <rect y={20} width={100} height={6} fill="#cfc7a8" stroke={INK} strokeWidth={1} />
-          <path d="M0 52 L100 52 M0 76 L100 76" stroke="#fff" strokeWidth={1.4} strokeDasharray="8 6" opacity={0.8} />
-          {[[4, 30, '#FF5A5A'], [26, 30, '#FFD23F'], [50, 30, '#4F9BE8'], [74, 30, '#fff'], [10, 56, '#4CC98A'], [34, 56, '#FFD23F'], [58, 56, '#FF9F2E'], [80, 56, '#8E6BF2'], [2, 80, '#fff'], [26, 80, '#FF5A5A'], [52, 80, '#FFD23F'], [76, 80, '#4F9BE8']].map(([x, y, c], i) => (
-            <Car key={i} x={x as number} y={y as number} c={c as string} taxi={c === '#FFD23F'} bus={c === '#fff'} />
-          ))}
-          <path d="M70 6 L78 18 L62 18Z" fill="#FFC928" stroke={INK} strokeWidth={1.2} strokeLinejoin="round" />
-          <path d="M70 10 L70 14" stroke={INK} strokeWidth={1.6} strokeLinecap="round" />
+          <rect width={100} height={100} fill="#4b4f6e" />
+          <rect x={0} y={0} width={100} height={100} fill="#6c7090" />
+          <rect x={0} y={78} width={100} height={22} fill="#3c3f5a" />
+          {[0, 1, 2, 3].map((i) => <path key={i} d={`M0 ${i * 26 + 10} L100 ${i * 26 + 10}`} stroke="#5a5e7e" strokeWidth={1} />)}
+          {/* the prisoner */}
+          <g>
+            <path d="M32 100 L32 74 Q32 62 50 62 Q68 62 68 74 L68 100Z" fill="#FF9F2E" stroke={INK} strokeWidth={1.6} />
+            {[70, 78, 86, 94].map((y) => <path key={y} d={`M33 ${y} L67 ${y}`} stroke={INK} strokeWidth={3} opacity={0.85} />)}
+            <circle cx={50} cy={46} r={16} fill="#F2C9A0" stroke={INK} strokeWidth={1.6} />
+            <path d="M34 44 Q38 28 50 28 Q62 28 66 44 Q58 36 50 36 Q42 36 34 44Z" fill="#3a2a1a" stroke={INK} strokeWidth={1.2} />
+            <circle cx={44} cy={47} r={2} fill={INK} /><circle cx={56} cy={47} r={2} fill={INK} />
+            <path d="M44 56 Q50 52 56 56" stroke={INK} strokeWidth={1.6} fill="none" strokeLinecap="round" />
+            <path d="M30 80 Q24 70 28 62" stroke="#F2C9A0" strokeWidth={5} fill="none" strokeLinecap="round" />
+            <path d="M70 80 Q76 70 72 62" stroke="#F2C9A0" strokeWidth={5} fill="none" strokeLinecap="round" />
+          </g>
+          {/* bars in front */}
+          <rect x={4} y={4} width={92} height={92} rx={3} fill="none" stroke={INK} strokeWidth={2} />
+          {[14, 26, 38, 62, 74, 86].map((x) => <rect key={x} x={x - 2.2} y={4} width={4.4} height={92} fill="#C9CEDD" stroke={INK} strokeWidth={1.2} />)}
+          <rect x={4} y={4} width={92} height={6} fill="#9aa0b8" stroke={INK} strokeWidth={1.2} />
+          <rect x={4} y={90} width={92} height={6} fill="#9aa0b8" stroke={INK} strokeWidth={1.2} />
         </g>
       )}
     </svg>

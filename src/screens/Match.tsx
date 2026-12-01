@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Board, boardSize, tileWidthFor } from '../ui/Board';
-import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, ResultsDialog } from '../ui/Popups';
+import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
 import { VoiceToggleButton } from '../ui/VoiceControl';
 import { SettingsScreen } from './Settings';
@@ -103,7 +103,7 @@ function GameDrawer({ engine, onTile, onClose }: { engine: Engine; onTile: (i: n
                       </span>
                     </span>
                     <span className="shrink-0 rounded-md px-1.5 py-px text-[9.5px] font-black text-white" style={{ background: col }}>
-                      {s.props[k].level > 0 ? '★'.repeat(s.props[k].level) : '—'}
+                      {s.props[k].level > 0 ? '★'.repeat(Math.min(s.props[k].level, 5)) : '—'}
                     </span>
                   </button>
                 );
@@ -138,6 +138,8 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
   const [confirmExit, setConfirmExit] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  const [jailHidden, setJailHidden] = useState(false);
+  useEffect(() => { if (s.popup?.type !== 'jail') setJailHidden(false); }, [s.popup?.type]);
   const [full, setFull] = useState(!!document.fullscreenElement);
   useEffect(() => {
     const on = () => setFull(!!document.fullscreenElement);
@@ -164,7 +166,8 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
   const bh = bw / ratio;
 
   const banner = s.banner ? s.players[s.banner.idx] : null;
-  const modalOpen = !!s.popup || !!s.auction || !!s.card || s.showDice || s.phase === 'over';
+  const jailMin = s.popup?.type === 'jail' && jailHidden;
+  const modalOpen = (!!s.popup && !jailMin) || !!s.auction || !!s.card || s.showDice || s.phase === 'over';
 
   return (
     <div className="bg-felt relative h-full w-full overflow-hidden">
@@ -246,9 +249,13 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
       {s.showDice && <DiceOverlay engine={engine} />}
       {s.popup?.type === 'buy' && <BuyDialog engine={engine} />}
       {s.popup?.type === 'build' && <BuildDialog engine={engine} />}
+      {s.popup?.type === 'jail' && !jailHidden && <JailDialog engine={engine} onManage={() => setJailHidden(true)} />}
+      {jailMin && (
+        <button onClick={() => setJailHidden(false)} className="absolute bottom-3 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#d6334a] px-5 py-2 text-[15px] font-black text-white shadow-[0_4px_0_#8a1424] ring-2 ring-white" dir="rtl">⛓️ رجوع لقرار السجن</button>
+      )}
       {s.auction && <AuctionDialog engine={engine} />}
       {s.card && <CardDialog engine={engine} />}
-      {inspect !== null && !s.popup && !s.auction && !s.card && s.phase !== 'over' && <InspectDialog engine={engine} tile={inspect} onClose={() => setInspect(null)} />}
+      {inspect !== null && (!s.popup || jailMin) && !s.auction && !s.card && s.phase !== 'over' && <InspectDialog engine={engine} tile={inspect} onClose={() => setInspect(null)} />}
       {s.phase === 'over' && <ResultsDialog engine={engine} onExit={onExit} onRestart={onRestart} />}
 
       {confirmExit && (

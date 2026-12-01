@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/** اختبار الاقتصاد الجديد + قواعد السجن على لوحة مصر عبر المحرك الحقيقي. node scripts/economy-jail-test.mjs */
+import { execFileSync } from 'child_process';
+import fs from 'fs'; import os from 'os'; import path from 'path';
+import { fileURLToPath } from 'url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const out = fs.mkdtempSync(path.join(os.tmpdir(), 'eco-'));
+const bundle = (e, n) => { execFileSync('npx', ['esbuild', e, '--bundle', '--format=esm', '--platform=node', `--outfile=${path.join(out, n)}`, '--log-level=error'], { cwd: root, stdio: 'inherit' }); return path.join(out, n); };
+const mem = new Map();
+globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+globalThis.document = { baseURI: 'http://localhost/' };
+globalThis.Audio = class { play() { return Promise.resolve(); } pause() {} addEventListener() {} };
+globalThis.fetch = async () => { throw new Error('offline'); };
+globalThis.window = globalThis;
+const { Engine } = await import(bundle('src/game/engine.ts', 'e.mjs'));
+const D = await import(bundle('src/game/data.ts', 'd.mjs'));
+const { COUNTRIES } = await import(bundle('src/game/countries.ts', 'c.mjs'));
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) pass++; else { fail++; console.log('   ❌ ' + m); } };
+const M = 1_000_000;
+const eg = COUNTRIES[0];
+ok(eg.id === 'eg' && COUNTRIES.length === 1, 'مصر فقط');
+ok(eg.economy.startingBalance === 15 * M, 'رصيد البداية 15');
+ok(eg.economy.salary === 1.5 * M, 'الراتب 1.5');
+const props = eg.board.filter((t) => t.kind === 'prop');
+ok(props.length === 23, '23 عقار');
+const prices = props.map((t) => +(t.price / M).toFixed(2)).sort((a, b) => a - b);
+console.log('   الأسعار:', prices.join(' '));
+ok(JSON.stringify(prices) === JSON.stringify([1, 1.1, 1.3, 2.2, 2.5, 2.8, 3.2, 3.4, 3.7, 4.2, 4.5, 4.9, 5.6, 6, 6, 6.5, 6.8, 7.2, 7.8, 8.4, 9.5, 10.5, 12].sort((a, b) => a - b)), 'جدول الأسعار');
+ok(props.every((t) => Math.abs(t.rent - t.price * 0.12) <= 1), 'إيجار أساسي 12%: ' + props.filter((t) => Math.abs(t.rent - t.price * 0.12) > 1).map((t) => `${t.name} ${t.price} ${t.rent}`).join(','));
+ok(D.RENT_MULT.join() === '1,4,10,22,36,55', 'مضاعفات');
+ok(D.LEVEL_NAMES.length === 6, '6 مستويات');
+ok(eg.board[10].kind === 'jail' && eg.board[10].name === 'السجن', 'مربع 10 = السجن');
+ok(props.filter((t) => t.group === 'gold').map((t) => t.name).join('|').includes('الأهرامات'), 'الأهرامات في الذهبية');
+console.log('   الذهبية:', props.filter((t) => t.group === 'gold').map((t) => `${t.name} ${t.price / M}`).join(' · '));
+
+const mk = () => {
+  const e = new Engine({ humanId: 'youssef', rounds: 6, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
+    seats: [{ id: 'youssef', kind: 'human' }, { id: 'layla', kind: 'bot', level: 'medium' }] });
+  e.wait = async () => {}; e.later = () => {};
+  return e;
+};
+/* بناء */
+let e = mk(); const p0 = e.s.players[0];
+const sky = props.filter((t) => t.group === 'sky');
+sky.forEach((t) => { e.s.props[t.i] = { owner: 0, level: 0, debt: null }; });
+const [a, b, c] = sky.map((t) => t.i);
+ok(e.rentOf(a) === Math.round(e.board[a].rent * 2 / e.step) * e.step, 'مجموعة كاملة بدون بناء ×2');
+p0.money = 100 * M;
+ok(e.canBuild(0, a) && e.doBuild(0, a), 'بناء مستوى 1');
+ok(!e.canBuild(0, a), 'بناء متساوي: ممنوع تاني على نفس العقار قبل الباقي');
+ok(e.doBuild(0, b) && e.doBuild(0, c) && e.doBuild(0, a), 'تكملة البناء المتساوي');
+ok(e.s.props[a].level === 2 && e.s.props[b].level === 1, 'مستويات');
+const m0 = p0.money; e.doBuild(0, b);
+ok(m0 - p0.money === Math.round(e.board[b].price * 0.5), 'تكلفة المستوى 50%');
+e.s.props[a].level = e.s.props[b].level = e.s.props[c].level = 5;
+ok(!e.canBuild(0, a), 'مفيش بعد مستوى 5');
+ok(e.rentAt(a, 5) === Math.round(e.board[a].rent * 55 / e.step) * e.step, 'إيجار المشروع ×55');
+ok(!e.mortgage(a), 'مفيش رهن مع بناء');
+const m1 = p0.money; ok(e.sellBuilding(a) && p0.money - m1 === Math.round(e.board[a].price * 0.5 * 0.5 / e.step) * e.step && e.s.props[a].level === 4, 'بيع مبنى 50%');
+e.s.props[a].level = e.s.props[b].level = e.s.props[c].level = 0;
+const m2 = p0.money; ok(e.mortgage(a) && p0.money - m2 === Math.round(e.board[a].price * 0.5 / e.step) * e.step, 'رهن 50%');
+ok(!e.canBuild(0, b), 'مفيش بناء مع مرهون في المجموعة');
+const m3 = p0.money; ok(e.unmortgage(a) && m3 - p0.money === Math.round(e.board[a].price * 0.55 / e.step) * e.step, 'فك رهن 55%');
+
+/* سجن: بوت */
+const jailTest = async (name, setup, dice, check) => {
+  const e = mk(); const bot = e.s.players[1]; bot.pos = 10; bot.inJail = true; bot.jailTries = 0;
+  let i = 0; e.rollDice = async () => dice[Math.min(i++, dice.length - 1)];
+  e.moveBy = async (idx, n) => { e.P(idx).pos = (e.P(idx).pos + n) % 34; };
+  e.resolveTile = async () => {};
+  setup(e, bot);
+  const r = await e.jailTurn(1);
+  check(e, bot, r, name);
+};
+const fee = 0.6 * M;
+await jailTest('دبل', (e, b) => { b.money = 1 * M; }, [[3, 3]], (e, b, r) => { ok(!b.inJail && r === 'moved' && b.pos === 16, `دبل يخرج ويتحرك ${b.inJail} ${r} ${b.pos}`); });
+await jailTest('فشل', (e, b) => { b.money = 1 * M; }, [[1, 2]], (e, b, r) => { ok(b.inJail && b.jailTries === 1 && r === 'stay', 'فشل = محاولة'); });
+await jailTest('3 فشل', (e, b) => { b.money = 1 * M; b.jailTries = 2; }, [[1, 2]], (e, b, r) => { ok(!b.inJail && b.money === 1 * M - fee && r === 'moved', 'بعد 3 فشل يدفع 0.6'); });
+await jailTest('كارت', (e, b) => { b.jailFree = 1; }, [[1, 2]], (e, b, r) => { ok(!b.inJail && b.jailFree === 0 && r === 'free', 'كارت خروج'); });
+await jailTest('دفع', (e, b) => { b.money = 10 * M; }, [[1, 2]], (e, b, r) => { ok(!b.inJail && b.money === 10 * M - fee && r === 'free', 'دفع 0.6 (4%)'); });
+ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
+/* سجن: بشري */
+{
+  const e = mk(); const h = e.s.players[0]; h.pos = 10; h.inJail = true; h.money = 8 * M;
+  const pr = e.jailTurn(0);
+  await Promise.resolve();
+  ok(e.s.popup?.type === 'jail' && e.canManage, 'نافذة السجن + إدارة العقارات متاحة');
+  e.chooseJail('pay');
+  ok((await pr) === 'free' && h.money === 8 * M - fee, 'بشري يدفع');
+}
+/* وقوف = زيارة + الإيجار والمزاد أثناء الحبس + 3 دبل + كارت */
+{
+  const e = mk(); const h = e.s.players[0]; e.resolveTile = Engine.prototype.resolveTile.bind(e);
+  h.pos = 10; const m = h.money; await e.resolveTile(0, 0);
+  ok(!h.inJail && h.money === m, 'الوقوف على السجن زيارة بدون عقاب');
+  e.goJail(0); ok(h.inJail && h.pos === 10, 'goJail');
+  const bot = e.s.players[1]; e.s.props[1] = { owner: 0, level: 0, debt: null }; bot.pos = 1;
+  const b0 = h.money; e.transfer(1, 0, e.rentOf(1)); ok(h.money > b0 && h.inJail, 'المحبوس يقبض إيجار');
+  ok(e.s.players.every((p) => !p.bankrupt), 'مفيش إفلاس');
+  const card = D.CARDS.find((c) => c.fx.t === 'jail'); const free = D.CARDS.find((c) => c.fx.t === 'jailfree');
+  ok(!!card && !!free, 'كارت روح السجن + كارت خروج');
+  const e2 = mk(); await e2.applyCard(1, card, 0); ok(e2.s.players[1].inJail && e2.s.players[1].pos === 10, 'كارت روح السجن');
+  await e2.applyCard(1, free, 0); ok(e2.s.players[1].jailFree === 1, 'كارت الخروج يتجمع');
+}
+/* لعب كامل بوتات بسرعة */
+{
+  const e = new Engine({ humanId: 'youssef', rounds: 40, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
+    seats: [{ id: 'youssef', kind: 'bot', level: 'medium' }, { id: 'layla', kind: 'bot', level: 'medium' }, { id: 'karim', kind: 'bot', level: 'hard' }, { id: 'mona', kind: 'bot', level: 'easy' }] });
+  e.wait = async () => {}; e.later = () => {}; e.toast = () => {}; e.runAuction = async () => {};
+  let jails = 0; const gj = e.goJail.bind(e); e.goJail = (i) => { jails++; gj(i); };
+  await e.run();
+  ok(e.s.phase === 'over', 'مباراة كاملة بوتات خلصت');
+  const lv = Math.max(...Object.values(e.s.props).map((p) => p.level));
+  console.log(`   ماتش بوتات: جولات ${e.s.round} · حبس ${jails} · أعلى مستوى ${lv} · ترتيب ${e.s.ranking.map((i) => e.s.players[i].name + ':' + Math.round(e.net(i) / M)).join(' ')}`);
+}
+console.log(`\nالنتيجة: ${pass} ناجح · ${fail} فاشل`);
+process.exit(fail ? 1 : 0);
