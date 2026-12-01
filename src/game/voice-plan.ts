@@ -1,0 +1,262 @@
+/* =========================================================================
+   مخطط الأصوات — طبقة نقية (بلا DOM وبلا شبكة)
+   -------------------------------------------------------------------------
+   وظيفتها الوحيدة: تحويل «حدث اللعبة» إلى مسار ملف صوتي + أولوية تشغيل،
+   مع سلسلة بدائل (fallback) عند عدم وجود الملف.
+   كل الدوال هنا قابلة للاختبار في Node بدون متصفح:
+       node scripts/voice-plan-test.mjs
+   ========================================================================= */
+
+import type { CharId } from './data';
+
+/* ------------------------------ أحداث الشخصيات ------------------------------ */
+export type VoiceEvent =
+  | 'turn-start' | 'dice-roll' | 'good-luck' | 'bad-luck' | 'buy' | 'refuse'
+  | 'pay-rent' | 'collect-rent' | 'auction-enter' | 'auction-win' | 'auction-lose'
+  | 'jail-in' | 'jail-out' | 'bankruptcy' | 'victory'
+  /* أحداث أُضيفت مع نظام التعليق الشامل */
+  | 'tax' | 'reward' | 'build' | 'insufficient' | 'owned-other';
+
+export const VOICE_EVENTS: VoiceEvent[] = [
+  'turn-start', 'dice-roll', 'good-luck', 'bad-luck', 'buy', 'refuse',
+  'pay-rent', 'collect-rent', 'auction-enter', 'auction-win', 'auction-lose',
+  'jail-in', 'jail-out', 'bankruptcy', 'victory',
+  'tax', 'reward', 'build', 'insufficient', 'owned-other',
+];
+
+export const VOICE_EVENT_AR: Record<VoiceEvent, string> = {
+  'turn-start': 'بداية الدور',
+  'dice-roll': 'رمي النرد',
+  'good-luck': 'الحظ الجيد',
+  'bad-luck': 'الحظ السيئ',
+  buy: 'شراء عقار',
+  refuse: 'رفض الشراء',
+  'pay-rent': 'دفع الإيجار',
+  'collect-rent': 'تحصيل الإيجار',
+  'auction-enter': 'دخول المزاد',
+  'auction-win': 'الفوز بالمزاد',
+  'auction-lose': 'الخسارة بالمزاد',
+  'jail-in': 'دخول الحجز/الزحمة',
+  'jail-out': 'الخروج من الحجز',
+  bankruptcy: 'الإفلاس',
+  victory: 'الفوز بالمباراة',
+  tax: 'دفع ضرائب أو رسوم',
+  reward: 'مكافأة أو جائزة',
+  build: 'بناء منزل أو برج',
+  insufficient: 'الفلوس مش كفاية',
+  'owned-other': 'الوقوف على عقار لاعب آخر',
+};
+
+/* ------------------------------ راجل المزاد ------------------------------ */
+export type AuctionEvent =
+  | 'auction-start' | 'lot-announce' | 'open-bid' | 'raise-bid' | 'no-bids'
+  | 'going-once' | 'going-twice' | 'sold' | 'passed-in';
+
+export const AUCTION_EVENTS: AuctionEvent[] = [
+  'auction-start', 'lot-announce', 'open-bid', 'raise-bid', 'no-bids',
+  'going-once', 'going-twice', 'sold', 'passed-in',
+];
+
+export const AUCTION_EVENT_AR: Record<AuctionEvent, string> = {
+  'auction-start': 'بدء المزاد',
+  'lot-announce': 'إعلان العقار المعروض',
+  'open-bid': 'طلب أول سعر',
+  'raise-bid': 'طلب زيادة السعر',
+  'no-bids': 'لا يوجد مزايدات',
+  'going-once': 'العد التنازلي — مرة أولى',
+  'going-twice': 'العد التنازلي — مرة ثانية',
+  sold: 'إعلان البيع والفائز',
+  'passed-in': 'انتهاء المزاد دون بيع',
+};
+
+/* -------------------------------- الأولويات -------------------------------- */
+/** 10 = قابل للإسقاط · 100 = يقطع أي شيء (نهاية اللعبة) */
+export const PRIORITY = { place: 20, normal: 40, high: 60, critical: 100 } as const;
+
+export function priorityOfChar(event: VoiceEvent): number {
+  if (event === 'victory' || event === 'bankruptcy') return PRIORITY.critical;
+  if (event === 'pay-rent' || event === 'collect-rent' || event === 'buy'
+    || event === 'auction-enter' || event === 'auction-win' || event === 'auction-lose'
+    || event === 'insufficient' || event === 'owned-other') return PRIORITY.high;
+  return PRIORITY.normal;
+}
+
+export function priorityOfAuction(_event: AuctionEvent): number {
+  return PRIORITY.high;
+}
+
+/* --------------------------- دلالات المزاد التسعة --------------------------- */
+export type AuctionPhase = 'start' | 'bid' | 'countdown' | 'sold' | 'nosale';
+
+/**
+ * يحدّد الجمل الصحيحة لمرحلة المزاد الحالية فقط (لا تشغيل عشوائي):
+ *  start      → بدء + إعلان العقار + طلب أول سعر
+ *  bid        → طلب زيادة (وليس عند أول مزايدة، لأنها طُلبت في البداية)
+ *  countdown  → مرة أولى عند 3 ثوانٍ · مرة ثانية عند 2
+ *  sold       → إعلان البيع والفائز
+ *  nosale     → لا مزايدات + انتهاء دون بيع
+ */
+export function auctionCues(phase: AuctionPhase, opt: { first?: boolean; sec?: number } = {}): AuctionEvent[] {
+  switch (phase) {
+    case 'start': return ['auction-start', 'lot-announce', 'open-bid'];
+    case 'bid': return opt.first ? [] : ['raise-bid'];
+    case 'countdown': return opt.sec === 3 ? ['going-once'] : opt.sec === 2 ? ['going-twice'] : [];
+    case 'sold': return ['sold'];
+    case 'nosale': return ['no-bids', 'passed-in'];
+    default: return [];
+  }
+}
+
+/* ------------------------------- مسارات الملفات ------------------------------- */
+export const AUDIO_ROOT = 'audio';
+export const charDir = (c: CharId | string) => `${AUDIO_ROOT}/characters/${c}`;
+export const auctionDir = () => `${AUDIO_ROOT}/auctioneer`;
+export const placeDir = (countryId: string) => `${AUDIO_ROOT}/places/${countryId}`;
+
+export const charPath = (c: CharId | string, file: string) => `${charDir(c)}/${file}.wav`;
+export const auctionPath = (file: string) => `${auctionDir()}/${file}.wav`;
+export const placePath = (countryId: string, file: string) => `${placeDir(countryId)}/${file}.wav`;
+
+/** أسماء الملفات المسموح بها في الفهرس (حماية من مسارات غريبة) */
+const FILE_RE = /^[a-z0-9][a-z0-9-]{0,63}$/i;
+
+export interface VoiceIndex {
+  /** ملفات كل شخصية (أسماء بدون .wav) */
+  clips: Record<string, string[]>;
+  /** ملفات راجل المزاد */
+  auction: string[];
+  /** ملفات التعليق على الأماكن: countryId → أسماء ملفات (رقم الخانة أو default) */
+  places: Record<string, string[]>;
+}
+
+const dedupe = (a: string[]) => Array.from(new Set(a));
+const cleanList = (v: unknown): string[] =>
+  Array.isArray(v) ? dedupe(v.filter((x): x is string => typeof x === 'string' && FILE_RE.test(x))) : [];
+
+/**
+ * يقرأ فهرس الأصوات بأي إصدار:
+ *  - v1 (القديم): { clips: { youssef: ['dice-roll', …] } }
+ *  - v2 (الجديد): { clips: {...}, auction: [...], places: { eg: ['3','7'] } }
+ * الإصدار القديم يبقى صالحًا كما هو (توافق خلفي كامل).
+ */
+export function normalizeIndex(json: unknown): VoiceIndex {
+  const out: VoiceIndex = { clips: {}, auction: [], places: {} };
+  if (!json || typeof json !== 'object') return out;
+  const j = json as Record<string, unknown>;
+
+  const clips = j.clips;
+  if (clips && typeof clips === 'object' && !Array.isArray(clips)) {
+    for (const [charId, list] of Object.entries(clips as Record<string, unknown>)) {
+      const files = cleanList(list);
+      if (files.length) out.clips[charId] = files;
+    }
+  }
+  out.auction = cleanList(j.auction);
+  const places = j.places;
+  if (places && typeof places === 'object' && !Array.isArray(places)) {
+    for (const [countryId, list] of Object.entries(places as Record<string, unknown>)) {
+      const files = cleanList(list);
+      if (files.length) out.places[countryId] = files;
+    }
+  }
+  return out;
+}
+
+/** ملفات حدث شخصية معيّن، مرتّبة (الأساس أولًا ثم -2 و -3 …) */
+export function variantsOf(files: string[] | undefined, base: string): string[] {
+  if (!files || !files.length) return [];
+  const out = files.filter((f) => f === base || (f.startsWith(`${base}-`) && /^\d+$/.test(f.slice(base.length + 1))));
+  return out.sort((a, b) => a.length - b.length || a.localeCompare(b));
+}
+
+export function hasChar(index: VoiceIndex, charId: string, event: VoiceEvent): boolean {
+  return variantsOf(index.clips[charId], event).length > 0;
+}
+
+export function hasAuction(index: VoiceIndex, event: AuctionEvent): boolean {
+  return variantsOf(index.auction, event).length > 0;
+}
+
+/**
+ * مسار تعليق المكان مع سلسلة بدائل:
+ *   1) ملف الخانة نفسها داخل الدولة    audio/places/<country>/<tile>.wav
+ *   2) الافتراضي داخل الدولة           audio/places/<country>/default.wav
+ *   3) العام                            audio/places/default.wav
+ *   (لا شيء) → صمت تام بلا أي خطأ
+ */
+export function resolvePlace(index: VoiceIndex, countryId: string, tile: number): { path: string; file: string } | null {
+  const own = index.places[countryId] ?? [];
+  if (own.includes(String(tile))) return { path: placePath(countryId, String(tile)), file: String(tile) };
+  if (own.includes('default')) return { path: placePath(countryId, 'default'), file: 'default' };
+  const generic = index.places.default ?? [];
+  if (generic.includes('default')) return { path: placePath('default', 'default'), file: 'default' };
+  return null;
+}
+
+/** المسار الكامل لملف شخصية (null لو غير موجود في الفهرس) */
+export function resolveChar(index: VoiceIndex, charId: CharId | string, event: VoiceEvent): string[] {
+  return variantsOf(index.clips[charId], event).map((f) => charPath(charId, f));
+}
+
+/** المسار الكامل لملف راجل المزاد (null لو غير موجود) */
+export function resolveAuction(index: VoiceIndex, event: AuctionEvent): string[] {
+  return variantsOf(index.auction, event).map((f) => auctionPath(f));
+}
+
+/* ------------------------------- اختيار البديل ------------------------------- */
+/**
+ * يختار نسخة مختلفة عن آخر نسخة شُغّلت لنفس المفتاح؛ لو مفيش إلا واحدة يرجعها.
+ * (تنويع الجمل بدل تكرار نفس الملف)
+ */
+export function pickVariant(candidates: string[], lastUsedIdx: number, rnd: () => number = Math.random): number {
+  if (candidates.length <= 1) return 0;
+  if (lastUsedIdx < 0 || lastUsedIdx >= candidates.length) return Math.floor(rnd() * candidates.length);
+  let i = Math.floor(rnd() * (candidates.length - 1));
+  if (i >= lastUsedIdx) i += 1;
+  return i;
+}
+
+/* ------------------------------- خطة المرحلة ------------------------------- */
+/** عناصر المرحلة التجريبية الأولى — ملفات مستقلة تمامًا عن المكتبة الحالية */
+export interface StageClip {
+  id: string;
+  kind: 'char' | 'auction' | 'place';
+  path: string;
+  speaker: string;
+  voice: string;
+  line: string;
+  trigger: string;
+}
+
+export const STAGE1: StageClip[] = [
+  {
+    id: 's1-youssef-dice', kind: 'char', path: charPath('youssef', 'dice-roll'),
+    speaker: 'يوسف', voice: 'Puck', line: 'يلا بينا… النرد في إيدي!',
+    trigger: 'الضغط على رمي النرد (دور يوسف)',
+  },
+  {
+    id: 's2-auction-start', kind: 'auction', path: auctionPath('auction-start'),
+    speaker: 'راجل المزاد', voice: 'Orus (صوت مستقل)', line: 'يلا نبدأ المزاد يا جماعة!',
+    trigger: 'بدء المزاد',
+  },
+  {
+    id: 's3-auction-raise', kind: 'auction', path: auctionPath('raise-bid'),
+    speaker: 'راجل المزاد', voice: 'Orus (صوت مستقل)', line: 'في حد هيزود؟ آخر فرصة يا جماعة!',
+    trigger: 'طلب زيادة السعر',
+  },
+  {
+    id: 's4-place-eg-1', kind: 'place', path: placePath('eg', '1'),
+    speaker: 'المعلّق', voice: 'Zephyr (صوت مستقل)', line: 'القاهرة… محافظة، في مصر!',
+    trigger: 'الوقوف على الخانة 1 في مصر (القاهرة — موجودة فعلًا في بيانات اللعبة)',
+  },
+  {
+    id: 's5-layla-pay-rent', kind: 'char', path: charPath('layla', 'pay-rent'),
+    speaker: 'ليلى', voice: 'Kore', line: 'خد الإيجار… بس ده هيطلع من حسابي!',
+    trigger: 'دفع الإيجار (ليلى تدفع)',
+  },
+  {
+    id: 's6-karim-collect-rent', kind: 'char', path: charPath('karim', 'collect-rent'),
+    speaker: 'كريم', voice: 'Charon', line: 'الإيجار وصل… ولو مفيش، برّه!',
+    trigger: 'استلام الإيجار (كريم المالك)',
+  },
+];

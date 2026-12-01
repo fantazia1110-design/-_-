@@ -1,8 +1,12 @@
+import { useState } from 'react';
 import { CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
+import { VoiceControl } from './VoiceControl';
 import { GROUPS, charOf, fmt } from '../game/data';
+import { placeImageUrl } from '../game/place-images';
+import { PlacePhoto } from './PlacePhoto';
 import type { Tile } from '../game/data';
 import type { Engine } from '../game/engine';
 
@@ -76,6 +80,8 @@ function TileView({ t, engine, onClick }: { t: Tile; engine: Engine; onClick: ()
   const owner = st.owner !== null ? s.players[st.owner] : null;
   const nameFirst = t.side !== 'bottom';
   const price = owner ? `إيجار ${fmt(engine.rentOf(t.i))}` : fmt(t.price);
+  /* صورة المحافظة/المعلم (مصر) — تُعرض كاملة داخل الخانة بلا قص (object-fit: contain) */
+  const photo = placeImageUrl(engine.country.id, t.i);
   return (
     <button
       onClick={onClick}
@@ -100,7 +106,25 @@ function TileView({ t, engine, onClick }: { t: Tile; engine: Engine; onClick: ()
         className="z-10 flex h-[30px] items-center justify-center px-0.5 text-center font-black leading-[1.02]"
         style={{ fontSize: t.name.length > 10 ? 11 : t.name.length > 8 ? 12.5 : t.name.length > 6 ? 13.5 : 15 }}
       >{t.name}</span>
-      <PropertyArt tile={t.i} className="z-0 h-[30px] w-[30px] shrink-0" />
+      {photo ? (
+        /* المجسم يملأ الصندوق: نستخدم صندوق المحتوى الشفاف لكل صورة (لا تكبير موحّد)
+           وخلفية الصندوق شفافة تمامًا — لا أبيض — وهامش 1px فوق/تحت يضمن فاصلًا
+           عن الاسم والسعر بلا تصغير المجسم (المجسم نفسه يملأ الصندوق 100%) */
+        <span
+          className="relative z-0 shrink-0 overflow-hidden"
+          style={{ width: owner ? 36 : 46, height: owner ? 22 : 34, margin: owner ? 0 : '1px 0' }}
+        >
+          <PlacePhoto
+            countryId={engine.country.id}
+            tile={t.i}
+            lazy
+            boxRatio={(owner ? 36 : 46) / (owner ? 22 : 34)}
+            className="absolute inset-0 h-full w-full select-none"
+          />
+        </span>
+      ) : (
+        <PropertyArt tile={t.i} className="z-0 h-[30px] w-[30px] shrink-0" />
+      )}
       {owner && (
         <span dir="rtl" className="z-10 max-w-full truncate text-[10.5px] font-black text-white" style={{ background: owner.color, borderRadius: 6, padding: '0 5px', lineHeight: 1.25 }}>
           {owner.name}
@@ -272,6 +296,7 @@ function TurnCard({ engine }: { engine: Engine }) {
 
 export function Board({ engine, onTile, onSound, onExit, muted }: { engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean }) {
   const s = engine.s;
+  const [volOpen, setVolOpen] = useState(false);
   return (
     <div dir="ltr" className="relative overflow-hidden rounded-[34px]" style={{ width: BW, height: BH, background: '#F3EEFF', boxShadow: '0 0 0 6px #fff, 0 0 0 10px #2b1b7a, 0 20px 50px rgba(0,0,0,.5)' }}>
       {/* map-like street texture */}
@@ -310,7 +335,21 @@ export function Board({ engine, onTile, onSound, onExit, muted }: { engine: Engi
               <div className="mb-1 flex justify-between text-[14px] font-black text-[#2b2670]"><span>تقدّم المباراة</span><span>{Math.round((Math.min(s.round, s.total) / s.total) * 100)}%</span></div>
               <ProgressBar value={Math.min(s.round, s.total)} max={s.total} color="#6a3df0" track="#e4dcfa" h={12} />
             </div>
-            <IconButton onClick={onSound} aria-label="الصوت" className="!h-12 !w-12 !bg-[#6a3df0] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
+            <div className="relative">
+            <IconButton onClick={() => setVolOpen((o) => !o)} aria-label="الصوت" className="!h-12 !w-12 !bg-[#6a3df0] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
+              {volOpen && (
+                <div dir="rtl" className="absolute bottom-[58px] right-0 z-40 w-[236px] rounded-2xl border-2 border-white/25 bg-[#2b1b7a] p-2 shadow-[0_8px_20px_rgba(0,0,0,.45)]">
+                  <div className="mb-1 text-[11px] font-black text-white/85">صوت الشخصيات</div>
+                  <VoiceControl />
+                  <button
+                    onClick={onSound}
+                    className="btn-3d mt-1 w-full rounded-lg bg-white/15 px-2 py-1 text-[10.5px] font-black text-white"
+                  >
+                    {muted ? '🔔 تشغيل المؤثرات' : '🔕 كتم المؤثرات'}
+                  </button>
+                </div>
+              )}
+            </div>
             <IconButton onClick={onExit} aria-label="خروج" className="!h-12 !w-12 !bg-[#d6334a] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></IconButton>
           </div>
         </div>

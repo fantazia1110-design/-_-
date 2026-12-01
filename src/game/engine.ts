@@ -7,6 +7,8 @@ import type { MatchSave, SavedProp } from './save';
 import { BOT_AI } from './modes';
 import type { BotLevel, GameMode, SeatConfig } from './modes';
 import { sfx } from './sfx';
+import { voice } from './voice';
+import { auctionCues } from './voice-plan';
 
 export interface Settings {
   humanId: CharId;
@@ -119,6 +121,10 @@ export class Engine {
   } = {};
   private moodTimers: Record<number, ReturnType<typeof setTimeout>> = {};
   private auctionTimer: ReturnType<typeof setInterval> | null = null;
+  /** من هم داخل الحجز/الزحمة الآن — لتشغيل صوت الخروج عند الخروج الفعلي فقط (لا يُحفظ) */
+  private jailed = new Set<number>();
+  /** من زايد فعلًا في المزاد الحالي — جملة الخسارة لهؤلاء فقط (لا يُحفظ) */
+  private auctionBidders = new Set<number>();
   private decisionTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(public settings: Settings) {
@@ -179,6 +185,7 @@ export class Engine {
         skip: Number(p.skip) || 0, bankrupt: !!p.bankrupt, level: p.level, label: p.label,
       }));
     }
+    this.s.players.forEach((pp) => { if (pp.skip > 0) this.jailed.add(pp.idx); });
     Object.entries(r.props || {}).forEach(([k, v]) => {
       const i = Number(k);
       if (!this.s.props[i]) return; // عقار غير موجود في هذه اللوحة → يُتجاهل بأمان
@@ -353,8 +360,10 @@ export class Engine {
   }
   private goBankrupt(idx: number) {
     const p = this.P(idx);
+    this.jailed.delete(idx);
     p.bankrupt = true; p.money = 0;
     this.ownedTiles(idx).forEach((k) => { this.s.props[k] = { owner: null, level: 0, debt: null }; });
+    voice.play(p.id, 'bankruptcy');
     this.mood(idx, 'lose', 0);
     sfx.lose();
     this.toast(`${p.name} أفلس وخرج من اللعبة! 💔`, 'bad');
@@ -384,6 +393,8 @@ export class Engine {
     this.s.phase = 'over';
     this.s.popup = null;
     this.s.ranking = this.ranking();
+    const champion = this.P(this.s.ranking[0]);
+    if (champion) voice.play(champion.id, 'victory');
     clearSave();
     this.s.ranking.forEach((idx, rank) => this.mood(idx, rank === 0 ? 'win' : rank === this.s.ranking.length - 1 ? 'lose' : 'sad', 0));
     sfx.win();
@@ -397,10 +408,14 @@ export class Engine {
     this.s.banner = { id: this.uid++, text: `دور ${p.name}`, idx };
     this.s.phase = 'idle';
     this.emit();
+    /* خرج من الحجز فعليًا (انتهت مدة التفويت) → صوت الخروج الآن فقط */
+    if (p.skip === 0 && this.jailed.delete(idx)) voice.play(p.id, 'jail-out');
+    voice.play(p.id, 'turn-start');
     this.later(() => { this.s.banner = null; this.emit(); }, 1500);
     await this.wait(700);
     if (p.skip > 0) {
       p.skip--;
+      voice.play(p.id, 'bad-luck'); // لسه عالق — مش صوت خروج
       this.toast(`${p.name} عالق في زحمة الدائري ويفوّت دوره ⏳`, 'warn');
       this.mood(idx, 'sad');
       await this.wait(1500);
@@ -419,9 +434,11 @@ export class Engine {
       if (a === b) {
         doubles++;
         if (doubles >= 3) {
+          voice.play(p.id, 'jail-in');
           this.toast('3 مرات دبل ورا بعض! رايح زحمة الدائري 🚦', 'bad');
           this.s.moving = idx;
           p.pos = 10; p.skip = 1;
+          this.jailed.add(idx);
           this.emit();
           await this.wait(1200);
           this.s.moving = null;
@@ -440,6 +457,7 @@ export class Engine {
   }
 
   private async rollDice(): Promise<[number, number]> {
+    voice.play(this.P(this.s.turn).id, 'dice-roll');
     const a = 1 + Math.floor(Math.random() * 6);
     const b = 1 + Math.floor(Math.random() * 6);
     this.s.dice = [a, b];
@@ -499,6 +517,7 @@ export class Engine {
     this.s.phase = 'landing';
     this.emit();
     /* تعليق صوتي على المكان الذي توقف عليه اللاعب فعليًا (لا أثناء المرور) */
+    if (t.kind === 'prop') voice.playPlace(this.country.id, t.i);
     switch (t.kind) {
       case 'prop': await this.landProp(idx, t); break;
       case 'start':
@@ -520,6 +539,7 @@ export class Engine {
         break;
       case 'disaster': {
         const amt = Math.max(this.money(500_000), roundTo(p.money * 0.08, this.step));
+        voice.play(p.id, 'bad-luck');
         this.toast(`كارثة على الدائري! ${p.name} يدفع ${fmt(amt)} 🔧`, 'bad');
         this.mood(idx, 'wow', 1200);
         await this.wait(500);
@@ -529,7 +549,9 @@ export class Engine {
         break;
       }
       case 'traffic':
+        voice.play(p.id, 'jail-in');
         p.skip = 1;
+        this.jailed.add(idx);
         this.mood(idx, 'sad');
         this.toast(`${p.name} علق في زحمة الدائري ويفوّت دوره الجاي 🚗`, 'warn');
         await this.wait(1300);
@@ -589,17 +611,21 @@ export class Engine {
         this.purchase(idx, t, choice === 'install');
         await this.wait(1200);
       } else if (choice === 'auction' || choice === 'timeout') {
+        voice.play(p.id, 'refuse');
         if (this.settings.auctions) {
           this.toast(`${p.name} سابها للمزاد: ${t.name}`, 'info');
           await this.runAuction(t.i, idx);
         }
       } else if (choice === 'close') {
+        voice.play(p.id, 'refuse');
       }
     } else if (st.owner === idx) {
       await this.offerBuild(idx, t);
     } else {
       const owner = this.P(st.owner);
       const rent = this.rentOf(t.i);
+      voice.playAny(p.id, p.money < rent ? ['insufficient', 'owned-other', 'pay-rent'] : ['owned-other', 'pay-rent']);
+      voice.play(owner.id, 'collect-rent');
       this.toast(`${p.name} دفع إيجار ${fmt(rent)} لـ ${owner.name} على ${t.name}`, 'bad');
       this.mood(idx, 'sad');
       this.mood(owner.idx, 'cheer');
@@ -611,6 +637,7 @@ export class Engine {
 
   private purchase(idx: number, t: Tile, inst: boolean) {
     const p = this.P(idx);
+    voice.play(p.id, 'buy');
     const st = this.s.props[t.i];
     if (!inst) {
       p.money -= t.price;
@@ -660,6 +687,7 @@ export class Engine {
     this.burst(tile, p.color);
     this.mood(idx, 'cheer');
     sfx.buy();
+    voice.play(p.id, 'build');
     this.toast(`${p.name} بنى ${['', 'بيت', 'عمارة', 'برج'][st.level]} في ${t.name} 🏗️`, 'good');
     return true;
   }
@@ -688,11 +716,13 @@ export class Engine {
       ? { ...raw, v: this.money(raw.v) } : raw;
     switch (fx.t) {
       case 'gain':
+        voice.playAny(p.id, ['reward', 'good-luck']);
         this.gain(idx, fx.v); this.mood(idx, 'cheer');
         this.toast(`${p.name}: ${card.title} +${fmt(fx.v)}`, 'good');
         await this.wait(1100);
         break;
       case 'pay':
+        voice.playAny(p.id, ['tax', 'bad-luck']);
         this.mood(idx, 'sad'); this.charge(idx, fx.v);
         this.toast(`${p.name}: ${card.title} -${fmt(fx.v)}`, 'bad');
         await this.wait(1100);
@@ -706,12 +736,14 @@ export class Engine {
         break;
       }
       case 'collectAll':
+        voice.playAny(p.id, ['reward', 'good-luck']);
         this.s.players.forEach((o) => { if (o.idx !== idx && !o.bankrupt) this.transfer(o.idx, idx, fx.v); });
         this.mood(idx, 'cheer');
         this.toast(`${p.name} حصّل ${fmt(fx.v)} من كل لاعب 🎁`, 'good');
         await this.wait(1300);
         break;
       case 'payAll':
+        voice.playAny(p.id, ['tax', 'bad-luck']);
         this.s.players.forEach((o) => { if (o.idx !== idx && !o.bankrupt && !p.bankrupt) this.transfer(idx, o.idx, fx.v); });
         this.mood(idx, 'sad');
         this.toast(`${p.name} دفع ${fmt(fx.v)} لكل لاعب 🍰`, 'bad');
@@ -719,11 +751,13 @@ export class Engine {
         break;
       case 'skip':
         p.skip = 1; this.mood(idx, 'sad');
+        this.jailed.add(idx);
         this.toast(`${p.name} هيفوّت دوره الجاي 🚧`, 'warn');
         await this.wait(1100);
         break;
       case 'propTax': {
         const n = this.ownedTiles(idx).length;
+        if (n) voice.playAny(p.id, ['tax', 'bad-luck']);
         if (n) { this.charge(idx, n * fx.v); this.mood(idx, 'sad'); this.toast(`${p.name} دفع ضريبة عقارية ${fmt(n * fx.v)}`, 'bad'); }
         else this.toast(`${p.name} مالوش عقارات… نجا من الضريبة 😅`, 'good');
         await this.wait(1100);
@@ -745,12 +779,17 @@ export class Engine {
     this.s.auction = a;
     this.s.popup = null;
     this.s.phase = 'auction';
+    this.auctionBidders.clear();
+    voice.play(this.P(trigger).id, 'auction-enter');
+    for (const cue of auctionCues('start')) voice.playAuction(cue);
     sfx.card();
     this.emit();
     const pers = players.map((p) => rnd(0.75, 1.3) * (p.human ? 1 : this.botAI(p.idx).auctionFactor));
     const nextAct = players.map(() => rnd(2.2, 4));
     return new Promise<void>((resolve) => {
       let lastSec = 99;
+      let saidOnce = false;
+      let saidTwice = false;
       const done = () => {
         if (this.res.result === undefined) return;
         this.res.result = undefined;
@@ -763,6 +802,10 @@ export class Engine {
         a.timeLeft = Math.max(0, a.timeLeft - 0.25);
         const sec = Math.ceil(a.timeLeft);
         if (sec !== lastSec && sec <= 5 && sec > 0) sfx.tick();
+        if (sec !== lastSec) {
+          if (sec === 3 && !saidOnce) { saidOnce = true; for (const cue of auctionCues('countdown', { sec })) voice.playAuction(cue); }
+          if (sec === 2 && !saidTwice) { saidTwice = true; for (const cue of auctionCues('countdown', { sec })) voice.playAuction(cue); }
+        }
         lastSec = sec;
         players.forEach((p) => {
           if (p.human || a.withdrawn[p.idx] || a.bidder === p.idx) return;
@@ -801,12 +844,18 @@ export class Engine {
       this.burst(a.tile, w.color);
       this.mood(w.idx, 'win', 3200);
       this.s.players.forEach((o) => { if (o.idx !== w.idx && !o.bankrupt) this.mood(o.idx, 'sad', 2600); });
+      for (const cue of auctionCues('sold')) voice.playAuction(cue);
+      voice.play(w.id, 'auction-win');
+      /* كل من زايد فعلًا ولم يفز (وغير مفلس) يسمع جملة الخسارة — لا مجرد الحاضرين */
+      for (const o of this.s.players) if (o.idx !== w.idx && !o.bankrupt && this.auctionBidders.has(o.idx)) voice.play(o.id, 'auction-lose');
+      this.auctionBidders.clear();
       this.toast(`${w.name} كسب مزاد ${t.name} بـ ${fmt(a.bid)} 🔨`, 'good');
       this.ensureSolvent(w.idx);
       this.persist();
     } else {
       a.status = 'nosale';
       a.message = 'محدش زايد · العقار فضل مع البنك';
+      for (const cue of auctionCues('nosale')) voice.playAuction(cue);
     }
   }
 
@@ -818,9 +867,12 @@ export class Engine {
     const p = this.P(idx);
     const min = a.bidder === null ? a.start : a.bid + this.step;
     if (amount < min || amount > p.money) return false;
+    const firstBid = a.bidder === null;
     a.bid = amount; a.bidder = idx; a.bids++;
+    this.auctionBidders.add(idx);
     a.timeLeft = Math.max(a.timeLeft, 7);
     a.maxTime = Math.max(a.maxTime, 15);
+    for (const cue of auctionCues('bid', { first: firstBid })) voice.playAuction(cue);
     sfx.bid();
     this.mood(idx, 'cheer', 1200);
     this.emit();

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Character, Dallal } from '../art/Characters';
-import { CornerArt, Eagle, PropertyArt, SpecialArt } from '../art/Landmarks';
+import { CornerArt, Eagle, SpecialArt } from '../art/Landmarks';
 import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, TimerBar, useStage } from './kit';
 import { GROUPS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum } from '../game/data';
+import { PlacePhoto } from './PlacePhoto';
 import type { Engine } from '../game/engine';
 
 const splitMoney = (n: number) => {
@@ -79,7 +80,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
         <button onClick={() => engine.chooseBuy('close')} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
         <div className="flex h-full">
           <div className="relative flex w-[270px] shrink-0 flex-col items-center justify-center gap-1.5 px-4" style={{ background: `linear-gradient(180deg, ${g.color}66 0%, #FFF8E8 95%)` }}>
-            <PropertyArt tile={t.i} animate className="h-[190px] w-[190px] drop-shadow-lg" />
+            <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} className="h-[190px] w-[190px] drop-shadow-lg" />
             <Chip color={g.dark}>{t.tag}</Chip>
             <h2 className="font-display text-[38px] font-extrabold leading-none">{t.name}</h2>
             <p className="text-center text-[13px] font-bold text-[#6b5fa3]">وقفت عليها وهي فاضية… تشتريها؟</p>
@@ -142,7 +143,7 @@ export function BuildDialog({ engine }: { engine: Engine }) {
     <Dialog dw={600} dh={340}>
       <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
         <div className="flex w-[230px] flex-col items-center justify-center gap-1" style={{ background: `linear-gradient(180deg, ${g.color}66, #FFF8E8)` }}>
-          <PropertyArt tile={t.i} animate className="h-[160px] w-[160px]" />
+          <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} className="h-[160px] w-[160px]" />
           <h2 className="font-display text-[32px] font-extrabold leading-none">{t.name}</h2>
           <Chip color={g.dark}>{LEVEL_NAMES[st.level]}</Chip>
         </div>
@@ -197,7 +198,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
           </div>
           <div className="flex flex-col gap-1.5 pb-3 pl-[230px] pr-4">
             <div className="flex items-center gap-3">
-              <PropertyArt tile={t.i} animate className="-mt-1 h-[92px] w-[92px] shrink-0 drop-shadow-lg" />
+              <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} className="-mt-1 h-[92px] w-[92px] shrink-0 drop-shadow-lg" />
               <div className="min-w-0 flex-1 leading-tight">
                 <h2 className="font-display text-[34px] font-extrabold">{t.name}</h2>
                 <div className="flex flex-wrap items-center gap-2 text-[14px] font-extrabold">
@@ -351,7 +352,7 @@ export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile:
       <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
         <button onClick={onClose} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
         <div className="flex w-[240px] flex-col items-center justify-center gap-1 px-3" style={{ background: `linear-gradient(180deg, ${(g?.color ?? '#8E6BF2')}66, #FFF8E8)` }}>
-          {t.kind === 'prop' ? <PropertyArt tile={t.i} animate className="h-[170px] w-[170px]" /> : cornerKind ? <CornerThumb kind={t.kind as 'start'} /> : <SpecialArt kind={t.kind === 'chance' ? 'chance' : t.kind === 'stamp' ? 'stamp' : t.kind === 'mixed' ? 'mixed' : 'disaster'} className="h-[170px] w-[170px]" />}
+          {t.kind === 'prop' ? <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} className="h-[170px] w-[170px]" /> : cornerKind ? <CornerThumb kind={t.kind as 'start'} /> : <SpecialArt kind={t.kind === 'chance' ? 'chance' : t.kind === 'stamp' ? 'stamp' : t.kind === 'mixed' ? 'mixed' : 'disaster'} className="h-[170px] w-[170px]" />}
           <h2 className="text-center font-display text-[30px] font-extrabold leading-none">{t.name}</h2>
           {g && <Chip color={g.dark}>{t.tag}</Chip>}
         </div>

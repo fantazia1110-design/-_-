@@ -4,6 +4,7 @@ import { FlagBadge } from '../art/Flags';
 import { Board, BH, BW } from '../ui/Board';
 import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, ResultsDialog } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
+import { VoiceControl } from '../ui/VoiceControl';
 import { Engine } from '../game/engine';
 import type { Settings } from '../game/engine';
 import { GROUPS, LEVEL_NAMES, charOf, fmt } from '../game/data';
@@ -43,6 +44,7 @@ function SidePanel({ engine, onTile }: { engine: Engine; onTile: (i: number) => 
               <FlagBadge id={engine.country.id} size={18} title={`علم ${engine.country.nameAr}`} />
               {engine.country.nameAr} · {engine.country.currency.symbol}
             </div>
+            <div className="mt-1.5"><VoiceControl showPreview /></div>
           </div>
         </div>
       </div>
@@ -139,7 +141,8 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
 
       {confirmExit && (
         <div className="a-fade absolute inset-0 z-[70] grid place-items-center bg-black/70 p-4" dir="rtl">
-          <div className="a-pop w-[min(380px,92%)] rounded-3xl border-4 border-[#1d2a8a] bg-[#FFF8E8] p-5 text-center text-[#1b1147]">
+          <div className="a-pop w-[min(380px,92%)] rounded-3xl border-4 border-[#1d2a8a] bg-[#FFF8E8] p-4 text-center text-[#1b1147]">
+            <div className="mb-2"><VoiceControl tone="dark" /></div>
             <div className="text-[44px]">🚪</div>
             <h3 className="font-display text-2xl font-extrabold">تخرج من المباراة؟</h3>
             <p className="mt-1 text-sm font-bold text-[#6b5fa3]">التقدم الحالي هيضيع.</p>
