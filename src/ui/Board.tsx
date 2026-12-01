@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BankLogo, CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
+import { BankBuilding, BankLogo, CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
@@ -391,7 +391,7 @@ function TurnCard({ engine }: { engine: Engine }) {
   );
 }
 
-export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar }: { toolbar?: React.ReactNode; engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean; tx: number }) {
+export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onBank }: { toolbar?: React.ReactNode; engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean; tx: number; onBank?: () => void }) {
   const { BW, BH } = boardSize(tx);
   const s = engine.s;
   const [volOpen, setVolOpen] = useState(false);
@@ -431,6 +431,17 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar }: {
             <span dir="rtl" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-4 py-0.5 text-[16px] font-black text-[#2b2670] shadow">
               الجولة {Math.min(s.round, s.total)} من {s.total}
             </span>
+            {onBank && (
+              <button
+                onClick={onBank}
+                aria-label="البنك"
+                title="البنك: رهن وفك رهن وبيع مباني"
+                className="group absolute bottom-[1.5%] left-[1.5%] z-10 flex w-[16%] cursor-pointer flex-col items-center transition-transform duration-150 hover:scale-105 active:scale-95"
+              >
+                <BankBuilding className="w-full drop-shadow-[0_3px_3px_rgba(60,30,0,.35)]" />
+                <span className="-mt-0.5 rounded-full bg-[#6a3df0] px-2.5 py-px text-[11px] font-black text-white shadow-[0_2px_0_#3b1ca0] transition group-hover:bg-[#7b4dff]">البنك</span>
+              </button>
+            )}
           </div>
           <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-[0_3px_0_#cdbff0]">
             <div className="flex-1">

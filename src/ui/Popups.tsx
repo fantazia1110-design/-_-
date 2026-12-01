@@ -375,7 +375,7 @@ const SPECIAL_TEXT: Record<string, string> = {
   club: 'اتفسح في النادي واقبض مكافأة صغيرة. راحة حلوة بين الجولات!',
 };
 
-export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile: number; onClose: () => void }) {
+export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engine; tile: number; onClose: () => void; onBank?: (tile: number) => void }) {
   const s = engine.s;
   const t = engine.board[tile];
   const prop = t.kind === 'prop' ? s.props[tile] : null;
@@ -464,7 +464,7 @@ export function InspectDialog({ engine, tile, onClose }: { engine: Engine; tile:
                 <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} disabled={owner.money < engine.unmortgageCost(tile)} className="w-full !py-2">💵 فك الرهن بـ {fmt(engine.unmortgageCost(tile))}</Button>
               )}
               {owner && owner.human && !prop.mortgaged && prop.level === 0 && engine.canManage && (t.group ? engine.groupTiles(t.group).every((g) => (s.props[g.i]?.level ?? 0) === 0) : true) && (
-                <Button variant="dark" onClick={() => { if (engine.mortgage(tile)) onClose(); }} className="w-full !py-2">🏦 ارهن العقار بـ {fmt(engine.mortgageValue(tile))}</Button>
+                <Button variant="dark" onClick={() => { if (onBank) { onClose(); onBank(tile); } else if (engine.mortgage(tile)) onClose(); }} className="w-full !py-2">🏦 ارهن العقار في البنك بـ {fmt(engine.mortgageValue(tile))}</Button>
               )}
               {owner && owner.human && engine.canManage && engine.canSellBuilding(owner.idx, tile) && (
                 <Button variant="dark" onClick={() => { if (engine.sellBuilding(tile)) onClose(); }} className="w-full !py-2">🏚️ بيع {LEVEL_NAMES[prop.level]} للبنك بـ {fmt(engine.buildingSaleValue(tile))}</Button>
@@ -715,6 +715,68 @@ export function TradeOfferDialog({ engine }: { engine: Engine }) {
         <div className="flex gap-2">
           <Button variant="green" onClick={() => engine.respondTrade(true)} className="flex-1 !py-2">اقبل ✅</Button>
           <Button variant="white" onClick={() => engine.respondTrade(false)} className="flex-1 !py-2">ارفض ❌</Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+/* ============================ البنك ============================ */
+export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: number | null; onClose: () => void }) {
+  const s = engine.s;
+  const me = engine.human;
+  const mine = engine.ownedTiles(me.idx).sort((a, b) => a - b);
+  useEffect(() => {
+    if (focus === null) return;
+    document.getElementById(`bank-row-${focus}`)?.scrollIntoView({ block: 'center' });
+  }, [focus]);
+  return (
+    <Dialog dw={560} dh={430} z={39}>
+      <div dir="rtl" className="flex h-full w-full flex-col overflow-hidden rounded-[32px] border-[5px] border-[#B58300] bg-[#FFF8E8] text-[#1b1147]" style={{ boxShadow: '0 10px 0 #B58300, 0 22px 40px rgba(10,5,50,.45)' }}>
+        <div className="flex items-center gap-2 bg-gradient-to-l from-[#F2B90F] to-[#C98A06] px-4 py-2">
+          <span className="text-[24px]">🏦</span>
+          <span className="text-[19px] font-black text-white drop-shadow">بنك الحظ</span>
+          <span className="mr-auto rounded-full bg-white/85 px-3 py-0.5 text-[13px] font-black text-[#3a2a00]">رصيدك: {fmt(me.money)}</span>
+          <button onClick={onClose} aria-label="قفل" className="grid h-8 w-8 place-items-center rounded-full bg-white/85 text-[16px] font-black text-[#3a2a00] transition hover:bg-white">✕</button>
+        </div>
+        <div className="flex-1 space-y-2 overflow-y-auto p-3">
+          {mine.length === 0 && (
+            <p className="rounded-2xl bg-white p-4 text-center text-[15px] font-bold text-[#6b5fa3]">لسه ما تملكش عقارات. لما تشتري عقار، كل تعاملاتك مع البنك هتظهر هنا: الرهن وفك الرهن وبيع المباني.</p>
+          )}
+          {mine.map((k) => {
+            const t = engine.board[k]; const st = s.props[k];
+            const g = t.group ? GROUPS[t.group] : null;
+            const groupClear = t.group ? engine.groupTiles(t.group).every((x) => (s.props[x.i]?.level ?? 0) === 0) : true;
+            return (
+              <div key={k} id={`bank-row-${k}`} className="flex items-center gap-2 rounded-2xl bg-white p-2 shadow-[inset_0_0_0_1.5px_#e3dcf5]" style={focus === k ? { boxShadow: `inset 0 0 0 2.5px ${g?.color ?? '#6a3df0'}` } : undefined}>
+                <span className="h-8 w-2.5 shrink-0 rounded-full" style={{ background: g?.color ?? '#6a3df0' }} />
+                <div className="min-w-0 leading-tight">
+                  <div className="truncate text-[14.5px] font-black">{t.name}</div>
+                  <div className="text-[11.5px] font-bold text-[#6b5fa3]">{LEVEL_NAMES[st.level]}{st.mortgaged ? ' · 🏦 مرهون' : ''}</div>
+                </div>
+                <span className="flex-1" />
+                {st.mortgaged ? (
+                  <Button variant="gold" disabled={me.money < engine.unmortgageCost(k)} onClick={() => engine.unmortgage(k)} className="!px-2.5 !py-1 !text-[12px]">💵 فك الرهن {fmt(engine.unmortgageCost(k))}</Button>
+                ) : (
+                  st.level === 0 && groupClear && (
+                    <Button variant="dark" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.mortgage(k)} className="!px-2.5 !py-1 !text-[12px]">🏦 رهن {fmt(engine.mortgageValue(k))}</Button>
+                  )
+                )}
+                {engine.canSellBuilding(me.idx, k) && (
+                  <Button variant="dark" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.sellBuilding(k)} className="!px-2.5 !py-1 !text-[12px]">🏚️ بيع {LEVEL_NAMES[st.level]} {fmt(engine.buildingSaleValue(k))}</Button>
+                )}
+              </div>
+            );
+          })}
+          <div className="space-y-1.5 pt-1 opacity-75">
+            {[['🤝', 'قروض بضمان عقار'], ['💳', 'التقسيط المطوّر'], ['📒', 'سجل العمليات مع البنك']].map(([icon, name]) => (
+              <div key={name} className="flex items-center gap-2 rounded-2xl bg-[#f3edda] p-2 shadow-[inset_0_0_0_1.5px_#e0d5b8]">
+                <span className="text-[16px]">{icon}</span>
+                <span className="text-[13.5px] font-black text-[#6b5fa3]">{name}</span>
+                <span className="mr-auto"><Chip color="#B06A00">قريبًا</Chip></span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </Dialog>

@@ -609,28 +609,44 @@ export function CornerArt({ kind, className = '' }: { kind: CornerKind; classNam
       )}
       {kind === 'monorail' && (
         <g>
-          <rect width={100} height={100} fill="#3b3f66" />
-          <rect y={76} width={100} height={24} fill="#2c2f4d" />
-          {[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => (
-            <rect key={`${r}${c}`} x={c * 26 + (r % 2 ? -13 : 0)} y={r * 11 + 1} width={24} height={9} rx={1.5} fill="#4a4f7d" stroke="#33375c" strokeWidth={0.7} />
+          <defs>
+            <linearGradient id="mt-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a4f80" /><stop offset="1" stopColor="#33375c" /></linearGradient>
+            <radialGradient id="mt-dark" cx="0.5" cy="0.55" r="0.75"><stop offset="0" stopColor="#2a2d4e" /><stop offset="1" stopColor="#14162c" /></radialGradient>
+            <linearGradient id="mt-arch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7c82b8" /><stop offset="0.5" stopColor="#565b8c" /><stop offset="1" stopColor="#3e4270" /></linearGradient>
+            <linearGradient id="mt-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="0.55" stopColor="#e8ecf6" /><stop offset="1" stopColor="#b9c2da" /></linearGradient>
+            <linearGradient id="mt-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c3cade" /><stop offset="1" stopColor="#8f98b8" /></linearGradient>
+            <linearGradient id="mt-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d9f1ff" /><stop offset="0.4" stopColor="#8fc7ee" /><stop offset="1" stopColor="#4a7ab8" /></linearGradient>
+            <linearGradient id="mt-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff6a5e" /><stop offset="1" stopColor="#c62f28" /></linearGradient>
+            <radialGradient id="mt-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#fff3b0" stopOpacity="0.9" /><stop offset="1" stopColor="#fff3b0" stopOpacity="0" /></radialGradient>
+          </defs>
+          <rect width={100} height={100} fill="url(#mt-wall)" />
+          {[0, 1].map((r) => [0, 1, 2, 3].map((c) => (
+            <rect key={`${r}${c}`} x={c * 26 + (r % 2 ? -13 : 0)} y={r * 11 + 1} width={24} height={9} rx={1.5} fill="#545982" stroke="#3c4066" strokeWidth={0.7} />
           )))}
-          <path d="M8 78 L8 42 Q50 8 92 42 L92 78Z" fill="#565b8c" stroke={INK} strokeWidth={1.8} />
-          <path d="M16 78 L16 46 Q50 20 84 46 L84 78Z" fill="#1d1f38" />
-          <g>
-            <rect x={31} y={40} width={38} height={34} rx={8} fill="#f4f4f8" stroke={INK} strokeWidth={1.7} />
-            <rect x={31} y={53} width={38} height={8} fill="#E8453C" />
-            <rect x={36} y={44} width={12} height={7} rx={2} fill="#9BD3FF" stroke={INK} strokeWidth={0.9} />
-            <rect x={52} y={44} width={12} height={7} rx={2} fill="#9BD3FF" stroke={INK} strokeWidth={0.9} />
-            <path d="M50 61 L50 74" stroke={INK} strokeWidth={1} />
-            <circle cx={39} cy={67} r={2.6} fill="#FFE27A" stroke={INK} strokeWidth={0.8} />
-            <circle cx={61} cy={67} r={2.6} fill="#FFE27A" stroke={INK} strokeWidth={0.8} />
-          </g>
-          <path d="M22 98 L44 74 M78 98 L56 74" stroke="#8a8a9c" strokeWidth={3} strokeLinecap="round" />
-          {[80, 86, 92].map((y) => <path key={y} d={`M${26 - (y - 80) * 0.4} ${y} L${74 + (y - 80) * 0.4} ${y}`} stroke="#5c5470" strokeWidth={2} />)}
-          <g transform="translate(80 13)">
-            <circle r={9} fill="#E8453C" stroke="#fff" strokeWidth={2.5} />
-            <text x={0} y={4.5} textAnchor="middle" fontSize={12} fontWeight={900} fill="#fff" fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif">م</text>
-          </g>
+          <rect y={76} width={100} height={24} fill="#262945" />
+          <ellipse cx={50} cy={58} rx={36} ry={28} fill="url(#mt-glow)" opacity={0.45} />
+          <path d="M6 78 L6 44 Q50 4 94 44 L94 78Z" fill="url(#mt-arch)" stroke={INK} strokeWidth={1.8} />
+          <path d="M14 78 L14 48 Q50 14 86 48 L86 78Z" fill="url(#mt-dark)" />
+          <path d="M20 78 L20 51 Q50 22 80 51 L80 78Z" fill="#101228" />
+          <path d="M30 100 L46 74 M70 100 L54 74" stroke="#c8cede" strokeWidth={2.6} strokeLinecap="round" />
+          <path d="M30 100 L46 74 M70 100 L54 74" stroke="#767c9c" strokeWidth={1.1} strokeLinecap="round" />
+          {[97, 91, 85].map((y, i) => <path key={y} d={`M${31 - i * 3} ${y} L${69 + i * 3} ${y}`} stroke="#4a4360" strokeWidth={2.4} />)}
+          <ellipse cx={50} cy={79} rx={27} ry={5} fill="#000" opacity={0.35} />
+          <path d="M62 40 L76 33 Q80 32 80 38 L80 64 Q80 70 74 71 L62 74Z" fill="url(#mt-side)" stroke={INK} strokeWidth={1.4} />
+          <path d="M62 53 L80 46.5 L80 53.5 L62 60Z" fill="#a52822" />
+          <path d="M66 38.5 L70.5 37 L70.5 42.5 L66 44Z" fill="#3f5f8e" stroke={INK} strokeWidth={0.7} />
+          <path d="M73 35.8 L77 34.6 L77 40 L73 41.2Z" fill="#3f5f8e" stroke={INK} strokeWidth={0.7} />
+          <rect x={22} y={34} width={40} height={40} rx={9} fill="url(#mt-body)" stroke={INK} strokeWidth={1.8} />
+          <path d="M29 37 Q42 31.5 55 37" stroke="#fff" strokeWidth={2.4} fill="none" opacity={0.8} strokeLinecap="round" />
+          <rect x={27} y={39} width={30} height={11} rx={3.5} fill="url(#mt-glass)" stroke={INK} strokeWidth={1.1} />
+          <path d="M31 48 L39 40" stroke="#fff" strokeWidth={2.2} opacity={0.65} strokeLinecap="round" />
+          <rect x={22} y={53} width={40} height={8} fill="url(#mt-red)" />
+          <path d="M42 61 L42 74" stroke={INK} strokeWidth={1.1} />
+          <circle cx={31} cy={66} r={5.5} fill="url(#mt-glow)" />
+          <circle cx={53} cy={66} r={5.5} fill="url(#mt-glow)" />
+          <circle cx={31} cy={66} r={2.7} fill="#FFE27A" stroke={INK} strokeWidth={0.9} />
+          <circle cx={53} cy={66} r={2.7} fill="#FFE27A" stroke={INK} strokeWidth={0.9} />
+          <rect x={25} y={71} width={34} height={4} rx={2} fill="#5d6690" stroke={INK} strokeWidth={0.9} />
         </g>
       )}
       {kind === 'jail' && (
@@ -715,6 +731,28 @@ export function BankLogo({ className = '' }: { className?: string }) {
       <text x={120} y={78} textAnchor="middle" fontSize={54} fontWeight={900} fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif" style={{ direction: 'rtl' }} fill="#fff" stroke="#fff" strokeWidth={13} strokeLinejoin="round">بنك الحظ</text>
       <text x={120} y={78} textAnchor="middle" fontSize={54} fontWeight={900} fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif" style={{ direction: 'rtl' }} fill="#2B2670" stroke="#2B2670" strokeWidth={8} strokeLinejoin="round">بنك الحظ</text>
       <text x={120} y={78} textAnchor="middle" fontSize={54} fontWeight={900} fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif" style={{ direction: 'rtl' }} fill="url(#bl-gold)">بنك الحظ</text>
+    </svg>
+  );
+}
+
+/* مبنى البنك على خريطة اللوحة — قابل للضغط لفتح شاشة البنك */
+export function BankBuilding({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 100" className={className} preserveAspectRatio="xMidYMax meet" role="img" aria-label="البنك">
+      <ellipse cx={60} cy={93} rx={54} ry={7} fill="#E7A547" opacity={0.65} />
+      <rect x={34} y={86} width={52} height={5} rx={2} fill="#DDAE5F" stroke={INK} strokeWidth={1.2} />
+      <rect x={30} y={81} width={60} height={6} rx={2} fill="#F5DCA0" stroke={INK} strokeWidth={1.4} />
+      <rect x={32} y={56} width={56} height={26} fill="#FFF6DB" stroke={INK} strokeWidth={1.8} />
+      {[38, 52, 66, 78].map((x) => (
+        <rect key={x} x={x} y={60} width={7} height={20} rx={2} fill="#fff" stroke={INK} strokeWidth={1.1} />
+      ))}
+      <rect x={29} y={50} width={62} height={7} rx={2} fill="#FFE08A" stroke={INK} strokeWidth={1.5} />
+      <path d="M26 50 L60 28 L94 50Z" fill="#F2B90F" stroke={INK} strokeWidth={1.8} strokeLinejoin="round" />
+      <circle cx={60} cy={43} r={7} fill="#FFE08A" stroke={INK} strokeWidth={1.3} />
+      <text x={60} y={46.5} textAnchor="middle" fontSize={9} fontWeight={900} fill="#7A4B22" fontFamily="Baloo Bhaijaan 2, Cairo, sans-serif">ج</text>
+      <rect x={55} y={68} width={10} height={13} rx={2} fill="#8E6BF2" stroke={INK} strokeWidth={1.2} />
+      <rect x={59} y={19} width={2.4} height={9} fill={INK} />
+      <path d="M61.4 19 L74 22.5 L61.4 26Z" fill="#E8453C" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
     </svg>
   );
 }

@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Board, boardSize, tileWidthFor } from '../ui/Board';
-import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog, TradeDialog, TradeOfferDialog } from '../ui/Popups';
+import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog, TradeDialog, TradeOfferDialog , BankDialog } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
 import { VoiceToggleButton } from '../ui/VoiceControl';
 import { SettingsScreen } from './Settings';
@@ -142,6 +142,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [jailHidden, setJailHidden] = useState(false);
   const [tradeOpen, setTradeOpen] = useState(false);
+  const [bank, setBank] = useState<{ open: boolean; tile: number | null }>({ open: false, tile: null });
   useEffect(() => { if (s.popup?.type !== 'jail') setJailHidden(false); }, [s.popup?.type]);
   const [full, setFull] = useState(!!document.fullscreenElement);
   useEffect(() => {
@@ -172,7 +173,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
   const jailMin = s.popup?.type === 'jail' && jailHidden;
   const modalOpen = (!!s.popup && !jailMin) || !!s.auction || !!s.card || s.showDice || s.phase === 'over';
 
-  const hideBar = modalOpen || tradeOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit;
+  const hideBar = modalOpen || tradeOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit || bank.open;
   const toolbar = (() => {
     const base = 'relative flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border-2 border-[#d9cff2] bg-[#f3f0ff] px-2 text-[11px] font-black text-[#2b2670] shadow-[0_2px_0_#cdbff0] transition-colors hover:bg-white active:translate-y-[1px] active:shadow-none disabled:opacity-45';
     const ic = { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
@@ -213,6 +214,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
               onExit={() => setConfirmExit(true)}
               tx={tx}
               toolbar={toolbar}
+            onBank={() => setBank({ open: true, tile: null })}
             />
           </div>
         </div>
@@ -257,7 +259,8 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
       )}
       {s.auction && <AuctionDialog engine={engine} />}
       {s.card && <CardDialog engine={engine} />}
-      {inspect !== null && (!s.popup || jailMin) && !s.auction && !s.card && s.phase !== 'over' && <InspectDialog engine={engine} tile={inspect} onClose={() => setInspect(null)} />}
+      {inspect !== null && (!s.popup || jailMin) && !s.auction && !s.card && s.phase !== 'over' && <InspectDialog engine={engine} tile={inspect} onClose={() => setInspect(null)} onBank={(t) => setBank({ open: true, tile: t })} />}
+      {bank.open && s.phase !== 'over' && <BankDialog engine={engine} focus={bank.tile} onClose={() => setBank({ open: false, tile: null })} />}
       {s.phase === 'over' && <ResultsDialog engine={engine} onExit={onExit} onRestart={onRestart} />}
 
       {confirmExit && (

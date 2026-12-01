@@ -10,7 +10,7 @@
      • JS/CSS/خطوط     → Stale While Revalidate (أسماء مضغوطة بالـhash من Vite)
    ========================================================================= */
 
-const SHELL_CACHE = 'beh-shell-v2';
+const SHELL_CACHE = 'beh-shell-v3';
 const MEDIA_CACHE = 'beh-media-v2';
 const MEDIA_LIMIT = 800; // سقف عدد الملفات المخزَّنة (صور + أصوات)
 
@@ -66,7 +66,8 @@ async function cacheFirst(request) {
 async function networkFirst(request) {
   const cache = await caches.open(SHELL_CACHE);
   try {
-    const res = await fetch(request);
+    /* no-store: نتخطى كاش الـHTTP بتاع GitHub Pages (max-age=600) عشان التحديث يظهر فورًا */
+    const res = await fetch(request, { cache: 'no-store' });
     if (res && res.ok) await cache.put(request, res.clone());
     return res;
   } catch {
