@@ -1,5 +1,5 @@
 import { CARDS, CHARS, JAIL_FEE, LEVEL_NAMES, JAIL_MAX_TRIES, MAX_LEVEL, N, RENT_MULT, buildCost, charOf, fmt } from './data';
-import type { CardDef, CharId, Mood, Tile } from './data';
+import type { CardDef, CharId, GroupId, Mood, Tile } from './data';
 import { DEFAULT_COUNTRY_ID, countryOf } from './countries';
 import type { Country } from './countries';
 import { saveMatch, clearSave } from './save';
@@ -99,6 +99,10 @@ export interface State {
   moving: number | null;
   banner: { id: number; text: string; idx: number } | null;
   ranking: number[];
+  /** تأثيرات إيجار نشطة على مجموعات (طفرة/انهيار) */
+  marks: Partial<Record<GroupId, { mult: number; left: number }>>;
+  /** حدث اقتصادي بيظهر على الشاشة */
+  event: { id: number; icon: string; title: string; text: string; kind: 'good' | 'bad' | 'info' } | null;
 }
 
 const STOP = new Error('stopped');
@@ -179,7 +183,7 @@ export class Engine {
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
       dice: null, rollId: 0, showDice: false, popup: null, auction: null, card: null,
-      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [],
+      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, ranking: [], marks: {}, event: null,
     };
     if (resume) this.restore(resume);
   }
@@ -211,6 +215,7 @@ export class Engine {
     this.s.round = Math.max(1, Math.min(r.round || 1, r.total || this.s.total));
     this.s.total = r.total || this.s.total;
     this.s.turn = Math.min(Math.max(0, r.turn || 0), this.s.players.length - 1);
+    this.s.marks = r.marks && typeof r.marks === 'object' ? (r.marks as State['marks']) : {};
   }
 
   /** لقطة قابلة للحفظ (بدون مؤقتات أو حالة واجهة) */
@@ -231,6 +236,7 @@ export class Engine {
       round: this.s.round,
       total: this.s.total,
       turn: this.s.turn,
+      marks: { ...this.s.marks },
     };
   }
 
@@ -352,6 +358,8 @@ export class Engine {
     if (st.mortgaged) return 0;
     let r = t.rent * RENT_MULT[st.level];
     if (st.level === 0 && st.owner !== null && this.ownsGroup(st.owner, t)) r *= 2;
+    const mk = t.group ? this.s.marks[t.group] : undefined;
+    if (mk && mk.left > 0) r *= mk.mult;
     return roundTo(r, this.step);
   }
   /** الإيجار عند مستوى معيّن (للعرض في البطاقات) */
@@ -429,11 +437,67 @@ export class Engine {
           if (p.bankrupt) continue;
           await this.playTurn(p.idx);
         }
+        if (this.aliveCount() > 1 && r < this.s.total) await this.roundEvent();
       }
       this.finish();
     } catch (e) {
       if (e !== STOP) console.error(e);
     }
+  }
+
+  /* ---------- أحداث اقتصادية بعد كل دورة (50%) ---------- */
+  private showEvent(icon: string, title: string, text: string, kind: 'good' | 'bad' | 'info') {
+    const id = this.uid++;
+    this.s.event = { id, icon, title, text, kind };
+    this.s.log = [{ id, text: `${icon} ${title}: ${text}`, kind: (kind === 'info' ? 'info' : kind) as ToastItem['kind'] }, ...this.s.log].slice(0, 40);
+    this.later(() => { if (this.s.event?.id === id) { this.s.event = null; this.emit(); } }, 4200);
+    this.emit();
+  }
+  private async roundEvent() {
+    /* خلّص مدة التأثيرات النشطة */
+    for (const g of Object.keys(this.s.marks) as GroupId[]) {
+      const m = this.s.marks[g]!;
+      m.left--;
+      if (m.left <= 0) delete this.s.marks[g];
+    }
+    if (Math.random() >= 0.5) { this.emit(); return; }
+    const alive = this.s.players.filter((p) => !p.bankrupt);
+    const groups = Array.from(new Set(this.board.filter((t) => t.kind === 'prop' && t.group).map((t) => t.group!)));
+    const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const kind = pick(['boom', 'crash', 'liquidity', 'project', 'tax'] as const);
+    const gname = (g: GroupId) => this.groupName(g);
+    if (kind === 'boom' || kind === 'crash') {
+      const g = pick(groups);
+      const boom = kind === 'boom';
+      this.s.marks[g] = { mult: boom ? 1.4 : 0.7, left: 3 };
+      this.showEvent(boom ? '📈' : '📉', boom ? 'طفرة عقارية' : 'انهيار في السوق',
+        `«${gname(g)}»: الإيجارات ${boom ? '×1.4' : '×0.7'} لمدة 3 جولات`, boom ? 'good' : 'bad');
+    } else if (kind === 'liquidity') {
+      const min = this.money(500_000);
+      for (const p of alive) {
+        const amt = Math.max(min, roundTo(Math.max(0, p.money) * 0.03, this.step));
+        this.charge(p.idx, amt);
+      }
+      this.showEvent('💧', 'أزمة سيولة', `كل لاعب بيدفع 3% من كاشه (أدنى ${fmt(min)})`, 'bad');
+    } else if (kind === 'project') {
+      const g = pick(groups);
+      const bonus = this.money(250_000);
+      let n = 0;
+      for (const k of this.board.filter((t) => t.kind === 'prop' && t.group === g).map((t) => t.i)) {
+        const o = this.s.props[k]?.owner;
+        if (o !== null && o !== undefined && !this.P(o).bankrupt) { this.gain(o, bonus); n++; }
+      }
+      this.showEvent('🏗️', 'مشروع قومي', `منطقة «${gname(g)}»: كل مالك عقار فيها +${fmt(bonus)}${n ? '' : ' (ما فيش ملاك)'}`, 'good');
+    } else {
+      const per = this.money(50_000);
+      for (const p of alive) {
+        const n = this.ownedTiles(p.idx).length;
+        if (n) this.charge(p.idx, n * per);
+      }
+      this.showEvent('🧾', 'حملة ضرائب', `${fmt(per)} على كل عقار بيملكه اللاعب`, 'bad');
+    }
+    this.persist();
+    await this.wait(1600);
   }
 
   private finish() {

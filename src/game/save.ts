@@ -57,6 +57,7 @@ export interface MatchSave {
   round: number;
   total: number;
   turn: number;
+  marks?: Record<string, { mult: number; left: number }>;
 }
 
 const store = (): Storage | null => {

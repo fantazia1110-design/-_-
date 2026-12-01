@@ -246,6 +246,18 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
         </div>
       )}
 
+      {s.event && !s.showDice && (
+        <div key={s.event.id} className="pointer-events-none absolute left-1/2 top-[18%] z-[36] -translate-x-1/2" dir="rtl">
+          <div className="a-slide-down flex items-center gap-3 rounded-3xl px-5 py-3 text-white shadow-2xl ring-4 ring-white/80"
+            style={{ background: s.event.kind === 'good' ? 'linear-gradient(135deg,#1fa855,#0d6b34)' : s.event.kind === 'bad' ? 'linear-gradient(135deg,#e0394d,#8a1424)' : 'linear-gradient(135deg,#4F6BE8,#1d2a8a)' }}>
+            <span className="text-[44px] leading-none">{s.event.icon}</span>
+            <span className="leading-tight">
+              <span className="block font-display text-[26px] font-extrabold">{s.event.title}</span>
+              <span className="block max-w-[420px] text-[15px] font-bold text-white/90">{s.event.text}</span>
+            </span>
+          </div>
+        </div>
+      )}
       {s.showDice && <DiceOverlay engine={engine} />}
       {s.popup?.type === 'buy' && <BuyDialog engine={engine} />}
       {s.popup?.type === 'build' && <BuildDialog engine={engine} />}

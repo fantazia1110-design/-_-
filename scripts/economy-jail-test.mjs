@@ -103,6 +103,26 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   const e2 = mk(); await e2.applyCard(1, card, 0); ok(e2.s.players[1].inJail && e2.s.players[1].pos === 10, 'كارت روح السجن');
   await e2.applyCard(1, free, 0); ok(e2.s.players[1].jailFree === 1, 'كارت الخروج يتجمع');
 }
+/* أحداث */
+{
+  const e = mk(); e.toast = () => {};
+  const g = 'sky'; e.s.props[props.find((t) => t.group === g).i] = { owner: 0, level: 0, debt: null };
+  const t = props.find((t) => t.group === g).i; const base = e.rentOf(t);
+  e.s.marks[g] = { mult: 1.4, left: 3 };
+  ok(e.rentOf(t) === Math.round(e.board[t].rent * 1.4 / e.step) * e.step, 'طفرة ×1.4');
+  e.s.marks[g] = { mult: 0.7, left: 3 };
+  ok(e.rentOf(t) === Math.round(e.board[t].rent * 0.7 / e.step) * e.step, 'انهيار ×0.7');
+  const kinds = new Set(); let fired = 0;
+  for (let i = 0; i < 300; i++) {
+    const e2 = mk(); e2.toast = () => {}; const p0 = e2.s.players[0]; const m0 = p0.money;
+    e2.s.props[props[3].i] = { owner: 0, level: 0, debt: null };
+    await e2.roundEvent();
+    if (e2.s.event) { fired++; kinds.add(e2.s.event.title); }
+  }
+  ok(kinds.size === 5, 'الأحداث الخمسة بتحصل: ' + [...kinds].join(' | '));
+  ok(fired > 100 && fired < 200, `نسبة الحدوث ~50%: ${fired}/300`);
+  const e3 = mk(); e3.s.marks.sky = { mult: 1.4, left: 1 }; const R = Math.random; Math.random = () => 0.99; await e3.roundEvent(); Math.random = R; ok(!e3.s.marks.sky, 'التأثير بينتهي بعد مدته');
+}
 /* لعب كامل بوتات بسرعة */
 {
   const e = new Engine({ humanId: 'youssef', rounds: 40, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
