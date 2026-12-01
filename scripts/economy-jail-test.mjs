@@ -473,5 +473,27 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
     ok(e2.s.players[0].loan?.owed === e.s.players[0].loan.owed, 'القرض بيتخزن ويترجع مع الاستئناف');
   }
 }
+/* بند 11: تعارضات التقسيط مع الرهن والتداول + السداد المبكر */
+{
+  const base = { humanId: 'youssef', rounds: 6, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
+    seats: [{ id: 'youssef', kind: 'human' }, { id: 'layla', kind: 'bot', level: 'medium' }] };
+  const mk = (extra = {}) => { const e = new Engine({ ...base, ...extra }); e.wait = async () => {}; e.later = () => {}; return e; };
+  const ta = props[0];
+  const e = mk();
+  e.s.props[ta.i] = { owner: 0, level: 0, debt: { left: 4, amount: 100000 } };
+  ok(e.mortgage(ta.i) === false && !e.s.props[ta.i].mortgaged, 'ممنوع رهن عقار عليه أقساط');
+  ok(e.tradable(ta.i) === false, 'عقار عليه أقساط مش قابل للتداول');
+  e.s.props[ta.i].debt = null; e.s.props[ta.i].mortgaged = true;
+  ok(e.tradable(ta.i) === false, 'عقار مرهون مش قابل للتداول');
+  e.s.props[ta.i].mortgaged = false; e.s.props[ta.i].debt = { left: 4, amount: 100000 };
+  /* السداد المبكر */
+  e.s.players[0].money = 300000;
+  ok(e.payoffDebt(ta.i) === false, 'سداد مبكر من غير رصيد مرفوض');
+  e.s.players[0].money = 400000;
+  ok(e.payoffDebt(ta.i) === true && e.s.props[ta.i].debt === null && e.s.players[0].money === 0, 'سداد مبكر بيدفع الباقي ويحرر العقار');
+  ok(e.tradable(ta.i) === true, 'العقار بقى قابل للتداول بعد السداد');
+  e.s.turn = 0; e.s.phase = 'awaitRoll';
+  ok(e.mortgage(ta.i) === true, 'والرهن بقى متاح بعد السداد');
+}
 console.log(`\nالنتيجة: ${pass} ناجح · ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

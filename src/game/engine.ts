@@ -697,6 +697,7 @@ export class Engine {
     const st = this.s.props[k]; const t = this.board[k];
     if (!st || st.owner === null || t.kind !== 'prop') return false;
     if (this.P(st.owner).bankrupt) return false;
+    if (st.debt || st.mortgaged) return false; // عقار عليه أقساط أو مرهون مش قابل للتداول — لازم يتصفّى الأول
     return !t.group || this.groupTiles(t.group).every((g) => (this.s.props[g.i]?.level ?? 0) === 0);
   }
   private validTrade(o: TradeOffer): boolean {
@@ -1695,6 +1696,7 @@ export class Engine {
   mortgage(tile: number): boolean {
     const st = this.s.props[tile];
     if (!st || st.owner === null || st.mortgaged || st.level > 0) return false;
+    if (st.debt) return false; // تعارض: ممنوع رهن عقار لسه عليه أقساط للبنك — سدّد مبكرًا الأول
     const p = this.P(st.owner);
     const t = this.board[tile];
     if (t.group && this.groupTiles(t.group).some((g) => (this.s.props[g.i]?.level ?? 0) > 0)) return false;
@@ -1703,6 +1705,23 @@ export class Engine {
     st.mortgaged = true;
     this.book('رهن', null, st.owner, value, t.name);
     this.toast(`${p.name} رهن ${t.name} للبنك واستلم ${fmt(value)} 🏦`, 'warn', { icon: '🏦', title: 'رهن عقار', reason: `${t.name} اترهن للبنك`, amount: value, sign: '+', who: p.name });
+    this.persist();
+    this.emit();
+    return true;
+  }
+
+  /** سداد مبكر لأقساط عقار: يدفع الباقي كله مرة واحدة ويتحرر العقار (رهن/تداول/ضمان قرض) */
+  payoffDebt(tile: number): boolean {
+    const st = this.s.props[tile];
+    if (!st || st.owner === null || !st.debt) return false;
+    const p = this.P(st.owner);
+    const total = st.debt.left * st.debt.amount;
+    if (p.money < total) return false;
+    p.money -= total;
+    this.pop(st.owner, -total);
+    this.book('سداد مبكر', st.owner, null, total, `${this.board[tile].name} (${st.debt.left} قسط)`);
+    st.debt = null;
+    this.toast(`${p.name} سدد أقساط ${this.board[tile].name} كلها مبكرًا: ${fmt(total)} 💳`, 'good', { icon: '💳', title: 'سداد مبكر', reason: `${this.board[tile].name} بقى ملكك كامل — تقدر ترهنه أو تتداوله`, amount: total, sign: '-', who: p.name });
     this.persist();
     this.emit();
     return true;
