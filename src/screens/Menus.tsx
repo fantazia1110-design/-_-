@@ -367,7 +367,7 @@ export function Gallery({ onBack }: { onBack: () => void }) {
             </div>
           ))}
         </Section>
-        <Section title="Dallal – شخصية الدلال">
+        <Section title="Dallal – أورس · راجل المزاد">
           <Dallal size={150} /><Dallal size={150} bang />
         </Section>
         <Section title="Dice – النرد">

@@ -246,82 +246,148 @@ export function Character({
 }
 
 /* ---------------- Dallal (auctioneer) ---------------- */
+/**
+ * الدلال «أورس» — راجل المزاد الجديد
+ * -------------------------------------------------------------------------
+ * بدلة بنفسجي غامق + صدرية ذهبية + طربوش أحمر بشرّابة سوداء + شنب كبير،
+ * بيشاور بمطرقة ذهبية بإيده الشمال وبيفتح إيده التانية للجمهور.
+ * نفس الواجهة القديمة (size · bang) ونفس حركات dallal-enter/bob/gavel.
+ */
 export function Dallal({ bang = false, size = 220, className = '' }: { bang?: boolean; size?: number; className?: string }) {
-  const skin = '#F4A26B';
-  const skinD = '#E38A53';
+  const skin = '#F3B483';
+  const skinD = '#DE9A66';
+  const suit = '#4A2E6F';
+  const suitD = '#38224F';
+  const gold = '#EFB93C';
+  const goldD = '#C68F1E';
+  const fez = '#B02338';
+  const fezD = '#84122A';
   return (
     <div className={`inline-block ${className}`} style={{ width: size, height: size * (300 / 220), animation: 'dallal-enter .7s cubic-bezier(.2,1,.4,1) both' }}>
       <svg viewBox="0 -20 220 300" width="100%" height="100%" style={{ overflow: 'visible' }}>
         <defs>
-          <clipPath id="dl-torso">
-            <path d="M52 132 Q110 104 168 132 Q182 180 168 218 Q110 238 52 218 Q38 180 52 132Z" />
+          <clipPath id="dl-torso2">
+            <path d="M52 130 Q110 100 168 130 Q182 172 168 212 Q110 232 52 212 Q38 172 52 130Z" />
           </clipPath>
         </defs>
-        <ellipse cx={110} cy={272} rx={70} ry={8} fill="#000" opacity={0.25} />
+
+        {/* ظل أرضي */}
+        <ellipse cx={110} cy={272} rx={70} ry={8} fill="#000" opacity={0.24} />
+
         <g style={{ transformOrigin: '110px 270px', animation: 'dallal-bob 1.6s ease-in-out infinite' }}>
-          {/* legs */}
-          <path d="M72 205 L74 266 L108 266 L108 205Z" fill="#3A3FA6" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          <path d="M112 205 L112 266 L146 266 L148 205Z" fill="#3A3FA6" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          <ellipse cx={88} cy={268} rx={22} ry={8} fill="#5b3216" stroke={INK} strokeWidth={3} />
-          <ellipse cx={132} cy={268} rx={22} ry={8} fill="#5b3216" stroke={INK} strokeWidth={3} />
-          {/* torso */}
-          <path d="M52 132 Q110 104 168 132 Q182 180 168 218 Q110 238 52 218 Q38 180 52 132Z" fill="#FFF1CC" />
-          <g clipPath="url(#dl-torso)">
-            <ellipse cx={72} cy={150} rx={14} ry={7} fill="#2AA6B7" transform="rotate(-30 72 150)" />
-            <ellipse cx={130} cy={146} rx={16} ry={7} fill="#F6B93B" transform="rotate(25 130 146)" />
-            <ellipse cx={92} cy={178} rx={15} ry={7} fill="#2D5BD7" transform="rotate(35 92 178)" />
-            <ellipse cx={150} cy={176} rx={15} ry={7} fill="#2AA6B7" transform="rotate(-20 150 176)" />
-            <ellipse cx={64} cy={204} rx={14} ry={7} fill="#F6B93B" transform="rotate(20 64 204)" />
-            <ellipse cx={116} cy={206} rx={16} ry={7} fill="#E8553E" transform="rotate(-25 116 206)" />
-            <ellipse cx={162} cy={206} rx={12} ry={6} fill="#2D5BD7" transform="rotate(30 162 206)" />
-            <ellipse cx={112} cy={168} rx={11} ry={5} fill="#F6B93B" transform="rotate(-40 112 168)" />
+          {/* ===== الرجل ===== */}
+          <path d="M74 198 L72 256 L104 256 L106 198Z" fill={suitD} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+          <path d="M114 198 L114 256 L146 256 L148 198Z" fill={suitD} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+          <path d="M78 200 L76 254" stroke={gold} strokeWidth={2.5} opacity={0.55} />
+          <path d="M142 200 L144 254" stroke={gold} strokeWidth={2.5} opacity={0.55} />
+          {/* حذاء لامع */}
+          <ellipse cx={86} cy={262} rx={23} ry={9} fill="#251A38" stroke={INK} strokeWidth={3} />
+          <ellipse cx={134} cy={262} rx={23} ry={9} fill="#251A38" stroke={INK} strokeWidth={3} />
+          <ellipse cx={80} cy={259} rx={9} ry={3.4} fill="#fff" opacity={0.3} />
+          <ellipse cx={128} cy={259} rx={9} ry={3.4} fill="#fff" opacity={0.3} />
+
+          {/* ===== البدلة ===== */}
+          <path d="M52 130 Q110 100 168 130 Q182 172 168 212 Q110 232 52 212 Q38 172 52 130Z" fill={suit} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+          <g clipPath="url(#dl-torso2)">
+            {/* صدرية ذهبية */}
+            <path d="M92 132 L128 132 L124 210 L96 210Z" fill={gold} opacity={0.95} />
+            <path d="M92 132 L128 132 L124 210 L96 210Z" fill="none" stroke={goldD} strokeWidth={2} />
+            {/* خطوط الصدرية */}
+            <path d="M96 152 L124 152 M97 172 L123 172 M98 192 L122 192" stroke={goldD} strokeWidth={2} opacity={0.7} />
+            {/* أزرار */}
+            <circle cx={110} cy={162} r={3.4} fill="#7A4A16" />
+            <circle cx={110} cy={182} r={3.4} fill="#7A4A16" />
           </g>
-          <path d="M52 132 Q110 104 168 132 Q182 180 168 218 Q110 238 52 218 Q38 180 52 132Z" fill="none" stroke={INK} strokeWidth={3.5} />
-          <rect x={52} y={210} width={116} height={11} rx={4} fill="#6B3E1F" stroke={INK} strokeWidth={2.5} />
-          <rect x={101} y={208} width={18} height={15} rx={3} fill="#F0C03A" stroke={INK} strokeWidth={2.5} />
-          {/* neck + collar */}
-          <path d="M90 108 L130 108 L128 132 L92 132Z" fill={skinD} stroke={INK} strokeWidth={3} />
-          <path d="M86 122 L110 156 L96 116Z" fill="#FFFBE8" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          <path d="M134 122 L110 156 L124 116Z" fill="#FFFBE8" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          {/* pointing arm (viewer right) */}
-          <path d="M162 142 Q188 150 186 176" stroke="#FFF1CC" strokeWidth={28} strokeLinecap="round" fill="none" />
-          <path d="M162 142 Q188 150 186 176" stroke={INK} strokeWidth={3} strokeLinecap="round" fill="none" opacity={0} />
-          <path d="M186 172 Q184 196 168 204" stroke={skin} strokeWidth={22} strokeLinecap="round" fill="none" />
-          <rect x={174} y={176} width={22} height={9} rx={3} fill="#F0C03A" stroke={INK} strokeWidth={2.5} transform="rotate(20 185 180)" />
-          <circle cx={166} cy={206} r={14} fill={skin} stroke={INK} strokeWidth={3} />
-          <rect x={132} y={196} width={36} height={11} rx={5.5} fill={skin} stroke={INK} strokeWidth={3} />
-          {/* head */}
-          <circle cx={66} cy={84} r={9} fill={skin} stroke={INK} strokeWidth={3} />
-          <circle cx={154} cy={84} r={9} fill={skin} stroke={INK} strokeWidth={3} />
-          <ellipse cx={110} cy={78} rx={44} ry={48} fill={skin} stroke={INK} strokeWidth={3.5} />
-          <ellipse cx={80} cy={96} rx={10} ry={6} fill="#FF7A6B" opacity={0.4} />
-          <ellipse cx={140} cy={96} rx={10} ry={6} fill="#FF7A6B" opacity={0.4} />
-          <path d="M66 74 Q60 26 110 26 Q160 26 154 74 Q150 50 130 46 Q110 56 90 46 Q70 50 66 74Z" fill="#2B1E33" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          <path d="M84 36 Q100 14 128 24 Q116 26 112 34Z" fill="#2B1E33" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          <path d="M80 62 Q92 52 104 60" stroke="#2B1E33" strokeWidth={7} fill="none" strokeLinecap="round" />
-          <path d="M118 56 Q130 46 142 56" stroke="#2B1E33" strokeWidth={7} fill="none" strokeLinecap="round" />
-          <path d="M80 73 Q91 83 102 73" stroke={INK} strokeWidth={4.5} fill="none" strokeLinecap="round" />
-          <ellipse cx={130} cy={71} rx={9} ry={10} fill="#fff" stroke={INK} strokeWidth={3} />
-          <circle cx={132} cy={72} r={4.6} fill={INK} />
-          <circle cx={134} cy={69.5} r={1.7} fill="#fff" />
-          <ellipse cx={110} cy={88} rx={12} ry={9.5} fill={skinD} stroke={INK} strokeWidth={2.5} />
-          <g style={{ transformOrigin: '110px 106px', transformBox: 'view-box', animation: 'talk .38s ease-in-out infinite' } as CSSProperties}>
-            <path d="M82 104 Q110 146 138 104 Q110 112 82 104Z" fill="#7A1020" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-            <ellipse cx={110} cy={128} rx={13} ry={8} fill="#FF7A8A" />
-            <path d="M88 105 Q110 114 132 105 L130 113 Q110 120 90 113Z" fill="#fff" stroke={INK} strokeWidth={1.8} />
-          </g>
-          <path d="M68 98 Q86 82 110 94 Q134 82 152 98 Q142 112 110 101 Q78 112 68 98Z" fill="#2B1E33" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          {/* gavel arm (viewer left) */}
-          <path d="M58 146 Q34 138 36 108" stroke="#FFF1CC" strokeWidth={28} strokeLinecap="round" fill="none" />
-          <path d="M36 112 L34 70" stroke={skin} strokeWidth={22} strokeLinecap="round" fill="none" />
+          {/* ياقة القميص */}
+          <path d="M92 122 L110 168 L128 122 Q110 132 92 122Z" fill="#FFFBF0" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+          {/* بيبيون أحمر */}
+          <path d="M94 120 Q110 128 94 137Z" fill="#C0273F" stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
+          <path d="M126 120 Q110 128 126 137Z" fill="#C0273F" stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
+          <circle cx={110} cy={128.5} r={4} fill="#8E1230" stroke={INK} strokeWidth={2} />
+          {/* خطوط الصدر (بدلة) */}
+          <path d="M92 126 Q74 142 70 172" stroke={suitD} strokeWidth={3} fill="none" opacity={0.85} strokeLinecap="round" />
+          <path d="M128 126 Q146 142 150 172" stroke={suitD} strokeWidth={3} fill="none" opacity={0.85} strokeLinecap="round" />
+          {/* جيب + منديل */}
+          <path d="M136 156 L160 150 L159 164 L137 168 Z" fill={suitD} opacity={0.55} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+          <path d="M140 160 L154 156 L153 163 L141 166 Z" fill="#FFFBF0" stroke={INK} strokeWidth={1.8} strokeLinejoin="round" />
+          <path d="M142 161 L151 158" stroke="#C0273F" strokeWidth={2} />
+          {/* دبوس ذهبي على الياقة */}
+          <circle cx={134} cy={136} r={3.4} fill={gold} stroke={INK} strokeWidth={1.8} />
+          {/* حدود الحزام */}
+          <rect x={52} y={206} width={116} height={12} rx={5} fill="#2A1B3C" stroke={INK} strokeWidth={2.6} />
+          <rect x={101} y={204} width={18} height={16} rx={4} fill={gold} stroke={INK} strokeWidth={2.6} />
+
+          {/* ===== الرقبة ===== */}
+          <path d="M92 104 L128 104 L126 128 L94 128Z" fill={skinD} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+
+          {/* ===== الذراع اليمين (بيشاور للجمهور، مشاهد يسار) ===== */}
+          {/* كُم + ساعد + كف مفتوح للجمهور */}
+          <path d="M156 138 Q188 148 190 178" stroke={suit} strokeWidth={26} strokeLinecap="round" fill="none" />
+          <path d="M156 138 Q188 148 190 178" stroke={INK} strokeWidth={2.6} strokeLinecap="round" fill="none" opacity={0.3} />
+          <path d="M190 176 L188 182" stroke={gold} strokeWidth={6} strokeLinecap="round" />
+          <path d="M188 182 Q186 194 178 198" stroke={skin} strokeWidth={18} strokeLinecap="round" fill="none" />
+          {/* كف مفتوح */}
+          <path d="M164 192 Q178 186 185 197 Q191 206 185 214 Q177 222 167 218 Q158 214 158 204 Q158 196 164 192Z" fill={skin} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+          <path d="M172 200 Q178 205 173 212" stroke={INK} strokeWidth={1.7} fill="none" opacity={0.28} strokeLinecap="round" />
+          <path d="M165 206 Q171 210 169 216" stroke={INK} strokeWidth={1.6} fill="none" opacity={0.24} strokeLinecap="round" />
+          <path d="M165 195 Q156 192 152 199" stroke={skin} strokeWidth={9} strokeLinecap="round" fill="none" />
+          <path d="M165 195 Q156 192 152 199" stroke={INK} strokeWidth={2.4} strokeLinecap="round" fill="none" opacity={0.45} />
+
+          {/* ===== الذراع الشمال (مطرقة) ===== */}
+          <path d="M60 148 Q28 144 30 100" stroke={suit} strokeWidth={27} strokeLinecap="round" fill="none" />
+          <path d="M60 148 Q28 144 30 100" stroke={INK} strokeWidth={2.6} strokeLinecap="round" fill="none" opacity={0.3} />
+          {/* كُمّ ذهبي عند الرسغ */}
+          <path d="M30 102 A6 6 0 1 0 30 114" stroke={gold} strokeWidth={6} fill="none" strokeLinecap="round" />
+          <path d="M30 106 L32 78" stroke={skin} strokeWidth={19} strokeLinecap="round" fill="none" />
+
           <g style={{ transformOrigin: '34px 62px', transformBox: 'view-box', animation: `${bang ? 'gavel-bang .5s' : 'gavel-swing 1.4s'} ease-in-out infinite` } as CSSProperties}>
-            <rect x={30.5} y={4} width={7} height={62} rx={3} fill="#7B4A22" stroke={INK} strokeWidth={2.5} />
+            <rect x={30.5} y={4} width={7} height={62} rx={3} fill="#8A5527" stroke={INK} strokeWidth={2.5} />
             <rect x={6} y={-12} width={58} height={26} rx={7} fill="#8A5527" stroke={INK} strokeWidth={3} />
-            <rect x={12} y={-12} width={8} height={26} fill="#E9B227" stroke={INK} strokeWidth={2} />
-            <rect x={50} y={-12} width={8} height={26} fill="#E9B227" stroke={INK} strokeWidth={2} />
-            <circle cx={34} cy={64} r={14} fill={skin} stroke={INK} strokeWidth={3} />
-            <path d="M24 60 Q34 54 44 60 M24 68 Q34 62 44 68" stroke={INK} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.55} />
+            <rect x={12} y={-12} width={8} height={26} fill={gold} stroke={INK} strokeWidth={2} />
+            <rect x={50} y={-12} width={8} height={26} fill={gold} stroke={INK} strokeWidth={2} />
+            <circle cx={34} cy={64} r={13.5} fill={skin} stroke={INK} strokeWidth={3} />
+            <path d="M25 60 Q34 54 43 60 M25 68 Q34 62 43 68" stroke={INK} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.5} />
           </g>
+
+          {/* ===== الرأس ===== */}
+          <circle cx={68} cy={76} r={9} fill={skin} stroke={INK} strokeWidth={3} />
+          <circle cx={152} cy={76} r={9} fill={skin} stroke={INK} strokeWidth={3} />
+          <ellipse cx={110} cy={72} rx={42} ry={46} fill={skin} stroke={INK} strokeWidth={3.5} />
+
+          {/* خدود */}
+          <ellipse cx={84} cy={88} rx={10} ry={5.6} fill="#FF7A6B" opacity={0.3} />
+          <ellipse cx={136} cy={88} rx={10} ry={5.6} fill="#FF7A6B" opacity={0.3} />
+
+          {/* حواجب: واحدة مرفوعة */}
+          <path d="M74 58 Q86 50 98 58" stroke="#241A2E" strokeWidth={6.5} fill="none" strokeLinecap="round" />
+          <path d="M122 52 Q134 42 146 50" stroke="#241A2E" strokeWidth={6.5} fill="none" strokeLinecap="round" />
+
+          {/* عينان */}
+          <path d="M78 68 Q86 74 94 68" stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />
+          <ellipse cx={134} cy={67} rx={9} ry={10} fill="#fff" stroke={INK} strokeWidth={3} />
+          <circle cx={136} cy={68} r={4.4} fill={INK} />
+          <circle cx={138} cy={65.6} r={1.6} fill="#fff" />
+
+          {/* أنف */}
+          <ellipse cx={110} cy={82} rx={10.5} ry={8.5} fill={skinD} stroke={INK} strokeWidth={2.4} />
+
+          {/* شنب كبير */}
+          <path d="M74 96 Q92 84 110 94 Q128 84 146 96 Q128 106 110 100 Q92 106 74 96Z" fill="#241A2E" stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
+
+          {/* الفم (متحرك) */}
+          <g style={{ transformOrigin: '110px 108px', transformBox: 'view-box', animation: 'talk .38s ease-in-out infinite' } as CSSProperties}>
+            <path d="M92 106 Q110 124 128 106 Q110 113 92 106Z" fill="#7A1020" stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
+            <path d="M96 107 Q110 114 124 107 L122 112 Q110 117 98 112Z" fill="#fff" />
+          </g>
+
+          {/* ===== الطربوش ===== */}
+          <path d="M74 38 L80 -4 Q110 -13 140 -4 L146 38 Z" fill={fez} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+          <path d="M74 38 L146 38 L144 30 Q110 22 76 30 Z" fill={fezD} opacity={0.55} />
+          <rect x={70} y={34} width={80} height={10} rx={5} fill={fezD} stroke={INK} strokeWidth={2.8} />
+          {/* شرّابة */}
+          <path d="M110 -8 Q120 6 132 16" stroke="#1B1224" strokeWidth={3.4} fill="none" strokeLinecap="round" />
+          <ellipse cx={134} cy={20} rx={5.4} ry={7} fill="#1B1224" stroke={INK} strokeWidth={2} />
+          <ellipse cx={95} cy={14} rx={9} ry={16} fill="#fff" opacity={0.12} />
         </g>
       </svg>
     </div>
