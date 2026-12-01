@@ -138,18 +138,22 @@ const RAW: RawCountry[] = [
     id: 'eg', nameAr: 'مصر', nameEn: 'Egypt', flag: '🇪🇬',
     currency: ['EGP', 'ج.م', 'الجنيه المصري'],
     start: 15_000_000,
-    groups: ['النيل والزمالك', 'القاهرة الكبرى', 'قلب الجيزة', 'الدلتا والساحل', 'الصعيد الأخضر', 'القناة والبحر', 'هضبة الأهرامات', 'المحافظات الشعبية'],
+    groups: ['الساحل الشمالي', 'قلب الدلتا', 'القاهرة الكبرى', 'بداية الصعيد', 'وسط الصعيد', 'أقصى الجنوب', 'البحر الأحمر وسيناء', 'قناة السويس'],
     places: {
-      sky: [G('القاهرة', 'governorate'), G('الجيزة', 'governorate'), G('الإسكندرية', 'governorate')],
-      red: [G('بورسعيد', 'governorate'), G('السويس', 'governorate'), G('الإسماعيلية', 'governorate'), G('البحر الأحمر', 'governorate')],
-      orange: [G('القليوبية', 'governorate'), G('الشرقية', 'governorate')],
-      teal: [G('الدقهلية', 'governorate'), G('الغربية', 'governorate'), G('المنوفية', 'governorate')],
-      green: [G('الفيوم', 'governorate'), G('المنيا', 'governorate'), G('بني سويف', 'governorate')],
-      pink: [G('أسيوط', 'governorate'), G('سوهاج', 'governorate'), G('الأقصر', 'governorate')],
-      gold: [L('الأهرامات', 'أشهر معلم في العالم — عجيبة الدنيا الوحيدة الباقية'), L('برج القاهرة', 'أعلى مبنى في مصر — إطلالة على النيل')],
-      brown: [G('أسوان', 'governorate'), G('دمياط', 'governorate'), G('كفر الشيخ', 'governorate')],
+      /* ترتيب جغرافي حقيقي على مسار اللوحة: الساحل غرب→شرق، الدلتا، القاهرة، نزولًا بالنيل حتى أسوان،
+         ثم رجوعًا شمالًا على البحر الأحمر وقناة السويس حتى بورسعيد — خط قبلي وخط بحري مترابطان.
+         (داخل كل مجموعة: الأغلى أولًا لأن الخانات مرتبة تنازليًا بالسعر، والاتجاه الجغرافي يتبع المسار) */
+      sky: [G('كفر الشيخ', 'governorate'), G('الإسكندرية', 'governorate'), G('مطروح', 'governorate')],
+      red: [G('دمياط', 'governorate'), G('الدقهلية', 'governorate'), G('الغربية', 'governorate'), G('المنوفية', 'governorate')],
+      orange: [G('القاهرة', 'governorate'), G('القليوبية', 'governorate')],
+      teal: [G('بني سويف', 'governorate'), G('الفيوم', 'governorate'), G('الجيزة', 'governorate')],
+      green: [G('سوهاج', 'governorate'), G('أسيوط', 'governorate'), G('المنيا', 'governorate')],
+      pink: [G('أسوان', 'governorate'), G('الأقصر', 'governorate'), G('قنا', 'governorate')],
+      gold: [G('البحر الأحمر', 'governorate'), G('جنوب سيناء', 'governorate')],
+      brown: [G('بورسعيد', 'governorate'), G('الإسماعيلية', 'governorate'), G('السويس', 'governorate')],
     },
-    extra: [G('قنا', 'governorate'), G('الوادي الجديد', 'governorate'), G('مطروح', 'governorate'), G('شمال سيناء', 'governorate'), G('جنوب سيناء', 'governorate')],
+    /* خارج اللوحة: معلمان ليسا محافظات + محافظات لم تسعها الخانات */
+    extra: [L('الأهرامات', 'أشهر معلم في العالم — عجيبة الدنيا الوحيدة الباقية'), L('برج القاهرة', 'أعلى مبنى في مصر — إطلالة على النيل'), G('الشرقية', 'governorate'), G('الوادي الجديد', 'governorate'), G('شمال سيناء', 'governorate')],
   },
   {
     id: 'sa', nameAr: 'السعودية', nameEn: 'Saudi Arabia', flag: '🇸🇦',

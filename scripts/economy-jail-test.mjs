@@ -31,7 +31,10 @@ ok(props.every((t) => Math.abs(t.rent - t.price * 0.12) <= 1), 'إيجار أس�
 ok(D.RENT_MULT.join() === '1,4,10,22,36,55', 'مضاعفات');
 ok(D.LEVEL_NAMES.length === 6, '6 مستويات');
 ok(eg.board[27].kind === 'jail' && eg.board[27].name === 'السجن' && eg.board[10].kind === 'club', 'السجن 27 والنادي 10');
-ok(props.filter((t) => t.group === 'gold').map((t) => t.name).join('|').includes('الأهرامات'), 'الأهرامات في الذهبية');
+/* الترتيب الجغرافي: اللوحة تُقرأ كخريطة مصر — الساحل غرب→شرق، الدلتا، القاهرة، الصعيد نزولًا بالنيل، ثم الرجوع على البحر الأحمر والقناة */
+const ringNames = [1,2,4,6,7,8,9,11,12,14,15,16,18,19,21,23,25,26,28,29,31,32,33].map((i) => eg.board[i].name);
+const wantRing = ['مطروح','الإسكندرية','كفر الشيخ','المنوفية','الغربية','الدقهلية','دمياط','القليوبية','القاهرة','الجيزة','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','جنوب سيناء','السويس','الإسماعيلية','بورسعيد'];
+ok(ringNames.join('|') === wantRing.join('|'), 'الترتيب الجغرافي للمحافظات على المسار: ' + ringNames.join(' ← '));
 console.log('   الذهبية:', props.filter((t) => t.group === 'gold').map((t) => `${t.name} ${t.price / M}`).join(' · '));
 
 /* بند 5: وضعا النهاية */
@@ -359,7 +362,11 @@ ok(fee / eg.economy.startingBalance === 0.04, '0.6 = 4% من الرصيد');
   const oldFile = { 'القاهرة': 1, 'الجيزة': 2, 'الإسكندرية': 4, 'بورسعيد': 7, 'السويس': 6, 'الإسماعيلية': 8, 'البحر الأحمر': 9, 'القليوبية': 12, 'الشرقية': 11, 'الدقهلية': 15, 'الغربية': 14, 'المنوفية': 16, 'الفيوم': 18, 'المنيا': 19, 'بني سويف': 21, 'أسيوط': 23, 'سوهاج': 26, 'الأقصر': 25, 'الأهرامات': 28, 'برج القاهرة': 29, 'أسوان': 32, 'دمياط': 31, 'كفر الشيخ': 33 };
   const { EG_PLACE_AUDIO } = await import(bundle('src/game/engine.ts', 'e2.mjs'));
   let bad = [];
-  for (const t of props) { if (EG_PLACE_AUDIO[t.i] !== oldFile[t.name]) bad.push(t.name + ':' + t.i); if (!fs.existsSync(path.join(root, 'public/audio/places/eg', EG_PLACE_AUDIO[t.i] + '.mp3'))) bad.push('missing' + t.i); }
+  for (const t of props) {
+    const want = oldFile[t.name] ?? 0;   /* بلا تسجيل خاص (مطروح/قنا/جنوب سيناء) ⇒ 0 = مقاطع default العامة */
+    if (EG_PLACE_AUDIO[t.i] !== want) bad.push(t.name + ':' + t.i);
+    if (want !== 0 && !fs.existsSync(path.join(root, 'public/audio/places/eg', want + '.mp3'))) bad.push('missing' + t.i);
+  }
   ok(bad.length === 0 && Object.keys(EG_PLACE_AUDIO).length === 23, 'صوت كل محافظة على خانتها: ' + bad.join(' '));
 }
 /* لعب كامل بوتات بسرعة */

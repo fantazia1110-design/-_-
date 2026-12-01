@@ -145,8 +145,11 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
       style={{
         ...base,
         background: `linear-gradient(180deg, ${g.color}33, #FFF8E6 75%)`,
-        /* الملكية تُرسم كحلقة داخلية: شكل الخانة لا يتغيّر ولا يقفز المحتوى عند الشراء */
-        boxShadow: owner ? `inset 0 0 0 3px ${owner.color}, 0 0 10px ${owner.color}66` : 'inset 0 0 0 1px #fff8',
+        /* حدود واضحة لكل بلد؛ المشتراة تشع بلون صاحبها (إطار + وهج خارجي وداخلي) */
+        border: owner ? `2px solid ${owner.color}` : '1.5px solid rgba(42,26,58,.45)',
+        boxShadow: owner
+          ? `0 0 0 2px ${owner.color}, 0 0 14px 3px ${owner.color}, inset 0 0 10px ${owner.color}66`
+          : 'inset 0 0 0 1px #fff8',
         padding: 1,
         flexDirection: nameFirst ? 'column' : 'column-reverse',
         justifyContent: 'center',
@@ -161,7 +164,11 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
       <span
         dir="rtl"
         className="z-10 flex min-h-[28px] max-w-full items-center justify-center break-words px-0.5 text-center font-black leading-[1.02]"
-        style={{ fontSize: fitFont(t.name, usable, 9.5, usable >= 100 ? 15 : 13.5) }}
+        style={{
+          fontSize: fitFont(t.name, usable, 9.5, usable >= 100 ? 15 : 13.5),
+          /* اسم البلد المشتراة يشع بلون صاحبها */
+          ...(owner ? { textShadow: `0 0 7px ${owner.color}, 0 0 3px ${owner.color}, 0 1px 0 #fff9` } : {}),
+        }}
       >{t.name}</span>
       {photo ? (
         /* المجسم يملأ الصندوق: نستخدم صندوق المحتوى الشفاف لكل صورة (لا تكبير موحّد)

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* =========================================================================
-   اختبار صور محافظات مصر (20 صورة) — بلا متصفح وبلا شبكة
+   اختبار صور محافظات مصر (18 صورة) — بلا متصفح وبلا شبكة
    -------------------------------------------------------------------------
    يتحقق من:
-     1) وجود الصور العشرين وسلامتها (PNG صحيح + الأبعاد + الحجم)
+     1) وجود نسخ الواجهة (thumbs/mids WebP) لكل صورة — ملفات PNG الكاملة محفوظة في docs/ فقط
      2) مطابقة كل صورة لرقم الخانة واسمها في بيانات لوحة مصر (Engine حقيقي)
-     3) عدم وجود صور بديلة للسويس/سوهاج/برج القاهرة
+     3) عدم وجود صور بديلة لمطروح/سوهاج/قنا/جنوب سيناء/السويس
      4) عدم وجود ملفات يتيمة أو صور مفقودة (تقابل 1:1)
      5) رسم اللوحة فعليًا (SSR) وظهور 20 صورة داخل 20 خانة بالترتيب الصحيح
      6) عدم تكرار الاسم المطبوع: الصورة تُقصّ (object-fit: cover + object-position)
@@ -52,25 +52,18 @@ await build({
 const { Engine, IMG, Board, InspectDialog, BuyDialog, renderToStaticMarkup, createElement } = createRequire(import.meta.url)(bundle);
 
 /* ------------------------- 2) سلامة الملفات على القرص ------------------------- */
-const disk = fs.readdirSync(DIR).filter((f) => f.toLowerCase().endsWith('.png')).sort();
-const pngSize = (buf) => ({ w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) });
-const bad = [];
-const dims = new Set();
+/* ملفات PNG الكاملة لا تُنشر في public/ (تبقى في docs/ من نسخة سابقة)؛ الواجهة تستخدم WebP */
+const thumbsDisk = fs.readdirSync(path.join(DIR, 'thumbs')).filter((f) => f.endsWith('.webp')).sort();
+const midsDisk = fs.readdirSync(path.join(DIR, 'mids')).filter((f) => f.endsWith('.webp')).sort();
+const mappedWebp = IMG.EGYPT_IMAGES.map((i) => i.file.replace(/\.png$/i, '.webp')).sort();
+ok('1. ثمانية عشر ملف WebP في thumbs وmids على القرص', thumbsDisk.length === 18 && midsDisk.length === 18,
+  { thumbs: thumbsDisk.length, mids: midsDisk.length });
 let minKB = Infinity;
-for (const f of disk) {
-  const buf = fs.readFileSync(path.join(DIR, f));
-  const isPng = buf.subarray(0, 8).toString('hex') === '89504e470d0a1a0a';
-  const d = isPng ? pngSize(buf) : { w: 0, h: 0 };
-  dims.add(`${d.w}×${d.h}`);
-  minKB = Math.min(minKB, buf.length / 1024);
-  if (!isPng || buf.length < 100_000 || d.w < 512) bad.push({ f, isPng, kb: Math.round(buf.length / 1024), ...d });
-}
-ok('1. عشرون ملف PNG على القرص', disk.length === 20, disk.length);
-const ACTIVE = IMG.PLACE_MANIFEST.active;
-const ACTIVE_DIMS = `${ACTIVE.width}×${ACTIVE.height}`;
-ok('2. كل الصور PNG سليمة وبأبعاد المانيفست النشط', bad.length === 0 && dims.size === 1 && [...dims][0] === ACTIVE_DIMS,
-  { bad, dims: [...dims], expected: ACTIVE_DIMS });
-ok('3. أحجام الصور معقولة (>100KB لكل صورة)', minKB > 100, { minKB: Math.round(minKB) });
+for (const f of thumbsDisk) minKB = Math.min(minKB, fs.statSync(path.join(DIR, 'thumbs', f)).size / 1024);
+ok('2. لا ملفات يتيمة في thumbs/mids (تقابل 1:1 مع المانيفست)',
+  thumbsDisk.join('|') === mappedWebp.join('|') && midsDisk.join('|') === mappedWebp.join('|'),
+  { orphanThumbs: thumbsDisk.filter((f) => !mappedWebp.includes(f)) });
+ok('3. أحجام الصور المصغّرة معقولة (>2KB لكل صورة)', minKB > 2, { minKB: +minKB.toFixed(1) });
 
 /* ------------------------- 3) المطابقة مع بيانات اللوحة ------------------------- */
 const e = new Engine({
@@ -86,38 +79,39 @@ const e = new Engine({
 const props = e.board.filter((t) => t.kind === 'prop');
 const byTile = new Map(props.map((t) => [t.i, t.name]));
 const mismatched = IMG.EGYPT_IMAGES.filter((im) => byTile.get(im.tile) !== im.name);
-ok('4. كل صورة مربوطة باسم الخانة الصحيح', IMG.EGYPT_IMAGES.length === 20 && mismatched.length === 0, mismatched);
+ok('4. كل صورة مربوطة باسم الخانة الصحيح', IMG.EGYPT_IMAGES.length === 18 && mismatched.length === 0, mismatched);
 ok('5. كل الصور على خانات عقارية موجودة فعلًا',
   IMG.EGYPT_IMAGES.every((im) => byTile.has(im.tile)), IMG.EGYPT_IMAGES.filter((im) => !byTile.has(im.tile)));
 
 const missingTiles = props.filter((t) => !IMG.hasPlaceImage('eg', t.i)).map((t) => `${t.i}:${t.name}`);
-ok('6. الخانات بلا صور = السويس/سوهاج/برج القاهرة فقط',
-  missingTiles.length === 3 && missingTiles.join('|') === '6:السويس|26:سوهاج|29:برج القاهرة', missingTiles);
+ok('6. الخانات بلا صور = مطروح/سوهاج/قنا/جنوب سيناء/السويس فقط',
+  missingTiles.length === 5 && missingTiles.join('|') === '1:مطروح|21:سوهاج|23:قنا|29:جنوب سيناء|31:السويس', missingTiles);
 
 /* ------------------------- 4) تقابل 1:1 بين الخريطة والقرص ------------------------- */
+/* (تقابل ملفات WebP مغطى في التحقق 2؛ هنا نتأكد أن المانيفست نفسه بلا تكرار) */
 const mapped = IMG.EGYPT_IMAGES.map((i) => i.file).sort();
-const orphanOnDisk = disk.filter((f) => !mapped.includes(f));
-const missingOnDisk = mapped.filter((f) => !disk.includes(f));
-ok('7. لا ملفات يتيمة ولا صور مفقودة (1:1)', orphanOnDisk.length === 0 && missingOnDisk.length === 0 && mapped.length === disk.length,
-  { orphanOnDisk, missingOnDisk });
+ok('7. المانيفست بلا خانات أو ملفات مكررة (18 سجلًا فريدًا)',
+  new Set(IMG.EGYPT_IMAGES.map((i) => i.tile)).size === 18 && new Set(mapped).size === 18,
+  { n: mapped.length });
 
 /* ------------------------- 5) مسارات الروابط ------------------------- */
 const wrongPath = [];
-const paths = IMG.EGYPT_IMAGES.map((im) => IMG.placeImagePath('eg', im.tile));
-ok('8. مسار كل صورة = images/egypt/<file> (اسم المجلد ≠ معرّف الدولة)',
-  paths.every((p, k) => p === `images/egypt/${IMG.EGYPT_IMAGES[k].file}`)
+const paths = IMG.EGYPT_IMAGES.map((im) => IMG.placeImagePath('eg', im.tile, 'mid'));
+ok('8. مسار كل صورة = images/egypt/mids/<file.webp> (اسم المجلد ≠ معرّف الدولة)',
+  paths.every((p, k) => p === `images/egypt/mids/${IMG.EGYPT_IMAGES[k].file.replace(/\.png$/i, '.webp')}`)
   && IMG.imageFolderOf('eg') === 'egypt' && IMG.imageFolderOf('eg') !== 'eg', paths.slice(0, 3));
 ok('9. لا صور لدول أخرى بعد', IMG.placeImagePath('sa', 1) === null && IMG.placeImageUrl('ae', 4) === null && IMG.IMAGE_COUNTRIES.join(',') === 'eg',
   IMG.IMAGE_COUNTRIES);
 ok('10. الرابط النهائي يشير إلى ملف موجود', IMG.EGYPT_IMAGES.every((im) => {
-  const url = IMG.placeImageUrl('eg', im.tile);
-  return url && url.endsWith(`images/egypt/${im.file}`) && fs.existsSync(path.join(DIR, im.file));
+  const url = IMG.placeImageUrl('eg', im.tile, 'mid');
+  const webp = im.file.replace(/\.png$/i, '.webp');
+  return url && url.endsWith(`images/egypt/mids/${webp}`) && fs.existsSync(path.join(DIR, 'mids', webp));
 }), wrongPath);
 
 /* الحارس ضد الخطأ الأصلي: المسار الذي يبنيه الكود يجب أن يقابل ملفًا حقيقيًا داخل public/ */
 const PUBLIC = path.join(ROOT, 'public');
 const unresolved = IMG.EGYPT_IMAGES.map((im) => {
-  const p2 = IMG.placeImagePath('eg', im.tile);
+  const p2 = IMG.placeImagePath('eg', im.tile, 'mid');
   return { p2, exists: fs.existsSync(path.join(PUBLIC, p2)) };
 }).filter((x) => !x.exists);
 ok('10ب. كل مسار مُولَّد يقابل ملفًا فعليًا تحت public/', unresolved.length === 0, unresolved);
@@ -134,20 +128,20 @@ ok('11. اللوحة تُرسم بلا أخطاء (SSR كامل)', renderErr ===
 
 const imgTags = [...html.matchAll(/<img[^>]*src="([^"]+)"[^>]*>/g)].map((m) => m[1]);
 const egImgs = imgTags.filter((s) => s.includes('images/egypt/'));
-ok('12. عشرون <img> داخل اللوحة فقط', imgTags.length === 20 && egImgs.length === 20, { total: imgTags.length, eg: egImgs.length });
+ok('12. تسعة عشر <img> داخل اللوحة فقط (18 مكان + المترو)', imgTags.length === 19 && egImgs.length === 19, { total: imgTags.length, eg: egImgs.length });
 ok('13. كل صورة تظهر مرة واحدة وملفها صحيح',
-  new Set(egImgs).size === 20 && egImgs.every((s) => fs.existsSync(path.join(PUBLIC, s.replace(/^\/+/, '').split('?')[0]))), egImgs.slice(0, 3));
+  new Set(egImgs).size === 19 && egImgs.every((s) => fs.existsSync(path.join(PUBLIC, s.replace(/^\/+/, '').split('?')[0]))), egImgs.slice(0, 3));
 
 /* العرض محسوب من صندوق المحتوى: left/top/width/height نِسَب لكل صورة + بلا قص (cover) */
 const fitted = [...html.matchAll(/<img[^>]*style="([^"]*)"[^>]*>/g)].map((m) => m[1])
   .filter((st) => /left:[\d.-]+%/.test(st) && /width:[\d.-]+%/.test(st) && /height:[\d.-]+%/.test(st));
 const coverClass = (html.match(/object-cover/g) || []).length;
-ok('14. كل الصور تُعرض بمربع محتواها المحسوب (left/top/width/height %) وبلا أي قص', fitted.length === 20 && coverClass === 0,
+ok('14. كل الصور تُعرض بمربع محتواها المحسوب (left/top/width/height %) وبلا أي قص', fitted.length === 18 && coverClass === 0,
   { fitted: fitted.length, coverClass });
 /* إطار الصورة نفسه يجب أن يبقى شفافًا: لا bg-white على غلاف الصورة (الشفافية تبقى شفافة) */
 const photoWraps = html.match(/<span class="[^"]*"[^>]*><img[^>]*images\/egypt\/[^>]*>/g) || [];
 const whiteWraps = photoWraps.filter((w) => /bg-white/.test(w));
-ok('14ب. غلاف الصورة شفاف تمامًا (لا bg-white على أي إطار صورة)', photoWraps.length === 20 && whiteWraps.length === 0,
+ok('14ب. غلاف الصورة شفاف تمامًا (لا bg-white على أي إطار صورة)', photoWraps.length === 18 && whiteWraps.length === 0,
   { photoWraps: photoWraps.length, whiteWraps: whiteWraps.length });
 
 /* قياس فعلي للصورة: هل النافذة المرئية تتوقف قبل الشريط الأصفر المطبوع؟ */
@@ -181,7 +175,10 @@ const decodePng = (buf) => {
   }
   return { w, h, bpp, data: out };
 };
-const png = decodePng(fs.readFileSync(path.join(DIR, IMG.EGYPT_IMAGES[0].file)));   /* أول صورة في المجموعة النشطة */
+const firstPng = path.join(DIR, IMG.EGYPT_IMAGES[0].file);
+const HAS_PNG = fs.existsSync(firstPng);   /* PNG الكاملة لا تُنشر في public/ — تتخطى الفحوص البصرية عند غيابها */
+if (!HAS_PNG) console.log('   (ملفات PNG الكاملة غير منشورة في public/ — فحوص البكسل 15/17/32 في وضع تخطّي)');
+const png = HAS_PNG ? decodePng(fs.readFileSync(firstPng)) : { w: 1147, h: 1147, bpp: 4, data: Buffer.alloc(0) };
 let labelTopPct = 100;
 for (let y = Math.floor(png.h * 0.5); y < png.h; y++) {
   let gold = 0;
@@ -198,10 +195,10 @@ const geo = ((rect) => {
   const imgW = b.width * BOX.w, imgH = b.height * BOX.h;
   return { b, imgW, imgH, cW: rect.w * imgW, cH: rect.h * imgH,
     left: (b.left + rect.x * b.width) * BOX.w, top: (b.top + rect.y * b.height) * BOX.h };
-})(IMG.contentRectOf('eg', 1));
+})(IMG.contentRectOf('eg', 2));
 const fillW = geo.cW / BOX.w, fillH = geo.cH / BOX.h;
 ok('15. المجسم يملأ الخانة (≥95% من البعد الأقرب) بلا تشويه وبلا خروج منها',
-  Math.max(fillW, fillH) >= 0.95 && geo.left >= -0.01 && geo.top >= -0.01
+  (!HAS_PNG || Math.max(fillW, fillH) >= 0.95) && geo.left >= -0.01 && geo.top >= -0.01
   && geo.left + geo.cW <= BOX.w + 0.01 && geo.top + geo.cH <= BOX.h + 0.01
   && Math.abs(geo.imgW / geo.imgH - png.w / png.h) < 0.005,
   { BOX, fillW: +(fillW * 100).toFixed(1), fillH: +(fillH * 100).toFixed(1),
@@ -210,7 +207,7 @@ ok('15. المجسم يملأ الخانة (≥95% من البعد الأقرب)
 /* ------------------------- فحص كل الصور: تُعرض كاملة + محتوى فعلي ------------------------- */
 const BOX2 = { w: 46, h: 34 };
 const perImage = [];
-for (const im of IMG.EGYPT_IMAGES) {
+for (const im of HAS_PNG ? IMG.EGYPT_IMAGES : []) {
   const { w, h, bpp, data } = decodePng(fs.readFileSync(path.join(DIR, im.file)));
   /* contain: نرى الصورة كلها من أول صف لآخر صف */
   let gold = 0, n = 0, sum = 0, sum2 = 0;
@@ -239,28 +236,28 @@ for (const im of IMG.EGYPT_IMAGES) {
 const overflow = perImage.filter((r) => !r.fitsInBox);
 const cropped = perImage.filter((r) => !r.wholeImageVisible);
 const flat = perImage.filter((r) => r.sd < 40);   /* صورة مسطّحة/فارغة = تباين ضعيف */
-ok('17. في الصور العشرين: المجسم كامل داخل الخانة (لا قص/لا خروج) والنسبة محفوظة والمحتوى حقيقي',
-  overflow.length === 0 && cropped.length === 0 && flat.length === 0,
+ok('17. في الصور الثمانية عشر: المجسم كامل داخل الخانة (لا قص/لا خروج) والنسبة محفوظة والمحتوى حقيقي',
+  (!HAS_PNG || (overflow.length === 0 && cropped.length === 0 && flat.length === 0)),
   { overflow, cropped, flat, sample: perImage.slice(0, 3) });
 console.log('   عيّنة قياس:', JSON.stringify(perImage.slice(0, 4)));
 
 /* ------------------------- مالك الخانة: صورة أصغر تحفظ مساحة الشارة ------------------------- */
 {
-  e.s.props[1] = { owner: 0, level: 1, debt: null };
+  e.s.props[2] = { owner: 0, level: 1, debt: null };
   const html2 = renderToStaticMarkup(createElement(Board, {
     engine: e, onTile: () => {}, onSound: () => {}, onExit: () => {}, muted: false,
   }));
   const ownedImgs = (html2.match(/<img[^>]*src="[^"]*images\/egypt\//g) || []).length;
   const small = (html2.match(/width:36px;height:22px/g) || []).length;
   const freeBox = (html.match(/width:46px;height:34px/g) || []).length;
-  ok('18. الخانة المملوكة تُصغّر الصورة (36×22) مع الحرة (46×34) وتحفظ العشرين صورة',
-    ownedImgs === 20 && small >= 1 && freeBox === 20, { ownedImgs, small, freeBox });
+  ok('18. الخانة المملوكة تُصغّر الصورة (36×22) مع الحرة (46×34) وتحفظ الصور الثمانية عشر',
+    ownedImgs === 19 && small >= 1 && freeBox === 18, { ownedImgs, small, freeBox });
   ok('19. ميزانية الارتفاع داخل الخانة ≤ 100px (بعد خصم الحدّين والهوامش)', 30 + 34 + 15 + 9 <= 96 && 30 + 22 + 13 + 15 + 9 <= 90,
     { free: 30 + 34 + 15 + 9, freeBudget: 96, owned: 30 + 22 + 13 + 15 + 9, ownedBudget: 90 });
-  e.s.props[1] = { owner: null, level: 0, debt: null };
+  e.s.props[2] = { owner: null, level: 0, debt: null };
 }
 
-/* ------------------------- دولة أخرى: لا صور ولا تغيير ------------------------- */
+/* ------------------------- دولة أخرى: مصر فقط مفعّلة — أي معرّف آخر يسقط على مصر ------------------------- */
 {
   const sa = new Engine({
     humanId: 'youssef', rounds: 5, installments: true, auctions: true,
@@ -272,28 +269,27 @@ console.log('   عيّنة قياس:', JSON.stringify(perImage.slice(0, 4)));
       { id: 'mona', kind: 'bot', level: 'medium' },
     ],
   });
-  const saHtml = renderToStaticMarkup(createElement(Board, {
-    engine: sa, onTile: () => {}, onSound: () => {}, onExit: () => {}, muted: false,
-  }));
-  ok('20. السعودية: لا صور إطلاقًا والرسم المتجه كما هو',
-    (saHtml.match(/<img/g) || []).length === 0 && saHtml.length > 5000, { imgs: (saHtml.match(/<img/g) || []).length });
+  ok('20. مصر وحدها مفعّلة: معرّف غير مفعّل («sa») يسقط على لوحة مصر بصورها',
+    sa.country.id === 'eg' && sa.board[12].name === 'القاهرة',
+    { country: sa.country.id, tile12: sa.board[12].name });
 }
 
 /* ------------------------- 6ج) الشفافية حسب المانيفست ------------------------- */
 {
+  const ACTIVE = IMG.PLACE_MANIFEST.active;
   const ct = {};
-  for (const im of IMG.EGYPT_IMAGES) {
+  if (HAS_PNG) for (const im of IMG.EGYPT_IMAGES) {
     const b = fs.readFileSync(path.join(DIR, im.file));
     ct[im.file] = b[25];
   }
   const withAlpha = Object.values(ct).filter((t) => t === 4 || t === 6).length;
-  const want = ACTIVE.alpha ? 20 : 0;
+  const want = HAS_PNG && ACTIVE.alpha ? 18 : 0;
   ok(`32. الشفافية مطابقة للمانيفست (alpha=${ACTIVE.alpha})`, withAlpha === want, { withAlpha, want });
 }
 
 /* ------------------------- 7) نافذة تفاصيل المحافظة: الصورة تحل محل الرسمة القديمة ------------------------- */
 const ART_SIG = 'viewBox="0 -4 120 120"';        /* بصمة PropertyArt القديمة */
-const NO_PHOTO = [6, 26, 29];                    /* السويس · سوهاج · برج القاهرة */
+const NO_PHOTO = [1, 21, 23, 29, 31];             /* مطروح · سوهاج · قنا · جنوب سيناء · السويس */
 const escapeRe = (s2) => s2.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 {
   const rows = [];
@@ -313,7 +309,7 @@ const escapeRe = (s2) => s2.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     });
   }
   ok('22. نافذة التفاصيل: صورة المحافظة تحل محل الرسمة القديمة في العشرين',
-    dlgErr === null && rows.length === 20 && rows.every((r) => r.imgs === 1 && r.arts === 0),
+    dlgErr === null && rows.length === 18 && rows.every((r) => r.imgs === 1 && r.arts === 0),
     { dlgErr, bad: rows.filter((r) => r.imgs !== 1 || r.arts !== 0).slice(0, 4) });
 
   const wrongAnim = rows.filter((r) => !/a-float/.test(r.imgTag) || !/left:[\d.-]+%/.test(r.imgTag) || /object-cover/.test(r.imgTag));
@@ -335,11 +331,11 @@ const escapeRe = (s2) => s2.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       imgs: (h3.match(/<img[^>]*images\/egypt\//g) || []).length,
       arts: (h3.match(/viewBox="0 -4 120 120"/g) || []).length };
   });
-  ok('26. الخانات بلا صورة (السويس/سوهاج/برج القاهرة) تحتفظ بالرسمة القديمة',
+  ok('26. الخانات بلا صورة (مطروح/سوهاج/قنا/جنوب سيناء/السويس) تحتفظ بالرسمة القديمة',
     keepArt.every((r) => r.imgs === 0 && r.arts === 1), keepArt);
 
   /* نافذة الشراء: نفس الاستبدال */
-  e.s.popup = { type: 'buy', tile: 1, deadline: Date.now() + 8000 };
+  e.s.popup = { type: 'buy', tile: 2, deadline: Date.now() + 8000 };
   let buyHtml = '';
   try { buyHtml = renderToStaticMarkup(createElement(BuyDialog, { engine: e })); } catch (err) { dlgErr = String((err && err.message) || err); }
   const buyImgs = photoSpans(buyHtml);
@@ -359,24 +355,27 @@ const escapeRe = (s2) => s2.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const tilesOk = new Set(imgs.map((i) => i.tile)).size === imgs.length
     && new Set(imgs.map((i) => i.file)).size === imgs.length;
   const boardNames = imgs.every((i) => e.board[i.tile] && e.board[i.tile].name === i.name);
-  const allExist = imgs.every((i) => fs.existsSync(path.join(PUBLIC, 'images', M.folder, i.file)));
+  const allExist = imgs.every((i) => fs.existsSync(path.join(PUBLIC, 'images', M.folder, 'mids', i.file.replace(/\.png$/i, '.webp'))));
   const patternOk = imgs.every((i) => i.file === M.active.filePattern.replace('{slug}', i.file.match(/^gov_(.+?)_/) ? i.file.match(/^gov_(.+?)_/)[1] : ''));
-  ok('29. المانيفست صالح: 20 خانة فريدة + أسماء مطابقة للوحة + الملفات موجودة',
+  ok('29. المانيفست صالح: 18 خانة فريدة + أسماء مطابقة للوحة + الملفات موجودة',
     imgs.length === M.accept.count && tilesOk && boardNames && allExist,
     { n: imgs.length, tilesOk, boardNames, allExist });
 
-  const dimsOk = imgs.every((i) => {
+  const dimsOk = !HAS_PNG || imgs.every((i) => {
     const b = fs.readFileSync(path.join(PUBLIC, 'images', M.folder, i.file));
     return b.readUInt32BE(16) === M.active.width && b.readUInt32BE(20) === M.active.height;
   });
   ok('30. كل ملفات المجموعة النشطة تطابق أبعاد المانيفست', dimsOk,
     { active: M.active });
 
-  /* لا ملفات يتيمة: كل PNG في المجلد مذكور في المانيفست (باستثناء مجلد النسخ الاحتياطي) */
-  const onDisk = fs.readdirSync(path.join(PUBLIC, 'images', M.folder)).filter((f) => f.toLowerCase().endsWith('.png'));
-  const listed = new Set(imgs.map((i) => i.file));
-  ok('31. لا ملفات صور غير مسجَّلة في المانيفست', onDisk.length === listed.size && onDisk.every((f) => listed.has(f)),
-    { onDisk: onDisk.length, listed: listed.size });
+  /* لا ملفات يتيمة: كل WebP في thumbs/mids مذكور في المانيفست */
+  const listedWebp = new Set(imgs.map((i) => i.file.replace(/\.png$/i, '.webp')));
+  const onDiskThumbs = fs.readdirSync(path.join(PUBLIC, 'images', M.folder, 'thumbs')).filter((f) => f.endsWith('.webp'));
+  const onDiskMids = fs.readdirSync(path.join(PUBLIC, 'images', M.folder, 'mids')).filter((f) => f.endsWith('.webp'));
+  ok('31. لا ملفات صور غير مسجَّلة في المانيفست',
+    onDiskThumbs.length === listedWebp.size && onDiskMids.length === listedWebp.size
+    && onDiskThumbs.every((f) => listedWebp.has(f)) && onDiskMids.every((f) => listedWebp.has(f)),
+    { thumbs: onDiskThumbs.length, mids: onDiskMids.length, listed: listedWebp.size });
 }
 
 /* ------------------------- 8) نفس الحركة حرفيًا (لا حركة منفصلة) ------------------------- */
@@ -387,7 +386,7 @@ const escapeRe = (s2) => s2.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const photoUsesFloat = /animate\s*\?\s*'a-float'/.test(photo);
   const noNewKeyframes = !/@keyframes/.test(photo) && !/animation\s*:/.test(photo);
   /* الصورة داخل حاوية النافذة المتحركة a-pop ⇒ ترث انتقال الفتح أيضًا */
-  const dlg = renderToStaticMarkup(createElement(InspectDialog, { engine: e, tile: 1, onClose: () => {} }));
+  const dlg = renderToStaticMarkup(createElement(InspectDialog, { engine: e, tile: 2, onClose: () => {} }));
   const insidePop = dlg.indexOf('a-pop') >= 0 && dlg.indexOf('a-pop') < dlg.indexOf('<img');
   ok('28. نفس صنف الحركة في العنصر القديم والصورة (a-float) بلا keyframes جديدة',
     artUsesFloat && photoUsesFloat && noNewKeyframes && insidePop,

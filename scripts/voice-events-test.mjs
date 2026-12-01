@@ -128,8 +128,8 @@ const since = () => FakeAudio.instances.length;
 {
   voice.stop();
   const p = g.s.players[0];
-  p.pos = 4;
-  g.s.props[4] = { owner: 3, level: 0, debt: null };   // مملوك لمنى ⇒ مسار الإيجار بلا نافذة شراء (ومنى بلا تسجيلات هنا)
+  p.pos = 12;                                  // القاهرة في الترتيب الجغرافي الجديد (ملف تعليقها places/eg/1)
+  g.s.props[12] = { owner: 3, level: 0, debt: null };   // مملوك لمنى ⇒ مسار الإيجار بلا نافذة شراء (ومنى بلا تسجيلات هنا)
   const before = since();
   await g.resolveTile(0, 0);
   const made = FakeAudio.instances.slice(before).map((x) => x.src);
