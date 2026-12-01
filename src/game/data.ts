@@ -164,7 +164,7 @@ export const CARDS: CardDef[] = [
   { id: 'c1', deck: 'chance', icon: '💸', title: 'تحويل بنكي', text: 'وصلك إشعار تحويل من عميل قديم: 1.6 مليون.', fx: { t: 'gain', v: 1_600_000 } },
   { id: 'c2', deck: 'chance', icon: '📈', title: 'أسهمك طلعت!', text: 'اشتريت أسهم صح في الوقت الصح: +1.6 مليون.', fx: { t: 'gain', v: 1_600_000 } },
   { id: 'c3', deck: 'chance', icon: '💡', title: 'فاتورة الكهرباء', text: 'الفاتورة جت نار الشهر ده: ادفع 1.2 مليون.', fx: { t: 'pay', v: 1_200_000 } },
-  { id: 'c4', deck: 'chance', icon: '📸', title: 'رادار الدائري', text: 'غرامة سرعة على الدائري: ادفع 1.2 مليون.', fx: { t: 'pay', v: 1_200_000 } },
+  { id: 'c4', deck: 'chance', icon: '📸', title: 'رادار الدائري', text: 'غرامة سرعة على الدائري: ادفع 300 ألف.', fx: { t: 'pay', v: 300_000 } },
   { id: 'c5', deck: 'chance', icon: '⏪', title: 'رجّع 3 خطوات', text: 'سكتك اتغيّرت! ارجع 3 خانات لورا.', fx: { t: 'move', v: -3 } },
   { id: 'c6', deck: 'chance', icon: '🚀', title: 'اتقدّم 4 خطوات', text: 'مواصلة سريعة: اتقدم 4 خانات.', fx: { t: 'move', v: 4 } },
   { id: 'c7', deck: 'chance', icon: '🏁', title: 'ارجع البداية', text: 'روح للبداية واقبض مرتبك.', fx: { t: 'goto', v: 0 } },
