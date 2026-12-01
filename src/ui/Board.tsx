@@ -4,7 +4,7 @@ import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
 import { VoiceControl } from './VoiceControl';
-import { GROUPS, charOf, fmt } from '../game/data';
+import { GROUPS, charOf, fmt, fmtShort } from '../game/data';
 import { placeImageUrl } from '../game/place-images';
 import { PlacePhoto } from './PlacePhoto';
 import type { Tile } from '../game/data';
@@ -215,31 +215,47 @@ function Standings({ engine }: { engine: Engine }) {
         const assets = engine.assets(idx);
         const c = charOf(p.id);
         const mood = s.mood[idx] ?? 'idle';
+        const role = p.human ? (p.label ?? 'أنت') : (p.label ?? 'كمبيوتر');
         return (
-          <div key={idx} dir="rtl" className={`relative flex h-[66px] items-center gap-3 rounded-2xl px-3 ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
+          <div key={idx} dir="rtl"
+            className={`relative overflow-hidden rounded-2xl px-2.5 py-2 ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
             style={{ background: active ? '#fff' : 'rgba(255,255,255,.72)', border: `3px solid ${active ? c.color : 'transparent'}`, boxShadow: active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)' }}>
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[18px] font-black text-white" style={{ background: r === 0 ? '#F5A300' : r === 1 ? '#9aa3b5' : r === 2 ? '#c9803f' : '#8f84c4' }}>{r + 1}</span>
-            <Avatar id={p.id} size={46} mood={mood} still={mood === 'idle'} />
-            <div className="min-w-0 flex-1 leading-tight">
-              <div className="flex items-center gap-2">
-                <span className="text-[22px] font-black text-[#1b1147]">{p.name}</span>
-                {p.human && <span className="rounded-full bg-[#6a3df0] px-2 text-[12px] font-black text-white">{p.label ?? 'أنت'}</span>}
-                {r === 0 && !p.bankrupt && <span className="text-[16px]">👑</span>}
-                {p.skip > 0 && <span className="text-[14px]">⏳</span>}
+
+            <div className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-2">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[15px] font-black text-white" style={{ background: r === 0 ? '#F5A300' : r === 1 ? '#9aa3b5' : r === 2 ? '#c9803f' : '#8f84c4' }}>{r + 1}</span>
+
+              <Avatar id={p.id} size={42} mood={mood} still={mood === 'idle'} />
+
+              <div className="min-w-0">
+                <div className="flex min-w-0 items-center gap-1">
+                  <span title={p.name} className="truncate text-[19px] font-black leading-[1.25] text-[#1b1147]">{p.name}</span>
+                  {r === 0 && !p.bankrupt && <span className="shrink-0 text-[14px] leading-none">👑</span>}
+                  {p.skip > 0 && <span className="shrink-0 text-[12px] leading-none">⏳</span>}
+                </div>
+                <div className="mt-[3px] flex min-w-0 items-center gap-1 whitespace-nowrap text-[10px] font-black">
+                  <span title={role} className="max-w-[84px] shrink-0 truncate rounded-full bg-[#efeaff] px-1.5 py-[1px] text-[#6a3df0]">{role}</span>
+                  <span title={`كاش ${fmt(p.money)}`} className="shrink-0 rounded-full bg-[#eaf7ef] px-1.5 py-[1px] text-[#1c7a44]">كاش {fmtShort(p.money)}</span>
+                  <span title={`ممتلكات ${fmt(assets)}`} className="shrink-0 rounded-full bg-[#eef0f8] px-1.5 py-[1px] text-[#4a4670]">عقارات {fmtShort(assets)}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-1 text-[13px] font-bold text-[#6b5fa3]">
-                <span>كاش {fmt(p.money)}</span><span>·</span><span>ممتلكات {fmt(assets)}</span>
-              </div>
-              <div className="mt-[3px] flex gap-[3px]">
-                {owned.slice(0, 12).map((k) => <i key={k} className="block h-[7px] w-[11px] rounded-[2px]" style={{ background: GROUPS[engine.board[k].group!].color }} />)}
+
+              <div className="flex w-[92px] shrink-0 flex-col items-start leading-none">
+                <span className="text-[10px] font-extrabold text-[#8a7fbb]">الثروة</span>
+                <span title={`الثروة ${fmt(engine.net(idx))}`} className="mt-[3px] flex items-center gap-1 whitespace-nowrap text-[17px] font-black tabular-nums text-[#1b1147]">
+                  <Coin size={15} />{fmtShort(engine.net(idx))}
+                </span>
               </div>
             </div>
-            <div className="flex flex-col items-end leading-tight">
-              <span className="text-[11px] font-extrabold text-[#8a7fbb]">الثروة</span>
-              <span className="flex items-center gap-1 text-[24px] font-black text-[#1b1147]"><Coin size={22} />{fmt(engine.net(idx))}</span>
+
+            <div className="mt-1 flex h-[6px] items-center gap-[3px] overflow-hidden">
+              {owned.length === 0
+                ? <span className="text-[9px] font-bold text-[#b9b0d8]">لسه من غير عقارات</span>
+                : owned.slice(0, 14).map((k) => <i key={k} className="block h-[6px] w-[10px] shrink-0 rounded-[2px]" style={{ background: GROUPS[engine.board[k].group!].color }} />)}
+              {owned.length > 14 && <span className="shrink-0 text-[9px] font-black text-[#8a7fbb]">+{owned.length - 14}</span>}
             </div>
+
             {s.pops.filter((q) => q.pid === idx).slice(-1).map((q) => (
-              <span key={q.id} className="pointer-events-none absolute left-16 top-0 z-10 whitespace-nowrap rounded-full px-2.5 text-[18px] font-black text-white" style={{ background: q.amount > 0 ? '#1c9a49' : '#d6334a', animation: 'money-rise 2s ease-out both' }}>
+              <span key={q.id} className="pointer-events-none absolute left-16 top-0 z-10 whitespace-nowrap rounded-full px-2.5 text-[17px] font-black tabular-nums text-white" style={{ background: q.amount > 0 ? '#1c9a49' : '#d6334a', animation: 'money-rise 2s ease-out both' }}>
                 {q.amount > 0 ? '+' : '−'}{fmt(Math.abs(q.amount))}
               </span>
             ))}
@@ -271,8 +287,8 @@ function TurnCard({ engine }: { engine: Engine }) {
         </div>
         <div className="min-w-0 flex-1 leading-tight">
           <div className="text-[15px] font-bold text-white/75">الدور على</div>
-          <div className="font-display text-[40px] font-extrabold leading-none">{p.name}</div>
-          <div className="mt-1 flex items-center gap-1.5 text-[18px] font-extrabold text-[#ffe27a]"><Coin size={20} />{fmt(p.money)}</div>
+          <div title={p.name} className="truncate font-display text-[38px] font-extrabold leading-none">{p.name}</div>
+          <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#ffe27a]"><Coin size={19} />{fmt(p.money)}</div>
         </div>
         <div className="flex flex-col items-center gap-1">
           <div className="flex items-center gap-2" dir="ltr">

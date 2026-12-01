@@ -131,6 +131,13 @@ export function fmt(n: number): string {
   return n < 0 ? `-${s}` : s;
 }
 export const fmtNum = (n: number) => Math.round(n).toLocaleString('en-US');
+/** مختصر جدًا للأماكن الضيقة: 24.11م · 980أ · 750 */
+export function fmtShort(n: number): string {
+  const a = Math.abs(Math.round(n));
+  if (a >= 1_000_000) return `${n < 0 ? '-' : ''}${trim(a / 1_000_000)}م`;
+  if (a >= 1000) return `${n < 0 ? '-' : ''}${trim(a / 1000)}أ`;
+  return `${n < 0 ? '-' : ''}${a}`;
+}
 
 /* ---------------- cards ---------------- */
 export type CardFx =
