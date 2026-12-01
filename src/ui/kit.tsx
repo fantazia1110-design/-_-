@@ -151,13 +151,45 @@ export function TimerBar({ left, max, label = 'فاضل' }: { left: number; max:
 
 /* ---------------- Notifications ---------------- */
 const TOAST_BG = { info: 'bg-[#3b2a8c]', good: 'bg-[#1c9a49]', bad: 'bg-[#d6334a]', warn: 'bg-[#d98a0b]' };
-export function Toast0({ text, kind = 'info' }: { text: string; kind?: ToastItem['kind'] }) {
+const CARD_TONE = {
+  info: { a: '#5b6cf0', b: '#2d2a9c', fg: '#2d2a9c' },
+  good: { a: '#2fc468', b: '#12803a', fg: '#12803a' },
+  bad: { a: '#ee4a5e', b: '#a81a2e', fg: '#c62840' },
+  warn: { a: '#ffb02e', b: '#c76a08', fg: '#b45f06' },
+};
+/** كارت إشعار موحّد: أيقونة · عنوان · سبب · مبلغ بارز */
+export function NoticeCardView({ card, kind = 'info' }: { card: NonNullable<ToastItem['card']>; kind?: ToastItem['kind'] }) {
+  const tone = CARD_TONE[kind];
+  const amt = card.amount !== undefined ? fmt(card.amount).split(' ') : null;
+  return (
+    <div dir="rtl" className="a-slide-down flex w-full items-stretch overflow-hidden rounded-2xl bg-[#FFFBF0] shadow-[0_6px_0_rgba(20,10,60,.28),0_10px_22px_rgba(20,10,60,.3)]" style={{ border: `3px solid ${tone.b}` }}>
+      <div className="grid w-[62px] shrink-0 place-items-center text-[32px] leading-none" style={{ background: `linear-gradient(160deg, ${tone.a}, ${tone.b})`, boxShadow: 'inset -3px 0 0 rgba(255,255,255,.28)' }}>
+        <span className="drop-shadow">{card.icon}</span>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col justify-center px-3 py-1.5 leading-tight">
+        <div className="flex items-center gap-1.5">
+          <span className="font-display text-[19px] font-extrabold text-[#1b1147]">{card.title}</span>
+          {card.who && <span className="rounded-full px-2 text-[11px] font-black text-white" style={{ background: tone.b }}>{card.who}</span>}
+        </div>
+        <span className="text-[13px] font-bold leading-snug text-[#5c5189]">{card.reason}</span>
+      </div>
+      {amt && (
+        <div className="flex shrink-0 flex-col items-center justify-center px-3 text-center" style={{ background: `${tone.a}22`, borderRight: `2px dashed ${tone.b}55` }}>
+          <span className="font-display text-[26px] font-extrabold leading-none tabular-nums" style={{ color: tone.fg }}>{card.sign === '-' ? '−' : card.sign === '+' ? '+' : ''}{amt[0]}</span>
+          <span className="text-[12px] font-black" style={{ color: tone.fg }}>{amt.slice(1).join(' ')}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+export function Toast0({ text, kind = 'info', card }: { text: string; kind?: ToastItem['kind']; card?: ToastItem['card'] }) {
+  if (card) return <NoticeCardView card={card} kind={kind} />;
   return <div className={`a-slide-down w-full rounded-2xl px-4 py-1.5 text-center text-[14px] font-extrabold leading-snug text-white shadow-xl ring-[3px] ring-white/80 ${TOAST_BG[kind]}`}>{text}</div>;
 }
 export function Toasts({ items }: { items: ToastItem[] }) {
   return (
-    <div className="pointer-events-none flex w-full flex-col items-center gap-1.5">
-      {items.map((t) => <Toast0 key={t.id} text={t.text} kind={t.kind} />)}
+    <div className="pointer-events-none flex w-full flex-col items-center gap-2">
+      {items.map((t) => <Toast0 key={t.id} text={t.text} kind={t.kind} card={t.card} />)}
     </div>
   );
 }

@@ -71,7 +71,8 @@ export interface AuctionState {
   message: string;
   bids: number;
 }
-export interface ToastItem { id: number; text: string; kind: 'info' | 'good' | 'bad' | 'warn' }
+export interface NoticeCard { icon: string; title: string; reason: string; amount?: number; sign?: '+' | '-'; who?: string }
+export interface ToastItem { id: number; text: string; kind: 'info' | 'good' | 'bad' | 'warn'; card?: NoticeCard }
 export interface PopItem { id: number; pid: number; tile: number; amount: number }
 export type Popup = { type: 'buy'; tile: number; deadline: number } | { type: 'build'; tile: number } | { type: 'jail'; tries: number; fee: number; canPay: boolean; hasCard: boolean } | { type: 'trade'; offer: TradeOffer } | null;
 export type Phase = 'idle' | 'awaitRoll' | 'rolling' | 'moving' | 'landing' | 'decision' | 'auction' | 'card' | 'over';
@@ -301,12 +302,12 @@ export class Engine {
   /** يحوّل مبلغًا ثابتًا (بعملة مصر المرجعية) إلى عملة الدولة الحالية */
   private money(v: number) { return Math.max(this.step, roundTo(v * this.scale, this.step)); }
 
-  toast(text: string, kind: ToastItem['kind'] = 'info') {
+  toast(text: string, kind: ToastItem['kind'] = 'info', card?: NoticeCard) {
     const id = this.uid++;
-    const item = { id, text, kind };
+    const item: ToastItem = { id, text, kind, card };
     this.s.toasts = [...this.s.toasts.slice(-2), item];
     this.s.log = [item, ...this.s.log].slice(0, 40);
-    this.later(() => { this.s.toasts = this.s.toasts.filter((t) => t.id !== id); this.emit(); }, 3400);
+    this.later(() => { this.s.toasts = this.s.toasts.filter((t) => t.id !== id); this.emit(); }, card ? 4200 : 3400);
     this.emit();
   }
   mood(idx: number, m: Mood, ms = 2600) {
@@ -362,7 +363,7 @@ export class Engine {
     const v = roundTo(buildCost(t) * 0.5, this.step);
     st.level--;
     this.gain(st.owner, v);
-    this.toast(`${this.P(st.owner).name} باع مبنى في ${t.name} للبنك بـ ${fmt(v)} 🏚️`, 'warn');
+    this.toast(`${this.P(st.owner).name} باع مبنى في ${t.name} للبنك بـ ${fmt(v)} 🏚️`, 'warn', { icon: '🏚️', title: 'بيع مبنى للبنك', reason: `مبنى في ${t.name}`, amount: v, sign: '+', who: this.P(st.owner).name });
     this.persist(); this.emit();
     return true;
   }
@@ -413,7 +414,7 @@ export class Engine {
         const k = built[0]; const st = this.s.props[k]; const t = this.board[k];
         const val = roundTo(buildCost(t) * 0.5, this.step);
         p.money += val; st.level--;
-        this.toast(`${p.name} باع مبنى في ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn');
+        this.toast(`${p.name} باع مبنى في ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn', { icon: '🏚️', title: 'بيع مبنى لسداد دين', reason: `مبنى في ${t.name}`, amount: val, sign: '+', who: p.name });
         continue;
       }
       /* 2) بيع عقار للبنك بـ 50% من سعره (المرهون ما بيرجعش فلوس) */
@@ -434,7 +435,7 @@ export class Engine {
     voice.play(p.id, 'bankruptcy');
     this.mood(idx, 'lose', 0);
     sfx.lose();
-    this.toast(`${p.name} أفلس وخرج من اللعبة! 💔`, 'bad');
+    this.toast(`${p.name} أفلس وخرج من اللعبة! 💔`, 'bad', { icon: '💔', title: 'إفلاس', reason: 'خرج من اللعبة', who: p.name });
   }
   private aliveCount() { return this.s.players.filter((p) => !p.bankrupt).length; }
 
@@ -605,7 +606,7 @@ export class Engine {
   private showEvent(icon: string, title: string, text: string, kind: 'good' | 'bad' | 'info') {
     const id = this.uid++;
     this.s.event = { id, icon, title, text, kind };
-    this.s.log = [{ id, text: `${icon} ${title}: ${text}`, kind: (kind === 'info' ? 'info' : kind) as ToastItem['kind'] }, ...this.s.log].slice(0, 40);
+    this.toast(`${icon} ${title}: ${text}`, kind === 'info' ? 'info' : kind, { icon, title, reason: text });
     this.later(() => { if (this.s.event?.id === id) { this.s.event = null; this.emit(); } }, 4200);
     this.emit();
   }
@@ -789,7 +790,7 @@ export class Engine {
     }
     if (choice === 'pay' && p.money >= fee) {
       this.charge(idx, fee);
-      this.toast(`${p.name} دفع ${fmt(fee)} وخرج من السجن`, 'warn');
+      this.toast(`${p.name} دفع ${fmt(fee)} وخرج من السجن`, 'warn', { icon: '🔓', title: 'كفالة السجن', reason: 'دفع الكفالة وخرج', amount: fee, sign: '-', who: p.name });
       if (p.bankrupt) return 'stay';
       this.releaseJail(idx, 'دفع الكفالة');
       await this.wait(900);
@@ -804,7 +805,7 @@ export class Engine {
     }
     p.jailTries = tries + 1;
     if (p.jailTries >= JAIL_MAX_TRIES) {
-      this.toast(`${p.name} فشل ${JAIL_MAX_TRIES} مرات: بيدفع ${fmt(fee)} مضطر ويخرج`, 'bad');
+      this.toast(`${p.name} فشل ${JAIL_MAX_TRIES} مرات: بيدفع ${fmt(fee)} مضطر ويخرج`, 'bad', { icon: '⛓️', title: 'كفالة إجبارية', reason: `فشل ${JAIL_MAX_TRIES} محاولات في الخروج`, amount: fee, sign: '-', who: p.name });
       this.charge(idx, fee);
       if (p.bankrupt) return 'stay';
       this.releaseJail(idx, 'دفع مضطر');
@@ -872,7 +873,7 @@ export class Engine {
   private passStart(idx: number) {
     const p = this.P(idx);
     this.gain(idx, this.economy.salary);
-    this.toast(`${p.name} عدّى البداية واستلم ${fmt(this.economy.salary)} 🏁`, 'good');
+    this.toast(`${p.name} عدّى البداية واستلم ${fmt(this.economy.salary)} 🏁`, 'good', { icon: '🏁', title: 'الراتب', reason: 'عدّى على خانة البداية', amount: this.economy.salary, sign: '+', who: p.name });
     this.ownedTiles(idx).forEach((k) => {
       const st = this.s.props[k]; const t = this.board[k];
       if (!st.debt) return;
@@ -902,13 +903,13 @@ export class Engine {
       case 'start':
         this.gain(idx, this.money(300_000));
         this.mood(idx, 'cheer');
-        this.toast(`${p.name} وقف على البداية: بونص ${fmt(this.money(300_000))} 🎁`, 'good');
+        this.toast(`${p.name} وقف على البداية: بونص ${fmt(this.money(300_000))} 🎁`, 'good', { icon: '🎁', title: 'بونص البداية', reason: 'وقف على خانة البداية', amount: this.money(300_000), sign: '+', who: p.name });
         await this.wait(1100);
         break;
       case 'club':
         this.gain(idx, this.money(300_000));
         this.mood(idx, 'cheer');
-        this.toast(`${p.name} استمتع بالنادي واستلم ${fmt(this.money(300_000))} 🏊`, 'good');
+        this.toast(`${p.name} استمتع بالنادي واستلم ${fmt(this.money(300_000))} 🏊`, 'good', { icon: '🏊', title: 'النادي', reason: 'وقف على النادي واستلم مكافأة', amount: this.money(300_000), sign: '+', who: p.name });
         await this.wait(1200);
         break;
       case 'chance':
@@ -919,7 +920,7 @@ export class Engine {
       case 'disaster': {
         const amt = Math.max(this.money(500_000), roundTo(Math.max(0, p.money) * 0.06, this.step));
         voice.play(p.id, 'bad-luck');
-        this.toast(`كارثة على الدائري! ${p.name} يدفع ${fmt(amt)} 🔧`, 'bad');
+        this.toast(`كارثة على الدائري! ${p.name} يدفع ${fmt(amt)} 🔧`, 'bad', { icon: '🔧', title: 'كارثة الدائري', reason: 'إصلاحات طارئة (6% من الكاش)', amount: amt, sign: '-', who: p.name });
         this.mood(idx, 'wow', 1200);
         await this.wait(500);
         this.mood(idx, 'sad');
@@ -930,7 +931,7 @@ export class Engine {
       case 'jail':
         p.skip = 1; this.jailed.add(idx); this.mood(idx, 'sad');
         voice.play(p.id, 'jail-in');
-        this.toast(`${p.name} وقف على السجن واتحبس جولة (هيفوّت دوره الجاي) 🚔`, 'bad');
+        this.toast(`${p.name} وقف على السجن واتحبس جولة (هيفوّت دوره الجاي) 🚔`, 'bad', { icon: '🚔', title: 'السجن', reason: 'وقف على البلاطة: محبوس جولة، هيفوّت دوره الجاي', who: p.name });
         this.persist();
         await this.wait(1200);
         break;
@@ -1004,7 +1005,7 @@ export class Engine {
       const rent = this.rentOf(t.i);
       voice.playAny(p.id, p.money < rent ? ['insufficient', 'owned-other', 'pay-rent'] : ['owned-other', 'pay-rent']);
       voice.play(owner.id, 'collect-rent');
-      this.toast(`${p.name} دفع إيجار ${fmt(rent)} لـ ${owner.name} على ${t.name}`, 'bad');
+      this.toast(`${p.name} دفع إيجار ${fmt(rent)} لـ ${owner.name} على ${t.name}`, 'bad', { icon: '🏠', title: 'إيجار', reason: `لـ ${owner.name} على ${t.name}`, amount: rent, sign: '-', who: p.name });
       this.mood(idx, 'sad');
       this.mood(owner.idx, 'cheer');
       this.transfer(idx, owner.idx, rent);
@@ -1031,7 +1032,7 @@ export class Engine {
     this.burst(t.i, p.color);
     this.mood(idx, 'cheer');
     sfx.buy();
-    this.toast(`${p.name} اشترى ${t.name} ${inst ? 'بالتقسيط' : 'كاش'} 🎉`, 'good');
+    this.toast(`${p.name} اشترى ${t.name} ${inst ? 'بالتقسيط' : 'كاش'} 🎉`, 'good', { icon: '🎉', title: 'شراء عقار', reason: `${t.name} ${inst ? '(بالتقسيط)' : '(كاش)'}`, amount: inst ? this.installmentPlan(t).down : t.price, sign: '-', who: p.name });
   }
 
   private async offerBuild(idx: number, t: Tile) {
@@ -1065,7 +1066,7 @@ export class Engine {
     this.mood(idx, 'cheer');
     sfx.buy();
     voice.play(p.id, 'build');
-    this.toast(`${p.name} بنى ${LEVEL_NAMES[st.level]} في ${t.name} 🏗️`, 'good');
+    this.toast(`${p.name} بنى ${LEVEL_NAMES[st.level]} في ${t.name} 🏗️`, 'good', { icon: '🏗️', title: 'بناء', reason: `${LEVEL_NAMES[st.level]} في ${t.name}`, amount: buildCost(t), sign: '-', who: p.name });
     return true;
   }
 
@@ -1095,13 +1096,13 @@ export class Engine {
       case 'gain':
         voice.playAny(p.id, ['reward', 'good-luck']);
         this.gain(idx, fx.v); this.mood(idx, 'cheer');
-        this.toast(`${p.name}: ${card.title} +${fmt(fx.v)}`, 'good');
+        this.toast(`${p.name}: ${card.title} +${fmt(fx.v)}`, 'good', { icon: card.icon, title: card.title, reason: 'كارت حظ', amount: fx.v, sign: '+', who: p.name });
         await this.wait(1100);
         break;
       case 'pay':
         voice.playAny(p.id, ['tax', 'bad-luck']);
         this.mood(idx, 'sad'); this.charge(idx, fx.v);
-        this.toast(`${p.name}: ${card.title} -${fmt(fx.v)}`, 'bad');
+        this.toast(`${p.name}: ${card.title} -${fmt(fx.v)}`, 'bad', { icon: card.icon, title: card.title, reason: 'كارت حظ', amount: fx.v, sign: '-', who: p.name });
         await this.wait(1100);
         break;
       case 'move':
@@ -1116,14 +1117,14 @@ export class Engine {
         voice.playAny(p.id, ['reward', 'good-luck']);
         this.s.players.forEach((o) => { if (o.idx !== idx && !o.bankrupt) this.transfer(o.idx, idx, fx.v); });
         this.mood(idx, 'cheer');
-        this.toast(`${p.name} حصّل ${fmt(fx.v)} من كل لاعب 🎁`, 'good');
+        this.toast(`${p.name} حصّل ${fmt(fx.v)} من كل لاعب 🎁`, 'good', { icon: '🎁', title: 'هدية من الكل', reason: 'حصّل من كل لاعب', amount: fx.v, sign: '+', who: p.name });
         await this.wait(1300);
         break;
       case 'payAll':
         voice.playAny(p.id, ['tax', 'bad-luck']);
         this.s.players.forEach((o) => { if (o.idx !== idx && !o.bankrupt && !p.bankrupt) this.transfer(idx, o.idx, fx.v); });
         this.mood(idx, 'sad');
-        this.toast(`${p.name} دفع ${fmt(fx.v)} لكل لاعب 🍰`, 'bad');
+        this.toast(`${p.name} دفع ${fmt(fx.v)} لكل لاعب 🍰`, 'bad', { icon: '🍰', title: 'عزومة', reason: 'دفع لكل لاعب', amount: fx.v, sign: '-', who: p.name });
         await this.wait(1300);
         break;
       case 'skip':
@@ -1147,7 +1148,7 @@ export class Engine {
       case 'propTax': {
         const n = this.ownedTiles(idx).length;
         if (n) voice.playAny(p.id, ['tax', 'bad-luck']);
-        if (n) { this.charge(idx, n * fx.v); this.mood(idx, 'sad'); this.toast(`${p.name} دفع ضريبة عقارية ${fmt(n * fx.v)}`, 'bad'); }
+        if (n) { this.charge(idx, n * fx.v); this.mood(idx, 'sad'); this.toast(`${p.name} دفع ضريبة عقارية ${fmt(n * fx.v)}`, 'bad', { icon: '🧾', title: 'ضرائب', reason: `ضريبة على ${n} عقار من عقاراتك`, amount: n * fx.v, sign: '-', who: p.name }); }
         else this.toast(`${p.name} مالوش عقارات… نجا من الضريبة 😅`, 'good');
         await this.wait(1100);
         break;
@@ -1238,7 +1239,7 @@ export class Engine {
       /* كل من زايد فعلًا ولم يفز (وغير مفلس) يسمع جملة الخسارة — لا مجرد الحاضرين */
       for (const o of this.s.players) if (o.idx !== w.idx && !o.bankrupt && this.auctionBidders.has(o.idx)) voice.play(o.id, 'auction-lose');
       this.auctionBidders.clear();
-      this.toast(`${w.name} كسب مزاد ${t.name} بـ ${fmt(a.bid)} 🔨`, 'good');
+      this.toast(`${w.name} كسب مزاد ${t.name} بـ ${fmt(a.bid)} 🔨`, 'good', { icon: '🔨', title: 'فاز بالمزاد', reason: t.name, amount: a.bid, sign: '-', who: w.name });
       this.ensureSolvent(w.idx);
       this.persist();
     } else {
@@ -1320,7 +1321,7 @@ export class Engine {
     const value = roundTo(t.price * 0.5, this.step);
     this.gain(st.owner, value);
     st.mortgaged = true;
-    this.toast(`${p.name} رهن ${t.name} للبنك واستلم ${fmt(value)} 🏦`, 'warn');
+    this.toast(`${p.name} رهن ${t.name} للبنك واستلم ${fmt(value)} 🏦`, 'warn', { icon: '🏦', title: 'رهن عقار', reason: `${t.name} اترهن للبنك`, amount: value, sign: '+', who: p.name });
     this.persist();
     this.emit();
     return true;
@@ -1337,7 +1338,7 @@ export class Engine {
     p.money -= cost;
     this.pop(st.owner, -cost);
     st.mortgaged = false;
-    this.toast(`${p.name} فك رهن ${t.name} بـ ${fmt(cost)} ✅`, 'good');
+    this.toast(`${p.name} فك رهن ${t.name} بـ ${fmt(cost)} ✅`, 'good', { icon: '🔓', title: 'فك رهن', reason: `${t.name} رجع ملكك`, amount: cost, sign: '-', who: p.name });
     this.persist();
     this.emit();
     return true;

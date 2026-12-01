@@ -190,7 +190,7 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
       </div>
 
       {/* شريط عائم: زر المعلومات + عدد عقاراتي */}
-      <div className="absolute left-[45.2%] top-[15.9%] z-40 flex flex-row items-center gap-1.5">
+      <div className={`absolute left-[45.2%] top-[15.9%] z-30 flex flex-row items-center gap-1.5 ${(modalOpen || tradeOpen || drawer || prefsOpen || inspect !== null || confirmExit) ? 'pointer-events-none invisible' : ''}`}>
       <button
         onClick={toggleFull}
         aria-label={full ? 'خروج من ملء الشاشة' : 'ملء الشاشة'}
@@ -250,16 +250,6 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
             <Avatar id={banner.id} size={34} ring="#fff" />
             <span className="font-display text-[22px] font-extrabold leading-tight">
               {banner.human ? (banner.label && banner.label !== 'أنت' ? `${banner.label}: ` : 'دورك يا ') : 'دور '}{banner.name}!
-            </span>
-          </div>
-        )}
-        {s.event && !s.showDice && (
-          <div key={s.event.id} className="a-slide-down flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-white shadow-xl ring-[3px] ring-white/80"
-            style={{ background: s.event.kind === 'good' ? 'linear-gradient(135deg,#1fa855,#0d6b34)' : s.event.kind === 'bad' ? 'linear-gradient(135deg,#e0394d,#8a1424)' : 'linear-gradient(135deg,#4F6BE8,#1d2a8a)' }}>
-            <span className="text-[38px] leading-none">{s.event.icon}</span>
-            <span className="min-w-0 flex-1 leading-tight">
-              <span className="block font-display text-[22px] font-extrabold">{s.event.title}</span>
-              <span className="block text-[14px] font-bold leading-snug text-white/90">{s.event.text}</span>
             </span>
           </div>
         )}
