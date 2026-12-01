@@ -430,7 +430,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
               <BankLogo className="h-[30%] w-auto max-w-[76%] drop-shadow-[0_3px_5px_rgba(0,0,0,.3)]" />
             </div>
             <span dir="rtl" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-4 py-0.5 text-[16px] font-black text-[#2b2670] shadow">
-              الجولة {Math.min(s.round, s.total)} من {s.total}
+              {engine.endless ? `الجولة ${s.round} · مفتوحة` : `الجولة ${Math.min(s.round, s.total)} من ${s.total}`}
             </span>
             {onBank && (
               <button
@@ -445,10 +445,14 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
             )}
           </div>
           <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-[0_3px_0_#cdbff0]">
-            <div className="flex-1">
-              <div className="mb-1 flex justify-between text-[14px] font-black text-[#2b2670]"><span>تقدّم المباراة</span><span>{Math.round((Math.min(s.round, s.total) / s.total) * 100)}%</span></div>
-              <ProgressBar value={Math.min(s.round, s.total)} max={s.total} color="#6a3df0" track="#e4dcfa" h={12} />
-            </div>
+            {engine.endless ? (
+              <div className="flex-1 text-[13px] font-black text-[#2b2670]">مباراة مفتوحة — تخلص لما يفضل لاعب واحد واقف 🏆</div>
+            ) : (
+              <div className="flex-1">
+                <div className="mb-1 flex justify-between text-[14px] font-black text-[#2b2670]"><span>تقدّم المباراة</span><span>{Math.round((Math.min(s.round, s.total) / s.total) * 100)}%</span></div>
+                <ProgressBar value={Math.min(s.round, s.total)} max={s.total} color="#6a3df0" track="#e4dcfa" h={12} />
+              </div>
+            )}
             <div className="relative">
             <IconButton onClick={() => setVolOpen((o) => !o)} aria-label="الصوت" className="!h-12 !w-12 !bg-[#6a3df0] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
               {volOpen && (

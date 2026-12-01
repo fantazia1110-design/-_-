@@ -34,6 +34,17 @@ ok(eg.board[27].kind === 'jail' && eg.board[27].name === 'السجن' && eg.boar
 ok(props.filter((t) => t.group === 'gold').map((t) => t.name).join('|').includes('الأهرامات'), 'الأهرامات في الذهبية');
 console.log('   الذهبية:', props.filter((t) => t.group === 'gold').map((t) => `${t.name} ${t.price / M}`).join(' · '));
 
+/* بند 5: وضعا النهاية */
+{
+  const open = new Engine({ humanId: 'youssef', rounds: 30, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg', endMode: 'open',
+    seats: [{ id: 'youssef', kind: 'human' }, { id: 'layla', kind: 'bot', level: 'medium' }] });
+  ok(open.endless === true, 'الوضع المفتوح: endless');
+  const timed = new Engine({ humanId: 'youssef', rounds: 20, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
+    seats: [{ id: 'youssef', kind: 'human' }, { id: 'layla', kind: 'bot', level: 'medium' }] });
+  ok(timed.endless === false, 'الوضع المؤقت هو الافتراضي');
+  ok(timed.s.total === 20, 'خيار 20 جولة بيتخزن');
+}
+
 const mk = () => {
   const e = new Engine({ humanId: 'youssef', rounds: 6, startCash: 15 * M, installments: true, auctions: true, countryId: 'eg',
     seats: [{ id: 'youssef', kind: 'human' }, { id: 'layla', kind: 'bot', level: 'medium' }] });

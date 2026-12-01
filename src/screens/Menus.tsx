@@ -133,6 +133,7 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
   const isLocal = mode === 'local';
   const allIds = CHARS.map((c) => c.id) as CharId[];
   const [sel, setSel] = useState<CharId>('youssef');
+  const [endMode, setEndMode] = useState<'timed' | 'open'>('timed');
   const [rounds, setRounds] = useState(30);
   const [cash, setCash] = useState(country.economy.startingBalance);
   useEffect(() => { setCash(country.economy.startingBalance); }, [country.id, country.economy.startingBalance]);
@@ -168,13 +169,13 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
     sfx.click();
     if (isLocal) {
       onStart({
-        mode: 'local', humanId: localChars[0], rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG,
+        mode: 'local', humanId: localChars[0], rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
         countryId: country.id,
         seats: localChars.map((id, i) => ({ id, kind: 'human' as const, label: `لاعب ${i + 1}` })),
       });
     } else {
       onStart({
-        mode: 'bots', humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG,
+        mode: 'bots', humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
         countryId: country.id,
         botLevel: level, seats: botSeats(sel, botCount, level, allIds),
       });
@@ -187,7 +188,7 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
     return [v, `${parseFloat((v / (v >= 1_000_000 ? 1_000_000 : 1000)).toFixed(v >= 1_000_000 ? 1 : 0))} ${v >= 1_000_000 ? 'مليون' : 'ألف'}`];
   });
 
-  const Seg = ({ value, set, opts }: { value: number; set: (n: number) => void; opts: [number, string][] }) => (
+  const Seg = <T extends number | string>({ value, set, opts }: { value: T; set: (n: T) => void; opts: [T, string][] }) => (
     <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0,1fr))` }}>
       {opts.map(([v, l]) => (
         <button key={v} onClick={() => { sfx.click(); set(v); }} className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${value === v ? 'bg-[#FFC928] text-[#3a2200] shadow-[0_4px_0_#b27400]' : 'bg-white/15 text-white ring-1 ring-white/20'}`}>{l}</button>
@@ -305,9 +306,16 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
               <Seg value={courtG} set={setCourtG} opts={[[1, 'جولة'], [2, 'جولتين'], [3, '3 جولات']]} />
             </div>
             <div>
-              <div className="mb-1.5 text-sm font-black">عدد الجولات</div>
-              <Seg value={rounds} set={setRounds} opts={[[15, '15 جولة'], [30, '30 جولة'], [50, '50 جولة']]} />
+              <div className="mb-1.5 text-sm font-black">نهاية المباراة</div>
+              <Seg value={endMode} set={setEndMode} opts={[['timed', 'جولات محددة'], ['open', 'مفتوحة لحد الإفلاس']]} />
+              <p className="mt-1 text-[11px] font-bold text-white/60">{endMode === 'open' ? 'اللعب يفضل شغال لحد ما يفضل لاعب واحد واقف 🏆' : 'أعلى صافي ثروة بعد آخر جولة يكسب'}</p>
             </div>
+            {endMode === 'timed' && (
+              <div>
+                <div className="mb-1.5 text-sm font-black">عدد الجولات</div>
+                <Seg value={rounds} set={setRounds} opts={[[20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />
+              </div>
+            )}
             <div>
               <div className="mb-1.5 text-sm font-black">الرصيد الابتدائي</div>
               <Seg value={cash} set={setCash} opts={cashOpts} />
