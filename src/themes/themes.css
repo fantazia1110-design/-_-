@@ -5,6 +5,63 @@ html[data-theme]:not([data-theme='base']) #root img,
 html[data-theme]:not([data-theme='base']) #root svg,
 html[data-theme]:not([data-theme='base']) #root .th-keep { filter: var(--th-counter); }
 
+/* الألوان «الدلالية» (الذهبي · أخضر التشغيل · أحمر التحذير) ثابتة في كل الثيمات */
+html[data-theme]:not([data-theme='base']) #root [class*="ffd23f" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffd23f" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ff9a1f" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ff9a1f" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffdc5e" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffdc5e" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffb300" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffb300" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffc83d" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffc83d" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffe08a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffe08a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="3acb6b" i],
+html[data-theme]:not([data-theme='base']) #root [style*="3acb6b" i],
+html[data-theme]:not([data-theme='base']) #root [class*="1d9a45" i],
+html[data-theme]:not([data-theme='base']) #root [style*="1d9a45" i],
+html[data-theme]:not([data-theme='base']) #root [class*="46dc86" i],
+html[data-theme]:not([data-theme='base']) #root [style*="46dc86" i],
+html[data-theme]:not([data-theme='base']) #root [class*="34c76a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="34c76a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="0f8a48" i],
+html[data-theme]:not([data-theme='base']) #root [style*="0f8a48" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ff7a7a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ff7a7a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="e03545" i],
+html[data-theme]:not([data-theme='base']) #root [style*="e03545" i],
+html[data-theme]:not([data-theme='base']) #root [class*="2fcb64" i],
+html[data-theme]:not([data-theme='base']) #root [style*="2fcb64" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffc928" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffc928" i],
+html[data-theme]:not([data-theme='base']) #root [class*="e9c25b" i],
+html[data-theme]:not([data-theme='base']) #root [style*="e9c25b" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffe27a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffe27a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="fff3c4" i],
+html[data-theme]:not([data-theme='base']) #root [style*="fff3c4" i],
+html[data-theme]:not([data-theme='base']) #root [class*="f5b700" i],
+html[data-theme]:not([data-theme='base']) #root [style*="f5b700" i],
+html[data-theme]:not([data-theme='base']) #root [class*="e07b00" i],
+html[data-theme]:not([data-theme='base']) #root [style*="e07b00" i],
+html[data-theme]:not([data-theme='base']) #root [class*="13803a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="13803a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="1c9a49" i],
+html[data-theme]:not([data-theme='base']) #root [style*="1c9a49" i],
+html[data-theme]:not([data-theme='base']) #root [class*="12803a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="12803a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="d6334a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="d6334a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="e8453c" i],
+html[data-theme]:not([data-theme='base']) #root [style*="e8453c" i],
+html[data-theme]:not([data-theme='base']) #root [class*="b27400" i],
+html[data-theme]:not([data-theme='base']) #root [style*="b27400" i],
+html[data-theme]:not([data-theme='base']) #root [class*="e5fbe9" i],
+html[data-theme]:not([data-theme='base']) #root [style*="e5fbe9" i]
+{ filter: var(--th-counter) !important; }
+
 /* طبقة النقشة: بتتحط فوق كل حاجة بشفافية خفيفة ومن غير ما تمنع اللمس */
 html[data-theme]:not([data-theme='base'])::after {
   content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
@@ -15,6 +72,7 @@ html[data-theme='nile']::after   { background-image: url("data:image/svg+xml,%3C
 html[data-theme='sky']::after    { background-image: radial-gradient(ellipse 40px 16px at 30% 40%, rgba(255,255,255,.35), transparent 70%), radial-gradient(ellipse 30px 12px at 75% 75%, rgba(255,255,255,.3), transparent 70%); background-size: 160px 120px; }
 html[data-theme='rose']::after   { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 6 L38 22 L22 38 L6 22Z' fill='none' stroke='white' stroke-opacity='.4' stroke-width='1.3'/%3E%3C/svg%3E"); }
 html[data-theme='neon']::after   { background-image: linear-gradient(rgba(53,240,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(53,240,255,.35) 1px, transparent 1px); background-size: 34px 34px; opacity: .45; }
+html[data-theme='black']::after  { background-image: radial-gradient(circle at 50% 50%, rgba(255,210,63,.35) 1px, transparent 1.4px); background-size: 30px 30px; opacity: .35; }
 html[data-theme='noir']::after   { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 1px, transparent 1px 9px); opacity: .4; }
 
 /* لون شريط المتصفح/الخلفية قبل ما React يرسم */
@@ -23,4 +81,19 @@ html[data-theme='nile'] body   { background: #05261f; }
 html[data-theme='sky'] body    { background: #071d45; }
 html[data-theme='rose'] body   { background: #4a0a2f; }
 html[data-theme='neon'] body   { background: #021626; }
+html[data-theme='black'] body  { background: #000; }
 html[data-theme='noir'] body   { background: #101015; }
+
+/* ثيم الأسود: من غير فلتر — خلفيات سودا حقيقية + لمسة ذهبية، والكروت والأزرار والنصوص بألوانها الأصلية (مقروءة) */
+html[data-theme='black'] .bg-app {
+  background:
+    radial-gradient(1100px 650px at 85% -10%, rgba(255,210,63,.13), transparent 60%),
+    radial-gradient(900px 600px at 0% 100%, rgba(255,154,31,.09), transparent 60%),
+    linear-gradient(160deg, #0b0b0d 0%, #000 55%, #120d02 100%) !important;
+}
+html[data-theme='black'] .bg-felt {
+  background:
+    radial-gradient(900px 600px at 50% 120%, rgba(255,190,40,.14), transparent 60%),
+    radial-gradient(800px 500px at 50% -20%, rgba(255,255,255,.06), transparent 60%),
+    #050505 !important;
+}
