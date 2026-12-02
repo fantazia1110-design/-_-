@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{width:844px;height:390px;display:block}</style>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Noto+Color+Emoji&display=swap" rel="stylesheet"></head><body><canvas id="c"></canvas>
+<script type="module">
+import { loadFonts } from '/src/reel3d/common.js';
+import { LIVE } from '/src/reel3d/cards.js';
+const q = new URLSearchParams(location.search); const mode = q.get('m'); const id = q.get('id');
+await loadFonts();
+const m = await import(`/src/reel3d/${mode}.js`);
+const winner = LIVE.find(c => c.id === id); const pool = LIVE.filter(c => c.deck === winner.deck && c.id !== id);
+await m.init({ winner, pool, stage: { canvas: document.getElementById('c'), width: 844, height: 390, dpr: 1 } });
+window.frame = (t) => m.frame(t); window.DUR = m.DUR; window.ready = true;
+</script></body></html>

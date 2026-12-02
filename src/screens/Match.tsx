@@ -8,6 +8,7 @@ import { Board, boardSize, tileWidthFor } from '../ui/Board';
 import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog, TradeDialog, TradeOfferDialog , BankDialog, LegendFlames } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
 import { CardReel } from '../ui/CardReel';
+import { Reel3D } from '../ui/Reel3D';
 import { VoiceToggleButton } from '../ui/VoiceControl';
 import { SettingsScreen } from './Settings';
 import { PlacePhoto } from '../ui/PlacePhoto';
@@ -49,7 +50,7 @@ export function Match({ settings, onExit, onRestart, onGameOver, remote }: { set
   const overFired = useRef(false);
   const [engine, setEngine] = useState<Engine | null>(null);
   useEffect(() => {
-    const e = remote && !remote.host ? new RemoteEngine(settings, remote) : new Engine(settings);
+    const e = remote && !remote.host ? new RemoteEngine(settings, remote) : new Engine(settings); (window as any).__eng = e; import('../game/data').then((d)=>{(window as any).__cards=d.CARDS; (window as any).__legends=d.LEGEND_CARDS}); // E2E-HOOK
     setEngine(e);
     e.start();
     return () => e.stop();
@@ -457,7 +458,9 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       )}
       {s.auction && <AuctionDialog engine={engine} />}
       {s.card && (reelId === s.card.id
-        ? <CardReel card={s.card.card as import('../game/data').CardDef} onDone={() => setReelId(null)} />
+        ? ((s.card.card as import('../game/data').CardDef).cat === 'move'
+            ? <CardReel card={s.card.card as import('../game/data').CardDef} onDone={() => setReelId(null)} />
+            : <Reel3D card={s.card.card as import('../game/data').CardDef} onDone={() => setReelId(null)} />)
         : <CardDialog engine={engine} spectator={!iAct || !engine.s.players[engine.s.turn]?.human} />)}
       {inspect !== null && (!s.popup || jailMin) && !s.auction && !s.card && s.phase !== 'over' && <InspectDialog engine={engine} tile={inspect} onClose={() => setInspect(null)} onBank={(t) => setBank({ open: true, tile: t })} />}
       {bank.open && s.phase !== 'over' && <BankDialog engine={engine} focus={bank.tile} onClose={() => setBank({ open: false, tile: null })} />}
