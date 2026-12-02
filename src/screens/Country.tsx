@@ -14,6 +14,7 @@ import type { Country } from '../game/countries';
 import { sfx } from '../game/sfx';
 import { EGYPT_IMAGES, placeImageUrl } from '../game/place-images';
 import { GROUP_ORDER } from '../game/countries';
+import { extraThumbUrl } from '../game/extra-images';
 
 const GROUP_COLORS: Record<string, string> = {
   sky: '#38bdf8', red: '#f87171', orange: '#fb923c', teal: '#2dd4bf',
@@ -84,7 +85,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
                     </div>
                     <div className="grid grid-cols-5 gap-1.5">
                       {g.names.map((n) => {
-                        const t = thumbOf(n);
+                        const t = thumbOf(n) ?? extraThumbUrl(n);
                         return (
                           <div key={n} className="flex min-w-0 flex-col items-center gap-0.5 rounded-xl bg-white/10 px-1 py-1.5 ring-1 ring-white/12" style={{ borderTop: `2px solid ${g.color}` }}>
                             <div className="flex h-8 w-full items-center justify-center">
@@ -115,7 +116,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
                         </div>
                         <div className="grid grid-cols-5 gap-1.5">
                           {g.items.map((r) => {
-                            const t = r.tile !== undefined ? placeImageUrl(country.id, r.tile, 'thumb') : null;
+                            const t = r.tile !== undefined ? placeImageUrl(country.id, r.tile, 'thumb') : extraThumbUrl(r.nameAr);
                             return (
                               <div key={r.id} className="flex min-w-0 flex-col items-center gap-0.5 rounded-xl bg-white/10 px-1 py-1.5 ring-1 ring-white/12" style={{ borderTop: `2px solid ${color}` }}>
                                 <div className="flex h-8 w-full items-center justify-center">
