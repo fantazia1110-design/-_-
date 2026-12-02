@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { watchAuth, signIn, signOut, authErrorText } from './auth';
-import { ensureProfile, loadGuest, watchProfile, claimDaily, claimPrize, recordMatch, dailyStatus } from './store';
+import { ensureProfile, loadGuest, watchProfile, claimDaily, claimPrize, claimTask, recordMatch, dailyStatus, setCharacter } from './store';
 import { watchFriends, watchRequests } from './social';
 import { isOnlineConfigured } from './firebase';
 import type { DailyResult, FriendEntry, FriendRequest, PlayerProfile, ProviderId } from './types';
@@ -42,10 +42,12 @@ export function useOnline() {
   }, [profile]);  // eslint-disable-line react-hooks/exhaustive-deps
   const prize = useCallback(async (id: string) => { const p = await claimPrize(profile, id); setProfile(p); }, [profile]);
   const matchDone = useCallback(async (won: boolean) => { const p = await recordMatch(profile, won); setProfile(p); }, [profile]);
+  const task = useCallback(async (id: string) => { const p = await claimTask(profile, id); refreshGuest(); setProfile(p); }, [profile]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const setChar = useCallback(async (id: string) => { const p = await setCharacter(profile, id); refreshGuest(); setProfile(p); }, [profile]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
     configured: isOnlineConfigured(), ready, busy, error, profile, signedIn: profile.provider !== 'guest',
-    friends, requests, login, logout, daily, prize, matchDone, dailyStatus: dailyStatus(profile),
+    friends, requests, login, logout, daily, prize, matchDone, task, setChar, dailyStatus: dailyStatus(profile),
   };
 }
 export type OnlineState = ReturnType<typeof useOnline>;
