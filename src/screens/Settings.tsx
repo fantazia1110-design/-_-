@@ -262,8 +262,8 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         {/* شكل راجل المزاد */}
         <Section icon="🎭" title="شكل راجل المزاد" note="يظهر في نافذة المزاد" tint={['#c05a2a', '#8a3a12']}>
           {/* الأربع شخصيات في صف واحد بجوار بعض على كل المقاسات */}
-          <div className="grid grid-cols-4 gap-1.5">
-            {([['saeedi', 'صعيدي'], ['beach', 'قميص بحر'], ['suit', 'بدلة'], ['bahary', 'بحري إسكندري']] as [DallalVariant, string][]).map(([v, name]) => {
+          <div className="grid grid-cols-5 gap-1.5">
+            {([['auto', 'تلقائي'], ['saeedi', 'صعيدي'], ['beach', 'قميص بحر'], ['suit', 'بدلة'], ['bahary', 'بحري إسكندري']] as [DallalVariant | 'auto', string][]).map(([v, name]) => {
               const on = p.dallal === v;
               return (
                 <button
@@ -276,7 +276,9 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                   }}
                   aria-pressed={on}
                 >
-                  <Dallal size={56} variant={v} />
+                  {v === 'auto'
+                    ? <div className="grid h-[56px] w-[56px] place-items-center rounded-full bg-[#2b2670]/10 text-[24px]">🗺️</div>
+                    : <Dallal size={56} variant={v} />}
                   <span className="text-[10px] font-black leading-tight text-[#2b2670]">{name}</span>
                   <span className="text-[8.5px] font-bold" style={{ color: on ? '#C46A06' : '#2b267066' }}>{on ? '✓ مختار' : 'اختار'}</span>
                 </button>

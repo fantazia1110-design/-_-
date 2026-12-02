@@ -40,8 +40,8 @@ export interface Prefs {
   loans: boolean;
   /** التحالفات بين اللاعبين في المباريات الجديدة */
   alliances: boolean;
-  /** شكل راجل المزاد */
-  dallal: 'saeedi' | 'beach' | 'suit' | 'bahary';
+  /** شكل راجل المزاد — 'auto' = على حسب المنطقة */
+  dallal: 'auto' | 'saeedi' | 'beach' | 'suit' | 'bahary';
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -58,7 +58,7 @@ export const DEFAULT_PREFS: Prefs = {
   rentTax: true,
   loans: false,
   alliances: false,
-  dallal: 'saeedi',
+  dallal: 'auto',
 };
 
 const KEY = 'bank-elhaz-prefs';
@@ -86,7 +86,7 @@ function read(): Prefs {
       rentTax: bool(j.rentTax, DEFAULT_PREFS.rentTax),
       loans: bool(j.loans, DEFAULT_PREFS.loans),
       alliances: bool(j.alliances, DEFAULT_PREFS.alliances),
-      dallal: j.dallal === 'beach' || j.dallal === 'suit' || j.dallal === 'bahary' ? j.dallal : 'saeedi',
+      dallal: j.dallal === 'beach' || j.dallal === 'suit' || j.dallal === 'bahary' || j.dallal === 'saeedi' ? j.dallal : 'auto',
     };
   } catch {
     return { ...DEFAULT_PREFS };
@@ -140,3 +140,16 @@ export function subscribePrefs(fn: () => void): () => void {
 export const speedFactor = (): number => cur.speed;
 
 export const SPEED_LABEL: Record<string, string> = { '1': 'عادي', '1.4': 'سريع', '2': 'فائق' };
+
+/** دلال كل منطقة (لما الاختيار 'auto'): القاهرة بدلة، الجيزة والصعيد صعيدي، إسكندرية بحري، مصر العامة قميص بحر */
+export function dallalForCountry(countryId: string | undefined): 'saeedi' | 'beach' | 'suit' | 'bahary' {
+  const pref = getPrefs().dallal;
+  if (pref !== 'auto') return pref;
+  switch (countryId) {
+    case 'cairo': return 'suit';
+    case 'alex': return 'bahary';
+    case 'giza':
+    case 'saeed': return 'saeedi';
+    default: return 'beach';
+  }
+}
