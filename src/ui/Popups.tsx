@@ -522,26 +522,39 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           <span key={`c${i}`} className="pointer-events-none absolute h-[7px] w-[7px] rounded-full" style={{ left: `${30 + i * 8}%`, top: '48%', background: '#ffd23e', boxShadow: '0 0 6px 2px #ffb30088', ['--cx' as any]: `${(i % 2 ? -1 : 1) * (6 + i * 6)}px`, animation: `coin-pop 1.2s ${0.35 + i * 0.09}s ease-out both` }} />
         ))}
         <div key={s.card!.id} className="relative w-[340px] overflow-hidden rounded-[30px] border-[5px] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: legend ? '#0c0a14' : cat!.color, background: 'linear-gradient(165deg,#1d1826,#0e0b16)', animation: legend ? 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both' : (REV_ANIM[(card as import('../game/data').CardDef).cat] ?? 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both'), ['--slide-from' as any]: `${(parseInt((card.id.match(/\d+/)?.[0] ?? '0'), 10) % 2 ? -1 : 1) * 140}px`, boxShadow: legend ? `0 0 0 2px ${lgc}, 0 0 34px 8px ${lgc}66, 0 10px 0 rgba(10,5,50,.5)` : `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 0 rgba(10,5,50,.5)` }}>
-          <div className="relative flex h-[104px] items-center justify-center" style={{ background: legend ? `linear-gradient(135deg,#0c0a14,${lgc}66 55%,${lgc})` : `linear-gradient(135deg,${cat!.deep},${cat!.color})` }}>
+          <div className="relative flex h-[84px] items-center justify-center" style={{ background: legend ? `linear-gradient(135deg,#0c0a14,${lgc}66 55%,${lgc})` : `linear-gradient(135deg,${cat!.deep},${cat!.color})` }}>
             <span className="absolute inset-0 opacity-25" style={{ background: 'repeating-linear-gradient(135deg,#fff 0 6px,transparent 6px 14px)' }} />
             {legend
               ? <span className="relative text-[64px] leading-none" style={{ filter: `drop-shadow(0 0 10px ${lgc})` }}>{card.icon}</span>
-              : <SpecialArt kind={chance ? 'chance' : 'stamp'} className="relative h-[110px] w-[110px] translate-y-3" />}
+              : <SpecialArt kind={chance ? 'chance' : 'stamp'} className="relative h-[78px] w-[78px]" />}
             <span className="absolute right-3 top-2 rounded-full px-3 py-0.5 text-[13px] font-black" style={{ background: legend ? lgc! : '#fff', color: legend ? '#1a1428' : cat!.deep }}>{legend ? 'كارت أسطوري ⚡' : chance ? 'إشعار' : 'ختم النسر'}</span>
             {!legend && <span className="absolute left-3 bottom-2 rounded-full px-2.5 py-0.5 text-[11px] font-black text-white" style={{ background: `${cat!.deep}cc`, boxShadow: `inset 0 0 0 1px ${cat!.bright}66` }}>{cat!.name}</span>}
             {!chance && !legend && <svg className="absolute left-3 top-2" width={34} height={34} viewBox="-14 -14 28 28"><Eagle /></svg>}
           </div>
-          <div className="flex flex-col items-center gap-1.5 px-5 pb-5 pt-3 text-center">
-            {!legend && <div className="text-[44px] leading-none a-float-sm" style={{ filter: `drop-shadow(0 0 10px ${cat!.color})` }}>{card.icon}</div>}
-            <h3 className="font-display text-[28px] font-extrabold leading-tight" style={{ color: legend ? lgc! : cat!.bright }}>{card.title}</h3>
-            <p className="text-[16px] font-bold leading-snug" style={{ color: '#e8ddf5' }}>{card.text}</p>
+          <div className="flex flex-col items-center gap-1 px-4 pb-3 pt-2 text-center">
+            {!legend && <div className="text-[36px] leading-none a-float-sm" style={{ filter: `drop-shadow(0 0 10px ${cat!.color})` }}>{card.icon}</div>}
+            <h3 className="font-display text-[24px] font-extrabold leading-tight" style={{ color: legend ? lgc! : cat!.bright }}>{card.title}</h3>
+            <p className="text-[14px] font-bold leading-snug" style={{ color: '#e8ddf5' }}>{card.text}</p>
             {(() => {
-              const ef = legend ? engine.legendEffect(card as import('../game/data').LegendDef, s.turn) : engine.cardEffect(card as import('../game/data').CardDef, s.turn);
-              const col = { good: ['#e5fbe9', '#13803A'], bad: ['#ffe3e6', '#d6334a'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', '#1d2a8a'] }[ef.kind];
+              const pn = engine.cardPanel(card as import('../game/data').CardDef, s.turn);
+              const col = { good: ['#e5fbe9', '#13803A'], bad: ['#ffe3e6', '#d6334a'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', '#1d2a8a'] }[pn.kind];
               return (
-                <div className="mt-1 flex w-full items-center justify-between gap-2 rounded-2xl border-2 px-3 py-1.5" style={{ background: col[0], borderColor: col[1], color: col[1] }}>
-                  <div className="text-right"><div className="text-[11px] font-black opacity-80">اللي هيحصل</div><div className="text-[15px] font-black leading-tight">{ef.text}</div></div>
-                  {ef.amount ? <div className="shrink-0 text-[20px] font-black tabular-nums">{ef.sign}{fmt(ef.amount)}</div> : null}
+                <div className="mt-1 flex w-full items-stretch gap-2 rounded-2xl px-2 py-1.5" style={{ background: `linear-gradient(160deg, ${col[0]}, #fff)`, border: `2px solid ${col[1]}`, color: '#1b1147', boxShadow: `0 4px 14px ${col[1]}44` }}>
+                  <div className="flex w-[100px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, #1a1428)`, color: '#fff' }}>
+                    <div className="font-display text-[22px] font-extrabold leading-none tabular-nums" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}</div>
+                    <div className="mt-0.5 text-[10.5px] font-black leading-tight text-white/90">{pn.bigLabel}</div>
+                  </div>
+                  <div className="min-w-0 flex-1 text-right leading-tight">
+                    <div className="mb-0.5 inline-block rounded-full px-2 text-[11px] font-black" style={{ background: `${col[1]}22`, color: col[1] }}>{pn.who}</div>
+                    <ol className="flex flex-col gap-[2px]">
+                      {pn.steps.map((st, i) => (
+                        <li key={i} className="flex items-start gap-1.5 text-[12px] font-extrabold">
+                          <span className="mt-[1px] grid h-[15px] w-[15px] shrink-0 place-items-center rounded-full text-[9.5px] font-black text-white" style={{ background: col[1] }}>{i + 1}</span>
+                          <span>{st}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 </div>
               );
             })()}

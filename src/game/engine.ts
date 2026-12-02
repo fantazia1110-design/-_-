@@ -2310,6 +2310,25 @@ export class Engine {
       case 'propTax': { const n = this.ownedTiles(idx).length; return n ? { text: `هتدفع على ${n} عقار عندك (${fmt(v)} للعقار)`, kind: 'bad', amount: v * n, sign: '-' } : { text: 'مالكش عقارات، هتنجو من الضريبة', kind: 'good' }; }
     }
   }
+  /** لوحة تفاصيل الكارت العادي — نفس أسلوب لوحة الأسطوري بشكل مدمج */
+  cardPanel(card: CardDef, idx: number): { kind: 'good' | 'bad' | 'warn' | 'info'; big: string; bigLabel: string; who: string; steps: string[] } {
+    const e = this.cardEffect(card, idx);
+    const fx = card.fx;
+    const amt = e.amount ? fmt(e.amount) : '';
+    switch (fx.t) {
+      case 'gain': return { kind: e.kind, big: `+${amt}`, bigLabel: 'تدخل رصيدك', who: 'المستفيد: إنت', steps: ['المبلغ بيتضاف فورًا', 'بيتسجّل في دفتر الحساب'] };
+      case 'pay': return { kind: e.kind, big: `-${amt}`, bigLabel: 'يخرج من رصيدك', who: 'المتأثر: إنت', steps: ['المبلغ بيتخصم فورًا', 'بيتسجّل في دفتر الحساب'] };
+      case 'move': return { kind: e.kind, big: fx.v > 0 ? `+${fx.v}` : `${fx.v}`, bigLabel: fx.v > 0 ? 'خانات لقدام' : 'خانات لورا', who: 'المتأثر: إنت', steps: ['الطوكن بيتحرك الخانات دي', 'بتنفّذ الخانة اللي توصلها'] };
+      case 'goto': return { kind: e.kind, big: '🏁', bigLabel: fx.v === 0 ? 'ارجع البداية' : 'انتقال', who: 'المتأثر: إنت', steps: [fx.v === 0 ? 'بتروح للبداية' : `بتروح على ${this.board[fx.v]?.name ?? 'الخانة'}`, fx.v === 0 ? 'وتقبض مرتبك' : 'وتنفّذ قواعد الخانة'] };
+      case 'collectAll': return { kind: e.kind, big: `+${amt}`, bigLabel: 'من كل لاعب', who: 'المتأثر: كل المنافسين', steps: ['كل منافس يدفع لك المبلغ', 'بيتجمّع كله في رصيدك'] };
+      case 'payAll': return { kind: e.kind, big: `-${amt}`, bigLabel: 'لكل لاعب', who: 'المتأثر: إنت', steps: ['بتدفع لكل منافس المبلغ', 'بيتخصم من رصيدك'] };
+      case 'skip': return { kind: e.kind, big: '⏭️', bigLabel: 'فوّت دور', who: 'المتأثر: إنت', steps: ['دورك الجاي بيتخطى', 'بترجع تلعب بعده طبيعي'] };
+      case 'jail': return { kind: e.kind, big: '⛓️', bigLabel: 'سجن جولة', who: 'المتأثر: إنت', steps: ['بتروح السجن فورًا', 'بتفوّت دورك الجاي'] };
+      case 'jailfree': return { kind: e.kind, big: '🗝️', bigLabel: 'كارت خروج', who: 'المستفيد: إنت', steps: ['بتحتفظ بالكارت', 'بتستخدمه لو اتحبست'] };
+      case 'propTax': return { kind: e.kind, big: e.amount ? `-${amt}` : '0', bigLabel: 'ضريبة عقارات', who: 'المتأثر: إنت', steps: [e.text, 'بتتخصم من رصيدك'] };
+      default: return { kind: e.kind, big: card.icon, bigLabel: card.title, who: '', steps: [e.text] };
+    }
+  }
   private async applyCard(idx: number, card: CardDef, depth: number) {
     const p = this.P(idx);
     const raw = card.fx;

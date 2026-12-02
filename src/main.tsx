@@ -18,6 +18,32 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   });
 }
 
+/* فحص تحديث: لو نزل إصدار جديد بينما اللعبة مفتوحة، يظهر شريط "تحديث جديد" بدل ما يفضل يشوف القديم */
+declare const __BUILD_ID__: string;
+if (import.meta.env.PROD) {
+  let shown = false;
+  const check = async () => {
+    if (shown) return;
+    try {
+      const r = await fetch(`${document.baseURI.split("#")[0].split("?")[0]}?_v=${Date.now()}`, { cache: "no-store" });
+      const t = await r.text();
+      if (t.length > 1000 && !t.includes(__BUILD_ID__)) {
+        shown = true;
+        const b = document.createElement("button");
+        b.textContent = "🔄 فيه تحديث جديد للعبة — اضغط هنا";
+        b.style.cssText = "position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#7c3aed;color:#fff;font:800 14px Cairo,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #fff;box-shadow:0 4px 16px #0008";
+        b.onclick = async () => {
+          try { const ks = await caches.keys(); await Promise.all(ks.filter((k) => k.startsWith("beh-shell")).map((k) => caches.delete(k))); } catch { /* ignore */ }
+          location.replace(`${location.pathname}?_v=${Date.now()}`);
+        };
+        document.body.appendChild(b);
+      }
+    } catch { /* offline */ }
+  };
+  window.addEventListener("load", () => { setTimeout(check, 3000); setInterval(check, 60000); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

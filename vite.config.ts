@@ -12,6 +12,7 @@ export default defineConfig(({ command }) => ({
   // اسم المستودع "-_-" بدون مسافات → المسار الصحيح على GitHub Pages هو "/-_-/"
   // في وضع التطوير (dev) نرجّع الجذر "/" عشان لوحة المعاينة في Arena تشتغل على الروت مباشرة
   base: command === "build" ? "/-_-/" : "/",
+  define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   plugins: [
     react(),
     tailwindcss(),
