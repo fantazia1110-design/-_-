@@ -458,6 +458,10 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
         ))}
         {isHost && <Button variant="primary" disabled={room.players.length >= room.maxPlayers} onClick={() => void rooms.addBotToRoom(room.code, p.uid, CHARS.map((c) => c.id).find((c) => !room.players.some((x) => x.charId === c)) ?? 'mona')}>أضف كمبيوتر</Button>}
       </Card>
+      {room.public ? (
+        <Card tone="glass" className="p-4 text-center text-[13px] font-bold text-white/75">مباراة سريعة: {countryOf(cfgOf(room).countryId).nameAr} · {cfgOf(room).rounds} جولة · {room.maxPlayers} لاعبين. بتبدأ لوحدها أول ما الغرفة تتملى.</Card>
+      ) : (
+        <>
       <div className="flex flex-col gap-2">
         <h3 className="font-display text-[20px] font-extrabold leading-none text-[#FFD23F]">{isHost ? 'إعدادات الغرفة (انت اللي بتحدد)' : 'إعدادات الغرفة (صاحب الغرفة بيحددها)'}</h3>
       </div>
@@ -471,6 +475,8 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
         {isHost && <Button variant="gold" size="xl" glow shine disabled={!canStart} onClick={() => void rooms.startRoom(room.code, p.uid)}>ابدأ المباراة</Button>}
         <p className="text-center text-xs font-bold text-white/60">{isHost ? 'تبدأ المباراة لما كل اللاعبين يبقوا جاهزين' : 'اختار شخصيتك وادوس «أنا جاهز». المباراة بتبدأ لما صاحب الغرفة يبدأ'}</p>
       </div>
+        </>
+      )}
     </>
   );
 
