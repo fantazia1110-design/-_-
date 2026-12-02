@@ -96,8 +96,8 @@ export const deleteRoom = (code: string) => deleteDoc(doc(need(), 'rooms', code)
 
 /* ------------------- مزامنة المباراة: المضيف هو المرجع (انظر ONLINE-SYNC.md) ------------------- */
 export type RemoteActionType = 'roll' | 'buy' | 'install' | 'auction' | 'build' | 'jailPay' | 'jailCard' | 'jailRoll'
-  | 'declineBuy' | 'chooseAuction' | 'auctionBid' | 'declineBuild' | 'closeCard' | 'manage';
-export interface RemoteAction { type: RemoteActionType; seat: number; tile?: number; amount?: number; op?: string; }
+  | 'declineBuy' | 'chooseAuction' | 'auctionBid' | 'declineBuild' | 'closeCard' | 'manage' | 'pickTarget';
+export interface RemoteAction { type: RemoteActionType; seat: number; tile?: number; amount?: number; op?: string; target?: number; }
 export interface StoredAction extends RemoteAction { id: string; uid: string; }
 
 const MIN_PUSH_GAP_MS = 250;

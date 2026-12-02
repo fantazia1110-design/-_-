@@ -5,7 +5,7 @@ import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
 import { VoiceControl } from './VoiceControl';
-import { GROUPS, charOf, fmt, fmtShort } from '../game/data';
+import { GROUPS, LEGEND_CARDS, charOf, fmt, fmtShort } from '../game/data';
 import { placeImageUrl } from '../game/place-images';
 import { PlacePhoto } from './PlacePhoto';
 import type { Tile } from '../game/data';
@@ -385,11 +385,13 @@ function HouseIcon({ size = 12 }: { size?: number }) {
 function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number | null; onFocus: (idx: number) => void }) {
   const s = engine.s;
   const rank = engine.ranking();
+  const tg = s.targeting;
   return (
     <div className="flex min-h-0 flex-col gap-[7px]">
       {rank.map((idx, r) => {
         const p = s.players[idx];
         const active = s.turn === idx && s.phase !== 'over';
+        const targetable = !!tg && idx !== tg.who && !p.bankrupt;
         const owned = engine.ownedTiles(idx);
         const assets = engine.assets(idx);
         const c = charOf(p.id);
@@ -398,9 +400,9 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
         const focused = focus === idx;
         return (
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
-            title={focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
+            title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
             className={`relative rounded-2xl px-2.5 py-[5px] text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
-            style={{ background: active || focused ? '#fff' : 'rgba(255,255,255,.72)', border: `3px solid ${focused ? c.color : active ? c.color : 'transparent'}`, boxShadow: focused ? `0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)' }}>
+            style={{ background: targetable ? '#fff' : active || focused ? '#fff' : 'rgba(255,255,255,.72)', border: `3px solid ${targetable ? '#F5A300' : focused ? c.color : active ? c.color : 'transparent'}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)', animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
             <div className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-2">
               {/* دائرة المركز — بلون اللاعب */}
@@ -422,6 +424,8 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 {p.inJail && <span title="محبوس في السجن" className="shrink-0 text-[12px] leading-none">⛓️</span>}
                 {(p.jailFree ?? 0) > 0 && <span title="كارت خروج من السجن" className="shrink-0 text-[12px] leading-none">🗝️</span>}
                 {p.skip > 0 && <span title="موقوف دور" className="shrink-0 text-[12px] leading-none">⏳</span>}
+                {(p.frozen ?? 0) > 0 && <span title="مجمّد: ممنوع شراء وبناء وتداول لحد نهاية الجولة" className="shrink-0 text-[12px] leading-none">🧊</span>}
+                {p.seizeTo && <span title={`إيجاراته مصادَرة لـ ${s.players[p.seizeTo.to]?.name} الجولة دي`} className="shrink-0 text-[12px] leading-none">🏴</span>}
                 {p.court && <span title={`تحت المحكمة: دين ${fmt(p.court.amount)} · فاضل ${p.court.left} جولة`} className="shrink-0 text-[12px] leading-none">⚖️</span>}
               </div>
 
@@ -534,7 +538,11 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
       <div className="absolute flex gap-5 p-5" style={{ left: tx, top: TY, width: BW - 2 * tx, height: BH - 2 * TY }}>
         <div className="flex w-[470px] flex-col gap-4">
           <TurnCard engine={engine} />
-          <Standings engine={engine} focus={focus} onFocus={(i) => setFocus((f) => (f === i ? null : i))} />
+          <Standings engine={engine} focus={focus} onFocus={(i) => {
+            const tg = engine.s.targeting;
+            if (tg && engine.s.players[tg.who]?.human && i !== tg.who && !engine.s.players[i].bankrupt) { engine.pickTarget(i); return; }
+            setFocus((f) => (f === i ? null : i));
+          }} />
         </div>
         <div className="flex flex-1 flex-col gap-3">
           <div dir="rtl" className="flex items-center gap-2 rounded-2xl bg-white/85 px-3 py-1.5 shadow-[0_3px_0_#cdbff0]">
@@ -594,7 +602,14 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
       </div>
 
       {engine.board.map((t) => <TileView key={t.i} t={t} engine={engine} tx={tx} focus={focus} onClick={() => onTile(t.i)} />)}
-      {focus !== null && (
+      {s.targeting && s.players[s.targeting.who]?.human && (
+        <div
+          dir="rtl"
+          className="absolute left-1/2 top-2 z-40 -translate-x-1/2 rounded-full px-4 py-1 text-[15px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.4)] ring-2 ring-white"
+          style={{ background: 'linear-gradient(180deg,#f7b733,#e8890c)', animation: 'target-pulse 1s ease-in-out infinite' }}
+        >🎯 اختار منافسًا لكارت «{LEGEND_CARDS.find((c) => c.id === s.targeting!.cardId)?.title ?? 'الأسطوري'}»</div>
+      )}
+      {focus !== null && !s.targeting && (
         <button
           onClick={() => setFocus(null)}
           dir="rtl"

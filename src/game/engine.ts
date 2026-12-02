@@ -59,6 +59,10 @@ export interface Player {
   jailTries?: number;
   /** كروت خروج من السجن في الإيد */
   jailFree?: number;
+  /** مجمّد بكارت «تجميد الثروة»: جولات متبقية بلا شراء ولا بناء ولا تداول ولا مزاد (الإيجار وتسوية الديون شغالين) */
+  frozen?: number;
+  /** تحت «مصادرة الأرباح»: إيجارات عقاراته تروح للاعب `to` — العداد ينقص مع كل جولة جديدة */
+  seizeTo?: { to: number; left: number };
   bankrupt: boolean;
   /** تحت المحكمة: دين مستحق + مهلة بالجولات قبل الإفلاس التلقائي */
   court?: { creditor: number | null; amount: number; left: number };
@@ -104,6 +108,7 @@ export type RemoteAction =
   | { type: 'build' } | { type: 'declineBuild' }
   | { type: 'jailPay' } | { type: 'jailCard' } | { type: 'jailRoll' }
   | { type: 'closeCard' }
+  | { type: 'pickTarget'; target: number }
   | { type: 'manage'; op: 'mortgage' | 'unmortgage' | 'sellBuilding'; tile: number }
   | { type: 'manage'; op: 'takeLoan' | 'repayLoan' | 'payoffDebt'; tile?: number; amount?: number };
 /** عرض تداول: `from` بيدّي give (+giveCash) ويستلم want (+wantCash) من `to` */
@@ -127,6 +132,8 @@ export interface State {
   trade: TradeThread | null;
   auction: AuctionState | null;
   card: { card: CardDef | LegendDef; id: number } | null;
+  /** كارت أسطوري بيستنى صاحبه يختار منافسًا مستهدفًا (الواجهة تنوّر المؤهلين) — عابر، لا يُحفظ */
+  targeting: { id: number; cardId: string; who: number } | null;
   /** كومة الكروت الأسطورية المخلوطة (بدون إرجاع) + آخر كارت اتسحب لمنع التكرار المتتالي */
   legendBag: string[];
   legendLast: string | null;
@@ -236,6 +243,7 @@ export class Engine {
     roll?: () => void;
     buy?: (c: BuyChoice) => void;
     card?: () => void;
+    target?: (t: number | null) => void;
     build?: (b: boolean) => void;
     jail?: (c: JailChoice) => void;
     trade?: (accept: boolean) => void;
@@ -299,7 +307,7 @@ export class Engine {
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
       dice: null, rollId: 0, showDice: false, paused: false, popup: null, trade: null, auction: null, card: null,
-      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, groupCele: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4, alliances: [], legendBag: [], legendLast: null,
+      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, groupCele: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4, alliances: [], legendBag: [], legendLast: null, targeting: null,
     };
     if (resume) this.restore(resume);
   }
@@ -438,6 +446,11 @@ export class Engine {
       case 'closeCard':
         if (!this.s.card || !myTurn) return false;
         this.closeCard(); return true;
+      case 'pickTarget': {
+        const tg = this.s.targeting;
+        if (!tg || tg.who !== seat) return false;
+        return this.resolveTarget(seat, a.target);
+      }
       case 'manage': {
         if (a.op === 'mortgage' || a.op === 'unmortgage' || a.op === 'sellBuilding') {
           if (this.s.props[a.tile]?.owner !== seat) return false;
@@ -837,12 +850,98 @@ export class Engine {
   }
   private aliveCount() { return this.s.players.filter((p) => !p.bankrupt).length; }
 
+  /** عدادات الحالات المؤقتة (تجميد الثروة / مصادرة الأرباح) تنقص مع بداية كل جولة جديدة */
+  private tickStatuses() {
+    for (const p of this.s.players) {
+      if (p.frozen && p.frozen > 0) p.frozen--;
+      if (p.seizeTo && p.seizeTo.left > 0) {
+        p.seizeTo.left--;
+        if (p.seizeTo.left <= 0) {
+          this.toast(`انتهت مصادرة أرباح ${p.name} — إيجاراته رجعت ليه 🏴`, 'info');
+          p.seizeTo = undefined;
+        }
+      }
+    }
+  }
+
+  /* ---------- استهداف الكروت الأسطورية ---------- */
+  /** المنافسون الأحياء المؤهلون كهدف */
+  legendTargets(idx: number): number[] {
+    return this.s.players.filter((o) => o.idx !== idx && !o.bankrupt).map((o) => o.idx);
+  }
+  private rentPotential(idx: number) { return this.ownedTiles(idx).reduce((sum, k) => sum + this.rentOf(k), 0); }
+  private devLevels(idx: number) { return this.ownedTiles(idx).reduce((sum, k) => sum + this.s.props[k].level, 0); }
+  /** اختيار البوت للهدف: أفضل هدف للكارت، أو null لو الكارت مش في صالحه/مفيش هدف مؤهل */
+  private botLegendTarget(idx: number, card: LegendDef): number | null {
+    const cands = this.legendTargets(idx);
+    if (!cands.length) return null;
+    const p = this.P(idx);
+    switch (card.fx.t) {
+      case 'swapCash': {
+        const poorer = cands.filter((c) => this.P(c).money < p.money).sort((a, b) => this.P(a).money - this.P(b).money);
+        return poorer[0] ?? null;
+      }
+      case 'seizeRents': {
+        const owners = cands.filter((c) => this.ownedTiles(c).length > 0).sort((a, b) => this.rentPotential(b) - this.rentPotential(a));
+        return owners[0] ?? null;
+      }
+      case 'estateFire': {
+        const built = cands.filter((c) => this.devLevels(c) > 0).sort((a, b) => this.devLevels(b) - this.devLevels(a));
+        return built[0] ?? null;
+      }
+      case 'courtFine':
+        return [...cands].sort((a, b) => this.P(b).money - this.P(a).money)[0] ?? null;
+      case 'freeze':
+      default:
+        return [...cands].sort((a, b) => this.net(b) - this.net(a))[0] ?? null;
+    }
+  }
+  /** اختيار الهدف: البوت يحسم بسرعة، واللاعب يضغط على كارت المنافس في القائمة (مهلة 30 ثانية ثم اختيار تلقائي) */
+  private async pickLegendTarget(idx: number, card: LegendDef): Promise<number | null> {
+    if (!this.legendTargets(idx).length) return null;
+    const p = this.P(idx);
+    if (!p.human) {
+      await this.wait(1400);
+      return this.botLegendTarget(idx, card);
+    }
+    this.s.targeting = { id: ++this.uid, cardId: card.id, who: idx };
+    this.emit();
+    const picked = await new Promise<number | null>((res) => {
+      this.res.target = res;
+      this.setT(() => { if (this.res.target) { this.res.target = undefined; res(this.botLegendTarget(idx, card)); } }, 30_000);
+    });
+    this.s.targeting = null;
+    this.res.target = undefined;
+    this.emit();
+    return picked;
+  }
+  private resolveTarget(who: number, target: number): boolean {
+    const tg = this.s.targeting;
+    if (!tg || tg.who !== who || !this.res.target) return false;
+    if (!this.legendTargets(who).includes(target)) return false;
+    const res = this.res.target;
+    this.res.target = undefined;
+    res(target);
+    return true;
+  }
+  /** واجهة اللاعب المحلي: ضغطة على منافس مؤهل أثناء وضع الاستهداف */
+  pickTarget(target: number): boolean {
+    const tg = this.s.targeting;
+    if (!tg) return false;
+    if (!this.P(tg.who).human) return false;
+    return this.resolveTarget(tg.who, target);
+  }
+  private legendCancel(idx: number, card: LegendDef, why: string) {
+    this.toast(`${card.title}: ${why} — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: `تعذر التنفيذ: ${why}`, who: this.P(idx).name });
+  }
+
   /* ---------- main loop ---------- */
   private async run() {
     try {
       await this.wait(900);
       outer: for (let r = this.s.round; r <= this.totalRounds(); r++) {
         this.s.round = r;
+        this.tickStatuses();
         this.emit();
         for (const p of this.s.players) {
           if (this.aliveCount() <= 1) break outer;
@@ -937,6 +1036,7 @@ export class Engine {
   /** اقتراح صفقة. لو الطرف التاني بوت بيرد فورًا، لو بشري بتظهر له نافذة قبول/رفض */
   proposeTrade(o: TradeOffer): TradeResult {
     if (!this.validTrade(o)) return 'invalid';
+    if ((this.P(o.from).frozen ?? 0) > 0 || (this.P(o.to).frozen ?? 0) > 0) return 'invalid'; // تجميد الثروة: ممنوع تداول
     const to = this.P(o.to);
     if (!to.human) {
       if (this.botAccepts(o.to, o)) { this.executeTrade(o); return 'accepted'; }
@@ -1194,7 +1294,7 @@ export class Engine {
       await this.wait(1500);
       return;
     }
-    if (!p.human && !p.bankrupt) { if (TRADING_ON) await this.botTradeRound(idx); this.botBuildRound(idx); }
+    if (!p.human && !p.bankrupt && !(p.frozen && p.frozen > 0)) { if (TRADING_ON) await this.botTradeRound(idx); this.botBuildRound(idx); }
     if (p.inJail && !p.bankrupt) {
       const out = await this.jailTurn(idx);
       if (out !== 'free') {
@@ -1241,6 +1341,7 @@ export class Engine {
   /** البوت بيبني في مجموعاته الكاملة (بناء متساوي) قبل رمي النرد، بنفس قواعد اللاعب */
   private botBuildRound(idx: number) {
     const p = this.P(idx);
+    if (p.frozen && p.frozen > 0) return;
     const ai = this.botAI(idx);
     for (let guard = 0; guard < 6; guard++) {
       const cands = this.ownedTiles(idx).filter((k) => this.canBuild(idx, k))
@@ -1490,6 +1591,13 @@ export class Engine {
     const st = this.s.props[t.i];
     if (st.owner === null) {
       let choice: BuyChoice;
+      if (p.frozen && p.frozen > 0) {
+        /* تجميد الثروة: ممنوع شراء — العقار يفضل غير مملوك */
+        this.toast(`${p.name} مجمّد 🧊 — ممنوع يشتري ${t.name} الجولة دي`, 'warn', { icon: '🧊', title: 'تجميد الثروة', reason: 'ممنوع شراء وبناء وتداول لحد نهاية الجولة', who: p.name });
+        this.mood(idx, 'sad');
+        await this.wait(1300);
+        return;
+      }
       if (p.human) {
         this.s.popup = { type: 'buy', tile: t.i, deadline: Date.now() + 45_000 };
         this.s.phase = 'decision';
@@ -1527,16 +1635,20 @@ export class Engine {
         return;
       }
       const rent = this.rentOf(t.i);
+      /* مصادرة الأرباح: لو المالك تحت مصادرة، الإيجار (والضريبة عليه) يروحوا لصاحب الكارت بدله */
+      const seized = owner.seizeTo && owner.seizeTo.left > 0 && !this.P(owner.seizeTo.to).bankrupt;
+      const receiver = seized ? this.P(owner.seizeTo!.to) : owner;
       voice.playAny(p.id, p.money < rent ? ['insufficient', 'owned-other', 'pay-rent'] : ['owned-other', 'pay-rent']);
-      voice.play(owner.id, 'collect-rent');
+      voice.play(receiver.id, 'collect-rent');
       let tax = 0;
       if (this.settings.rentTax !== false && rent > 0) tax = Math.max(this.step, roundTo(rent * this.s.rentTaxRate / 100, this.step));
-      this.toast(`${p.name} دفع إيجار ${fmt(rent)} لـ ${owner.name} على ${t.name}`, 'bad', { icon: '🏠', title: 'إيجار', reason: `لـ ${owner.name} على ${t.name}${tax ? ` · البنك خصم ضريبة ${fmt(tax)} (${this.s.rentTaxRate}%) من المالك` : ''}`, amount: rent, sign: '-', who: p.name });
+      this.toast(`${p.name} دفع إيجار ${fmt(rent)} لـ ${receiver.name} على ${t.name}${seized ? ' (مصادرة أرباح 🏴)' : ''}`, 'bad', { icon: seized ? '🏴' : '🏠', title: seized ? 'مصادرة أرباح' : 'إيجار', reason: `لـ ${receiver.name} على ${t.name}${seized ? ` بدل ${owner.name} (مصادرة)` : ''}${tax ? ` · البنك خصم ضريبة ${fmt(tax)} (${this.s.rentTaxRate}%)` : ''}`, amount: rent, sign: '-', who: p.name });
       this.mood(idx, 'sad');
-      this.mood(owner.idx, 'cheer');
-      this.transfer(idx, owner.idx, rent);
-      this.book('إيجار', idx, owner.idx, rent, t.name);
-      if (tax) { this.charge(owner.idx, tax); this.book('ضريبة إيجار', owner.idx, null, tax, `${t.name} (${this.s.rentTaxRate}%)`); }
+      this.mood(receiver.idx, 'cheer');
+      if (seized) this.mood(owner.idx, 'sad');
+      this.transfer(idx, receiver.idx, rent);
+      this.book(seized ? 'إيجار مصادَر' : 'إيجار', idx, receiver.idx, rent, seized ? `${t.name} (مصادرة من ${owner.name})` : t.name);
+      if (tax) { this.charge(receiver.idx, tax); this.book('ضريبة إيجار', receiver.idx, null, tax, `${t.name} (${this.s.rentTaxRate}%)`); }
       this.persist();
       await this.wait(1600);
     }
@@ -1591,6 +1703,7 @@ export class Engine {
   private doBuild(idx: number, tile: number): boolean {
     const p = this.P(idx); const t = this.board[tile]; const st = this.s.props[tile];
     const cost = buildCost(t);
+    if (p.frozen && p.frozen > 0) return false; // تجميد الثروة: ممنوع بناء
     if (!st || !this.canBuild(idx, tile) || p.money < cost) return false;
     p.money -= cost;
     st.level++;
@@ -1684,6 +1797,11 @@ export class Engine {
         const free = this.board.filter((t) => t.kind === 'prop' && this.s.props[t.i]?.owner === null && !this.s.props[t.i]?.mortgaged);
         return free.length ? { text: 'هتاخد عقارًا عشوائيًا غير مملوك هدية من البنك', kind: 'good' } : { text: 'مفيش عقار فاضي عند البنك — هتاخد تعويض نص مرتب بدلها', kind: 'info' };
       }
+      case 'swapCash': return { text: 'هتختار منافسًا تتبادل معه الكاش كاملًا', kind: 'warn' };
+      case 'freeze': return { text: `هتختار منافسًا يتجمّد ${card.fx.rounds === 1 ? 'جولة كاملة' : `${card.fx.rounds} جولات`}: ممنوع شراء وبناء وتداول`, kind: 'good' };
+      case 'seizeRents': return { text: `هتختار منافسًا إيجارات عقاراته تروح ليك ${card.fx.rounds === 1 ? 'جولة كاملة' : `${card.fx.rounds} جولات`}`, kind: 'good' };
+      case 'courtFine': return { text: `هتختار منافسًا تغرمّه المحكمة ${card.fx.pct}% من كاشه للبنك`, kind: 'good' };
+      case 'estateFire': return { text: `هتختار منافسًا يدفع صيانة ${card.fx.startPctPerLevel}% من رأس ماله عن كل مستوى تطوير عنده`, kind: 'good' };
       default: return { text: card.text, kind: 'info' };
     }
   }
@@ -1768,6 +1886,76 @@ export class Engine {
         voice.playAny(p.id, ['reward', 'good-luck']);
         this.toast(`ميراث مفاجئ! ${p.name} ورس ${t.name} من البنك 🎁`, 'good', { icon: card.icon, title: card.title, reason: `${t.name} بقت ملك ${p.name} بلا مقابل`, who: p.name });
         await this.wait(1500);
+        break;
+      }
+      case 'swapCash': {
+        const t = await this.pickLegendTarget(idx, card);
+        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس أقل منك كاش — التبديل مش في صالحك'); break; }
+        const o = this.P(t);
+        const mine = Math.max(0, p.money); const theirs = Math.max(0, o.money);
+        p.money = theirs; o.money = mine;
+        const diff = theirs - mine;
+        if (diff !== 0) { this.pop(idx, diff); this.pop(t, -diff); }
+        this.book('كارت أسطوري', idx, t, Math.abs(diff), `${card.title}: تبادل الكاش (${fmt(mine)} ⇄ ${fmt(theirs)})`);
+        this.persist();
+        this.mood(diff >= 0 ? idx : t, 'cheer'); this.mood(diff >= 0 ? t : idx, 'sad');
+        voice.playAny(p.id, diff >= 0 ? ['reward', 'good-luck'] : ['bad-luck']);
+        this.toast(`الملك الجديد! ${p.name} بدّل كاشه مع ${o.name}: ${fmt(mine)} ⇄ ${fmt(theirs)} 👑`, diff >= 0 ? 'good' : 'warn', { icon: card.icon, title: card.title, reason: `كاش ${p.name} بقى ${fmt(theirs)} وكاش ${o.name} بقى ${fmt(mine)}`, who: p.name });
+        await this.wait(1600);
+        break;
+      }
+      case 'freeze': {
+        const t = await this.pickLegendTarget(idx, card);
+        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس مؤهل'); break; }
+        const o = this.P(t);
+        o.frozen = card.fx.rounds;
+        this.persist();
+        this.mood(t, 'sad'); this.mood(idx, 'cheer');
+        voice.playAny(p.id, ['reward', 'good-luck']);
+        this.toast(`${p.name} جمّد ${o.name} جولة كاملة: ممنوع شراء وبناء وتداول 🧊`, 'good', { icon: card.icon, title: card.title, reason: `${o.name} متجمّد لحد نهاية الجولة (الإيجار وتسوية الديون شغالين)`, who: p.name });
+        await this.wait(1500);
+        break;
+      }
+      case 'seizeRents': {
+        const t = await this.pickLegendTarget(idx, card);
+        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس عنده عقارات تتصادر إيجاراتها'); break; }
+        const o = this.P(t);
+        o.seizeTo = { to: idx, left: card.fx.rounds };
+        this.persist();
+        this.mood(t, 'sad'); this.mood(idx, 'cheer');
+        voice.playAny(p.id, ['reward', 'good-luck']);
+        this.toast(`${p.name} صادَر إيجارات ${o.name} جولة كاملة 🏴`, 'good', { icon: card.icon, title: card.title, reason: `كل إيجارات عقارات ${o.name} تروح لـ ${p.name} لحد نهاية الجولة (الملكية لا تنتقل)`, who: p.name });
+        await this.wait(1500);
+        break;
+      }
+      case 'courtFine': {
+        const t = await this.pickLegendTarget(idx, card);
+        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس مؤهل'); break; }
+        const o = this.P(t);
+        const v = roundTo(Math.max(0, o.money) * card.fx.pct / 100, this.step);
+        if (v <= 0) { this.legendCancel(idx, card, 'كاش المنافس صفر'); break; }
+        this.charge(t, v, null);
+        this.book('كارت أسطوري', t, null, v, `${card.title} (غرامة ${card.fx.pct}% من الكاش)`);
+        this.mood(t, 'sad'); this.mood(idx, 'cheer');
+        voice.playAny(p.id, ['reward', 'good-luck']);
+        this.toast(`محكمة الطوارئ غرّمت ${o.name} مبلغ ${fmt(v)} (${card.fx.pct}% من كاشه) ⚖️`, 'good', { icon: card.icon, title: card.title, reason: `غرامة ${card.fx.pct}% من كاش ${o.name} للبنك`, amount: v, sign: '-', who: o.name });
+        await this.wait(1500);
+        break;
+      }
+      case 'estateFire': {
+        const t = await this.pickLegendTarget(idx, card);
+        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس عنده مبانٍ'); break; }
+        const o = this.P(t);
+        const levels = this.devLevels(t);
+        if (levels <= 0) { this.legendCancel(idx, card, 'المنافس ماعندوش مبانٍ'); break; }
+        const v = roundTo(Math.max(0, this.net(t)) * card.fx.startPctPerLevel / 100 * levels, this.step);
+        if (v <= 0) { this.legendCancel(idx, card, 'قيمة الصيانة صفر'); break; }
+        this.charge(t, v, null);
+        this.book('كارت أسطوري', t, null, v, `${card.title} (صيانة ${levels} مستوى × ${card.fx.startPctPerLevel}% من رأس المال)`);
+        this.mood(t, 'sad'); this.mood(idx, 'cheer');
+        voice.playAny(p.id, ['reward', 'good-luck']);
+        this.toast(`حريق العقارات! ${o.name} دفع صيانة ${fmt(v)} عن ${levels} مستوى تطوير 🔥`, 'good', { icon: card.icon, title: card.title, reason: `${card.fx.startPctPerLevel}% من رأس مال ${o.name} عن كل مستوى (${levels} مستوى)`, amount: v, sign: '-', who: o.name });
+        await this.wait(1600);
         break;
       }
       default:
@@ -1966,6 +2154,7 @@ export class Engine {
     const a = this.s.auction;
     if (!a || a.status !== 'live' || a.withdrawn[idx]) return false;
     const p = this.P(idx);
+    if (p.frozen && p.frozen > 0) return false; // تجميد الثروة: ممنوع مزايدة
     const min = a.bidder === null ? a.start : a.bid + this.step;
     if (amount < min || amount > p.money) return false;
     const firstBid = a.bidder === null;

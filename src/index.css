@@ -219,3 +219,4 @@ input { font-family: inherit; }
 @keyframes tile-sheen { 0% { transform: translateX(-170%) skewX(-12deg) } 55%,100% { transform: translateX(330%) skewX(-12deg) } }
 @keyframes tile-rays { to { transform: translate(-50%,-50%) rotate(360deg) } }
 @keyframes dallal-bang { 0%,100% { transform: rotate(0) scale(1) } 30% { transform: rotate(-4deg) scale(1.06) } 60% { transform: rotate(2deg) scale(1.02) } }
+@keyframes target-pulse { 0%, 100% { box-shadow: 0 0 0 3px #F5A30055, 0 6px 14px rgba(60,30,140,.25); transform: scale(1) } 50% { box-shadow: 0 0 0 5px #F5A300AA, 0 0 22px 8px #F5A30066, 0 6px 14px rgba(60,30,140,.25); transform: scale(1.03) } }
