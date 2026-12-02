@@ -5,7 +5,8 @@ import type { User } from 'firebase/auth';
 import { db } from './firebase';
 import { providerOf } from './auth';
 import {
-  dailyRewardFor, levelFor, MATCH_REWARD, PRIZES, DAILY_COOLDOWN_MS, STREAK_BREAK_MS, MAX_REWARD_PER_WRITE,
+  dailyRewardFor, levelFor, MATCH_REWARD, PRIZES, TASKS, taskProgress, taskStateFor,
+  DAILY_COOLDOWN_MS, STREAK_BREAK_MS, MAX_REWARD_PER_WRITE,
 } from './rewards';
 import type { DailyResult, PlayerProfile } from './types';
 
@@ -35,6 +36,9 @@ function fromDoc(uid: string, d: DocumentData): PlayerProfile {
     uid, name: d.name ?? 'لاعب', photoURL: d.photoURL ?? '', provider: d.provider ?? 'google', friendCode: d.friendCode ?? '',
     charId: d.charId ?? '', coins: d.coins ?? 0, xp: d.xp ?? 0, level: d.level ?? 1, wins: d.wins ?? 0, games: d.games ?? 0,
     streak: d.streak ?? 0, lastDailyMs: ms(d.lastDaily), claimedPrizes: d.claimedPrizes ?? [],
+    tasks: d.tasks && typeof d.tasks.day === 'string'
+      ? { day: d.tasks.day, games: d.tasks.games ?? 0, wins: d.tasks.wins ?? 0, done: Array.isArray(d.tasks.done) ? d.tasks.done : [] }
+      : undefined,
   };
 }
 
@@ -133,6 +137,7 @@ async function patch(p: PlayerProfile, fn: (cur: PlayerProfile) => Partial<Playe
     const out = { ...cur, ...ch };
     tx.update(ref, {
       coins: out.coins, xp: out.xp, level: out.level, wins: out.wins, games: out.games, claimedPrizes: out.claimedPrizes, charId: out.charId,
+      tasks: out.tasks ?? null,
       lastWrite: serverTimestamp(),
     });
     return out;
@@ -143,7 +148,21 @@ export function recordMatch(p: PlayerProfile, won: boolean) {
   const r = won ? MATCH_REWARD.win : MATCH_REWARD.play;
   return patch(p, (cur) => {
     const xp = cur.xp + r.xp;
-    return { coins: cur.coins + r.coins, xp, level: levelFor(xp), wins: cur.wins + (won ? 1 : 0), games: cur.games + 1 };
+    // أساس مهام اليوم بيتجدّد هنا قبل ما العدّاد يزيد، عشان مباراة النهارده تتحسب صح
+    return { coins: cur.coins + r.coins, xp, level: levelFor(xp), wins: cur.wins + (won ? 1 : 0), games: cur.games + 1, tasks: taskStateFor(cur) };
+  });
+}
+
+/** استلام مكافأة مهمة يومية مكتملة. */
+export function claimTask(p: PlayerProfile, id: string) {
+  const t = TASKS.find((x) => x.id === id);
+  if (!t) return Promise.resolve(p);
+  return patch(p, (cur) => {
+    const st = taskStateFor(cur);
+    const pr = taskProgress(cur, st, id);
+    if (pr.claimed || pr.have < pr.need) return { tasks: st };
+    const xp = cur.xp + 15;
+    return { coins: cur.coins + t.coins, xp, level: levelFor(xp), tasks: { ...st, done: [...st.done, id] } };
   });
 }
 

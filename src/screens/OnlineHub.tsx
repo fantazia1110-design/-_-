@@ -4,9 +4,10 @@ import { Button, Card, Chip, IconButton, ProgressBar } from '../ui/kit';
 import { CHARS } from '../game/data';
 import type { CharId } from '../game/data';
 import type { SeatConfig, BotLevel } from '../game/modes';
-import { useOnline, providerEnabled, PRIZES, DAILY_CYCLE, xpForLevel, social, rooms } from '../online';
+import { useOnline, providerEnabled, PRIZES, DAILY_CYCLE, TASKS, xpForLevel, taskStateFor, taskProgress, social, rooms } from '../online';
 import type { NearbyPlayer } from '../online';
 import type { OnlineRoomDoc } from '../online/rooms';
+import { Character } from '../art/Characters';
 import { sfx } from '../game/sfx';
 
 type Tab = 'me' | 'friends' | 'nearby' | 'rooms';
@@ -14,7 +15,14 @@ const TABS: [Tab, string][] = [['me', '🏠 حسابي'], ['rooms', '🚪 الغ
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const hhmm = (ms: number) => { const m = Math.ceil(ms / 60000); return `${Math.floor(m / 60)}س ${m % 60}د`; };
 
-function Face({ name, photo, size = 38 }: { name: string; photo: string; size?: number }) {
+function Face({ name, photo, size = 38, charId }: { name: string; photo: string; size?: number; charId?: string }) {
+  if (charId && CHARS.some((c) => c.id === charId)) {
+    return (
+      <span className="grid place-items-center overflow-hidden rounded-full bg-[#FFF8E8] ring-2 ring-[#FFD23F]" style={{ width: size, height: size }}>
+        <Character id={charId as CharId} crop="face" size={size - 6} still />
+      </span>
+    );
+  }
   return photo
     ? <img src={photo} alt="" referrerPolicy="no-referrer" className="rounded-full object-cover ring-2 ring-[#FFD23F]" style={{ width: size, height: size }} />
     : <span className="grid place-items-center rounded-full bg-[#1d2a8a] font-black text-white" style={{ width: size, height: size }}>{name.slice(0, 1)}</span>;
@@ -63,6 +71,15 @@ function MeTab({ o, say }: Props) {
   const st = o.dailyStatus;
   const lvStart = xpForLevel(p.level), lvEnd = xpForLevel(p.level + 1);
   const day = ((st.nextStreak - 1) % 7);
+  const [picking, setPicking] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const tasks = taskStateFor(p);
+  const copyCode = async () => {
+    try { await navigator.clipboard.writeText(p.friendCode); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch { say('مقدرناش ننسخ الكود'); }
+  };
+  const pickChar = async (id: CharId) => {
+    sfx.click(); setPicking(false); await o.setChar(id); say(`شخصيتك بقت ${CHARS.find((c) => c.id === id)?.name}`);
+  };
   return (
     <>
       {!o.signedIn && (
@@ -79,7 +96,10 @@ function MeTab({ o, say }: Props) {
       )}
       <Card className="p-4">
         <div className="flex items-center gap-3">
-          <Face name={p.name} photo={p.photoURL} size={56} />
+          <button type="button" onClick={() => { sfx.click(); setPicking((v) => !v); }} aria-label="غيّر شخصيتك" className="relative shrink-0">
+            <Face name={p.name} photo={p.photoURL} size={56} charId={p.charId} />
+            <span className="absolute -bottom-1 -left-1 grid h-5 w-5 place-items-center rounded-full bg-[#FFD23F] text-[11px] ring-2 ring-white">✏️</span>
+          </button>
           <div className="min-w-0 flex-1">
             <div className="truncate text-[20px] font-black text-[#1b1147]">{p.name}</div>
             <div className="text-[12px] font-extrabold text-[#6b5fa3]">مستوى {p.level} · {fmt(p.wins)} فوز من {fmt(p.games)} مباراة</div>
@@ -87,8 +107,22 @@ function MeTab({ o, say }: Props) {
           </div>
           <div className="text-center"><div className="text-[11px] font-bold text-[#6b5fa3]">العملات</div><div className="text-[20px] font-black text-[#B06A00]">🪙 {fmt(p.coins)}</div></div>
         </div>
+        {picking && (
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {CHARS.map((c) => (
+              <button key={c.id} type="button" onClick={() => void pickChar(c.id)}
+                className={`flex flex-col items-center gap-1 rounded-2xl bg-white px-1 py-2 ring-2 transition ${p.charId === c.id ? 'ring-[#FF9A1F] bg-[#FFF8E8]' : 'ring-[#e3dcf5]'}`}>
+                <Character id={c.id} crop="face" size={44} still />
+                <span className="text-[13px] font-black text-[#1b1147]">{c.name}</span>
+                {p.charId === c.id && <span className="text-[10px] font-black text-[#1c9a49]">شخصيتك ✓</span>}
+              </button>
+            ))}
+          </div>
+        )}
         {o.signedIn && <div className="mt-2 flex items-center justify-between text-[13px] font-extrabold text-[#1b1147]">
-          <span>كود صاحبك: <b className="tracking-widest">{p.friendCode}</b></span>
+          <span>كود صاحبك: <b className="tracking-widest">{p.friendCode}</b>
+            <Button size="xs" variant="primary" className="mr-2" onClick={() => { sfx.click(); void copyCode(); }}>{copied ? 'اتنسخ ✓' : 'انسخ'}</Button>
+          </span>
           <Button size="xs" variant="primary" onClick={() => void o.logout()}>خروج</Button>
         </div>}
       </Card>
@@ -106,6 +140,26 @@ function MeTab({ o, say }: Props) {
           onClick={async () => { sfx.click(); const r = await o.daily(); say(r.ok ? `خدت هدية اليوم ${r.day}: ${fmt(r.coins)} عملة` : 'خدت هدية النهارده. ارجع بعد شوية.'); }}>
           {st.ready ? 'استلم هديتك' : `الهدية الجاية بعد ${hhmm(st.nextInMs)}`}
         </Button>
+      </Card>
+
+      <Card className="p-4">
+        <h3 className="mb-2 text-[18px] font-black text-[#1b1147]">📋 مهام النهارده</h3>
+        <div className="flex flex-col gap-2">
+          {TASKS.map((t) => {
+            const pr = taskProgress(p, tasks, t.id);
+            const can = !pr.claimed && pr.have >= pr.need;
+            return (
+              <div key={t.id} className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 ring-1 ring-[#e3dcf5]">
+                <span className="text-[24px]">{t.icon}</span>
+                <div className="min-w-0 flex-1"><div className="text-[14px] font-black text-[#1b1147]">{t.title}</div><div className="text-[12px] font-bold text-[#6b5fa3]">{t.desc}</div></div>
+                <Button size="xs" variant={can ? 'gold' : 'primary'} disabled={!can}
+                  onClick={async () => { sfx.click(); await o.task(t.id); say(`مهمة خلصت: استلمت ${fmt(t.coins)} عملة`); }}>
+                  {pr.claimed ? 'اتعملت ✓' : can ? `استلم 🪙${fmt(t.coins / 1000)}ك` : `${Math.min(pr.have, pr.need)}/${pr.need} · 🪙${fmt(t.coins / 1000)}ك`}
+                </Button>
+              </div>
+            );
+          })}
+        </div>
       </Card>
 
       <Card className="p-4">
@@ -221,7 +275,7 @@ function RoomsTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: s
   const [code, setCode] = useState('');
   const [join, setJoin] = useState('');
   const [room, setRoom] = useState<OnlineRoomDoc | null>(null);
-  const [char, setChar] = useState<CharId>('youssef');
+  const [char, setChar] = useState<CharId>(CHARS.some((c) => c.id === p.charId) ? (p.charId as CharId) : 'youssef');
   const [started, setStarted] = useState(false);
 
   useEffect(() => { if (!code) return; return rooms.watchRoom(code, (r) => { setRoom(r); if (!r) { setCode(''); forgetRoom(); } }); }, [code]);
