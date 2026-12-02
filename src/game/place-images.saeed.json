@@ -1,7 +1,7 @@
 {
  "countryId": "saeed",
  "folder": "saeed",
- "generatedAt": "2026-12-02T00:46:00Z",
+ "generatedAt": "2026-12-02T03:00:00Z",
  "active": {
   "set": "island",
   "width": 1147,
@@ -13,27 +13,57 @@
   {
    "tile": 1,
    "name": "قنا",
-   "file": "saeed_01_island.png"
+   "file": "saeed_01_island.png",
+   "content": {
+    "x": 0.0201,
+    "y": 0.1081,
+    "w": 0.959,
+    "h": 0.7829
+   }
   },
   {
    "tile": 2,
    "name": "أسوان",
-   "file": "saeed_02_island.png"
+   "file": "saeed_02_island.png",
+   "content": {
+    "x": 0.0201,
+    "y": 0.0471,
+    "w": 0.9599,
+    "h": 0.9058
+   }
   },
   {
    "tile": 4,
    "name": "الأقصر",
-   "file": "saeed_04_island.png"
+   "file": "saeed_04_island.png",
+   "content": {
+    "x": 0.0201,
+    "y": 0.1325,
+    "w": 0.9599,
+    "h": 0.735
+   }
   },
   {
    "tile": 6,
    "name": "بني سويف",
-   "file": "saeed_06_island.png"
+   "file": "saeed_06_island.png",
+   "content": {
+    "x": 0.0201,
+    "y": 0.0305,
+    "w": 0.9599,
+    "h": 0.939
+   }
   },
   {
    "tile": 7,
    "name": "المنيا",
-   "file": "saeed_07_island.png"
+   "file": "saeed_07_island.png",
+   "content": {
+    "x": 0.0201,
+    "y": 0.0619,
+    "w": 0.9599,
+    "h": 0.8762
+   }
   },
   {
    "tile": 8,
