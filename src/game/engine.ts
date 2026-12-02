@@ -1517,7 +1517,7 @@ export class Engine {
     const legendId = legendary ? this.drawLegendId() : null;
     const card: CardDef | LegendDef = legendId
       ? LEGEND_CARDS.find((c) => c.id === legendId)!
-      : CARDS.filter((c) => c.deck === deck)[Math.floor(Math.random() * CARDS.filter((c) => c.deck === deck).length)];
+      : this.drawNormalCard(deck);
     this.s.card = { card, id: this.uid++ };
     this.s.phase = 'card';
     if (legendId) sfx.legend(); else sfx.card();
@@ -1538,6 +1538,19 @@ export class Engine {
     this.appliedCards.add(cardId);
     if (card.deck === 'legend') await this.applyLegend(idx, card as LegendDef, depth);
     else await this.applyCard(idx, card as CardDef, depth);
+  }
+
+  /** كومتي الأحداث/الأختام: مخلوطتين بدون إرجاع — الكارت مبيتكررش لحد ما الكومة كلها تخلص */
+  private cardBags: Record<'chance' | 'stamp', string[]> = { chance: [], stamp: [] };
+  private drawNormalCard(deck: 'chance' | 'stamp'): CardDef {
+    const pool = CARDS.filter((c) => c.deck === deck);
+    const bag = this.cardBags[deck];
+    if (!bag.length) {
+      bag.push(...pool.map((c) => c.id));
+      for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    }
+    const id = bag.pop()!;
+    return pool.find((c) => c.id === id) ?? pool[0];
   }
 
   /** سحب من كومة الأسطورية: مخلوطة بدون إرجاع، ونفس الكارت مبيتكررش ورا بعض */

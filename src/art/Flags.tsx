@@ -39,6 +39,51 @@ const SIGNS: Record<string, ReactNode> = {
       <path d="M30 17.2l3.4 3.2-1.3.6.9 3.2-3-1.6-3 1.6.9-3.2-1.3-.6z" fill="#C09300" />
     </>
   ),
+  giza: (
+    <>
+      <rect width="60" height="40" fill="#E9C46A" />
+      <rect y="30" width="60" height="10" fill="#B98A2F" />
+      {/* أهرامات الجيزة */}
+      <path d="M8 30l9-13 9 13z" fill="#8C6A1F" />
+      <path d="M22 30l11-17 11 17z" fill="#7A5B1A" />
+      <path d="M40 30l6-9 6 9z" fill="#8C6A1F" />
+      <circle cx="51" cy="8" r="4" fill="#FFF3D6" />
+    </>
+  ),
+  cairo: (
+    <>
+      <rect width="60" height="40" fill="#7FB3D5" />
+      <rect y="30" width="60" height="10" fill="#2E5A77" />
+      {/* برج القاهرة */}
+      <path d="M27 30l1.2-16h3.6l1.2 16z" fill="#1F3A4D" />
+      <path d="M26 11h8l-1.5 3h-5z" fill="#1F3A4D" />
+      <path d="M24.5 30h11" stroke="#1F3A4D" strokeWidth="2.4" />
+      <path d="M10 30v-6h8v6M42 30v-8h9v8" fill="#37637F" />
+    </>
+  ),
+  alex: (
+    <>
+      <rect width="60" height="40" fill="#1D6FA5" />
+      {/* موج البحر */}
+      <path d="M0 30q7-5 15 0t15 0 15 0 15 0v10h-60z" fill="#0F4E77" />
+      {/* فنار إسكندرية */}
+      <path d="M27 30l1-14h4l1 14z" fill="#F4E8CE" />
+      <path d="M26 13h8l-1.5 3h-5z" fill="#F4E8CE" />
+      <path d="M28.5 8h3v5h-3z" fill="#F4E8CE" />
+      <circle cx="30" cy="6.5" r="2.2" fill="#FFD75E" />
+    </>
+  ),
+  saeed: (
+    <>
+      <rect width="60" height="40" fill="#C96F2E" />
+      <rect y="31" width="60" height="9" fill="#8F4A17" />
+      {/* أعمدة الكرنك */}
+      <path d="M12 31v-15h5v15zM23 31v-15h5v15zM34 31v-15h5v15z" fill="#F3D9A4" />
+      <path d="M11 14h7v3h-7zM22 14h7v3h-7zM33 14h7v3h-7z" fill="#F3D9A4" />
+      {/* الشمس */}
+      <circle cx="50" cy="9" r="5" fill="#FFE9A8" />
+    </>
+  ),
   sa: (
     <>
       <rect width="60" height="40" fill="#006C35" />
