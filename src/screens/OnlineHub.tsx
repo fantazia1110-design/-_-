@@ -10,9 +10,19 @@ import { useOnline, providerEnabled, PRIZES, DAILY_CYCLE, TASKS, xpForLevel, tas
 import type { OnlineRoomDoc, RoomCfg } from '../online/rooms';
 import { Character } from '../art/Characters';
 import { sfx } from '../game/sfx';
+import { OIcon, IconCoin, IconCheck } from '../art/OnlineIcons';
+import type { OnlineIconName } from '../art/OnlineIcons';
+import { FlagBadge } from '../art/Flags';
 
 type Tab = 'me' | 'friends' | 'play';
-const TABS: [Tab, string][] = [['play', '🎮 العب أونلاين'], ['friends', '👥 أصحابي'], ['me', '🏠 حسابي']];
+const TABS: [Tab, string, OnlineIconName][] = [['play', 'العب أونلاين', 'online'], ['friends', 'أصحابي', 'friends'], ['me', 'حسابي', 'profile']];
+const PRIZE_ICON: OnlineIconName[] = ['dice', 'crown', 'level', 'gift', 'level', 'level', 'users'];
+const TASK_ICON: Record<string, OnlineIconName> = { 't-play': 'dice', 't-win': 'crown', 't-gift': 'gift' };
+const Coins = ({ k }: { k: number }) => <span className="inline-flex items-center gap-1"><IconCoin size={16} />{fmt(k / 1000)}ك</span>;
+/** عنوان كارت بأيقونة 3D */
+const Head = ({ icon, children, right }: { icon: OnlineIconName; children: React.ReactNode; right?: React.ReactNode }) => (
+  <div className="mb-3 flex items-center gap-2"><OIcon name={icon} size={30} /><h3 className="flex-1 text-[18px] font-black text-[#1b1147]">{children}</h3>{right}</div>
+);
 /** hub = المركز كله بتابات · profile / friends = صفحات مستقلة تتفتح من القائمة الرئيسية */
 export type HubView = 'hub' | 'profile' | 'friends';
 const VIEW_TITLE: Record<HubView, string> = { hub: 'أونلاين', profile: 'حسابي', friends: 'أصحابي' };
@@ -49,8 +59,8 @@ export function OnlineHub({ onBack, onStart, view = 'hub' }: { onBack: () => voi
         </div>
 
         {view === 'hub' && <div className="flex gap-2 overflow-x-auto pb-1">
-          {TABS.map(([t, l]) => (
-            <Button key={t} size="sm" variant={tab === t ? 'gold' : 'primary'} onClick={() => { sfx.click(); setTab(t); }}>{l}</Button>
+          {TABS.map(([t, l, ic]) => (
+            <Button key={t} size="sm" variant={tab === t ? 'gold' : 'primary'} onClick={() => { sfx.click(); setTab(t); }}><span className="flex items-center gap-1.5"><OIcon name={ic} size={22} />{l}</span></Button>
           ))}
         </div>}
 
@@ -97,46 +107,54 @@ function MeTab({ o, say }: Props) {
           </div>
         </Card>
       )}
-      <Card className="p-4">
-        <div className="flex items-center gap-3">
+      <div className="relative overflow-hidden rounded-[28px] border-[4px] border-[#FFC22E] p-4 text-white shadow-[0_8px_0_rgba(10,5,50,.45)]" style={{ background: 'linear-gradient(160deg,#4B5BD6 0%,#1d2a8a 55%,#0f1760 100%)' }}>
+        <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+        <div className="relative flex items-center gap-3">
           <button type="button" onClick={() => { sfx.click(); setPicking((v) => !v); }} aria-label="غيّر شخصيتك" className="relative shrink-0">
-            <Face name={p.name} photo={p.photoURL} size={56} charId={p.charId} />
-            <span className="absolute -bottom-1 -left-1 grid h-5 w-5 place-items-center rounded-full bg-[#FFD23F] text-[11px] ring-2 ring-white">✏️</span>
+            <span className="block rounded-full bg-gradient-to-b from-[#FFE58A] to-[#D98A00] p-[3px] shadow-[0_4px_0_rgba(10,5,50,.4)]"><Face name={p.name} photo={p.photoURL} size={72} charId={p.charId} /></span>
+            <span className="absolute -bottom-1 -left-1 grid h-8 w-8 place-items-center rounded-full bg-[#1d2a8a] ring-2 ring-[#FFC22E]"><OIcon name="edit" size={18} /></span>
           </button>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[20px] font-black text-[#1b1147]">{p.name}</div>
-            {o.signedIn && auth?.currentUser?.email && <div dir="ltr" className="truncate text-right text-[12px] font-bold text-[#6b5fa3]">{auth.currentUser.email}</div>}
-            <div className="text-[12px] font-extrabold text-[#6b5fa3]">مستوى {p.level} · {fmt(p.wins)} فوز من {fmt(p.games)} مباراة</div>
-            <ProgressBar value={p.xp - lvStart} max={Math.max(1, lvEnd - lvStart)} h={8} />
+            <div className="truncate text-[22px] font-black leading-tight">{p.name}</div>
+            {o.signedIn && auth?.currentUser?.email && <div dir="ltr" className="truncate text-right text-[12px] font-bold text-white/70">{auth.currentUser.email}</div>}
+            <div className="mt-1.5 flex items-center gap-2">
+              <span className="relative grid shrink-0 place-items-center"><OIcon name="level" size={40} /><b className="absolute text-[14px] font-black text-[#1b1147]" style={{ top: 10 }}>{p.level}</b></span>
+              <div className="min-w-0 flex-1"><div className="mb-0.5 text-[11px] font-extrabold text-white/80">مستوى {p.level} · {fmt(p.xp - lvStart)} / {fmt(Math.max(1, lvEnd - lvStart))} خبرة</div><ProgressBar value={p.xp - lvStart} max={Math.max(1, lvEnd - lvStart)} h={9} /></div>
+            </div>
           </div>
-          <div className="text-center"><div className="text-[11px] font-bold text-[#6b5fa3]">العملات</div><div className="text-[20px] font-black text-[#B06A00]">🪙 {fmt(p.coins)}</div></div>
         </div>
+        <div className="relative mt-3 grid grid-cols-3 gap-2">
+          {([['coin', 'العملات', fmt(p.coins)], ['crown', 'فوز', fmt(p.wins)], ['dice', 'مباريات', fmt(p.games)]] as [OnlineIconName, string, string][]).map(([ic, l, v]) => (
+            <div key={l} className="flex flex-col items-center rounded-2xl bg-black/25 px-1 py-2 ring-1 ring-white/15"><OIcon name={ic} size={30} /><b className="text-[17px] font-black leading-none text-[#FFE58A]">{v}</b><span className="mt-0.5 text-[11px] font-bold text-white/70">{l}</span></div>
+          ))}
+        </div>
+        {o.signedIn && (
+          <div className="relative mt-3 flex items-center gap-2 rounded-2xl bg-black/25 px-3 py-2 ring-1 ring-white/15">
+            <div className="min-w-0 flex-1"><div className="text-[11px] font-bold text-white/70">كود صاحبك</div><b className="text-[20px] tracking-[.25em] text-[#FFE58A]">{p.friendCode}</b></div>
+            <Button size="xs" variant="gold" onClick={() => { sfx.click(); void copyCode(); }}><span className="flex items-center gap-1"><OIcon name="copy" size={16} />{copied ? 'اتنسخ' : 'انسخ'}</span></Button>
+            <Button size="xs" variant="primary" onClick={() => void o.logout()}>خروج</Button>
+          </div>
+        )}
         {picking && (
-          <div className="mt-3 grid grid-cols-4 gap-2">
+          <div className="relative mt-3 grid grid-cols-4 gap-2">
             {CHARS.map((c) => (
               <button key={c.id} type="button" onClick={() => void pickChar(c.id)}
                 className={`flex flex-col items-center gap-1 rounded-2xl bg-white px-1 py-2 ring-2 transition ${p.charId === c.id ? 'ring-[#FF9A1F] bg-[#FFF8E8]' : 'ring-[#e3dcf5]'}`}>
                 <Character id={c.id} crop="face" size={44} still />
                 <span className="text-[13px] font-black text-[#1b1147]">{c.name}</span>
-                {p.charId === c.id && <span className="text-[10px] font-black text-[#1c9a49]">شخصيتك ✓</span>}
+                {p.charId === c.id && <span className="text-[10px] font-black text-[#1c9a49]">شخصيتك</span>}
               </button>
             ))}
           </div>
         )}
-        {o.signedIn && <div className="mt-2 flex items-center justify-between text-[13px] font-extrabold text-[#1b1147]">
-          <span>كود صاحبك: <b className="tracking-widest">{p.friendCode}</b>
-            <Button size="xs" variant="primary" className="mr-2" onClick={() => { sfx.click(); void copyCode(); }}>{copied ? 'اتنسخ ✓' : 'انسخ'}</Button>
-          </span>
-          <Button size="xs" variant="primary" onClick={() => void o.logout()}>خروج</Button>
-        </div>}
-      </Card>
+      </div>
 
       <Card className="p-4">
-        <div className="mb-2 flex items-center justify-between"><h3 className="text-[18px] font-black text-[#1b1147]">🎁 هدية الدخول اليومية</h3><Chip color="#FF9A1F">{fmt(p.streak)} يوم ورا بعض</Chip></div>
+        <Head icon="gift" right={<Chip color="#FF9A1F">{fmt(p.streak)} يوم ورا بعض</Chip>}>هدية الدخول اليومية</Head>
         <div className="grid grid-cols-7 gap-1.5">
           {DAILY_CYCLE.map((c, i) => (
             <div key={i} className={`rounded-xl px-1 py-2 text-center text-[11px] font-black ring-2 ${i === day && st.ready ? 'bg-[#FFD23F] ring-[#FF9A1F] a-glow' : i < (st.ready ? day : p.streak % 7 || 7) ? 'bg-[#d6f5de] ring-[#1c9a49]' : 'bg-white ring-[#e3dcf5]'}`}>
-              <div>يوم {i + 1}</div><div className="text-[13px]">🪙</div><div>{fmt(c / 1000)}ك</div>
+              <div>يوم {i + 1}</div><div className="flex justify-center"><IconCoin size={20} /></div><div>{fmt(c / 1000)}ك</div>
             </div>
           ))}
         </div>
@@ -147,18 +165,18 @@ function MeTab({ o, say }: Props) {
       </Card>
 
       <Card className="p-4">
-        <h3 className="mb-2 text-[18px] font-black text-[#1b1147]">📋 مهام النهارده</h3>
+        <Head icon="tasks">مهام النهارده</Head>
         <div className="flex flex-col gap-2">
           {TASKS.map((t) => {
             const pr = taskProgress(p, tasks, t.id);
             const can = !pr.claimed && pr.have >= pr.need;
             return (
               <div key={t.id} className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 ring-1 ring-[#e3dcf5]">
-                <span className="text-[24px]">{t.icon}</span>
+                <OIcon name={TASK_ICON[t.id] ?? 'level'} size={34} />
                 <div className="min-w-0 flex-1"><div className="text-[14px] font-black text-[#1b1147]">{t.title}</div><div className="text-[12px] font-bold text-[#6b5fa3]">{t.desc}</div></div>
                 <Button size="xs" variant={can ? 'gold' : 'primary'} disabled={!can}
                   onClick={async () => { sfx.click(); await o.task(t.id); say(`مهمة خلصت: استلمت ${fmt(t.coins)} عملة`); }}>
-                  {pr.claimed ? 'اتعملت ✓' : can ? `استلم 🪙${fmt(t.coins / 1000)}ك` : `${Math.min(pr.have, pr.need)}/${pr.need} · 🪙${fmt(t.coins / 1000)}ك`}
+                  {pr.claimed ? 'اتعملت' : can ? <span className="flex items-center gap-1">استلم <Coins k={t.coins} /></span> : <span className="flex items-center gap-1">{Math.min(pr.have, pr.need)}/{pr.need} · <Coins k={t.coins} /></span>}
                 </Button>
               </div>
             );
@@ -167,17 +185,17 @@ function MeTab({ o, say }: Props) {
       </Card>
 
       <Card className="p-4">
-        <h3 className="mb-2 text-[18px] font-black text-[#1b1147]">🏅 الجوائز</h3>
+        <Head icon="level">الجوائز</Head>
         <div className="flex flex-col gap-2">
-          {PRIZES.map((z) => {
+          {PRIZES.map((z, zi) => {
             const done = p.claimedPrizes.includes(z.id), can = z.check(p);
             return (
               <div key={z.id} className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 ring-1 ring-[#e3dcf5]">
-                <span className="text-[24px]">{z.icon}</span>
+                <OIcon name={PRIZE_ICON[zi % PRIZE_ICON.length]} size={34} />
                 <div className="min-w-0 flex-1"><div className="text-[14px] font-black text-[#1b1147]">{z.title}</div><div className="text-[12px] font-bold text-[#6b5fa3]">{z.desc}</div></div>
                 <Button size="xs" variant={can && !done ? 'gold' : 'primary'} disabled={done || !can}
                   onClick={async () => { sfx.click(); await o.prize(z.id); say(`استلمت ${fmt(z.coins)} عملة`); }}>
-                  {done ? 'اتاخدت ✓' : can ? `استلم 🪙${fmt(z.coins / 1000)}ك` : `🪙${fmt(z.coins / 1000)}ك`}
+                  {done ? 'اتاخدت' : can ? <span className="flex items-center gap-1">استلم <Coins k={z.coins} /></span> : <Coins k={z.coins} />}
                 </Button>
               </div>
             );
@@ -200,7 +218,7 @@ function FriendsTab({ o, say }: Props) {
   return (
     <>
       <Card className="p-4">
-        <h3 className="mb-2 text-[18px] font-black text-[#1b1147]">ضيف صاحب</h3>
+        <Head icon="friends">ضيف صاحب</Head>
         <div className="flex gap-2">
           <input dir="ltr" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 6))} placeholder="كود الصاحب"
             className="min-w-0 flex-1 rounded-xl border-2 border-[#1d2a8a] bg-white px-3 py-2 text-center text-[18px] font-black tracking-widest text-[#1b1147]" />
@@ -219,7 +237,7 @@ function FriendsTab({ o, say }: Props) {
       </Card>
       {o.requests.length > 0 && (
         <Card className="p-4">
-          <h3 className="mb-2 text-[18px] font-black text-[#1b1147]">طلبات صداقة</h3>
+          <Head icon="users">طلبات صداقة</Head>
           {o.requests.map((r) => (
             <div key={r.id} className="mb-1 flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
               <Face name={r.fromName} photo={r.fromPhoto} /><span className="flex-1 text-[14px] font-black text-[#1b1147]">{r.fromName}</span>
@@ -230,7 +248,7 @@ function FriendsTab({ o, say }: Props) {
         </Card>
       )}
       <Card className="p-4">
-        <h3 className="mb-2 text-[18px] font-black text-[#1b1147]">أصحابي ({o.friends.length})</h3>
+        <Head icon="friends">أصحابي ({o.friends.length})</Head>
         {o.friends.length === 0 && <p className="text-[13px] font-bold text-[#6b5fa3]">لسه مفيش أصحاب. ابعت الكود أو الرابط.</p>}
         {o.friends.map((f) => (
           <div key={f.uid} className="mb-1 flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
@@ -249,7 +267,7 @@ const MATCHMAKING = false;
 const defaultCfg = (countryId = 'eg'): RoomCfg => ({ countryId, rounds: 30, endMode: 'timed', startCash: countryOf(countryId).economy.startingBalance, installments: true, auctions: true });
 const cfgOf = (r: OnlineRoomDoc): RoomCfg => r.cfg ?? defaultCfg();
 
-function Seg<T extends number | string | boolean>({ value, set, opts, disabled }: { value: T; set: (v: T) => void; opts: [T, string][]; disabled?: boolean }) {
+function Seg<T extends number | string | boolean>({ value, set, opts, disabled }: { value: T; set: (v: T) => void; opts: [T, React.ReactNode][]; disabled?: boolean }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {opts.map(([v, l]) => (
@@ -267,7 +285,7 @@ function SettingsPanel({ max, cfg, onChange, readOnly }: { max: number; cfg: Roo
   return (
     <div>
       {row('الطور', <Seg value={cfg.countryId} disabled={readOnly} set={(id) => onChange(max, { ...cfg, countryId: id, startCash: countryOf(id).economy.startingBalance })}
-        opts={COUNTRIES.map((c) => [c.id, `${c.flag} ${c.nameAr}`] as [string, string])} />)}
+        opts={COUNTRIES.map((c) => [c.id, <span key={c.id} className="flex items-center gap-1"><FlagBadge id={c.id} size={18} />{c.nameAr}</span>] as [string, React.ReactNode])} />)}
       {row('عدد اللاعبين', <Seg value={max} disabled={readOnly} set={(n) => onChange(n, cfg)} opts={[[2, '2 لاعبين'], [3, '3 لاعبين'], [4, '4 لاعبين']]} />)}
       {row('نهاية المباراة', <Seg value={cfg.endMode} disabled={readOnly} set={(m) => onChange(max, { ...cfg, endMode: m })} opts={[['timed', 'جولات محددة'], ['open', 'مفتوحة لحد الإفلاس']]} />)}
       {cfg.endMode === 'timed' && row('عدد الجولات', <Seg value={cfg.rounds} disabled={readOnly} set={(n) => onChange(max, { ...cfg, rounds: n })} opts={[[20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />)}
@@ -278,7 +296,7 @@ function SettingsPanel({ max, cfg, onChange, readOnly }: { max: number; cfg: Roo
   );
 }
 
-const cfgLine = (c: RoomCfg) => `${countryOf(c.countryId).flag} ${countryOf(c.countryId).nameAr} · ${c.endMode === 'open' ? 'مفتوحة' : `${c.rounds} جولة`} · رصيد ${fmt(c.startCash)}`;
+const cfgLine = (c: RoomCfg) => `${countryOf(c.countryId).nameAr} · ${c.endMode === 'open' ? 'مفتوحة' : `${c.rounds} جولة`} · رصيد ${fmt(c.startCash)}`;
 
 function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: string, cfg?: RoomCfg) => void }) {
   const p = o.profile;
@@ -336,7 +354,7 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
 
   const charPicker = (
     <Card className="p-4">
-      <h3 className="mb-2 text-[16px] font-black text-[#1b1147]">اسمك وشخصيتك في اللعبة</h3>
+      <Head icon="profile">اسمك وشخصيتك في اللعبة</Head>
       <input value={myName} onChange={(e) => setMyName(e.target.value.slice(0, 16))} placeholder="اكتب اسمك" disabled={!!room}
         className="mb-2 w-full rounded-xl border-2 border-[#1d2a8a] bg-white px-3 py-2 text-center text-[16px] font-black text-[#1b1147] disabled:opacity-60" />
       <div className="grid grid-cols-4 gap-2">
@@ -349,7 +367,7 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
               <Character id={c.id} crop="face" size={44} still />
               <span className="text-[13px] font-black text-[#1b1147]">{c.name}</span>
               {taken && <span className="max-w-full truncate text-[10px] font-black text-[#d6334a]">واخدها {by?.name}</span>}
-              {!taken && char === c.id && <span className="text-[10px] font-black text-[#1c9a49]">اختيارك ✓</span>}
+              {!taken && char === c.id && <span className="flex items-center gap-0.5 text-[10px] font-black text-[#1c9a49]"><IconCheck size={12} />اختيارك</span>}
             </button>
           );
         })}
@@ -365,12 +383,12 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
           {MATCHMAKING ? (
             <>
             <Card className="p-4">
-              <Button className="w-full" variant="gold" size="lg" glow disabled={busy} onClick={() => void searchNow()}>🔍 دوّر على لاعبين دلوقتي</Button>
+              <Button className="w-full" variant="gold" size="lg" glow disabled={busy} onClick={() => void searchNow()}>دوّر على لاعبين دلوقتي</Button>
               <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">بينضمك لغرفة مفتوحة فيها مكان وشخصيتك فاضية. لو مفيش، بيفتح غرفة باسمك وبيستنى لاعبين.</p>
               {saved && <Button className="mt-3 w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button>}
             </Card>
             <Card className="p-4">
-              <h3 className="mb-2 text-[17px] font-black text-[#1b1147]">🟢 لاعبين متاحين دلوقتي</h3>
+              <h3 className="mb-2 text-[17px] font-black text-[#1b1147]">لاعبين متاحين دلوقتي</h3>
               {open === null && <p className="text-[13px] font-bold text-[#6b5fa3]">بندوّر…</p>}
               {open?.length === 0 && <p className="text-[13px] font-bold text-[#6b5fa3]">مفيش غرف مفتوحة دلوقتي. افتح غرفة وصحابك هيلاقوها هنا.</p>}
               {open?.map((r) => {
@@ -395,17 +413,17 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
             <>
               {saved && <Card className="p-4"><Button className="w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button></Card>}
               <Card className="p-4">
-                <Button className="w-full" variant="primary" disabled>🎲 لعب عشوائي مع لاعبين متاحين — قريبًا</Button>
+                <Button className="w-full" variant="primary" disabled><span className="flex items-center justify-center gap-2"><OIcon name="dice" size={24} />لعب عشوائي مع لاعبين متاحين — قريبًا</span></Button>
                 <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">دلوقتي الأونلاين بالغرف: صاحب الغرفة بيحدد كل حاجة وصحابك بيدخلوا بالكود.</p>
               </Card>
             </>
           )}
           <Card className="p-4">
             {!creating ? (
-              <Button className="w-full" variant="primary" onClick={() => { sfx.click(); setCreating(true); }}>➕ إنشاء غرفة بإعداداتي</Button>
+              <Button className="w-full" variant="primary" onClick={() => { sfx.click(); setCreating(true); }}><span className="flex items-center justify-center gap-2"><OIcon name="room" size={26} />إنشاء غرفة بإعداداتي</span></Button>
             ) : (
               <>
-                <h3 className="mb-2 text-[17px] font-black text-[#1b1147]">إعدادات الغرفة (انت اللي بتحدد)</h3>
+                <Head icon="settings">إعدادات الغرفة (انت اللي بتحدد)</Head>
                 <SettingsPanel max={max} cfg={cfg} onChange={(m, c) => { setMax(m); setCfg(c); }} />
                 {MATCHMAKING && <div className="mb-2"><div className="mb-1 text-[13px] font-black text-[#1b1147]">مين يشوف الغرفة؟</div>
                   <Seg value={pub} set={setPub} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} /></div>}
@@ -427,7 +445,7 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
           {room.players.map((x) => (
             <div key={x.uid} className="mb-1 flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
               <Face name={x.name} photo={x.photoURL} charId={x.charId} />
-              <span className="flex-1 text-[14px] font-black text-[#1b1147]">{x.name}{x.uid === room.hostId ? ' 👑' : ''}{x.uid === p.uid ? ' (أنت)' : ''} <span className="text-[11px] text-[#6b5fa3]">· {CHARS.find((c) => c.id === x.charId)?.name}</span></span>
+              <span className="flex-1 text-[14px] font-black text-[#1b1147]">{x.uid === room.hostId && <span className="ml-1 inline-block align-middle"><OIcon name="crown" size={20} /></span>}{x.name}{x.uid === p.uid ? ' (أنت)' : ''} <span className="text-[11px] text-[#6b5fa3]">· {CHARS.find((c) => c.id === x.charId)?.name}</span></span>
               <Chip color={x.ready ? '#1c9a49' : '#8a7fbb'}>{x.ready ? 'جاهز' : 'مش جاهز'}</Chip>
             </div>
           ))}
