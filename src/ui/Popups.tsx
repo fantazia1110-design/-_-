@@ -769,11 +769,11 @@ function PropPick({ engine, owner, picked, toggle }: { engine: Engine; owner: nu
         {locked.map((k) => {
           const t = engine.board[k]; const gc = GROUPS[t.group!].color;
           return (
-            <span key={k} title="عليها مباني — مش بتتبادل" className="flex cursor-not-allowed items-center gap-1 rounded-full border-2 border-dashed py-0.5 pl-2 pr-1.5 text-[11.5px] font-black opacity-45"
+            <span key={k} title={`مش بتتبادل: ${engine.lockReason(k)}`} className="flex cursor-not-allowed items-center gap-1 rounded-full border-2 border-dashed py-0.5 pl-2 pr-1.5 text-[11.5px] font-black opacity-75"
               style={{ borderColor: `${gc}66`, background: '#eeeaf8', color: '#6b5fa3' }}>
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: gc }} />
               <span>{t.name}</span>
-              <span>🔒</span>
+              <span className="text-[10px]">🔒 {engine.lockReason(k)}</span>
             </span>
           );
         })}

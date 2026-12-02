@@ -1067,6 +1067,15 @@ export class Engine {
     if (st.debt || st.mortgaged) return false; // عقار عليه أقساط أو مرهون مش قابل للتداول — لازم يتصفّى الأول
     return !t.group || this.groupTiles(t.group).every((g) => (this.s.props[g.i]?.level ?? 0) === 0);
   }
+  /** سبب إن العقار مش قابل للتداول (للعرض للاعب) */
+  lockReason(k: number): string {
+    const st = this.s.props[k]; const t = this.board[k];
+    if (!st || st.owner === null) return 'مش مملوك';
+    if (st.mortgaged) return 'مرهون';
+    if (st.debt) return 'عليه أقساط';
+    if (t.group && this.groupTiles(t.group).some((g) => (this.s.props[g.i]?.level ?? 0) > 0)) return 'فيه مباني في المجموعة';
+    return 'مقفول';
+  }
   private validTrade(o: TradeOffer): boolean {
     const a = this.P(o.from); const b = this.P(o.to);
     if (!a || !b || o.from === o.to || a.bankrupt || b.bankrupt) return false;
