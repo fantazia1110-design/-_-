@@ -28,13 +28,13 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
   return (
     <div
       className="a-fade absolute inset-0 z-[35] overflow-hidden"
-      style={{ background: `radial-gradient(ellipse at 50% 65%, ${pc.color} 0%, ${pc.dark} 38%, color-mix(in srgb, ${pc.dark} 30%, #000) 75%, #0c0520 110%)`, ['--sw' as string]: `${w}px`, ['--sh' as string]: `${h}px` } as CSSProperties}
+      style={{ background: `radial-gradient(ellipse at 50% 65%, ${pc.color} 0%, ${pc.dark} 38%, color-mix(in srgb, ${pc.dark} 30%, var(--c-black)) 75%, #0c0520 110%)`, ['--sw' as string]: `${w}px`, ['--sh' as string]: `${h}px` } as CSSProperties}
     >
       <div className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/12 px-4 py-1.5 ring-1 ring-white/25 backdrop-blur" dir="rtl">
         <Avatar id={p.id} size={38} ring={p.color} />
         <div className="leading-tight">
           <div className="text-lg font-black">{p.name}</div>
-          <div className="text-xs font-bold text-[#ffe27a]">سيولة {fmt(p.money)}</div>
+          <div className="text-xs font-bold text-[var(--c-gold-soft)]">سيولة {fmt(p.money)}</div>
         </div>
       </div>
       <div className="absolute left-1/2 top-[22%] -translate-x-1/2 rounded-full bg-black/35 px-5 py-1.5 text-lg font-black a-pop" dir="rtl">{p.human ? 'دورك!' : `${p.name} بيرمي النرد…`}</div>
@@ -51,9 +51,9 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
       </div>
 
       <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-2xl bg-black/40 px-3 py-2 ring-1 ring-white/15" style={{ animation: 'slide-up .4s 1.55s both' }} dir="ltr">
-        <span className="px-1 text-xl font-black text-[#ffe27a]">{a + b} =</span>
-        {[a, b].map((v, i) => <span key={i} className="grid h-11 w-11 place-items-center rounded-xl bg-white text-2xl font-black text-[#1b1147] shadow-[0_3px_0_#b9aee0]">{v}</span>)}
-        {a === b && <span className="rounded-full bg-[#FFC928] px-3 py-1 text-sm font-black text-[#3a2200]">دبل! 🎉</span>}
+        <span className="px-1 text-xl font-black text-[var(--c-gold-soft)]">{a + b} =</span>
+        {[a, b].map((v, i) => <span key={i} className="grid h-11 w-11 place-items-center rounded-xl bg-white text-2xl font-black text-[var(--c-ink)] shadow-[0_3px_0_#b9aee0]">{v}</span>)}
+        {a === b && <span className="rounded-full bg-[var(--c-gold2)] px-3 py-1 text-sm font-black text-[var(--c-brown)]">دبل! 🎉</span>}
       </div>
     </div>
   );
@@ -78,14 +78,14 @@ export function BuyDialog({ engine }: { engine: Engine }) {
   const canInst = engine.settings.installments && me.money >= plan.down;
   return (
     <Dialog dw={780} dh={440}>
-      <div dir="rtl" className="relative h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-        <button onClick={() => engine.chooseBuy('close')} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
+      <div dir="rtl" className="relative h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[var(--c-panel)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+        <button onClick={() => engine.chooseBuy('close')} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-panel)] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
         <div className="flex h-full">
-          <div className="relative flex w-[270px] shrink-0 flex-col items-center justify-center gap-1.5 px-4" style={{ background: `linear-gradient(180deg, ${g.color}66 0%, #FFF8E8 95%)` }}>
+          <div className="relative flex w-[270px] shrink-0 flex-col items-center justify-center gap-1.5 px-4" style={{ background: `linear-gradient(180deg, ${g.color}66 0%, var(--c-cream) 95%)` }}>
             <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[190px] w-[190px] drop-shadow-lg" />
             <Chip color={g.dark}>{t.tag}</Chip>
             <h2 className="font-display text-[38px] font-extrabold leading-none">{t.name}</h2>
-            <p className="text-center text-[13px] font-bold text-[#6b5fa3]">وقفت عليها وهي فاضية… تشتريها؟</p>
+            <p className="text-center text-[13px] font-bold text-[var(--c-violet)]">وقفت عليها وهي فاضية… تشتريها؟</p>
           </div>
           <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 py-3.5 pl-4 pr-4 pt-10">
             <div className="flex items-center justify-between rounded-2xl border-2 border-dashed border-[#d6c79d] bg-white px-4 py-1.5">
@@ -94,24 +94,24 @@ export function BuyDialog({ engine }: { engine: Engine }) {
                 <span className="text-[19px] font-black">{pr.unit}</span>
               </div>
               <div className="text-right leading-tight">
-                <div className="text-[12px] font-bold text-[#6b5fa3]">رصيدك بعد الشراء</div>
-                <div className="text-[18px] font-black" style={{ color: after >= 0 ? '#13803A' : '#d6334a' }}>{after >= 0 ? fmt(after) : 'مش كفاية'}</div>
+                <div className="text-[12px] font-bold text-[var(--c-violet)]">رصيدك بعد الشراء</div>
+                <div className="text-[18px] font-black" style={{ color: after >= 0 ? 'var(--c-green)' : 'var(--c-red)' }}>{after >= 0 ? fmt(after) : 'مش كفاية'}</div>
               </div>
             </div>
-            <div className="rounded-2xl border-2 border-[#1d2a8a]/25 bg-white px-3 py-2">
-              <div className="mb-1 flex items-center justify-between text-[13px] font-black text-[#1b1147]">
+            <div className="rounded-2xl border-2 border-[var(--c-panel)]/25 bg-white px-3 py-2">
+              <div className="mb-1 flex items-center justify-between text-[13px] font-black text-[var(--c-ink)]">
                 <span>💰 هتقبض إيجار من كل لاعب يقف هنا</span>
-                <span className="text-[12px] text-[#6b5fa3]">بناء: {fmt(buildCost(t))} للمستوى</span>
+                <span className="text-[12px] text-[var(--c-violet)]">بناء: {fmt(buildCost(t))} للمستوى</span>
               </div>
               <div className="grid grid-cols-6 gap-1">
                 {LEVEL_NAMES.map((n, i) => (
                   <div key={n} className={`rounded-lg px-0.5 py-1 text-center leading-tight ${i === 0 ? 'bg-[#FFF3C4] ring-2 ring-[#f0b400]' : 'bg-[#f3f0ff]'}`}>
-                    <div className="text-[11px] font-bold text-[#6b5fa3]">{n}</div>
-                    <div className="text-[13.5px] font-black text-[#13803A]">{fmt(engine.rentAt(t.i, i))}</div>
+                    <div className="text-[11px] font-bold text-[var(--c-violet)]">{n}</div>
+                    <div className="text-[13.5px] font-black text-[var(--c-green)]">{fmt(engine.rentAt(t.i, i))}</div>
                   </div>
                 ))}
               </div>
-              <div className="mt-1 text-[11.5px] font-bold text-[#6b5fa3]">الإيجار الأساسي (أرض) {fmt(t.rent)} · ×2 لو جمعت كل المجموعة</div>
+              <div className="mt-1 text-[11.5px] font-bold text-[var(--c-violet)]">الإيجار الأساسي (أرض) {fmt(t.rent)} · ×2 لو جمعت كل المجموعة</div>
             </div>
             {engine.settings.installments && (
               <div className="rounded-xl border border-[#f0d98a] bg-[#FFF3C4] px-3 py-1.5 text-[13px] font-extrabold leading-snug">
@@ -146,15 +146,15 @@ export function BuildDialog({ engine }: { engine: Engine }) {
   const nextRent = engine.rentAt(t.i, st.level + 1);
   return (
     <Dialog dw={600} dh={340}>
-      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-        <div className="flex w-[230px] flex-col items-center justify-center gap-1" style={{ background: `linear-gradient(180deg, ${g.color}66, #FFF8E8)` }}>
+      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[var(--c-panel)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+        <div className="flex w-[230px] flex-col items-center justify-center gap-1" style={{ background: `linear-gradient(180deg, ${g.color}66, var(--c-cream))` }}>
           <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[160px] w-[160px]" />
           <h2 className="font-display text-[32px] font-extrabold leading-none">{t.name}</h2>
           <Chip color={g.dark}>{LEVEL_NAMES[st.level]}</Chip>
         </div>
         <div className="flex flex-1 flex-col justify-center gap-2.5 p-5">
           <h3 className="text-[24px] font-black">وصلت لعقارك! 🏗️</h3>
-          <p className="text-[14px] font-bold text-[#6b5fa3]">تبني <b className="text-[#1b1147]">{LEVEL_NAMES[st.level + 1]}</b> وتزوّد الإيجار.</p>
+          <p className="text-[14px] font-bold text-[var(--c-violet)]">تبني <b className="text-[var(--c-ink)]">{LEVEL_NAMES[st.level + 1]}</b> وتزوّد الإيجار.</p>
           <div className="grid grid-cols-2 gap-2">
             <Stat label="تكلفة البناء" value={fmt(cost)} tone="warn" />
             <Stat label="الإيجار الجديد" value={fmt(nextRent)} tone="good" />
@@ -174,19 +174,19 @@ export function JailDialog({ engine, onManage }: { engine: Engine; onManage: () 
   const left = 3 - pop.tries;
   return (
     <Dialog dw={600} dh={360} z={42}>
-      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-        <button onClick={onManage} aria-label="إغلاق وفتح اللوحة" title="افتح اللوحة" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
-        <div className="flex w-[210px] flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#d6334a55] to-[#FFF8E8] p-3">
+      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[var(--c-panel)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+        <button onClick={onManage} aria-label="إغلاق وفتح اللوحة" title="افتح اللوحة" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-panel)] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
+        <div className="flex w-[210px] flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#d6334a55] to-[var(--c-cream)] p-3">
           <div className="h-[150px] w-[150px] overflow-hidden rounded-3xl border-4 border-white shadow-lg"><CornerArt kind="jail" className="h-full w-full" /></div>
           <h2 className="font-display text-[28px] font-extrabold leading-none">السجن</h2>
-          <span className="rounded-full bg-white/80 px-2 py-px text-[12px] font-black text-[#d6334a]">محاولات باقية: {left} من 3</span>
+          <span className="rounded-full bg-white/80 px-2 py-px text-[12px] font-black text-[var(--c-red)]">محاولات باقية: {left} من 3</span>
         </div>
         <div className="flex flex-1 flex-col justify-center gap-2 p-4">
           <h3 className="text-[22px] font-black">{p.name} محبوس ⛓️ اختار تخرج إزاي</h3>
           <Button variant="gold" onClick={() => engine.chooseJail('pay')} disabled={!pop.canPay} className="w-full !py-2.5">💵 ادفع {fmt(pop.fee)} وكمّل دورك</Button>
           <Button variant="green" onClick={() => engine.chooseJail('card')} disabled={!pop.hasCard} className="w-full !py-2.5">🗝️ استعمل كارت خروج {pop.hasCard ? `(معاك ${p.jailFree})` : '(معكش)'}</Button>
           <Button variant="white" onClick={() => engine.chooseJail('roll')} className="w-full !py-2.5">🎲 ارمي النرد (دبل = تخرج){left === 1 ? ' · آخر محاولة، لو فشلت هتدفع غصب' : ''}</Button>
-          <button onClick={onManage} className="text-[12.5px] font-black text-[#6b5fa3] underline">🏗️ عايز أبني أو أرهن الأول؟ (افتح اللوحة)</button>
+          <button onClick={onManage} className="text-[12.5px] font-black text-[var(--c-violet)] underline">🏗️ عايز أبني أو أرهن الأول؟ (افتح اللوحة)</button>
         </div>
       </div>
     </Dialog>
@@ -223,9 +223,9 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
     <Dialog dw={800} dh={450} z={45}>
       {sold && <Confetti count={60} />}
       <div className="relative h-full w-full" dir="rtl">
-        <div className="absolute inset-0 overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-          <div className="flex h-[58px] items-center gap-3 bg-[#1d2a8a] pl-[230px] pr-4 text-white">
-            <span className="flex items-center gap-1.5 rounded-full bg-[#FFC928] px-4 py-1 text-[18px] font-black text-[#2a1a3a] shadow-[0_3px_0_#b27400]">🔨 مزاد</span>
+        <div className="absolute inset-0 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-panel)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+          <div className="flex h-[58px] items-center gap-3 bg-[var(--c-panel)] pl-[230px] pr-4 text-white">
+            <span className="flex items-center gap-1.5 rounded-full bg-[var(--c-gold2)] px-4 py-1 text-[18px] font-black text-[var(--c-dark2)] shadow-[0_3px_0_#b27400]">🔨 مزاد</span>
             <span className="min-w-0 truncate text-[15px] font-extrabold">
               {over ? (sold ? 'المزاد خلص!' : 'المزاد خلص من غير مزايدين') : a.bids === 0 ? `${trigger.name} رفضها · اللي يزوّد أكتر ياخدها` : `آخر مزايدة من ${bidder?.name} · زوّد وخدها!`}
             </span>
@@ -253,12 +253,12 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
             ) : (
               <div className="flex h-[84px] items-center justify-between rounded-2xl border-2 border-dashed border-[#d6c79d] bg-white px-4">
                 <div className="leading-tight">
-                  <div className="text-[13px] font-bold text-[#6b5fa3]">{bidder ? 'أعلى مزايدة' : 'سعر الافتتاح'}</div>
+                  <div className="text-[13px] font-bold text-[var(--c-violet)]">{bidder ? 'أعلى مزايدة' : 'سعر الافتتاح'}</div>
                   <div className="flex items-baseline gap-1.5"><span key={cur} className="a-pop inline-block font-display text-[40px] font-extrabold leading-none">{splitMoney(cur).num}</span><span className="text-[18px] font-black">{splitMoney(cur).unit}</span></div>
                 </div>
                 {bidder && bd ? (
                   <div key={bidder.idx + '-' + a.bids} className="a-pop flex items-center gap-2">
-                    <div className="text-right leading-tight"><div className="text-[12px] font-bold text-[#6b5fa3]">صاحب العرض</div><div className="text-[20px] font-black" style={{ color: bd.dark }}>{bidder.name}</div></div>
+                    <div className="text-right leading-tight"><div className="text-[12px] font-bold text-[var(--c-violet)]">صاحب العرض</div><div className="text-[20px] font-black" style={{ color: bd.dark }}>{bidder.name}</div></div>
                     <Avatar id={bidder.id} size={52} mood="cheer" still={false} />
                   </div>
                 ) : <span className="text-[34px] a-float-sm">🔨</span>}
@@ -271,11 +271,11 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
               <>
                 {humans.length > 1 && (
                   <div className="flex items-center gap-1.5 rounded-xl bg-[#efe6ff] px-2 py-1">
-                    <span className="text-[11.5px] font-black text-[#6b5fa3]">بيزايد دلوقتي:</span>
+                    <span className="text-[11.5px] font-black text-[var(--c-violet)]">بيزايد دلوقتي:</span>
                     {humans.map((h) => (
                       <button
                         key={h.idx} onClick={() => setWho(h.idx)}
-                        className={`btn-3d flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11.5px] font-black ${h.idx === me.idx ? 'bg-[#1d2a8a] text-white' : 'bg-white text-[#1b1147] ring-1 ring-[#d9cff2]'}`}
+                        className={`btn-3d flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11.5px] font-black ${h.idx === me.idx ? 'bg-[var(--c-panel)] text-white' : 'bg-white text-[var(--c-ink)] ring-1 ring-[#d9cff2]'}`}
                       >
                         <Avatar id={h.id} size={18} />{h.label ?? h.name}
                       </button>
@@ -291,7 +291,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                   <Button variant="green" disabled={!canBid || typed < minNext || typed > me.money} onClick={() => engine.placeBid(me.idx, typed)} className="!px-5 !py-1.5 !text-[18px]">زوّد</Button>
                   <input
                     dir="ltr" inputMode="numeric" value={input ? fmtNum(typed) : ''} onChange={(e) => setInput(e.target.value)} disabled={!canBid}
-                    className="min-w-0 flex-1 rounded-xl border-2 border-[#d9cff2] bg-white px-3 text-center text-[18px] font-black text-[#1b1147] outline-none focus:border-[#6a3df0] disabled:opacity-50"
+                    className="min-w-0 flex-1 rounded-xl border-2 border-[#d9cff2] bg-white px-3 text-center text-[18px] font-black text-[var(--c-ink)] outline-none focus:border-[var(--c-violet2)] disabled:opacity-50"
                   />
                   <Button variant="red" disabled={a.withdrawn[me.idx] || a.bidder === me.idx} onClick={() => engine.withdraw(me.idx)} className="!px-3 !py-1.5 !text-[14px]">{a.withdrawn[me.idx] ? 'انسحبت' : 'انسحب'}</Button>
                 </div>
@@ -306,11 +306,11 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                 const top = a.bidder === p.idx;
                 const out = a.withdrawn[p.idx];
                 return (
-                  <div key={p.idx} className={`flex items-center gap-1.5 rounded-xl px-1.5 py-1 transition ${top ? 'bg-[#FFF0B0] ring-2 ring-[#F5B700]' : 'bg-white ring-1 ring-[#e3dcf5]'} ${out ? 'opacity-45 grayscale' : ''}`}>
+                  <div key={p.idx} className={`flex items-center gap-1.5 rounded-xl px-1.5 py-1 transition ${top ? 'bg-[#FFF0B0] ring-2 ring-[var(--c-gold-deep2)]' : 'bg-white ring-1 ring-[var(--c-lav)]'} ${out ? 'opacity-45 grayscale' : ''}`}>
                     <Avatar id={p.id} size={short ? 22 : 30} />
                     <div className="min-w-0 leading-tight">
                       <div className={`truncate font-black ${short ? 'text-[11px]' : 'text-[13px]'}`}>{p.name}{p.idx === engine.human.idx ? (p.label && p.label !== 'أنت' ? ` (${p.label})` : ' (أنت)') : ''}</div>
-                      {!short && <div className="truncate text-[11px] font-bold text-[#6b5fa3]">{top ? `أعلى مزايدة` : out ? 'انسحب' : 'بيزايد'}</div>}
+                      {!short && <div className="truncate text-[11px] font-bold text-[var(--c-violet)]">{top ? `أعلى مزايدة` : out ? 'انسحب' : 'بيزايد'}</div>}
                     </div>
                   </div>
                 );
@@ -318,7 +318,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
             </div>
           </div>
           {sold && (
-            <div className="pointer-events-none absolute bottom-10 right-16 z-30 rounded-xl border-[5px] border-[#d6334a] bg-white/70 px-5 py-1 font-display text-[44px] font-extrabold text-[#d6334a]" style={{ animation: 'stamp-in .6s .1s both', boxShadow: '0 0 0 3px #fff inset' }}>اتباعت!</div>
+            <div className="pointer-events-none absolute bottom-10 right-16 z-30 rounded-xl border-[5px] border-[var(--c-red)] bg-white/70 px-5 py-1 font-display text-[44px] font-extrabold text-[var(--c-red)]" style={{ animation: 'stamp-in .6s .1s both', boxShadow: '0 0 0 3px var(--c-white) inset' }}>اتباعت!</div>
           )}
         </div>
         <div className="pointer-events-none absolute -left-3 bottom-0 z-20">
@@ -365,7 +365,7 @@ function TiltCard({ children, lgc, txt }: { children: ReactNode; lgc: string; tx
 }
 
 function FireAura() {
-  const ringMask: any = { WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor', mask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', maskComposite: 'exclude' };
+  const ringMask: any = { WebkitMask: 'linear-gradient(var(--c-black) 0 0) content-box, linear-gradient(var(--c-black) 0 0)', WebkitMaskComposite: 'xor', mask: 'linear-gradient(var(--c-black) 0 0) content-box, linear-gradient(var(--c-black) 0 0)', maskComposite: 'exclude' };
   const licks = Array.from({ length: 12 }, (_, i) => {
     const th = (i / 12) * Math.PI * 2 - Math.PI / 2;
     return { x: 50 + 49 * Math.cos(th), y: 50 + 51 * Math.sin(th) * 1.28, d: i * 0.11 };
@@ -422,7 +422,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
   const legend = card.deck === 'legend';
   const chance = card.deck === 'chance';
   const art = legend ? legendArtUrl(card.id, cardAsset) : null;
-  const lgc = legend ? (LEGEND_COLORS[card.id] ?? '#E9C25B') : null;
+  const lgc = legend ? (LEGEND_COLORS[card.id] ?? 'var(--c-gold-deep)') : null;
   const cat = !legend ? CARD_CATS[(card as import('../game/data').CardDef).cat] : null;
   /* القراءة الصوتية الإجبارية: الكارت يتقرا كاملًا بصوت قبل ما الزر يتفعّل */
   const [heard, setHeard] = useState(false);
@@ -459,7 +459,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
   if (art) {
     const ef = engine.legendEffect(card as import('../game/data').LegendDef, s.turn);
     const pn = engine.legendPanel(card as import('../game/data').LegendDef, s.turn);
-    const col = { good: ['#e5fbe9', '#13803A'], bad: ['#ffe3e6', '#d6334a'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', '#1d2a8a'] }[ef.kind];
+    const col = { good: ['#e5fbe9', 'var(--c-green)'], bad: ['#ffe3e6', 'var(--c-red)'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', 'var(--c-panel)'] }[ef.kind];
     return (
       <Dialog dw={830} dh={370} z={42}>
         <div className="relative flex h-full w-full items-center gap-8 overflow-hidden rounded-[28px] px-10" dir="rtl" style={{ background: `radial-gradient(ellipse at 30% 50%, color-mix(in srgb, ${lgc} 22%, #0c0716) 0%, #0c0716 68%)`, border: `3px solid ${lgc}66`, boxShadow: `inset 0 0 60px rgba(0,0,0,.55)` }}>
@@ -467,7 +467,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: '#FFF6D8', animation: 'legend-strike .45s .35s ease-out both' }} />
           <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: `radial-gradient(circle at 26% 50%, ${lgc}B8, transparent 62%)`, animation: 'legend-strike .6s 1.15s ease-out both' }} />
           {/* أشعة هادية خلف الكارت */}
-          <div className="pointer-events-none absolute left-[26%] top-1/2 z-0 h-[760px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${lgc}16 0deg 5deg, transparent 5deg 16deg)`, maskImage: 'radial-gradient(circle, #000 0%, transparent 58%)', WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 58%)', animation: 'legend-rays 22s linear infinite' }} />
+          <div className="pointer-events-none absolute left-[26%] top-1/2 z-0 h-[760px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${lgc}16 0deg 5deg, transparent 5deg 16deg)`, maskImage: 'radial-gradient(circle, var(--c-black) 0%, transparent 58%)', WebkitMaskImage: 'radial-gradient(circle, var(--c-black) 0%, transparent 58%)', animation: 'legend-rays 22s linear infinite' }} />
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-0 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, ${lgc}38, transparent 64%)`, animation: 'legend-glow 2.6s ease-in-out infinite' }} />
           {/* حلقة طاقة واحدة */}
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-[1] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: `2px solid ${lgc}`, animation: 'legend-ring 1s .4s cubic-bezier(.1,.7,.3,1) both' }} />
@@ -481,13 +481,13 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           <div className="relative z-[2] flex min-w-0 flex-1 flex-col items-stretch gap-3">
             <div style={{ animation: 'legend-rise .5s .55s cubic-bezier(.2,.9,.3,1.2) both' }}>
               <div className="flex items-center gap-2 text-[13px] font-black" style={{ color: lgc ?? undefined }}>
-                <span className="rounded-full px-2.5 py-0.5 text-[12px] text-white" style={{ background: `linear-gradient(135deg,${lgc},#1a1428)`, boxShadow: '0 2px 8px rgba(0,0,0,.4)' }}>كارت أسطوري ⚡</span>
+                <span className="rounded-full px-2.5 py-0.5 text-[12px] text-white" style={{ background: `linear-gradient(135deg,${lgc},var(--c-dark3))`, boxShadow: '0 2px 8px rgba(0,0,0,.4)' }}>كارت أسطوري ⚡</span>
                 <span>{p.name} سحب بطاقة أسطورية</span>
               </div>
               <h2 className="font-display text-[34px] font-extrabold leading-tight text-white" style={{ textShadow: `0 0 24px ${lgc}88` }}>{card.icon} {card.title}</h2>
             </div>
-            <div className="flex items-stretch gap-3 rounded-2xl px-3 py-2" style={{ background: `linear-gradient(160deg, ${col[0]}, #fff)`, border: `2px solid ${col[1]}`, color: '#1b1147', boxShadow: `0 6px 18px ${col[1]}44, inset 0 0 0 1px #fff`, animation: 'legend-rise .5s .8s cubic-bezier(.2,.9,.3,1.2) both' }}>
-              <div className="flex w-[104px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, #1a1428)`, color: '#fff' }}>
+            <div className="flex items-stretch gap-3 rounded-2xl px-3 py-2" style={{ background: `linear-gradient(160deg, ${col[0]}, var(--c-white))`, border: `2px solid ${col[1]}`, color: 'var(--c-ink)', boxShadow: `0 6px 18px ${col[1]}44, inset 0 0 0 1px var(--c-white)`, animation: 'legend-rise .5s .8s cubic-bezier(.2,.9,.3,1.2) both' }}>
+              <div className="flex w-[104px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, var(--c-dark3))`, color: 'var(--c-white)' }}>
                 <div className="font-display text-[34px] font-extrabold leading-none" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}</div>
                 <div className="mt-1 text-[11px] font-black leading-tight text-white/90">{pn.bigLabel}</div>
                 {ef.amount ? <div className="mt-1 rounded-full bg-black/35 px-2 text-[12px] font-black tabular-nums text-[#fff3b0]">{ef.sign}{fmt(ef.amount)}</div> : null}
@@ -525,13 +525,13 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
         {!legend && (card as import('../game/data').CardDef).cat === 'money' && Array.from({ length: 6 }, (_, i) => (
           <span key={`c${i}`} className="pointer-events-none absolute h-[7px] w-[7px] rounded-full" style={{ left: `${30 + i * 8}%`, top: '48%', background: '#ffd23e', boxShadow: '0 0 6px 2px #ffb30088', ['--cx' as any]: `${(i % 2 ? -1 : 1) * (6 + i * 6)}px`, animation: `coin-pop 1.2s ${0.35 + i * 0.09}s ease-out both` }} />
         ))}
-        <div key={s.card!.id} className="relative w-[340px] overflow-hidden rounded-[30px] border-[5px] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: legend ? '#0c0a14' : cat!.color, background: 'linear-gradient(165deg,#1d1826,#0e0b16)', animation: legend ? 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both' : (REV_ANIM[(card as import('../game/data').CardDef).cat] ?? 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both'), ['--slide-from' as any]: `${(parseInt((card.id.match(/\d+/)?.[0] ?? '0'), 10) % 2 ? -1 : 1) * 140}px`, boxShadow: legend ? `0 0 0 2px ${lgc}, 0 0 34px 8px ${lgc}66, 0 10px 0 rgba(10,5,50,.5)` : `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 0 rgba(10,5,50,.5)` }}>
+        <div key={s.card!.id} className="relative w-[340px] overflow-hidden rounded-[30px] border-[5px] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: legend ? '#0c0a14' : cat!.color, background: 'linear-gradient(165deg,#1d1826,#0e0b16)', animation: legend ? 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both' : (REV_ANIM[(card as import('../game/data').CardDef).cat] ?? 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both'), ['--slide-from' as any]: `${(parseInt((card.id.match(/\d+/)?.[0] ?? '0'), 10) % 2 ? -1 : 1) * 140}px`, boxShadow: legend ? `0 0 0 2px ${lgc}, 0 0 34px 8px ${lgc}66, 0 10px 0 rgba(10,5,50,.5)` : `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 0 rgba(10,5,50,.5)` }}>
           <div className="relative flex h-[84px] items-center justify-center" style={{ background: legend ? `linear-gradient(135deg,#0c0a14,${lgc}66 55%,${lgc})` : `linear-gradient(135deg,${cat!.deep},${cat!.color})` }}>
-            <span className="absolute inset-0 opacity-25" style={{ background: 'repeating-linear-gradient(135deg,#fff 0 6px,transparent 6px 14px)' }} />
+            <span className="absolute inset-0 opacity-25" style={{ background: 'repeating-linear-gradient(135deg,var(--c-white) 0 6px,transparent 6px 14px)' }} />
             {legend
               ? <span className="relative text-[64px] leading-none" style={{ filter: `drop-shadow(0 0 10px ${lgc})` }}>{card.icon}</span>
               : <SpecialArt kind={chance ? 'chance' : 'stamp'} className="relative h-[78px] w-[78px]" />}
-            <span className="absolute right-3 top-2 rounded-full px-3 py-0.5 text-[13px] font-black" style={{ background: legend ? lgc! : '#fff', color: legend ? '#1a1428' : cat!.deep }}>{legend ? 'كارت أسطوري ⚡' : chance ? 'إشعار' : 'ختم النسر'}</span>
+            <span className="absolute right-3 top-2 rounded-full px-3 py-0.5 text-[13px] font-black" style={{ background: legend ? lgc! : 'var(--c-white)', color: legend ? 'var(--c-dark3)' : cat!.deep }}>{legend ? 'كارت أسطوري ⚡' : chance ? 'إشعار' : 'ختم النسر'}</span>
             {!legend && <span className="absolute left-3 bottom-2 rounded-full px-2.5 py-0.5 text-[11px] font-black text-white" style={{ background: `${cat!.deep}cc`, boxShadow: `inset 0 0 0 1px ${cat!.bright}66` }}>{cat!.name}</span>}
             {!chance && !legend && <svg className="absolute left-3 top-2" width={34} height={34} viewBox="-14 -14 28 28"><Eagle /></svg>}
           </div>
@@ -541,10 +541,10 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
             <p className="text-[14px] font-bold leading-snug" style={{ color: '#e8ddf5' }}>{card.text}</p>
             {(() => {
               const pn = engine.cardPanel(card as import('../game/data').CardDef, s.turn);
-              const col = { good: ['#e5fbe9', '#13803A'], bad: ['#ffe3e6', '#d6334a'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', '#1d2a8a'] }[pn.kind];
+              const col = { good: ['#e5fbe9', 'var(--c-green)'], bad: ['#ffe3e6', 'var(--c-red)'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', 'var(--c-panel)'] }[pn.kind];
               return (
-                <div className="mt-1 flex w-full items-stretch gap-2 rounded-2xl px-2 py-1.5" style={{ background: `linear-gradient(160deg, ${col[0]}, #fff)`, border: `2px solid ${col[1]}`, color: '#1b1147', boxShadow: `0 4px 14px ${col[1]}44` }}>
-                  <div className="flex w-[100px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, #1a1428)`, color: '#fff' }}>
+                <div className="mt-1 flex w-full items-stretch gap-2 rounded-2xl px-2 py-1.5" style={{ background: `linear-gradient(160deg, ${col[0]}, var(--c-white))`, border: `2px solid ${col[1]}`, color: 'var(--c-ink)', boxShadow: `0 4px 14px ${col[1]}44` }}>
+                  <div className="flex w-[100px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, var(--c-dark3))`, color: 'var(--c-white)' }}>
                     <div className="font-display text-[22px] font-extrabold leading-none tabular-nums" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}</div>
                     <div className="mt-0.5 text-[10.5px] font-black leading-tight text-white/90">{pn.bigLabel}</div>
                   </div>
@@ -593,8 +593,8 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
   const owner = prop && prop.owner !== null ? s.players[prop.owner] : null;
   const g = t.group ? GROUPS[t.group] : null;
   /* ألوان النافذة من كارت المكان نفسه */
-  const accent = g?.dark ?? '#1d2a8a';
-  const color = g?.color ?? '#6a3df0';
+  const accent = g?.dark ?? 'var(--c-panel)';
+  const color = g?.color ?? 'var(--c-violet2)';
   const canBuild = !!prop && !!owner && owner.human && engine.canBuild(owner.idx, tile) && engine.canManage;
   const cost = buildCost(t);
   const cornerKind = t.kind === 'start' || t.kind === 'club' || t.kind === 'monorail' || t.kind === 'jail';
@@ -602,7 +602,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
     <Dialog dw={660} dh={392} z={38}>
       <div
         dir="rtl"
-        className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] bg-[#FFF8E8] text-[#1b1147]"
+        className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] bg-[var(--c-cream)] text-[var(--c-ink)]"
         style={{ borderColor: accent, boxShadow: `0 10px 0 ${accent}, 0 22px 40px rgba(10,5,50,.45)` }}
       >
         {/* شريط علوي بلون الكارت */}
@@ -628,7 +628,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
         {/* اللوحة اليمنى: الصورة كاملة بلون المجموعة */}
         <div
           className="flex w-[250px] shrink-0 flex-col items-center justify-center gap-1.5 px-3 pt-[46px]"
-          style={{ background: `linear-gradient(180deg, ${color}59, #FFF8E8 78%)` }}
+          style={{ background: `linear-gradient(180deg, ${color}59, var(--c-cream) 78%)` }}
         >
           <span
             className="grid h-[186px] w-[186px] place-items-center rounded-[26px]"
@@ -656,11 +656,11 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
                   <>
                     <Avatar id={owner.id} size={34} />
                     <div className="leading-tight">
-                      <div className="text-[11.5px] font-bold text-[#6b5fa3]">المالك</div>
+                      <div className="text-[11.5px] font-bold text-[var(--c-violet)]">المالك</div>
                       <div className="text-[16px] font-black">{owner.name} · {LEVEL_NAMES[prop.level]}</div>
                     </div>
                   </>
-                ) : <div className="text-[15.5px] font-black text-[#13803A]">متاحة للشراء بـ {fmt(t.price)}</div>}
+                ) : <div className="text-[15.5px] font-black text-[var(--c-green)]">متاحة للشراء بـ {fmt(t.price)}</div>}
                 {prop.debt && <span className="mr-auto rounded-lg px-2 py-px text-[11px] font-black text-white" style={{ background: '#B06A00' }}>أقساط باقية: {prop.debt.left}</span>}
               </div>
               <div className="grid grid-cols-3 gap-1">
@@ -670,7 +670,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
                   </div>
                 ))}
               </div>
-              <div className="text-[11.5px] font-bold text-[#6b5fa3]">لو جمعت كل عقارات «{engine.groupName(t.group!)}» الإيجار الأساسي بيتضاعف ×2.</div>
+              <div className="text-[11.5px] font-bold text-[var(--c-violet)]">لو جمعت كل عقارات «{engine.groupName(t.group!)}» الإيجار الأساسي بيتضاعف ×2.</div>
               {owner && owner.human && prop.mortgaged && (
                 <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} disabled={owner.money < engine.unmortgageCost(tile)} className="w-full !py-2">💵 فك الرهن بـ {fmt(engine.unmortgageCost(tile))}</Button>
               )}
@@ -707,27 +707,27 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
   return (
     <Dialog dw={900} dh={440} z={55} dim={0.86}>
       <Confetti count={90} />
-      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[34px] border-[5px] border-[#FFC928] text-white shadow-[0_12px_0_rgba(0,0,0,.4)]" style={{ background: 'linear-gradient(160deg,#3a1a8c,#1a0b45 70%)' }}>
+      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[34px] border-[5px] border-[var(--c-gold2)] text-white shadow-[0_12px_0_rgba(0,0,0,.4)]" style={{ background: 'linear-gradient(160deg,#3a1a8c,#1a0b45 70%)' }}>
         <div className="relative flex w-[330px] flex-col items-center justify-center gap-1 text-center" style={{ background: `radial-gradient(circle at 50% 40%, ${wc.color}88, transparent 70%)` }}>
           <div className="text-[42px] a-float">👑</div>
           <Character id={win.id} mood="win" size={170} />
-          <div className="font-display text-[44px] font-extrabold leading-none text-[#FFD23F]">{win.name}</div>
+          <div className="font-display text-[44px] font-extrabold leading-none text-[var(--c-gold)]">{win.name}</div>
           <div className="text-[18px] font-black">{youWon ? 'مبروك! إنت بنك الحظ 🎉' : 'الفائز بالمباراة'}</div>
-          <Currency value={engine.net(win.idx)} big className="text-[#ffe27a]" />
+          <Currency value={engine.net(win.idx)} big className="text-[var(--c-gold-soft)]" />
         </div>
         <div className="flex flex-1 flex-col justify-center gap-2 p-5">
           <h2 className="font-display text-[32px] font-extrabold">ترتيب اللاعبين</h2>
           {rank.map((idx, r) => {
             const p = s.players[idx];
             return (
-              <div key={idx} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-1.5 ring-1 ring-white/15" style={r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px #FFC928' } : undefined}>
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[18px] font-black text-[#1b1147]">{r + 1}</span>
+              <div key={idx} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-1.5 ring-1 ring-white/15" style={r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px var(--c-gold2)' } : undefined}>
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[18px] font-black text-[var(--c-ink)]">{r + 1}</span>
                 <Avatar id={p.id} size={46} mood={s.mood[idx] ?? 'idle'} still={false} />
                 <div className="flex-1 leading-tight">
                   <div className="text-[20px] font-black">{p.name}{p.idx === engine.human.idx ? ' (أنت)' : ''} {p.bankrupt && '· أفلس'}</div>
                   <div className="text-[12px] font-bold text-white/70">كاش {fmt(p.money)} · ممتلكات {fmt(engine.assets(idx))} · {engine.ownedTiles(idx).length} عقار</div>
                 </div>
-                <span className="flex items-center gap-1 text-[20px] font-black text-[#ffe27a]"><Coin size={20} />{fmt(engine.net(idx))}</span>
+                <span className="flex items-center gap-1 text-[20px] font-black text-[var(--c-gold-soft)]"><Coin size={20} />{fmt(engine.net(idx))}</span>
               </div>
             );
           })}
@@ -747,7 +747,7 @@ function PropPick({ engine, owner, picked, toggle }: { engine: Engine; owner: nu
   const all = engine.ownedTiles(owner);
   const list = all.filter((k) => engine.tradable(k));
   const locked = all.filter((k) => !engine.tradable(k));
-  if (!all.length) return <div className="py-3 text-center text-[12px] font-bold text-[#6b5fa3]">مفيش عقارات أصلًا</div>;
+  if (!all.length) return <div className="py-3 text-center text-[12px] font-bold text-[var(--c-violet)]">مفيش عقارات أصلًا</div>;
   return (
     <div className="max-h-[96px] overflow-y-auto pr-1">
       <div className="flex flex-wrap gap-1">
@@ -758,9 +758,9 @@ function PropPick({ engine, owner, picked, toggle }: { engine: Engine; owner: nu
             <button key={k} onClick={() => toggle(k)} title={fmt(t.price)}
               className="flex items-center gap-1 rounded-full border-2 py-0.5 pl-2 pr-1.5 text-[11.5px] font-black transition"
               style={on
-                ? { borderColor: gc, background: gc, color: '#fff', boxShadow: `0 2px 8px ${gc}88` }
-                : { borderColor: `${gc}55`, background: '#f6f3ff', color: '#1b1147' }}>
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: on ? '#fff' : gc }} />
+                ? { borderColor: gc, background: gc, color: 'var(--c-white)', boxShadow: `0 2px 8px ${gc}88` }
+                : { borderColor: `${gc}55`, background: '#f6f3ff', color: 'var(--c-ink)' }}>
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: on ? 'var(--c-white)' : gc }} />
               <span>{t.name}</span>
               {on && <span>✓</span>}
             </button>
@@ -770,7 +770,7 @@ function PropPick({ engine, owner, picked, toggle }: { engine: Engine; owner: nu
           const t = engine.board[k]; const gc = GROUPS[t.group!].color;
           return (
             <span key={k} title={`مش بتتبادل: ${engine.lockReason(k)}`} className="flex cursor-not-allowed items-center gap-1 rounded-full border-2 border-dashed py-0.5 pl-2 pr-1.5 text-[11.5px] font-black opacity-75"
-              style={{ borderColor: `${gc}66`, background: '#eeeaf8', color: '#6b5fa3' }}>
+              style={{ borderColor: `${gc}66`, background: '#eeeaf8', color: 'var(--c-violet)' }}>
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: gc }} />
               <span>{t.name}</span>
               <span className="text-[10px]">🔒 {engine.lockReason(k)}</span>
@@ -787,18 +787,18 @@ function CashStep({ label, value, max, step, onChange, availLabel }: { label: st
   const [warn, setWarn] = useState(false);
   const set = (v: number) => { const c = Math.max(0, Math.min(max, Math.round(v))); setWarn(v > max); onChange(c); };
   const parse = (t: string) => Number(t.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g, '') || 0);
-  const btn = 'h-7 min-w-[34px] rounded-full bg-[#1d2a8a] px-1.5 text-[11px] font-black text-white';
+  const btn = 'h-7 min-w-[34px] rounded-full bg-[var(--c-panel)] px-1.5 text-[11px] font-black text-white';
   return (
     <div className="flex flex-col gap-1 rounded-xl bg-white px-2 py-1">
-      <div className="text-[12px] font-black text-[#6b5fa3]">{label}</div>
+      <div className="text-[12px] font-black text-[var(--c-violet)]">{label}</div>
       <div className="flex items-center gap-1" dir="ltr">
         <button onClick={() => set(value - big)} className={btn}>−{kk(big)}</button>
         <button onClick={() => set(value - step)} className={btn}>−{kk(step)}</button>
-        <input value={value ? value.toLocaleString('en-US') : ''} placeholder="0" inputMode="numeric" onChange={(e) => set(parse(e.target.value))} className="min-w-0 flex-1 rounded-lg border-2 border-[#1d2a8a]/40 bg-[#f3f0ff] px-1 py-0.5 text-center text-[14px] font-black tabular-nums outline-none focus:border-[#1d2a8a]" />
+        <input value={value ? value.toLocaleString('en-US') : ''} placeholder="0" inputMode="numeric" onChange={(e) => set(parse(e.target.value))} className="min-w-0 flex-1 rounded-lg border-2 border-[var(--c-panel)]/40 bg-[#f3f0ff] px-1 py-0.5 text-center text-[14px] font-black tabular-nums outline-none focus:border-[var(--c-panel)]" />
         <button onClick={() => set(value + step)} className={btn}>+{kk(step)}</button>
         <button onClick={() => set(value + big)} className={btn}>+{kk(big)}</button>
       </div>
-      <div className="flex justify-between text-[11px] font-bold" style={{ color: warn ? '#d6334a' : '#6b5fa3' }}>
+      <div className="flex justify-between text-[11px] font-bold" style={{ color: warn ? 'var(--c-red)' : 'var(--c-violet)' }}>
         <button onClick={() => set(max)} className="underline">الكل</button>
         <span>{warn ? 'ده أكتر من المتاح، اتظبط على أقصى مبلغ: ' : availLabel}{Math.round(max).toLocaleString('en-US')} جنيه</span>
       </div>
@@ -811,9 +811,9 @@ function DealSummary({ engine, o, me }: { engine: Engine; o: import('../game/eng
   const other = engine.s.players[o.from === me ? o.to : o.from];
   return (
     <div className="flex items-stretch gap-2 text-[14px] font-black">
-      <div className="flex-1 rounded-xl bg-[#ffe3e6] px-2 py-1"><div className="text-[11px] text-[#d6334a]">إنت هتدّي {other.name}</div>{d.give}</div>
-      <div className="self-center text-[22px] text-[#1d2a8a]">⇄</div>
-      <div className="flex-1 rounded-xl bg-[#e5fbe9] px-2 py-1"><div className="text-[11px] text-[#13803A]">{other.name} {she(other.id) ? 'هتدّيك' : 'هيدّيك'}</div>{d.get}</div>
+      <div className="flex-1 rounded-xl bg-[#ffe3e6] px-2 py-1"><div className="text-[11px] text-[var(--c-red)]">إنت هتدّي {other.name}</div>{d.give}</div>
+      <div className="self-center text-[22px] text-[var(--c-panel)]">⇄</div>
+      <div className="flex-1 rounded-xl bg-[#e5fbe9] px-2 py-1"><div className="text-[11px] text-[var(--c-green)]">{other.name} {she(other.id) ? 'هتدّيك' : 'هيدّيك'}</div>{d.get}</div>
     </div>
   );
 }
@@ -847,13 +847,13 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
     const pc = engine.s.players[t.partner];
     return (
       <Dialog dw={720} dh={470} z={41}>
-        <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] p-4 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-          <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
+        <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-panel)] bg-[var(--c-cream)] p-4 text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+          <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-panel)] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
           <h2 className="flex items-center gap-2 font-display text-[24px] font-extrabold"><Avatar id={pc.id} size={34} />🤝 تفاوض مع {pc.name}</h2>
           <div ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }} className="flex flex-1 flex-col gap-2 overflow-y-auto rounded-2xl bg-white/60 p-2">
             {t.thread.map((m, i) => {
               const mineMsg = m.from === me.idx; const who = engine.s.players[m.from];
-              const col = m.kind === 'accept' ? '#13803A' : m.kind === 'reject' ? '#d6334a' : '#1d2a8a';
+              const col = m.kind === 'accept' ? 'var(--c-green)' : m.kind === 'reject' ? 'var(--c-red)' : 'var(--c-panel)';
               return (
                 <div key={i} className={`flex items-start gap-2 ${mineMsg ? '' : 'flex-row-reverse'}`}>
                   <Avatar id={who.id} size={34} />
@@ -866,9 +866,9 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
               );
             })}
             {t.thinking && (
-              <div className="flex flex-row-reverse items-center gap-2"><Avatar id={pc.id} size={34} /><div className="rounded-2xl bg-[#e6e9ff] px-3 py-1.5 text-[15px] font-black text-[#1d2a8a] a-float">{pc.name} بتفكر<span className="animate-pulse">...</span> 🤔</div></div>
+              <div className="flex flex-row-reverse items-center gap-2"><Avatar id={pc.id} size={34} /><div className="rounded-2xl bg-[#e6e9ff] px-3 py-1.5 text-[15px] font-black text-[var(--c-panel)] a-float">{pc.name} بتفكر<span className="animate-pulse">...</span> 🤔</div></div>
             )}
-            {t.done && <div className={`rounded-xl px-3 py-1.5 text-center text-[16px] font-black ${t.done === 'accepted' ? 'bg-[#e5fbe9] text-[#13803A]' : 'bg-[#ffe3e6] text-[#d6334a]'}`}>{t.done === 'accepted' ? 'الصفقة تمت ✅' : 'الصفقة اترفضت'}</div>}
+            {t.done && <div className={`rounded-xl px-3 py-1.5 text-center text-[16px] font-black ${t.done === 'accepted' ? 'bg-[#e5fbe9] text-[var(--c-green)]' : 'bg-[#ffe3e6] text-[var(--c-red)]'}`}>{t.done === 'accepted' ? 'الصفقة تمت ✅' : 'الصفقة اترفضت'}</div>}
           </div>
           {t.pending && !t.thinking && !t.done && (
             <div className="flex gap-2">
@@ -890,21 +890,21 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
   const rest = engine.s.players.filter((p) => p.idx !== me.idx);
   return (
     <Dialog dw={830} dh={440} z={41}>
-      <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] px-4 pb-3 pt-3 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+      <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-panel)] bg-[var(--c-cream)] px-4 pb-3 pt-3 text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
         <div className="flex shrink-0 items-center gap-2">
           <h2 className="shrink-0 font-display text-[22px] font-extrabold">🤝 {t ? 'عرضك المضاد' : 'تداول مع'}</h2>
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {rest.map((p) => (
               <button key={p.idx} disabled={!!t || p.bankrupt} onClick={() => { setTo(p.idx); setWant([]); setWantCash(0); }}
-                className={`flex items-center gap-1.5 rounded-full border-2 py-0.5 pl-2.5 pr-1 text-[14px] font-black transition ${to === p.idx ? 'border-[#1d2a8a] bg-[#e6e9ff] shadow-[0_2px_0_#1d2a8a]' : 'border-[#d9d0f3] bg-white'} ${p.bankrupt ? 'opacity-50' : ''}`}>
-                <Avatar id={p.id} size={30} />{p.name}{p.bankrupt && <span className="text-[11px] text-[#d6334a]">أفلس</span>}
+                className={`flex items-center gap-1.5 rounded-full border-2 py-0.5 pl-2.5 pr-1 text-[14px] font-black transition ${to === p.idx ? 'border-[var(--c-panel)] bg-[#e6e9ff] shadow-[0_2px_0_var(--c-panel)]' : 'border-[#d9d0f3] bg-white'} ${p.bankrupt ? 'opacity-50' : ''}`}>
+                <Avatar id={p.id} size={30} />{p.name}{p.bankrupt && <span className="text-[11px] text-[var(--c-red)]">أفلس</span>}
               </button>
             ))}
           </div>
-          <button onClick={close} aria-label="إغلاق" className="btn-3d grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
+          <button onClick={close} aria-label="إغلاق" className="btn-3d grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--c-panel)] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
         </div>
         {engine.settings.alliances && !t && (
-          <div className="flex shrink-0 items-center gap-2 rounded-2xl border-2 border-[#e3dcf5] bg-white px-3 py-1">
+          <div className="flex shrink-0 items-center gap-2 rounded-2xl border-2 border-[var(--c-lav)] bg-white px-3 py-1">
             <span className="text-[15px]">🛡️</span>
             {engine.areAllied(me.idx, to) ? (
               <>
@@ -914,7 +914,7 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
               </>
             ) : (
               <>
-                <span className="text-[13px] font-black text-[#6b5fa3]">مفيش تحالف مع {partner.name} — التحالف بيلغي الإيجار بينكم</span>
+                <span className="text-[13px] font-black text-[var(--c-violet)]">مفيش تحالف مع {partner.name} — التحالف بيلغي الإيجار بينكم</span>
                 <span className="mr-auto" />
                 <Button variant="primary" size="xs" onClick={() => engine.proposeAlliance(me.idx, to)}>اعرض تحالف 🛡️</Button>
               </>
@@ -923,18 +923,18 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
         )}
         <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
           <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto rounded-2xl border-2 border-[#ffd3d8] bg-white/80 p-2">
-            <div className="text-[14px] font-black text-[#d6334a]">إنت بتدّي</div>
+            <div className="text-[14px] font-black text-[var(--c-red)]">إنت بتدّي</div>
             <PropPick engine={engine} owner={me.idx} picked={give} toggle={tog(give, setGive)} />
             <CashStep label={`💵 فلوس إنت هتدّيها لـ ${partner.name}`} availLabel="المتاح معاك: " value={giveCash} max={me.money} step={engine.step} onChange={(v) => { setGiveCash(v); if (v) setWantCash(0); }} />
           </div>
           <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto rounded-2xl border-2 border-[#bdeccb] bg-white/80 p-2">
-            <div className="text-[14px] font-black text-[#13803A]">إنت عايز من {partner.name}</div>
+            <div className="text-[14px] font-black text-[var(--c-green)]">إنت عايز من {partner.name}</div>
             <PropPick engine={engine} owner={to} picked={want} toggle={tog(want, setWant)} />
             <CashStep label={`💵 فلوس ${partner.name} ${she(partner.id) ? 'هتدّيهالك' : 'هيدّيهالك'}`} availLabel={`المتاح مع ${partner.name}: `} value={wantCash} max={partner.money} step={engine.step} onChange={(v) => { setWantCash(v); if (v) setGiveCash(0); }} />
           </div>
         </div>
-        <div className="shrink-0 rounded-2xl border-2 border-dashed border-[#1d2a8a]/40 bg-white/50 px-2 py-1">
-          {empty ? <div className="py-1 text-center text-[13px] font-bold text-[#6b5fa3]">اختار حاجة تدّيها أو تاخدها وهيظهر ملخص الصفقة هنا</div> : <DealSummary engine={engine} o={offer} me={me.idx} />}
+        <div className="shrink-0 rounded-2xl border-2 border-dashed border-[var(--c-panel)]/40 bg-white/50 px-2 py-1">
+          {empty ? <div className="py-1 text-center text-[13px] font-bold text-[var(--c-violet)]">اختار حاجة تدّيها أو تاخدها وهيظهر ملخص الصفقة هنا</div> : <DealSummary engine={engine} o={offer} me={me.idx} />}
         </div>
         <div className="flex shrink-0 gap-2">
           <Button variant="gold" disabled={empty} onClick={send} className="flex-1 !py-2 disabled:![filter:saturate(.5)] disabled:!opacity-60">ابعت العرض 🤝</Button>
@@ -951,18 +951,18 @@ export function TradeOfferDialog({ engine }: { engine: Engine }) {
   const from = engine.s.players[o.from];
   const list = (ks: number[], cash: number) => (
     <div className="flex flex-col gap-1">
-      {ks.map((k) => <div key={k} className="rounded-xl bg-white px-2 py-1 text-[14px] font-black">{engine.board[k].name} <span className="text-[11px] text-[#6b5fa3]">{fmt(engine.board[k].price)}</span></div>)}
+      {ks.map((k) => <div key={k} className="rounded-xl bg-white px-2 py-1 text-[14px] font-black">{engine.board[k].name} <span className="text-[11px] text-[var(--c-violet)]">{fmt(engine.board[k].price)}</span></div>)}
       {cash > 0 && <div className="rounded-xl bg-[#FFF3C4] px-2 py-1 text-[14px] font-black">💵 {fmt(cash)}</div>}
-      {!ks.length && !cash && <div className="text-[13px] font-bold text-[#6b5fa3]">لا شيء</div>}
+      {!ks.length && !cash && <div className="text-[13px] font-bold text-[var(--c-violet)]">لا شيء</div>}
     </div>
   );
   return (
     <Dialog dw={620} dh={400} z={43}>
-      <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] p-4 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+      <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-panel)] bg-[var(--c-cream)] p-4 text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
         <h2 className="font-display text-[24px] font-extrabold">🤝 {from.name} عارض عليك صفقة</h2>
         <div className="grid flex-1 grid-cols-2 gap-3 overflow-y-auto">
-          <div><div className="mb-1 text-[14px] font-black text-[#13803A]">هتاخد</div>{list(o.give, o.giveCash)}</div>
-          <div><div className="mb-1 text-[14px] font-black text-[#d6334a]">هتدّي</div>{list(o.want, o.wantCash)}</div>
+          <div><div className="mb-1 text-[14px] font-black text-[var(--c-green)]">هتاخد</div>{list(o.give, o.giveCash)}</div>
+          <div><div className="mb-1 text-[14px] font-black text-[var(--c-red)]">هتدّي</div>{list(o.want, o.wantCash)}</div>
         </div>
         <div className="flex gap-2">
           <Button variant="green" onClick={() => engine.respondTrade(true)} className="flex-1 !py-2">اقبل ✅</Button>
@@ -984,7 +984,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
   }, [focus]);
   return (
     <Dialog dw={560} dh={430} z={39}>
-      <div dir="rtl" className="flex h-full w-full flex-col overflow-hidden rounded-[32px] border-[5px] border-[#B58300] bg-[#FFF8E8] text-[#1b1147]" style={{ boxShadow: '0 10px 0 #B58300, 0 22px 40px rgba(10,5,50,.45)' }}>
+      <div dir="rtl" className="flex h-full w-full flex-col overflow-hidden rounded-[32px] border-[5px] border-[#B58300] bg-[var(--c-cream)] text-[var(--c-ink)]" style={{ boxShadow: '0 10px 0 #B58300, 0 22px 40px rgba(10,5,50,.45)' }}>
         <div className="flex items-center gap-2 bg-gradient-to-l from-[#F2B90F] to-[#C98A06] px-4 py-2">
           <span className="text-[24px]">🏦</span>
           <span className="text-[19px] font-black text-white drop-shadow">بنك الحظ</span>
@@ -993,18 +993,18 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
         </div>
         <div className="flex-1 space-y-2 overflow-y-auto p-3">
           {mine.length === 0 && (
-            <p className="rounded-2xl bg-white p-4 text-center text-[15px] font-bold text-[#6b5fa3]">لسه ما تملكش عقارات. لما تشتري عقار، كل تعاملاتك مع البنك هتظهر هنا: الرهن وفك الرهن وبيع المباني.</p>
+            <p className="rounded-2xl bg-white p-4 text-center text-[15px] font-bold text-[var(--c-violet)]">لسه ما تملكش عقارات. لما تشتري عقار، كل تعاملاتك مع البنك هتظهر هنا: الرهن وفك الرهن وبيع المباني.</p>
           )}
           {mine.map((k) => {
             const t = engine.board[k]; const st = s.props[k];
             const g = t.group ? GROUPS[t.group] : null;
             const groupClear = t.group ? engine.groupTiles(t.group).every((x) => (s.props[x.i]?.level ?? 0) === 0) : true;
             return (
-              <div key={k} id={`bank-row-${k}`} className="flex items-center gap-2 rounded-2xl bg-white p-2 shadow-[inset_0_0_0_1.5px_#e3dcf5]" style={focus === k ? { boxShadow: `inset 0 0 0 2.5px ${g?.color ?? '#6a3df0'}` } : undefined}>
-                <span className="h-8 w-2.5 shrink-0 rounded-full" style={{ background: g?.color ?? '#6a3df0' }} />
+              <div key={k} id={`bank-row-${k}`} className="flex items-center gap-2 rounded-2xl bg-white p-2 shadow-[inset_0_0_0_1.5px_var(--c-lav)]" style={focus === k ? { boxShadow: `inset 0 0 0 2.5px ${g?.color ?? 'var(--c-violet2)'}` } : undefined}>
+                <span className="h-8 w-2.5 shrink-0 rounded-full" style={{ background: g?.color ?? 'var(--c-violet2)' }} />
                 <div className="min-w-0 leading-tight">
                   <div className="truncate text-[14.5px] font-black">{t.name}</div>
-                  <div className="text-[11.5px] font-bold text-[#6b5fa3]">{LEVEL_NAMES[st.level]}{st.mortgaged ? ' · 🏦 مرهون' : ''}{st.debt ? ` · 💳 أقساط: باقي ${st.debt.left}` : ''}</div>
+                  <div className="text-[11.5px] font-bold text-[var(--c-violet)]">{LEVEL_NAMES[st.level]}{st.mortgaged ? ' · 🏦 مرهون' : ''}{st.debt ? ` · 💳 أقساط: باقي ${st.debt.left}` : ''}</div>
                 </div>
                 <span className="flex-1" />
                 {st.mortgaged ? (
@@ -1022,18 +1022,18 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
           })}
           {s.ledger.length > 0 && (
             <div className="pt-1">
-              <div className="mb-1 text-[13px] font-black text-[#6b5fa3]">📒 سجل العمليات</div>
+              <div className="mb-1 text-[13px] font-black text-[var(--c-violet)]">📒 سجل العمليات</div>
               <div className="space-y-1">
                 {s.ledger.slice(0, 12).map((en) => {
                   const from = en.from === null ? 'البنك' : s.players[en.from]?.name ?? '—';
                   const to = en.to === null ? 'البنك' : s.players[en.to]?.name ?? '—';
                   const mineIn = en.to === me.idx; const mineOut = en.from === me.idx;
                   return (
-                    <div key={en.id} className="flex items-center gap-1.5 rounded-xl bg-white px-2 py-1 text-[11.5px] font-bold shadow-[inset_0_0_0_1.5px_#e3dcf5]">
+                    <div key={en.id} className="flex items-center gap-1.5 rounded-xl bg-white px-2 py-1 text-[11.5px] font-bold shadow-[inset_0_0_0_1.5px_var(--c-lav)]">
                       <span className="shrink-0 font-black">{en.kind}</span>
-                      {en.note && <span className="truncate text-[#6b5fa3]">{en.note}</span>}
-                      <span dir="ltr" className="mr-auto shrink-0 text-[10.5px] text-[#6b5fa3]">{from} → {to}</span>
-                      {en.amount > 0 && <span className="shrink-0 font-black" style={{ color: mineIn ? '#13803A' : mineOut ? '#d6334a' : '#3a2a00' }}>{fmt(en.amount)}</span>}
+                      {en.note && <span className="truncate text-[var(--c-violet)]">{en.note}</span>}
+                      <span dir="ltr" className="mr-auto shrink-0 text-[10.5px] text-[var(--c-violet)]">{from} → {to}</span>
+                      {en.amount > 0 && <span className="shrink-0 font-black" style={{ color: mineIn ? 'var(--c-green)' : mineOut ? 'var(--c-red)' : '#3a2a00' }}>{fmt(en.amount)}</span>}
                     </div>
                   );
                 })}
@@ -1042,10 +1042,10 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
           )}
           <div className="space-y-1.5 pt-1">
             {/* القروض بضمان عقار */}
-            <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-2 shadow-[inset_0_0_0_1.5px_#e3dcf5]">
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-2 shadow-[inset_0_0_0_1.5px_var(--c-lav)]">
               <span className="text-[16px]">🤝</span>
               <span className="text-[13.5px] font-black">قروض بضمان عقار</span>
-              {!engine.settings.loans && <span className="mr-auto"><Chip color="#6b5fa3">مقفول من الإعدادات</Chip></span>}
+              {!engine.settings.loans && <span className="mr-auto"><Chip color="var(--c-violet)">مقفول من الإعدادات</Chip></span>}
               {engine.settings.loans && me.loan?.owed ? (
                 <>
                   <span className="text-[12px] font-bold text-[#B06A00]">عليك {fmt(me.loan.owed)} · الفايدة 10% كل لفة</span>
@@ -1055,26 +1055,26 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
               ) : engine.settings.loans && (
                 engine.loanLimit(me.idx) > 0 ? (
                   <>
-                    <span className="text-[12px] font-bold text-[#6b5fa3]">الحد المتاح: {fmt(engine.loanLimit(me.idx))}</span>
+                    <span className="text-[12px] font-bold text-[var(--c-violet)]">الحد المتاح: {fmt(engine.loanLimit(me.idx))}</span>
                     <span className="mr-auto" />
                     <Button variant="dark" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.takeLoan(me.idx, engine.loanLimit(me.idx) / 2)} className="!px-2.5 !py-1 !text-[12px]">نص الحد</Button>
                     <Button variant="gold" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.takeLoan(me.idx, engine.loanLimit(me.idx))} className="!px-2.5 !py-1 !text-[12px]">الحد كامل</Button>
                   </>
                 ) : (
-                  <span className="mr-auto text-[12px] font-bold text-[#6b5fa3]">محتاج عقارات غير مرهونة ومخلّصة الأقساط عشان تقتدر تقترض</span>
+                  <span className="mr-auto text-[12px] font-bold text-[var(--c-violet)]">محتاج عقارات غير مرهونة ومخلّصة الأقساط عشان تقتدر تقترض</span>
                 )
               )}
             </div>
             {/* التقسيط المطوّر: الأقساط الشغالة + السداد المبكر */}
-            <div className="flex flex-col gap-1.5 rounded-2xl bg-white p-2 shadow-[inset_0_0_0_1.5px_#e3dcf5]">
+            <div className="flex flex-col gap-1.5 rounded-2xl bg-white p-2 shadow-[inset_0_0_0_1.5px_var(--c-lav)]">
               <div className="flex items-center gap-2">
                 <span className="text-[16px]">💳</span>
                 <span className="text-[13.5px] font-black">التقسيط المطوّر</span>
-                <span className="mr-auto text-[11px] font-bold text-[#6b5fa3]">مقدم 30% + 4 أقساط بفايدة 10%</span>
+                <span className="mr-auto text-[11px] font-bold text-[var(--c-violet)]">مقدم 30% + 4 أقساط بفايدة 10%</span>
               </div>
-              {!engine.settings.installments && <div className="text-[12px] font-bold text-[#6b5fa3]">مقفول من الإعدادات</div>}
+              {!engine.settings.installments && <div className="text-[12px] font-bold text-[var(--c-violet)]">مقفول من الإعدادات</div>}
               {engine.settings.installments && mine.filter((k) => s.props[k].debt).length === 0 && (
-                <div className="text-[12px] font-bold text-[#6b5fa3]">مفيش أقساط شغالة. اشتري عقار بزرار «بالتقسيط» وهتلاقيه هنا.</div>
+                <div className="text-[12px] font-bold text-[var(--c-violet)]">مفيش أقساط شغالة. اشتري عقار بزرار «بالتقسيط» وهتلاقيه هنا.</div>
               )}
               {engine.settings.installments && mine.filter((k) => s.props[k].debt).map((k) => {
                 const st = s.props[k]; const total = st.debt!.left * st.debt!.amount;

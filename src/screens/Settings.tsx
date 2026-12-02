@@ -38,10 +38,10 @@ function Level({
         style={{
           /* الصفر من الشمال والامتلاء ناحية اليمين */
           direction: 'ltr',
-          background: `linear-gradient(90deg,#FFD23F 0%,#FF9A1F ${pct}%,rgba(43,38,112,.16) ${pct}%,rgba(43,38,112,.16) 100%)`,
+          background: `linear-gradient(90deg,var(--c-gold) 0%,var(--c-orange) ${pct}%,rgba(43,38,112,.16) ${pct}%,rgba(43,38,112,.16) 100%)`,
         }}
       />
-      <span className="w-[38px] shrink-0 rounded-lg bg-[#2b2670]/8 py-[1px] text-center text-[11px] font-black tabular-nums text-[#2b2670]">
+      <span className="w-[38px] shrink-0 rounded-lg bg-[var(--c-panel2)]/8 py-[1px] text-center text-[11px] font-black tabular-nums text-[var(--c-panel2)]">
         {pct}%
       </span>
     </div>
@@ -75,8 +75,8 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
         className="absolute top-[3px] grid h-[19px] w-[19px] place-items-center rounded-full text-[10px] font-black transition-[right,box-shadow] duration-200 ease-out"
         style={{
           right: on ? 4 : 25,
-          color: on ? '#0f8a48' : '#6b5fa3',
-          background: 'linear-gradient(180deg,#ffffff,#e8ebf3)',
+          color: on ? '#0f8a48' : 'var(--c-violet)',
+          background: 'linear-gradient(180deg,var(--c-white),#e8ebf3)',
           boxShadow: on ? '0 2px 5px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.6)' : '0 2px 4px rgba(0,0,0,.35)',
         }}
       >
@@ -97,7 +97,7 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-white/85 px-2.5 py-2 ring-1 ring-[#2b2670]/10 transition-colors hover:bg-white">
+    <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-white/85 px-2.5 py-2 ring-1 ring-[var(--c-panel2)]/10 transition-colors hover:bg-white">
       <div className="flex min-w-0 items-center gap-2.5">
         <span
           className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[15px]"
@@ -107,8 +107,8 @@ function Row({
           {icon}
         </span>
         <div className="min-w-0 text-right">
-          <div className="truncate text-[14px] font-black leading-tight text-[#2b2670]">{title}</div>
-          {hint && <div className="mt-[1px] text-[10.5px] font-bold leading-snug text-[#2b2670]/60">{hint}</div>}
+          <div className="truncate text-[14px] font-black leading-tight text-[var(--c-panel2)]">{title}</div>
+          {hint && <div className="mt-[1px] text-[10.5px] font-bold leading-snug text-[var(--c-panel2)]/60">{hint}</div>}
         </div>
       </div>
       <div className="shrink-0">{children}</div>
@@ -127,7 +127,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden rounded-[24px] border-[3px] border-white/65 bg-[#FFF8E8] shadow-[0_5px_0_rgba(43,38,112,.16),0_12px_22px_rgba(20,10,60,.18)]">
+    <section className="relative overflow-hidden rounded-[24px] border-[3px] border-white/65 bg-[var(--c-cream)] shadow-[0_5px_0_rgba(43,38,112,.16),0_12px_22px_rgba(20,10,60,.18)]">
       <div
         className="relative flex items-center gap-2 px-3 py-1.5"
         style={{ background: `linear-gradient(160deg, ${tint[0]}, ${tint[1]})` }}
@@ -182,12 +182,12 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         <div className="flex items-center justify-between gap-2">
           <button
             onClick={() => { sfx.click(); onBack(); }}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1d2a8a] text-lg font-black text-white shadow-[0_4px_0_#101a5e] transition-transform active:translate-y-[2px]"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--c-panel)] text-lg font-black text-white shadow-[0_4px_0_#101a5e] transition-transform active:translate-y-[2px]"
             aria-label="رجوع"
           >
             ✕
           </button>
-          <h1 className={`font-display font-extrabold text-[#FFD23F] drop-shadow-[0_3px_0_#7a1fb3] ${short ? 'text-[24px]' : 'text-[32px]'}`}>
+          <h1 className={`font-display font-extrabold text-[var(--c-gold)] drop-shadow-[0_3px_0_#7a1fb3] ${short ? 'text-[24px]' : 'text-[32px]'}`}>
             ⚙️ الإعدادات
           </h1>
           <span className="h-10 w-10 shrink-0" />
@@ -196,7 +196,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         {/* الصوت */}
         <Section icon="🔊" title="الصوت" tint={['#7d4bff', '#4a1fbf']}>
           <VoiceToggleButton className="mb-0.5" />
-          <Row icon="🎚️" title="مستوى الصوت" hint={muted ? 'مقفول — الأصوات متوقفة' : 'مستوى ثابت لكل الجمل'} tint="#6a3df0">
+          <Row icon="🎚️" title="مستوى الصوت" hint={muted ? 'مقفول — الأصوات متوقفة' : 'مستوى ثابت لكل الجمل'} tint="var(--c-violet2)">
             <Level label="مستوى أصوات الشخصيات" value={vvol / 100} disabled={muted} onChange={setVoiceVol} />
           </Row>
           <Row icon="🏙️" title="تعليق على الأماكن" hint="Zephyr يقول اسم المكان اللي وقفت عليه" tint="#e07b00">
@@ -225,7 +225,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           <Row icon="📈" title="الأحداث الاقتصادية" hint="طفرة وانهيار وأزمات بين الجولات" tint="#12803a">
             <Switch on={p.events} onChange={(v) => up({ events: v })} label="الأحداث" />
           </Row>
-          <Row icon="💰" title="ضريبة الإيجار المتغيرة" hint="من 2% لـ 8% من الإيجار للبنك حسب الحدث" tint="#6a3df0">
+          <Row icon="💰" title="ضريبة الإيجار المتغيرة" hint="من 2% لـ 8% من الإيجار للبنك حسب الحدث" tint="var(--c-violet2)">
             <Switch on={p.rentTax} onChange={(v) => up({ rentTax: v })} label="ضريبة الإيجار" />
           </Row>
           <Row icon="🤝" title="القروض بضمان عقار" hint="قرض بفايدة 10% كل لفة من شاشة البنك" tint="#B06A00">
@@ -239,22 +239,22 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         {/* السرعة والحركة */}
         <Section icon="⚡" title="السرعة والحركة" tint={['#26c6a0', '#0e7f68']}>
           <Row icon="⏩" title="سرعة اللعب" hint="بتقصّر وقت حركة النرد والانتقالات" tint="#0e8f6b">
-            <div className="flex gap-1 rounded-xl bg-[#2b2670]/10 p-[3px]">
+            <div className="flex gap-1 rounded-xl bg-[var(--c-panel2)]/10 p-[3px]">
               {([1, 1.4, 2] as Speed[]).map((s) => (
                 <button
                   key={s}
                   onClick={() => { sfx.click(); up({ speed: s }); }}
                   className="rounded-lg px-2 py-[3px] text-[11.5px] font-black transition-all duration-150"
                   style={p.speed === s
-                    ? { background: 'linear-gradient(180deg,#FFD23F,#e8a300)', color: '#3a2200', boxShadow: '0 2px 0 #b27400' }
-                    : { color: '#2b2670' }}
+                    ? { background: 'linear-gradient(180deg,var(--c-gold),#e8a300)', color: 'var(--c-brown)', boxShadow: '0 2px 0 #b27400' }
+                    : { color: 'var(--c-panel2)' }}
                 >
                   {s === 1 ? 'عادي' : s === 1.4 ? 'سريع' : 'فائق'}
                 </button>
               ))}
             </div>
           </Row>
-          <Row icon="🎞️" title="الحركات والانتقالات" hint="إيقافها يخفّف الحمل على الأجهزة الضعيفة" tint="#6a3df0">
+          <Row icon="🎞️" title="الحركات والانتقالات" hint="إيقافها يخفّف الحمل على الأجهزة الضعيفة" tint="var(--c-violet2)">
             <Switch on={p.anim} onChange={(v) => up({ anim: v })} label="الحركات" />
           </Row>
         </Section>
@@ -272,14 +272,14 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                   className="flex flex-col items-center gap-0.5 rounded-2xl px-0.5 pb-1 pt-1 transition-transform active:translate-y-[1px]"
                   style={{
                     background: on ? 'linear-gradient(180deg,#FFD23F33,#FF9A1F22)' : 'rgba(43,38,112,.06)',
-                    boxShadow: on ? 'inset 0 0 0 2.5px #FF9A1F' : 'inset 0 0 0 1.5px rgba(43,38,112,.12)',
+                    boxShadow: on ? 'inset 0 0 0 2.5px var(--c-orange)' : 'inset 0 0 0 1.5px rgba(43,38,112,.12)',
                   }}
                   aria-pressed={on}
                 >
                   {v === 'auto'
-                    ? <div className="grid h-[56px] w-[56px] place-items-center rounded-full bg-[#2b2670]/10 text-[24px]">🗺️</div>
+                    ? <div className="grid h-[56px] w-[56px] place-items-center rounded-full bg-[var(--c-panel2)]/10 text-[24px]">🗺️</div>
                     : <Dallal size={56} variant={v} />}
-                  <span className="text-[10px] font-black leading-tight text-[#2b2670]">{name}</span>
+                  <span className="text-[10px] font-black leading-tight text-[var(--c-panel2)]">{name}</span>
                   <span className="text-[8.5px] font-bold" style={{ color: on ? '#C46A06' : '#2b267066' }}>{on ? '✓ مختار' : 'اختار'}</span>
                 </button>
               );
@@ -315,7 +315,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         </Section>
 
         {note && (
-          <div className="sticky bottom-2 mx-auto rounded-full bg-[#2b2670] px-4 py-1.5 text-[12.5px] font-black text-white shadow-[0_6px_16px_rgba(0,0,0,.35)]">
+          <div className="sticky bottom-2 mx-auto rounded-full bg-[var(--c-panel2)] px-4 py-1.5 text-[12.5px] font-black text-white shadow-[0_6px_16px_rgba(0,0,0,.35)]">
             {note}
           </div>
         )}

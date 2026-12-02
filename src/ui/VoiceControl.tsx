@@ -6,8 +6,8 @@ import { PREVIEW_CHARS, voicePreview } from '../game/voice-preview';
 /* --------------------------------- أيقونات --------------------------------- */
 function MutedIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z" fill="#fff" stroke="none" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z" fill="var(--c-white)" stroke="none" />
       <path d="M16 9.5l5 5M21 9.5l-5 5" />
     </svg>
   );
@@ -26,7 +26,7 @@ function EqIcon({ on }: { on: boolean }) {
             width: 3,
             height: on ? `${h * 100}%` : '3px',
             borderRadius: 2,
-            background: '#fff',
+            background: 'var(--c-white)',
             opacity: on ? 1 : 0.55,
             animationDelay: `${i * 0.12}s`,
           }}
@@ -100,7 +100,7 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
             className="block h-full rounded-full transition-[width] duration-200"
             style={{
               width: muted ? '0%' : `${Math.max(4, volume)}%`,
-              background: muted ? 'transparent' : 'linear-gradient(90deg,#FFF6C2,#FFC928)',
+              background: muted ? 'transparent' : 'linear-gradient(90deg,#FFF6C2,var(--c-gold2))',
             }}
           />
         </span>
@@ -119,8 +119,8 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
           className="absolute top-[3px] grid h-4 w-4 place-items-center rounded-full text-[9px] font-black transition-[right,box-shadow] duration-200 ease-out"
           style={{
             right: muted ? 21 : 3,
-            color: muted ? '#6b5fa3' : '#12874a',
-            background: 'linear-gradient(180deg,#ffffff,#e9ecf4)',
+            color: muted ? 'var(--c-violet)' : '#12874a',
+            background: 'linear-gradient(180deg,var(--c-white),#e9ecf4)',
             boxShadow: '0 1px 3px rgba(0,0,0,.4)',
           }}
         >
@@ -159,7 +159,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
       <VoiceToggleButton />
 
       <div className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${light ? 'bg-black/20' : 'bg-white/70'}`}>
-        <span className={`text-[11px] ${light ? 'text-white/70' : 'text-[#6b5fa3]'}`} aria-hidden>{muted ? '🔇' : volume > 60 ? '🔊' : volume > 0 ? '🔉' : '🔈'}</span>
+        <span className={`text-[11px] ${light ? 'text-white/70' : 'text-[var(--c-violet)]'}`} aria-hidden>{muted ? '🔇' : volume > 60 ? '🔊' : volume > 0 ? '🔉' : '🔈'}</span>
         <input
           type="range" min={0} max={100} step={5} value={muted ? 0 : volume}
           onChange={(e) => voice.setVolume(Number(e.target.value) / 100)}
@@ -168,14 +168,14 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
           style={{
             /* الصفر من الشمال والامتلاء ناحية اليمين */
             direction: 'ltr',
-            background: `linear-gradient(90deg,#FFD23F 0%,#FF9A1F ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} 100%)`,
+            background: `linear-gradient(90deg,var(--c-gold) 0%,var(--c-orange) ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} ${muted ? 0 : volume}%, ${light ? 'rgba(255,255,255,.22)' : 'rgba(43,38,112,.18)'} 100%)`,
           }}
         />
-        <span className={`w-9 shrink-0 text-center text-[10px] font-black tabular-nums ${light ? 'text-white/85' : 'text-[#1b1147]'}`}>{muted ? 'مكتوم' : `${volume}%`}</span>
+        <span className={`w-9 shrink-0 text-center text-[10px] font-black tabular-nums ${light ? 'text-white/85' : 'text-[var(--c-ink)]'}`}>{muted ? 'مكتوم' : `${volume}%`}</span>
       </div>
 
       <div className="flex items-center justify-between gap-2 px-0.5">
-        <span className={`min-w-0 truncate text-[9px] font-bold ${light ? 'text-white/55' : 'text-[#6b5fa3]'}`} title={label}>{label}</span>
+        <span className={`min-w-0 truncate text-[9px] font-bold ${light ? 'text-white/55' : 'text-[var(--c-violet)]'}`} title={label}>{label}</span>
         {showPreview && hasPreview && (
           <button
             type="button"
@@ -203,7 +203,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
                 aria-label={active ? `إيقاف عينة ${c.name}` : `تشغيل عينة ${c.name}`}
                 title={active ? `إيقاف عينة ${c.name}` : `تشغيل عينة ${c.name}`}
                 className="rounded-lg px-2 py-1 text-[10px] font-black transition-colors"
-                style={{ background: active ? '#FFC928' : 'rgba(255,255,255,.16)', color: active ? '#241a05' : '#fff' }}
+                style={{ background: active ? 'var(--c-gold2)' : 'rgba(255,255,255,.16)', color: active ? '#241a05' : 'var(--c-white)' }}
               >
                 {active ? '⏸' : '🎧'} {c.name}
               </button>
@@ -214,7 +214,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
               type="button"
               onClick={() => voicePreview.stop()}
               className="rounded-lg px-1.5 py-1 text-[9.5px] font-black"
-              style={{ background: 'rgba(0,0,0,.3)', color: '#fff' }}
+              style={{ background: 'rgba(0,0,0,.3)', color: 'var(--c-white)' }}
               title="إيقاف العينة"
             >
               إيقاف

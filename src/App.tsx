@@ -100,7 +100,7 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
       <div className="grid h-full place-items-center bg-[#14101d]" dir="rtl">
         <div className="a-pop rounded-3xl bg-[#1d1826] px-8 py-5 text-center ring-2 ring-white/25">
           <div className="text-[26px]">📡</div>
-          <div className="mt-1 font-display text-[20px] font-extrabold text-[#FFD23F]">بنجهز الغرفة…</div>
+          <div className="mt-1 font-display text-[20px] font-extrabold text-[var(--c-gold)]">بنجهز الغرفة…</div>
         </div>
       </div>
     );
@@ -111,7 +111,7 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
       <div className="grid h-full place-items-center bg-[#14101d]" dir="rtl">
         <div className="a-pop rounded-3xl bg-[#1d1826] px-8 py-5 text-center ring-2 ring-white/25">
           <div className="text-[26px]">📡</div>
-          <div className="mt-1 font-display text-[20px] font-extrabold text-[#FFD23F]">بنكمّل المباراة…</div>
+          <div className="mt-1 font-display text-[20px] font-extrabold text-[var(--c-gold)]">بنكمّل المباراة…</div>
         </div>
       </div>
     );

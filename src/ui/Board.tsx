@@ -31,9 +31,9 @@ export const boardSize = (tx: number) => ({ BW: BOARD_COLS * tx, BH: BOARD_ROWS 
 
 const CORNER: Record<string, { label: string; short?: string; bg: string; top: boolean; kind: 'start' | 'club' | 'monorail' | 'jail' }> = {
   start: { label: 'البداية', bg: '#1FA855', top: false, kind: 'start' },
-  club: { label: 'البنك', bg: '#1d2a8a', top: true, kind: 'club' },
+  club: { label: 'البنك', bg: 'var(--c-panel)', top: true, kind: 'club' },
   monorail: { label: 'المترو', bg: '#6b3fe0', top: true, kind: 'monorail' },
-  jail: { label: 'السجن', short: 'السجن', bg: '#d6334a', top: false, kind: 'jail' },
+  jail: { label: 'السجن', short: 'السجن', bg: 'var(--c-red)', top: false, kind: 'jail' },
 };
 
 function bandStyle(side: Tile['side'], color: string) {
@@ -103,7 +103,7 @@ function IsoHouse({ x, y, w, h, d, roof, wall, door, ink }: { x: number; y: numb
 
 function Buildings({ level, color, dim }: { level: number; color: string; dim?: boolean }) {
   if (level <= 0) return null;
-  const ink = '#2a1a3a';
+  const ink = 'var(--c-dark2)';
   const wall: [string, string, string] = ['#F7EBCB', '#D8C194', '#FFF6DC'];
   const roof = '#E8453C';
   const H = 31 + level * 6; /* كل مستوى أعلى وأفخم */
@@ -111,7 +111,7 @@ function Buildings({ level, color, dim }: { level: number; color: string; dim?: 
     <span className="pointer-events-none absolute z-[6]" style={{ left: -1, top: '52%', transform: 'translateY(-50%)', opacity: dim ? 0.45 : 1, filter: dim ? 'grayscale(.7)' : 'drop-shadow(0 3px 2px rgba(42,26,58,.45))' }}>
       <svg width={H * 1.28} height={H} viewBox="0 0 64 50" className="a-pop">
         {/* ظل أرضي */}
-        <ellipse cx={30} cy={46.5} rx={26} ry={3} fill="#2a1a3a" opacity={0.16} stroke="none" />
+        <ellipse cx={30} cy={46.5} rx={26} ry={3} fill="var(--c-dark2)" opacity={0.16} stroke="none" />
         {level === 1 && (
           <IsoHouse x={16} y={44} w={22} h={15} d={[7, 6]} roof={roof} wall={wall} door={color} ink={ink} />
         )}
@@ -145,7 +145,7 @@ function Buildings({ level, color, dim }: { level: number; color: string; dim?: 
             <polygon points={`${41},${13} ${49},${6} ${49},${38} ${41},${45}`} fill={color} opacity={0.72} stroke={ink} strokeWidth={1.2} strokeLinejoin="round" />
             {/* نجمة على سارية */}
             <line x1={25} y1={13} x2={25} y2={4} stroke={ink} strokeWidth={1.2} />
-            <path d="M25 -3 L26.8 0.6 L30.6 1 L28 3.4 L28.7 7.2 L25 5.4 L21.3 7.2 L22 3.4 L19.4 1 L23.2 0.6 Z" fill="#FFC928" stroke={ink} strokeWidth={1} strokeLinejoin="round" />
+            <path d="M25 -3 L26.8 0.6 L30.6 1 L28 3.4 L28.7 7.2 L25 5.4 L21.3 7.2 L22 3.4 L19.4 1 L23.2 0.6 Z" fill="var(--c-gold2)" stroke={ink} strokeWidth={1} strokeLinejoin="round" />
             {[17.5, 24, 30.5, 37].map((y, r) => (
               <g key={y}>
                 {[12, 19, 26, 33].map((x, c2) => <Win key={x} x={x} y={y} ink={ink} lit={(r + c2) % 2 === 0} />)}
@@ -164,7 +164,7 @@ function Buildings({ level, color, dim }: { level: number; color: string; dim?: 
             <line x1={30} y1={3.5} x2={30} y2={-3} stroke={ink} strokeWidth={1.3} />
             <circle cx={30} cy={-3.6} r={1.6} fill="#E8453C" stroke={ink} strokeWidth={0.8} />
             {/* تاج ذهبي */}
-            <path d="M24 4 L26.5 0.5 L30 3 L33.5 0.5 L36 4 Z" fill="#FFC928" stroke={ink} strokeWidth={0.9} strokeLinejoin="round" transform="translate(0 3.5)" />
+            <path d="M24 4 L26.5 0.5 L30 3 L33.5 0.5 L36 4 Z" fill="var(--c-gold2)" stroke={ink} strokeWidth={0.9} strokeLinejoin="round" transform="translate(0 3.5)" />
             {[11, 17, 23, 29, 35].map((y, r) => (
               <g key={y}>
                 {[22.5, 27.5, 32.5].map((x, c2) => <Win key={x} x={x} y={y} w={3.6} h={3} ink={ink} lit={(r + c2) % 2 === 1} />)}
@@ -229,8 +229,8 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
     const nameTop = t.side !== 'bottom';
     return (
       <button onClick={onClick} className="a-tile absolute flex flex-col items-center justify-center overflow-hidden" style={{ ...base, background: `linear-gradient(180deg, ${tint}, #fbf8ff)`, flexDirection: nameTop ? 'column' : 'column-reverse', ...focusStyle }} title={t.name}>
-        <span className="absolute inset-x-0 h-[9px]" style={{ [nameTop ? 'top' : 'bottom']: 0, background: 'repeating-linear-gradient(135deg,#e8453c 0 8px,#fff 8px 14px,#3B82F6 14px 22px,#fff 22px 28px)' }} />
-        <span dir="rtl" className="z-10 max-w-full break-words px-1 text-center font-black leading-[1.1] text-[#2b2670]" style={{ marginTop: nameTop ? 11 : 0, marginBottom: nameTop ? 0 : 11, fontSize: fitFont(t.name, usable, 10, 16) }}>{t.name}</span>
+        <span className="absolute inset-x-0 h-[9px]" style={{ [nameTop ? 'top' : 'bottom']: 0, background: 'repeating-linear-gradient(135deg,#e8453c 0 8px,var(--c-white) 8px 14px,#3B82F6 14px 22px,var(--c-white) 22px 28px)' }} />
+        <span dir="rtl" className="z-10 max-w-full break-words px-1 text-center font-black leading-[1.1] text-[var(--c-panel2)]" style={{ marginTop: nameTop ? 11 : 0, marginBottom: nameTop ? 0 : 11, fontSize: fitFont(t.name, usable, 10, 16) }}>{t.name}</span>
         <SpecialArt kind={art} className="h-[58px] w-[58px]" />
       </button>
     );
@@ -246,7 +246,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
   return (
     <button
       onClick={onClick}
-      className={`a-tile absolute flex flex-col items-center overflow-hidden text-[#2a1a3a]${s.groupCele?.group === t.group ? ' a-cele' : ''}`}
+      className={`a-tile absolute flex flex-col items-center overflow-hidden text-[var(--c-dark2)]${s.groupCele?.group === t.group ? ' a-cele' : ''}`}
       style={{
         ...base,
         background: owner ? `linear-gradient(180deg, ${owner.color}22, #FFF8E6 80%)` : `linear-gradient(180deg, ${g.color}33, #FFF8E6 75%)`,
@@ -265,7 +265,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
       title={`${t.name}${owner ? ' — ' + owner.name : ''} · ${price}`}
     >
       <span className="absolute" style={bandStyle(t.side, g.color)} />
-      {owner && <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[240%] w-[240%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${owner.color}52 0deg 5deg, transparent 5deg 16deg)`, maskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', filter: 'blur(2px)', animation: 'tile-rays 26s linear infinite, tile-breathe 3.8s ease-in-out infinite' }} />}
+      {owner && <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[240%] w-[240%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${owner.color}52 0deg 5deg, transparent 5deg 16deg)`, maskImage: 'radial-gradient(circle, var(--c-black) 0%, transparent 62%)', WebkitMaskImage: 'radial-gradient(circle, var(--c-black) 0%, transparent 62%)', filter: 'blur(2px)', animation: 'tile-rays 26s linear infinite, tile-breathe 3.8s ease-in-out infinite' }} />}
       {owner && <span aria-hidden className="pointer-events-none absolute inset-0 z-0" style={{ background: `radial-gradient(100% 100% at 50% 50%, ${owner.color}47, transparent 72%)` }} />}
       {owner && <span aria-hidden className="pointer-events-none absolute inset-y-0 z-[1] w-[55%]" style={{ background: 'linear-gradient(105deg, transparent 12%, rgba(255,255,255,.55) 50%, transparent 88%)', mixBlendMode: 'screen', animation: `tile-sheen 4.8s ${(t.i % 7) * 0.7}s linear infinite` }} />}
       {owner && <span className="absolute right-1 top-1 z-10"><Avatar id={owner.id} size={22} still /></span>}
@@ -305,7 +305,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
           {owner.name}
         </span>
       )}
-      <span dir="rtl" className="z-10 max-w-full -mt-0.5 whitespace-nowrap rounded-md px-1.5 font-extrabold leading-[1.25]" style={{ background: owner ? owner.color : '#fff', color: owner ? '#fff' : '#2b2670', boxShadow: '0 1px 0 rgba(0,0,0,.12)', marginBottom: t.side === 'top' ? 9 : 0, marginTop: t.side === 'bottom' ? 9 : 0, fontSize: Math.min(priceFont(price), fitFont(price, usable, 9, 12)) }}>{price}</span>
+      <span dir="rtl" className="z-10 max-w-full -mt-0.5 whitespace-nowrap rounded-md px-1.5 font-extrabold leading-[1.25]" style={{ background: owner ? owner.color : 'var(--c-white)', color: owner ? 'var(--c-white)' : 'var(--c-panel2)', boxShadow: '0 1px 0 rgba(0,0,0,.12)', marginBottom: t.side === 'top' ? 9 : 0, marginTop: t.side === 'bottom' ? 9 : 0, fontSize: Math.min(priceFont(price), fitFont(price, usable, 9, 12)) }}>{price}</span>
     </button>
   );
 }
@@ -369,7 +369,7 @@ function Effects({ engine, tx }: { engine: Engine; tx: number }) {
         const pl = s.players[p.pid];
         return (
           <div key={p.id} className="pointer-events-none absolute z-40 -mt-6 whitespace-nowrap rounded-full px-3 py-1 text-[22px] font-black text-white shadow-lg ring-2 ring-white" dir="rtl"
-            style={{ left: t.col * tx + tx / 2, top: t.row * TY + 22, background: p.amount > 0 ? '#1c9a49' : '#d6334a', animation: 'money-rise 2s ease-out both', borderColor: pl.color }}>
+            style={{ left: t.col * tx + tx / 2, top: t.row * TY + 22, background: p.amount > 0 ? 'var(--c-green2)' : 'var(--c-red)', animation: 'money-rise 2s ease-out both', borderColor: pl.color }}>
             {p.amount > 0 ? '+' : '−'}{fmt(Math.abs(p.amount))} <Coin size={20} />
           </div>
         );
@@ -408,7 +408,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
             title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
             className={`relative rounded-2xl px-2.5 ${rank.length >= 4 ? 'py-[1px]' : 'py-[5px]'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
-            style={{ background: targetable ? '#fff' : active || focused ? '#fff' : 'rgba(255,255,255,.72)', border: `3px solid ${targetable ? '#F5A300' : focused ? c.color : active ? c.color : 'transparent'}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)', animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
+            style={{ background: targetable ? 'var(--c-white)' : active || focused ? 'var(--c-white)' : 'rgba(255,255,255,.72)', border: `3px solid ${targetable ? '#F5A300' : focused ? c.color : active ? c.color : 'transparent'}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)', animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
             <div className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-2">
               {/* دائرة المركز — بلون اللاعب */}
@@ -417,7 +417,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-[15px] font-black leading-none text-white"
                 style={{
                   background: `linear-gradient(180deg, ${c.light}, ${c.color})`,
-                  boxShadow: r === 0 ? '0 0 0 2px #fff, 0 0 0 4px #F5A30088, 0 2px 5px rgba(0,0,0,.3)' : '0 0 0 2px #fff, 0 2px 5px rgba(0,0,0,.28)',
+                  boxShadow: r === 0 ? '0 0 0 2px var(--c-white), 0 0 0 4px #F5A30088, 0 2px 5px rgba(0,0,0,.3)' : '0 0 0 2px var(--c-white), 0 2px 5px rgba(0,0,0,.28)',
                   textShadow: '0 1px 2px rgba(0,0,0,.35)',
                 }}
               >{r + 1}</span>
@@ -425,7 +425,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
               <Avatar id={p.id} size={rank.length >= 4 ? 34 : 40} mood={mood} still={mood === 'idle'} />
 
               <div className="flex min-w-0 items-center gap-1">
-                <span title={p.name} className="min-w-0 truncate text-[20px] font-black leading-[1.2] text-[#1b1147]">{p.name}</span>
+                <span title={p.name} className="min-w-0 truncate text-[20px] font-black leading-[1.2] text-[var(--c-ink)]">{p.name}</span>
                 {r === 0 && !p.bankrupt && <span title="المتصدّر" className="shrink-0 text-[13px] leading-none">👑</span>}
                 {p.inJail && <span title="محبوس في السجن" className="shrink-0 text-[12px] leading-none">⛓️</span>}
                 {(p.jailFree ?? 0) > 0 && <span title="كارت خروج من السجن" className="shrink-0 text-[12px] leading-none">🗝️</span>}
@@ -440,7 +440,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
 
               <div className="flex w-[112px] shrink-0 flex-col items-start gap-[2px]">
                 <span className="text-[11.5px] font-extrabold tracking-wide text-[#8a7fbb]">الثروة</span>
-                <span title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className="flex items-center gap-1 whitespace-nowrap text-[21px] font-black tabular-nums text-[#1b1147]">
+                <span title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className="flex items-center gap-1 whitespace-nowrap text-[21px] font-black tabular-nums text-[var(--c-ink)]">
                   <Coin size={18} />{fmtShort(engine.net(idx))}
                 </span>
               </div>
@@ -448,7 +448,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
 
             {/* سطر المعلومات: الدور · الكاش · عدد البلاد · العقارات · شرائط المجموعات */}
             <div className="mt-[5px] flex items-center gap-1.5 whitespace-nowrap text-[13.5px] font-black">
-              <span title={`الدور: ${role}`} className="shrink-0 rounded-lg bg-[#efeaff] px-1.5 py-[2px] text-[#6a3df0]">{role}</span>
+              <span title={`الدور: ${role}`} className="shrink-0 rounded-lg bg-[#efeaff] px-1.5 py-[2px] text-[var(--c-violet2)]">{role}</span>
               <span title={`الكاش: ${fmt(p.money)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[#eaf7ef] px-1.5 py-[2px] text-[#1c7a44]">
                 <Coin size={14} /><span>كاش</span><span className="tabular-nums">{fmtShort(p.money)}</span>
               </span>
@@ -467,7 +467,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
             </div>
 
             {s.pops.filter((q) => q.pid === idx).slice(-1).map((q) => (
-              <span key={q.id} className="pointer-events-none absolute left-16 top-0 z-10 whitespace-nowrap rounded-full px-2.5 text-[17px] font-black tabular-nums text-white" style={{ background: q.amount > 0 ? '#1c9a49' : '#d6334a', animation: 'money-rise 2s ease-out both' }}>
+              <span key={q.id} className="pointer-events-none absolute left-16 top-0 z-10 whitespace-nowrap rounded-full px-2.5 text-[17px] font-black tabular-nums text-white" style={{ background: q.amount > 0 ? 'var(--c-green2)' : 'var(--c-red)', animation: 'money-rise 2s ease-out both' }}>
                 {q.amount > 0 ? '+' : '−'}{fmt(Math.abs(q.amount))}
               </span>
             ))}
@@ -490,11 +490,11 @@ function TurnCard({ engine }: { engine: Engine }) {
     s.phase === 'auction' ? '🔨 المزاد شغال!' : s.phase === 'card' ? '🃏 سحب بطاقة' : s.phase === 'over' ? 'خلصت اللعبة' : p.human ? 'جاهز…' : 'بيجهز لدوره…';
   const total = s.dice ? s.dice[0] + s.dice[1] : 0;
   return (
-    <div dir="rtl" className="relative overflow-hidden rounded-[28px] p-4 text-white shadow-[0_8px_0_#2a1470,0_14px_24px_rgba(40,10,120,.4)]" style={{ background: 'linear-gradient(135deg,#6a3df0,#4a22c4 60%,#3a1aa0)' }}>
+    <div dir="rtl" className="relative overflow-hidden rounded-[28px] p-4 text-white shadow-[0_8px_0_#2a1470,0_14px_24px_rgba(40,10,120,.4)]" style={{ background: 'linear-gradient(135deg,var(--c-violet2),#4a22c4 60%,#3a1aa0)' }}>
       <span className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
       <div className="relative flex items-center gap-4">
         <div className="relative shrink-0" style={{ width: 104, height: 104 }}>
-          <span className="absolute inset-0 rounded-full" style={{ background: `radial-gradient(circle, ${c.color}, ${c.dark})`, boxShadow: '0 0 0 4px #fff' }} />
+          <span className="absolute inset-0 rounded-full" style={{ background: `radial-gradient(circle, ${c.color}, ${c.dark})`, boxShadow: '0 0 0 4px var(--c-white)' }} />
           <div className="absolute inset-0 grid place-items-end justify-center overflow-hidden rounded-full">
             <Character id={p.id} mood={s.mood[p.idx] ?? 'idle'} size={96} />
           </div>
@@ -502,19 +502,19 @@ function TurnCard({ engine }: { engine: Engine }) {
         <div className="min-w-0 flex-1 leading-tight">
           <div className="text-[15px] font-bold text-white/75">الدور على</div>
           <div title={p.name} className="truncate font-display text-[38px] font-extrabold leading-none">{p.name}</div>
-          <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#ffe27a]"><Coin size={19} />{fmt(p.money)}</div>
+          <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[var(--c-gold-soft)]"><Coin size={19} />{fmt(p.money)}</div>
         </div>
         <div className="flex flex-col items-center gap-1">
           <div className="flex items-center gap-2" dir="ltr">
             {s.dice ? <><MiniDie value={s.dice[0]} size={52} /><MiniDie value={s.dice[1]} size={52} /></> : <><span className="grid h-[52px] w-[52px] place-items-center rounded-xl bg-white/15 text-[26px] font-black">?</span><span className="grid h-[52px] w-[52px] place-items-center rounded-xl bg-white/15 text-[26px] font-black">?</span></>}
           </div>
-          <div className="text-[22px] font-black text-[#ffe27a]">{s.dice ? `= ${total}` : mine ? 'ارمي!' : '…'}</div>
+          <div className="text-[22px] font-black text-[var(--c-gold-soft)]">{s.dice ? `= ${total}` : mine ? 'ارمي!' : '…'}</div>
         </div>
       </div>
       <div className="relative mt-3">
         {mine ? (
-          <button onClick={() => engine.roll()} className="btn-3d shine a-glow relative w-full overflow-hidden rounded-2xl bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] py-2.5 text-[26px] font-black text-[#3a2200]">
-            <span className="relative z-10 inline-flex items-center justify-center gap-2"><svg width="30" height="30" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#fff" stroke="#3a2200" strokeWidth="2"/><circle cx="8" cy="8" r="2" fill="#3a2200"/><circle cx="16" cy="16" r="2" fill="#3a2200"/><circle cx="12" cy="12" r="2" fill="#3a2200"/><circle cx="16" cy="8" r="2" fill="#3a2200"/><circle cx="8" cy="16" r="2" fill="#3a2200"/></svg>ارمي النرد</span>
+          <button onClick={() => engine.roll()} className="btn-3d shine a-glow relative w-full overflow-hidden rounded-2xl bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] py-2.5 text-[26px] font-black text-[var(--c-brown)]">
+            <span className="relative z-10 inline-flex items-center justify-center gap-2"><svg width="30" height="30" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="var(--c-white)" stroke="var(--c-brown)" strokeWidth="2"/><circle cx="8" cy="8" r="2" fill="var(--c-brown)"/><circle cx="16" cy="16" r="2" fill="var(--c-brown)"/><circle cx="12" cy="12" r="2" fill="var(--c-brown)"/><circle cx="16" cy="8" r="2" fill="var(--c-brown)"/><circle cx="8" cy="16" r="2" fill="var(--c-brown)"/></svg>ارمي النرد</span>
           </button>
         ) : (
           <div className="w-full rounded-2xl bg-black/25 py-2.5 text-center text-[22px] font-extrabold text-white/90">{status}</div>
@@ -523,7 +523,7 @@ function TurnCard({ engine }: { engine: Engine }) {
         {p.human && held.length > 0 && s.phase !== 'over' && (
           <div className="relative mt-2">
             <button onClick={() => setHandOpen((o) => !o)}
-              className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[#3b2a86] to-[#2a1b66] py-1.5 text-[15px] font-black text-[#ffd23f] ring-2 ring-[#ffd23f66]"
+              className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[#3b2a86] to-[#2a1b66] py-1.5 text-[15px] font-black text-[var(--c-gold)] ring-2 ring-[#ffd23f66]"
               title="كروتك الأسطورية المحفوظة">
               🃏 كروتي ({held.length}) {handOpen ? '▲' : '▼'}
             </button>
@@ -533,11 +533,11 @@ function TurnCard({ engine }: { engine: Engine }) {
                   <div key={l.id} className="flex items-center gap-2 rounded-xl bg-white/8 px-2 py-1.5">
                     <span className="text-[18px]">{l.icon}</span>
                     <div className="min-w-0 flex-1 leading-tight">
-                      <div className="truncate text-[13px] font-black text-[#ffd23f]">{l.title}</div>
+                      <div className="truncate text-[13px] font-black text-[var(--c-gold)]">{l.title}</div>
                       <div className="text-[10px] font-bold text-white/70">{l.text}</div>
                     </div>
                     <button disabled={!mine} onClick={() => { engine.playHeld(l.id); setHandOpen(false); }}
-                      className="btn-3d shrink-0 rounded-xl bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] px-3 py-1 text-[13px] font-black text-[#3a2200]"
+                      className="btn-3d shrink-0 rounded-xl bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] px-3 py-1 text-[13px] font-black text-[var(--c-brown)]"
                       style={mine ? undefined : { opacity: .5, filter: 'grayscale(.5)' }}
                       title={mine ? 'العب الكارت' : 'استنى دورك'}>
                       العب ▶
@@ -561,7 +561,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
   const [focus, setFocus] = useState<number | null>(null);
   useEffect(() => { if (focus !== null && (s.players[focus]?.bankrupt || !s.players[focus])) setFocus(null); }, [focus, s.players]);
   return (
-    <div dir="ltr" className="relative overflow-hidden rounded-[34px]" style={{ width: BW, height: BH, background: '#F3EEFF', boxShadow: '0 0 0 6px #fff, 0 0 0 10px #2b1b7a, 0 20px 50px rgba(0,0,0,.5)' }}>
+    <div dir="ltr" className="relative overflow-hidden rounded-[34px]" style={{ width: BW, height: BH, background: '#F3EEFF', boxShadow: '0 0 0 6px var(--c-white), 0 0 0 10px #2b1b7a, 0 20px 50px rgba(0,0,0,.5)' }}>
       {/* map-like street texture */}
       <svg className="absolute inset-0" width={BW} height={BH} aria-hidden>
         <defs>
@@ -587,8 +587,8 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
         <div className="flex flex-1 flex-col gap-3">
           <div dir="rtl" className="flex items-center gap-2 rounded-2xl bg-white/85 px-3 py-1.5 shadow-[0_3px_0_#cdbff0]">
             <FlagBadge id={engine.country.id} size={26} title={`علم ${engine.country.nameAr}`} />
-            <span className="text-[16px] font-black text-[#2b2670]">{engine.country.nameAr}</span>
-            <span className="rounded-full bg-[#6a3df0] px-2 py-0.5 text-[11px] font-black text-white">{engine.country.currency.symbol} {engine.country.currency.nameAr}</span>
+            <span className="text-[16px] font-black text-[var(--c-panel2)]">{engine.country.nameAr}</span>
+            <span className="rounded-full bg-[var(--c-violet2)] px-2 py-0.5 text-[11px] font-black text-white">{engine.country.currency.symbol} {engine.country.currency.nameAr}</span>
             <span className="flex-1" />
             {toolbar}
           </div>
@@ -597,7 +597,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
             <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-1">
               <BankLogo className="h-[30%] w-auto max-w-[76%] drop-shadow-[0_3px_5px_rgba(0,0,0,.3)]" />
             </div>
-            <span dir="rtl" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-4 py-0.5 text-[16px] font-black text-[#2b2670] shadow">
+            <span dir="rtl" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-4 py-0.5 text-[16px] font-black text-[var(--c-panel2)] shadow">
               {engine.endless ? `الجولة ${s.round} · مفتوحة` : `الجولة ${Math.min(s.round, s.total)} من ${s.total}`}
             </span>
             {onBank && (
@@ -608,21 +608,21 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
                 className="group absolute bottom-[1.5%] left-[1.5%] z-10 flex w-[16%] cursor-pointer flex-col items-center transition-transform duration-150 hover:scale-105 active:scale-95"
               >
                 <BankBuilding className="w-full drop-shadow-[0_3px_3px_rgba(60,30,0,.35)]" />
-                <span className="-mt-0.5 rounded-full bg-[#6a3df0] px-2.5 py-px text-[11px] font-black text-white shadow-[0_2px_0_#3b1ca0] transition group-hover:bg-[#7b4dff]">البنك</span>
+                <span className="-mt-0.5 rounded-full bg-[var(--c-violet2)] px-2.5 py-px text-[11px] font-black text-white shadow-[0_2px_0_#3b1ca0] transition group-hover:bg-[#7b4dff]">البنك</span>
               </button>
             )}
           </div>
           <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-[0_3px_0_#cdbff0]">
             {engine.endless ? (
-              <div className="flex-1 text-[13px] font-black text-[#2b2670]">مباراة مفتوحة — تخلص لما يفضل لاعب واحد واقف 🏆</div>
+              <div className="flex-1 text-[13px] font-black text-[var(--c-panel2)]">مباراة مفتوحة — تخلص لما يفضل لاعب واحد واقف 🏆</div>
             ) : (
               <div className="flex-1">
-                <div className="mb-1 flex justify-between text-[14px] font-black text-[#2b2670]"><span>تقدّم المباراة</span><span>{Math.round((Math.min(s.round, s.total) / s.total) * 100)}%</span></div>
-                <ProgressBar value={Math.min(s.round, s.total)} max={s.total} color="#6a3df0" track="#e4dcfa" h={12} />
+                <div className="mb-1 flex justify-between text-[14px] font-black text-[var(--c-panel2)]"><span>تقدّم المباراة</span><span>{Math.round((Math.min(s.round, s.total) / s.total) * 100)}%</span></div>
+                <ProgressBar value={Math.min(s.round, s.total)} max={s.total} color="var(--c-violet2)" track="#e4dcfa" h={12} />
               </div>
             )}
             <div className="relative">
-            <IconButton onClick={() => setVolOpen((o) => !o)} aria-label="الصوت" className="!h-12 !w-12 !bg-[#6a3df0] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
+            <IconButton onClick={() => setVolOpen((o) => !o)} aria-label="الصوت" className="!h-12 !w-12 !bg-[var(--c-violet2)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="var(--c-white)"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
               {volOpen && (
                 <div dir="rtl" className="absolute bottom-[58px] right-0 z-40 w-[236px] rounded-2xl border-2 border-white/25 bg-[#2b1b7a] p-2 shadow-[0_8px_20px_rgba(0,0,0,.45)]">
                   <div className="mb-1 text-[11px] font-black text-white/85">صوت الشخصيات</div>
@@ -636,7 +636,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
                 </div>
               )}
             </div>
-            <IconButton onClick={onExit} aria-label="خروج" className="!h-12 !w-12 !bg-[#d6334a] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></IconButton>
+            <IconButton onClick={onExit} aria-label="خروج" className="!h-12 !w-12 !bg-[var(--c-red)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></IconButton>
           </div>
         </div>
       </div>

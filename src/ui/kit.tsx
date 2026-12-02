@@ -15,11 +15,11 @@ export const useStage = () => useContext(StageCtx);
 
 /* ---------------- Buttons ---------------- */
 const VARIANTS = {
-  primary: 'bg-gradient-to-b from-[#9b7bff] to-[#6a3df0] text-white shadow-[0_5px_0_#3b1fa6]',
-  gold: 'bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] text-[#3a2200] shadow-[0_5px_0_#b27400]',
+  primary: 'bg-gradient-to-b from-[#9b7bff] to-[var(--c-violet2)] text-white shadow-[0_5px_0_#3b1fa6]',
+  gold: 'bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] text-[var(--c-brown)] shadow-[0_5px_0_#b27400]',
   green: 'bg-gradient-to-b from-[#3acb6b] to-[#1d9a45] text-white shadow-[0_5px_0_#0f6a2d]',
   red: 'bg-gradient-to-b from-[#ff7a7a] to-[#e03545] text-white shadow-[0_5px_0_#9c1626]',
-  white: 'bg-gradient-to-b from-white to-[#f0eaff] text-[#2b2670] shadow-[0_5px_0_#c3b7e6]',
+  white: 'bg-gradient-to-b from-white to-[#f0eaff] text-[var(--c-panel2)] shadow-[0_5px_0_#c3b7e6]',
   dark: 'bg-gradient-to-b from-[#4a3796] to-[#2f2070] text-white shadow-[0_5px_0_#150c36]',
 } as const;
 const SIZES = {
@@ -54,16 +54,16 @@ export function IconButton({ children, className = '', ...rest }: ButtonHTMLAttr
 /* ---------------- Cards / panels ---------------- */
 export function Card({ children, className = '', tone = 'cream' }: { children: ReactNode; className?: string; tone?: 'cream' | 'glass' | 'dark' }) {
   const t = {
-    cream: 'bg-[#FFF8E8] text-[#1b1147] border-[3px] border-[#1d2a8a] shadow-[0_8px_0_rgba(15,10,60,.45),0_20px_40px_rgba(0,0,0,.35)]',
+    cream: 'bg-[var(--c-cream)] text-[var(--c-ink)] border-[3px] border-[var(--c-panel)] shadow-[0_8px_0_rgba(15,10,60,.45),0_20px_40px_rgba(0,0,0,.35)]',
     glass: 'bg-white/10 text-white border border-white/20 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,.3)]',
     dark: 'bg-[#241255] text-white border-2 border-[#4b32a0] shadow-[0_8px_0_rgba(10,5,40,.6)]',
   }[tone];
   return <div className={`rounded-3xl ${t} ${className}`}>{children}</div>;
 }
 
-export function Chip({ children, color = '#1d2a8a', className = '' }: { children: ReactNode; color?: string; className?: string }) {
+export function Chip({ children, color = 'var(--c-panel)', className = '' }: { children: ReactNode; color?: string; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-extrabold ${className}`} style={{ background: '#fff', color, border: `1.5px solid ${color}33` }}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-extrabold ${className}`} style={{ background: 'var(--c-white)', color, border: `1.5px solid ${color}33` }}>
       <i className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: color }} />
       {children}
     </span>
@@ -90,7 +90,7 @@ export function Avatar({ id, size = 40, ring, mood = 'idle', still = true, class
   return (
     <span
       className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full ${className}`}
-      style={{ width: size, height: size, background: `radial-gradient(circle at 30% 25%, #fff 0%, ${c.light} 60%, ${c.color}55 100%)`, boxShadow: `0 0 0 ${Math.max(2, size / 14)}px ${ring ?? c.color}, 0 3px 6px rgba(0,0,0,.35)` }}
+      style={{ width: size, height: size, background: `radial-gradient(circle at 30% 25%, var(--c-white) 0%, ${c.light} 60%, ${c.color}55 100%)`, boxShadow: `0 0 0 ${Math.max(2, size / 14)}px ${ring ?? c.color}, 0 3px 6px rgba(0,0,0,.35)` }}
     >
       <span style={{ marginTop: size * 0.02 }}><Character id={id} crop="face" size={size * 1.02} mood={mood} still={still} /></span>
     </span>
@@ -100,7 +100,7 @@ export function Avatar({ id, size = 40, ring, mood = 'idle', still = true, class
 export function PlayerBadge({ id, name, money, active, sub }: { id: CharId; name: string; money?: number; active?: boolean; sub?: string }) {
   const c = CHARS.find((x) => x.id === id)!;
   return (
-    <div className={`flex items-center gap-2 rounded-2xl px-2.5 py-1.5 ${active ? 'bg-white text-[#1b1147]' : 'bg-white/10 text-white'}`} style={active ? { boxShadow: `0 0 0 3px ${c.color}` } : undefined}>
+    <div className={`flex items-center gap-2 rounded-2xl px-2.5 py-1.5 ${active ? 'bg-white text-[var(--c-ink)]' : 'bg-white/10 text-white'}`} style={active ? { boxShadow: `0 0 0 3px ${c.color}` } : undefined}>
       <Avatar id={id} size={34} />
       <div className="min-w-0 leading-tight">
         <div className="truncate text-sm font-black">{name}</div>
@@ -114,7 +114,7 @@ export function PlayerBadge({ id, name, money, active, sub }: { id: CharId; name
 export function Coin({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className="inline-block shrink-0">
-      <circle cx={12} cy={12} r={11} fill="#F5B700" stroke="#9a6a00" strokeWidth={1.6} />
+      <circle cx={12} cy={12} r={11} fill="var(--c-gold-deep2)" stroke="#9a6a00" strokeWidth={1.6} />
       <circle cx={12} cy={12} r={7.6} fill="#FFD84D" stroke="#C48A00" strokeWidth={1} />
       <path d="M9 8.5 Q12 6 15 8.5 M9 15.5 Q12 18 15 15.5 M12 7.5 V16.5" stroke="#9a6a00" strokeWidth={1.6} fill="none" strokeLinecap="round" />
     </svg>
@@ -130,7 +130,7 @@ export function Currency({ value, className = '', big, unit = true }: { value: n
   );
 }
 
-export function ProgressBar({ value, max, color = '#FF9A1F', track = 'rgba(0,0,0,.12)', h = 8, className = '' }: { value: number; max: number; color?: string; track?: string; h?: number; className?: string }) {
+export function ProgressBar({ value, max, color = 'var(--c-orange)', track = 'rgba(0,0,0,.12)', h = 8, className = '' }: { value: number; max: number; color?: string; track?: string; h?: number; className?: string }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
     <div className={`overflow-hidden rounded-full ${className}`} style={{ height: h, background: track }} dir="rtl">
@@ -143,14 +143,14 @@ export function TimerBar({ left, max, label = 'فاضل' }: { left: number; max:
   const urgent = left <= 5;
   return (
     <div className="flex items-center gap-2" dir="rtl">
-      <span className={`min-w-[3.4rem] text-xs font-black ${urgent ? 'text-[#e03545]' : 'text-[#1b1147]'}`}>{label} {Math.ceil(left)} ث</span>
-      <ProgressBar value={left} max={max} color={urgent ? '#e03545' : '#FF9A1F'} className="flex-1" h={9} />
+      <span className={`min-w-[3.4rem] text-xs font-black ${urgent ? 'text-[#e03545]' : 'text-[var(--c-ink)]'}`}>{label} {Math.ceil(left)} ث</span>
+      <ProgressBar value={left} max={max} color={urgent ? '#e03545' : 'var(--c-orange)'} className="flex-1" h={9} />
     </div>
   );
 }
 
 /* ---------------- Notifications ---------------- */
-const TOAST_BG = { info: 'bg-[#3b2a8c]', good: 'bg-[#1c9a49]', bad: 'bg-[#d6334a]', warn: 'bg-[#d98a0b]' };
+const TOAST_BG = { info: 'bg-[#3b2a8c]', good: 'bg-[var(--c-green2)]', bad: 'bg-[var(--c-red)]', warn: 'bg-[#d98a0b]' };
 const CARD_TONE = {
   info: { a: '#5b6cf0', b: '#2d2a9c', fg: '#2d2a9c' },
   good: { a: '#2fc468', b: '#12803a', fg: '#12803a' },
@@ -168,7 +168,7 @@ export function NoticeCardView({ card, kind = 'info', animate = true }: { card: 
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center px-3 py-1.5 leading-tight">
         <div className="flex items-center gap-1.5">
-          <span className="font-display text-[19px] font-extrabold text-[#1b1147]">{card.title}</span>
+          <span className="font-display text-[19px] font-extrabold text-[var(--c-ink)]">{card.title}</span>
           {card.who && !card.reason.includes(card.who) && <span className="rounded-full px-2 text-[11px] font-black text-white" style={{ background: tone.b }}>{card.who}</span>}
         </div>
         <span className="text-[13px] font-bold leading-snug text-[#5c5189]">{card.reason}</span>
@@ -204,7 +204,7 @@ function DieFace({ n, size, t }: { n: number; size: number; t: string }) {
       className="absolute inset-0 grid grid-cols-3 grid-rows-3 place-items-center"
       style={{
         transform: `${t} translateZ(${size / 2}px)`, padding: size * 0.14, borderRadius: size * 0.2, backfaceVisibility: 'hidden',
-        background: 'linear-gradient(145deg,#fff 0%,#f2ecff 70%,#ddd2f5 100%)', boxShadow: 'inset 0 0 0 2px #d9cff2, inset 0 -6px 10px rgba(120,90,200,.25)',
+        background: 'linear-gradient(145deg,var(--c-white) 0%,#f2ecff 70%,#ddd2f5 100%)', boxShadow: 'inset 0 0 0 2px #d9cff2, inset 0 -6px 10px rgba(120,90,200,.25)',
       }}
     >
       {Array.from({ length: 9 }).map((_, i) => (
@@ -259,14 +259,14 @@ export function PropertyCard({ tile, owner, onClick, compact, countryId = DEFAUL
 }) {
   const t = TILES[tile];
   const g = t.group ? GROUPS[t.group] : null;
-  const color = g?.color ?? '#1d2a8a';
+  const color = g?.color ?? 'var(--c-panel)';
   const dark = g?.dark ?? '#0c1457';
   const hasPic = hasPlaceImage(countryId, tile);
   const w = compact ? 118 : 152;
   return (
     <button
       onClick={onClick}
-      className="group relative flex flex-col overflow-hidden rounded-[20px] bg-[#FFFBF0] text-[#1b1147] transition-transform duration-150 hover:-translate-y-1 active:translate-y-0"
+      className="group relative flex flex-col overflow-hidden rounded-[20px] bg-[#FFFBF0] text-[var(--c-ink)] transition-transform duration-150 hover:-translate-y-1 active:translate-y-0"
       style={{ width: w, border: `3px solid ${color}`, boxShadow: `0 5px 0 ${dark}, 0 10px 18px rgba(20,10,70,.26)` }}
     >
       {/* شريط علوي بلون المجموعة */}
@@ -308,7 +308,7 @@ export function Confetti({ count = 70 }: { count?: number }) {
   const bits = useMemo(
     () => Array.from({ length: count }, (_, i) => ({
       left: Math.random() * 100, delay: Math.random() * 1.6, dur: 2.4 + Math.random() * 2.2, size: 6 + Math.random() * 8,
-      color: ['#FFD23F', '#FF5A8C', '#4CC9F0', '#7CFF6B', '#B388FF', '#FF9F2E'][i % 6], round: Math.random() > 0.5,
+      color: ['var(--c-gold)', '#FF5A8C', '#4CC9F0', '#7CFF6B', '#B388FF', '#FF9F2E'][i % 6], round: Math.random() > 0.5,
     })),
     [count],
   );
@@ -350,10 +350,10 @@ export function Dialog({ children, dw = 720, dh = 420, z = 40, dim = 0.72 }: { c
 }
 
 export function Stat({ label, value, tone = 'neutral' }: { label: string; value: ReactNode; tone?: 'neutral' | 'good' | 'warn' }) {
-  const col = tone === 'good' ? '#13803A' : tone === 'warn' ? '#B06A00' : '#1b1147';
+  const col = tone === 'good' ? 'var(--c-green)' : tone === 'warn' ? '#B06A00' : 'var(--c-ink)';
   return (
-    <div className="flex flex-col items-center rounded-xl bg-white px-2 py-1.5 text-center shadow-[inset_0_0_0_1.5px_#e3dcf5]">
-      <span className="text-[11px] font-bold text-[#6b5fa3]">{label}</span>
+    <div className="flex flex-col items-center rounded-xl bg-white px-2 py-1.5 text-center shadow-[inset_0_0_0_1.5px_var(--c-lav)]">
+      <span className="text-[11px] font-bold text-[var(--c-violet)]">{label}</span>
       <span className="text-[15px] font-black leading-tight" style={{ color: col }}>{value}</span>
     </div>
   );

@@ -53,7 +53,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
         {/* العنوان */}
         <div className="flex items-center gap-2">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
-          <h2 className="font-display text-[24px] font-extrabold leading-none text-[#FFD23F] sm:text-[30px]">
+          <h2 className="font-display text-[24px] font-extrabold leading-none text-[var(--c-gold)] sm:text-[30px]">
             دولتك ومحافظتك
           </h2>
         </div>

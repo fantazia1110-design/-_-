@@ -33,7 +33,7 @@ function ModeCard({
       {badge && (
         <span
           className="absolute left-3 top-3 rounded-full px-2.5 py-0.5 text-[11px] font-black shadow-[0_2px_0_rgba(0,0,0,.25)]"
-          style={{ background: badge.tone === 'ok' ? '#1c9a49' : '#8a6d1f', color: '#fff' }}
+          style={{ background: badge.tone === 'ok' ? 'var(--c-green2)' : '#8a6d1f', color: 'var(--c-white)' }}
         >
           {badge.text}
         </span>
@@ -65,7 +65,7 @@ function ModeCard({
         ))}
       </div>
 
-      <span className="shine relative mt-1 w-full overflow-hidden rounded-xl bg-[#FFC928] py-1.5 font-display text-[17px] font-extrabold text-[#3a2200] shadow-[0_4px_0_#b27400]">
+      <span className="shine relative mt-1 w-full overflow-hidden rounded-xl bg-[var(--c-gold2)] py-1.5 font-display text-[17px] font-extrabold text-[var(--c-brown)] shadow-[0_4px_0_#b27400]">
         <span className="relative z-10">يلا نختار ◀</span>
       </span>
     </button>
@@ -93,7 +93,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
         <div className="flex items-center gap-3">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <div className="min-w-0">
-            <h2 className={`font-display font-extrabold leading-none text-[#FFD23F] drop-shadow-[0_3px_0_#7a1fb3] ${short ? 'text-[30px]' : 'text-[38px] sm:text-[44px]'}`}>اختار نمط اللعب</h2>
+            <h2 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_3px_0_#7a1fb3] ${short ? 'text-[30px]' : 'text-[38px] sm:text-[44px]'}`}>اختار نمط اللعب</h2>
             <p className="text-[12px] font-extrabold text-white/75 sm:text-sm">بنك الحظ 2027 — ثلاث طرق للعب على نفس اللوحة والقواعد</p>
           </div>
         </div>
@@ -138,7 +138,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
         </div>
 
         <Card tone="glass" className="flex items-center gap-3 p-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#FFC928] text-[22px] text-[#3a2200]">💡</span>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--c-gold2)] text-[22px] text-[var(--c-brown)]">💡</span>
           <p className="text-[12.5px] font-extrabold leading-snug text-white/85">
             الأونلاين شغال: اعمل غرفة وخد كود من 6 حروف وابعته لأصحابك، أو انضم لغرفتهم بالكود — من أي موبايل.
           </p>

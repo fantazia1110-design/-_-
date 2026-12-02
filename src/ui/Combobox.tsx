@@ -1,7 +1,7 @@
 /**
  * Combobox — القائمة المنسدلة العامة للعبة (قلب اختيار الدولة/المحافظة).
  * =====================================================================
- * · تُبنى بنفس هوية اللعبة: بنفسجي اللعبة + ذهبي #FFC928 + نفس الظلال والزوايا والخط
+ * · تُبنى بنفس هوية اللعبة: بنفسجي اللعبة + ذهبي var(--c-gold2) + نفس الظلال والزوايا والخط
  * · بحث عربي بسيط · تنقّل بلوحة المفاتيح · RTL كامل
  * · تموضع ثابت داخل الشاشة: قلب للأعلى + تقييد أفقي + تمرير داخلي
  * · لا تحتوي أي بيانات — تستقبل `options` جاهزة (لا تكرار بيانات في الواجهة)
@@ -176,8 +176,8 @@ export function Combobox({
         onKeyDown={onTriggerKey}
         className={`btn-3d flex w-full items-center gap-2 rounded-2xl px-2.5 py-1.5 text-right ${compact ? '' : 'min-h-[50px]'} ${disabled ? 'cursor-not-allowed opacity-55' : ''}`}
         style={dark
-          ? { background: 'rgba(255,255,255,.14)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,.28)', color: '#fff' }
-          : { background: '#FFF8E8', boxShadow: '0 0 0 3px #1d2a8a, 0 4px 0 #b9a77a', color: '#1b1147' }}
+          ? { background: 'rgba(255,255,255,.14)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,.28)', color: 'var(--c-white)' }
+          : { background: 'var(--c-cream)', boxShadow: '0 0 0 3px var(--c-panel), 0 4px 0 #b9a77a', color: 'var(--c-ink)' }}
       >
         {current?.icon}
         <span className="min-w-0 flex-1 leading-tight">
@@ -185,12 +185,12 @@ export function Combobox({
             {current?.label ?? placeholder}
           </span>
           {current?.sub && (
-            <span className={`block truncate text-[10.5px] font-bold ${dark ? 'text-white/70' : 'text-[#6b5fa3]'}`}>{current.sub}</span>
+            <span className={`block truncate text-[10.5px] font-bold ${dark ? 'text-white/70' : 'text-[var(--c-violet)]'}`}>{current.sub}</span>
           )}
         </span>
         <svg
           width="16" height="16" viewBox="0 0 24 24" fill="none"
-          stroke={dark ? '#fff' : '#1d2a8a'} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
+          stroke={dark ? 'var(--c-white)' : 'var(--c-panel)'} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
           className="shrink-0" aria-hidden
           style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .18s ease', opacity: .85 }}
         >
@@ -213,7 +213,7 @@ export function Combobox({
             left: pos.left,
             width: pos.width,
             background: 'linear-gradient(180deg,#33207f,#241255)',
-            boxShadow: '0 0 0 3px #FFC928, 0 9px 0 rgba(10,5,40,.55), 0 18px 40px rgba(0,0,0,.45)',
+            boxShadow: '0 0 0 3px var(--c-gold2), 0 9px 0 rgba(10,5,40,.55), 0 18px 40px rgba(0,0,0,.45)',
             transformOrigin: pos.up ? 'bottom center' : 'top center',
           }}
         >
@@ -227,7 +227,7 @@ export function Combobox({
               aria-label={searchLabel}
               className="min-w-0 flex-1 bg-transparent text-[14px] font-bold text-white placeholder:text-white/45 focus:outline-none"
             />
-            <span className="rounded-full bg-[#FFC928] px-2 text-[10.5px] font-black text-[#3a2200]">{shown.length}</span>
+            <span className="rounded-full bg-[var(--c-gold2)] px-2 text-[10.5px] font-black text-[var(--c-brown)]">{shown.length}</span>
           </div>
 
           <div className="scroll-y overflow-y-auto p-1.5" style={{ maxHeight: pos.maxH }}>
@@ -248,8 +248,8 @@ export function Combobox({
                   onClick={() => pick(o.id)}
                   className="flex w-full items-center gap-2 rounded-2xl px-2 py-1.5 text-right transition-colors duration-100"
                   style={{
-                    background: on ? 'linear-gradient(90deg,#FFE07A,#FFC928)' : hovered ? 'rgba(255,255,255,.14)' : 'transparent',
-                    color: on ? '#2a1a00' : '#fff',
+                    background: on ? 'linear-gradient(90deg,#FFE07A,var(--c-gold2))' : hovered ? 'rgba(255,255,255,.14)' : 'transparent',
+                    color: on ? '#2a1a00' : 'var(--c-white)',
                     boxShadow: hovered && !on ? 'inset 0 0 0 1.5px rgba(255,255,255,.28)' : undefined,
                   }}
                 >
