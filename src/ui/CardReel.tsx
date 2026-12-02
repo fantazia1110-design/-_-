@@ -4,7 +4,7 @@
  * يظهر لكروت الأحداث/الأختام فقط — الأسطورية ليها سينمائها الخاص.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { CARDS } from '../game/data';
+import { CARDS, CARD_CATS } from '../game/data';
 import type { CardDef } from '../game/data';
 import { useStage } from './kit';
 
@@ -16,14 +16,15 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-function Mini({ c, accent, dim }: { c: CardDef; accent: string; dim: boolean }) {
+function Mini({ c, dim }: { c: CardDef; dim: boolean }) {
+  const cat = CARD_CATS[c.cat];
   return (
     <div
-      className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border-[3px] bg-[#FFFDF4] px-1 text-center"
-      style={{ width: CW, height: 128, borderColor: accent, opacity: dim ? 0.55 : 1, boxShadow: `0 6px 0 rgba(10,5,50,.45), 0 0 ${dim ? 0 : 14}px ${accent}55` }}
+      className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border-[3px] px-1 text-center"
+      style={{ width: CW, height: 128, background: 'linear-gradient(165deg,#1d1826,#0e0b16)', borderColor: cat.color, opacity: dim ? 0.55 : 1, boxShadow: `0 6px 0 rgba(10,5,50,.45), 0 0 ${dim ? 0 : 14}px ${cat.color}66` }}
     >
-      <span className="text-[30px] leading-none">{c.icon}</span>
-      <span className="text-[10.5px] font-black leading-tight text-[#1b1147]" dir="rtl">{c.title}</span>
+      <span className="text-[30px] leading-none" style={{ filter: `drop-shadow(0 0 6px ${cat.color})` }}>{c.icon}</span>
+      <span className="text-[10.5px] font-black leading-tight" style={{ color: cat.bright }} dir="rtl">{c.title}</span>
     </div>
   );
 }
@@ -31,8 +32,8 @@ function Mini({ c, accent, dim }: { c: CardDef; accent: string; dim: boolean }) 
 export function CardReel({ card, onDone }: { card: CardDef; onDone: () => void }) {
   const { w } = useStage();
   const chance = card.deck === 'chance';
-  const accent = chance ? '#8b5cff' : '#ffce3d';
-  const deep = chance ? '#2a0a5e' : '#5e3a00';
+  const accent = CARD_CATS[card.cat].color;
+  const deep = CARD_CATS[card.cat].deep;
   const deck = useMemo(() => shuffle(CARDS.filter((c) => c.deck === card.deck && c.id !== card.id)), [card]);
   const strip = useMemo(() => {
     const arr: CardDef[] = [];
@@ -61,7 +62,7 @@ export function CardReel({ card, onDone }: { card: CardDef; onDone: () => void }
       </div>
       {/* الشريط */}
       <div className="absolute left-0 top-1/2 flex" style={{ gap: GAP, transform: `translate(${go ? x1 : x0}px, -50%)`, transition: go ? 'transform 2s cubic-bezier(.12,.8,.22,1)' : 'none' }}>
-        {strip.map((c, i) => <Mini key={`${c.id}-${i}`} c={c} accent={accent} dim={i !== TARGET} />)}
+        {strip.map((c, i) => <Mini key={`${c.id}-${i}`} c={c} dim={i !== TARGET} />)}
       </div>
       {/* إطار التوقف المضيء */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[20px]" style={{ width: CW + 16, height: 144, border: `3px solid ${accent}`, boxShadow: `0 0 24px 4px ${accent}88, inset 0 0 18px ${accent}44`, opacity: land ? 1 : 0.35, transform: `translate(-50%,-50%) scale(${land ? 1.06 : 1})`, transition: 'all .45s cubic-bezier(.2,.9,.3,1.3)' }} />
@@ -69,7 +70,7 @@ export function CardReel({ card, onDone }: { card: CardDef; onDone: () => void }
       {land && <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: `radial-gradient(circle at 50% 50%, ${accent}55, transparent 45%)`, animation: 'legend-strike .45s ease-out both' }} />}
       {/* اسم الكارت الموقوف */}
       {land && (
-        <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 rounded-full px-6 py-2 text-xl font-black a-pop" dir="rtl" style={{ background: accent, color: chance ? '#fff' : '#4a2c00', boxShadow: `0 4px 18px ${accent}88` }}>
+        <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 rounded-full px-6 py-2 text-xl font-black a-pop" dir="rtl" style={{ background: accent, color: '#0e0b16', boxShadow: `0 4px 18px ${accent}88` }}>
           {card.icon} {card.title}
         </div>
       )}

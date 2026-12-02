@@ -148,12 +148,15 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
   const [courtG, setCourtG] = useState(2);
   const [pCount, setPCount] = useState(2);
   const [localChars, setLocalChars] = useState<CharId[]>(allIds.slice(0, 2));
+  const [names, setNames] = useState<string[]>(['', '']);
+  const [myName, setMyName] = useState('');
 
   const chosen = CHARS.find((c) => c.id === sel)!;
 
   const setPlayers = (n: number) => {
     sfx.click();
     setPCount(n);
+    setNames((prev) => Array.from({ length: n }, (_, i) => prev[i] ?? ''));
     setLocalChars((prev) => {
       const next = prev.slice(0, n);
       for (const id of allIds) { if (next.length >= n) break; if (!next.includes(id)) next.push(id); }
@@ -176,14 +179,14 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
         mode: 'local', humanId: localChars[0], rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
         events: evts, rentTax: rtax, loans, alliances: ally,
         countryId: country.id,
-        seats: localChars.map((id, i) => ({ id, kind: 'human' as const, label: `لاعب ${i + 1}` })),
+        seats: localChars.map((id, i) => ({ id, kind: 'human' as const, label: names[i]?.trim() || `لاعب ${i + 1}` })),
       });
     } else {
       onStart({
         mode: 'bots', humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
         events: evts, rentTax: rtax, loans, alliances: ally,
         countryId: country.id,
-        botLevel: level, seats: botSeats(sel, botCount, level, allIds),
+        botLevel: level, seats: botSeats(sel, botCount, level, allIds).map((st) => st.kind === 'human' ? { ...st, label: myName.trim() || 'أنت' } : st),
       });
     }
   };
@@ -235,6 +238,15 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
                     <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[#1b1147]">لاعب {i + 1}</span>
                     <Character id={c.id} mood="cheer" size={80} />
                     <span className="font-display text-xl font-extrabold">{c.name}</span>
+                    <input
+                      value={names[i] ?? ''}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => setNames((prev) => prev.map((nm, k) => (k === i ? e.target.value : nm)))}
+                      placeholder={`اسم لاعب ${i + 1}`}
+                      maxLength={14}
+                      aria-label={`اسم لاعب ${i + 1}`}
+                      className="w-full max-w-[150px] rounded-xl bg-white/90 px-2 py-1 text-center text-[13px] font-black text-[#1b1147] outline-none placeholder:text-[#1b1147]/45 focus:ring-2 focus:ring-[#FFC928]"
+                    />
                     <span className="text-[11px] font-bold text-white/85">↻ اضغط لتغيير الشخصية</span>
                   </button>
                 );
@@ -270,6 +282,20 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
                       <span key={m} className="flex flex-col items-center"><Character id={sel} mood={m} size={40} crop="face" /><span className="text-[10px] font-bold text-white/70">{MOOD_AR[m]}</span></span>
                     ))}
                   </div>
+                </div>
+              </Card>
+              <Card tone="glass" className="flex items-center gap-3 p-3">
+                <span className="text-[20px]">✏️</span>
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 text-sm font-black">اسمك في اللعبة</div>
+                  <input
+                    value={myName}
+                    onChange={(e) => setMyName(e.target.value)}
+                    placeholder="أنت"
+                    maxLength={14}
+                    aria-label="اسمك في اللعبة"
+                    className="w-full rounded-xl bg-white/90 px-2.5 py-1.5 text-[14px] font-black text-[#1b1147] outline-none placeholder:text-[#1b1147]/45 focus:ring-2 focus:ring-[#FFC928]"
+                  />
                 </div>
               </Card>
             </>

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { StageCtx } from './ui/kit';
 import { Gallery, MainMenu, Setup } from './screens/Menus';
 import { Modes } from './screens/Modes';
-import { OnlineRoom } from './screens/Online';
+import { OnlineHub } from './screens/OnlineHub';
+import { useOnline } from './online';
 import { Match } from './screens/Match';
 import { CountryScreen } from './screens/Country';
 import { SettingsScreen } from './screens/Settings';
@@ -56,6 +57,7 @@ export default function App() {
   const [matchKey, setMatchKey] = useState(0);
   const [countryId, setCountryId] = useState<string>(() => readCountryId());
   const [save, setSave] = useState(() => readSave());
+  const online = useOnline();
   const country: Country = countryOf(countryId);
 
   // On phones held in portrait the match is rotated so the board always plays in landscape.
@@ -157,7 +159,7 @@ export default function App() {
               onPick={(m) => { setMode(m); setScreen(m === 'online' ? 'online' : 'country'); }}
             />
           )}
-          {screen === 'online' && <OnlineRoom onBack={() => setScreen('modes')} onStart={startOnline} />}
+          {screen === 'online' && <OnlineHub onBack={() => setScreen('modes')} onStart={startOnline} />}
           {screen === 'country' && (
             <CountryScreen
               currentId={countryId}
@@ -177,7 +179,7 @@ export default function App() {
           {screen === 'gallery' && <Gallery onBack={() => setScreen('menu')} />}
           {screen === 'settings' && <SettingsScreen onBack={() => setScreen('menu')} />}
           {screen === 'match' && settings && (
-            <Match
+            <Match onGameOver={(won) => { void online.matchDone(won); }}
               key={matchKey}
               settings={settings}
               onExit={() => { setSave(readSave()); setScreen('menu'); }}

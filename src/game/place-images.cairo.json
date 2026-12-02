@@ -1,7 +1,7 @@
 {
  "countryId": "cairo",
  "folder": "cairo",
- "generatedAt": "2026-12-02T00:46:00Z",
+ "generatedAt": "2026-12-02T03:00:00Z",
  "active": {
   "set": "island",
   "width": 1147,
@@ -13,117 +13,255 @@
   {
    "tile": 1,
    "name": "مصر الجديدة",
-   "file": "cairo_01_island.png"
+   "file": "cairo_01_island.png",
+   "content": {
+    "x": 0.0183,
+    "y": 0.1247,
+    "w": 0.9616,
+    "h": 0.8291
+   }
   },
   {
    "tile": 2,
    "name": "وسط البلد",
-   "file": "cairo_02_island.png"
+   "file": "cairo_02_island.png",
+   "content": {
+    "x": 0.0288,
+    "y": 0.1125,
+    "w": 0.9512,
+    "h": 0.8483
+   }
   },
   {
    "tile": 4,
    "name": "الزمالك",
-   "file": "cairo_04_island.png"
+   "file": "cairo_04_island.png",
+   "content": {
+    "x": 0.0139,
+    "y": 0.1561,
+    "w": 0.973,
+    "h": 0.7777
+   }
   },
   {
    "tile": 6,
    "name": "شبرا",
-   "file": "cairo_06_island.png"
+   "file": "cairo_06_island.png",
+   "content": {
+    "x": 0.0096,
+    "y": 0.0741,
+    "w": 0.9826,
+    "h": 0.9015
+   }
   },
   {
    "tile": 7,
    "name": "عين شمس",
-   "file": "cairo_07_island.png"
+   "file": "cairo_07_island.png",
+   "content": {
+    "x": 0.0174,
+    "y": 0.0889,
+    "w": 0.966,
+    "h": 0.871
+   }
   },
   {
    "tile": 8,
    "name": "المعادي",
-   "file": "cairo_08_island.png"
+   "file": "cairo_08_island.png",
+   "content": {
+    "x": 0.0105,
+    "y": 0.0889,
+    "w": 0.9773,
+    "h": 0.8736
+   }
   },
   {
    "tile": 9,
    "name": "مدينة نصر",
-   "file": "cairo_09_island.png"
+   "file": "cairo_09_island.png",
+   "content": {
+    "x": 0.007,
+    "y": 0.1029,
+    "w": 0.9878,
+    "h": 0.8553
+   }
   },
   {
    "tile": 11,
    "name": "التبين",
-   "file": "cairo_11_island.png"
+   "file": "cairo_11_island.png",
+   "content": {
+    "x": 0.0139,
+    "y": 0.0759,
+    "w": 0.9756,
+    "h": 0.8631
+   }
   },
   {
    "tile": 12,
    "name": "حلوان",
-   "file": "cairo_12_island.png"
+   "file": "cairo_12_island.png",
+   "content": {
+    "x": 0.0113,
+    "y": 0.0636,
+    "w": 0.9791,
+    "h": 0.9058
+   }
   },
   {
    "tile": 14,
    "name": "القطامية",
-   "file": "cairo_14_island.png"
+   "file": "cairo_14_island.png",
+   "content": {
+    "x": 0.0035,
+    "y": 0.1072,
+    "w": 0.9965,
+    "h": 0.8457
+   }
   },
   {
    "tile": 15,
    "name": "الرحاب",
-   "file": "cairo_15_island.png"
+   "file": "cairo_15_island.png",
+   "content": {
+    "x": 0.0061,
+    "y": 0.1909,
+    "w": 0.9878,
+    "h": 0.7568
+   }
   },
   {
    "tile": 16,
    "name": "التجمع الخامس",
-   "file": "cairo_16_island.png"
+   "file": "cairo_16_island.png",
+   "content": {
+    "x": 0.0,
+    "y": 0.1665,
+    "w": 1.0,
+    "h": 0.7838
+   }
   },
   {
    "tile": 18,
    "name": "السلام",
-   "file": "cairo_18_island.png"
+   "file": "cairo_18_island.png",
+   "content": {
+    "x": 0.0122,
+    "y": 0.1194,
+    "w": 0.9747,
+    "h": 0.8256
+   }
   },
   {
    "tile": 19,
    "name": "المطرية",
-   "file": "cairo_19_island.png"
+   "file": "cairo_19_island.png",
+   "content": {
+    "x": 0.0166,
+    "y": 0.1168,
+    "w": 0.9686,
+    "h": 0.8405
+   }
   },
   {
    "tile": 21,
    "name": "المقطم",
-   "file": "cairo_21_island.png"
+   "file": "cairo_21_island.png",
+   "content": {
+    "x": 0.0209,
+    "y": 0.1133,
+    "w": 0.9555,
+    "h": 0.8483
+   }
   },
   {
    "tile": 23,
    "name": "السيدة زينب",
-   "file": "cairo_23_island.png"
+   "file": "cairo_23_island.png",
+   "content": {
+    "x": 0.0113,
+    "y": 0.0279,
+    "w": 0.9765,
+    "h": 0.9433
+   }
   },
   {
    "tile": 25,
    "name": "الحسين",
-   "file": "cairo_25_island.png"
+   "file": "cairo_25_island.png",
+   "content": {
+    "x": 0.0105,
+    "y": 0.0323,
+    "w": 0.9765,
+    "h": 0.9381
+   }
   },
   {
    "tile": 26,
    "name": "الزيتون",
-   "file": "cairo_26_island.png"
+   "file": "cairo_26_island.png",
+   "content": {
+    "x": 0.0,
+    "y": 0.0131,
+    "w": 1.0,
+    "h": 0.9834
+   }
   },
   {
    "tile": 28,
    "name": "برج القاهرة",
-   "file": "cairo_28_island.png"
+   "file": "cairo_28_island.png",
+   "content": {
+    "x": 0.0148,
+    "y": 0.007,
+    "w": 0.9738,
+    "h": 0.9826
+   }
   },
   {
    "tile": 29,
    "name": "قلعة صلاح الدين",
-   "file": "cairo_29_island.png"
+   "file": "cairo_29_island.png",
+   "content": {
+    "x": 0.0,
+    "y": 0.0122,
+    "w": 1.0,
+    "h": 0.9799
+   }
   },
   {
    "tile": 31,
    "name": "المرج",
-   "file": "cairo_31_island.png"
+   "file": "cairo_31_island.png",
+   "content": {
+    "x": 0.0183,
+    "y": 0.0828,
+    "w": 0.966,
+    "h": 0.8753
+   }
   },
   {
    "tile": 32,
    "name": "شبرا الخيمة",
-   "file": "cairo_32_island.png"
+   "file": "cairo_32_island.png",
+   "content": {
+    "x": 0.0139,
+    "y": 0.0418,
+    "w": 0.9826,
+    "h": 0.9285
+   }
   },
   {
    "tile": 33,
    "name": "روض الفرج",
-   "file": "cairo_33_island.png"
+   "file": "cairo_33_island.png",
+   "content": {
+    "x": 0.0139,
+    "y": 0.0811,
+    "w": 0.9747,
+    "h": 0.8771
+   }
   }
  ],
  "version": 1,
