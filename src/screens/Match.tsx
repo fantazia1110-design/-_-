@@ -133,16 +133,17 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
   const mine = engine.ownedTiles(me.idx);
   const mood = s.mood[me.idx] ?? 'idle';
   const [tab, setTab] = useState<'me' | 'props' | 'log' | 'cards'>('me');
+  const [openCard, setOpenCard] = useState<string | null>(null);
 
   const tabs: { id: 'me' | 'props' | 'log' | 'cards'; label: string; badge?: number }[] = [
     { id: 'me', label: 'لاعبك' },
     { id: 'props', label: 'عقاراتي', badge: mine.length },
-    { id: 'cards', label: 'الكروت ⚡' },
+    { id: 'cards', label: 'الكروت الأسطورية ⚡' },
     { id: 'log', label: 'الأحداث' },
   ];
 
   return (
-    <div dir="rtl" className="flex h-full flex-col bg-[#241a5e]/95 backdrop-blur-sm">
+    <div dir="rtl" className="relative flex h-full flex-col bg-[#241a5e]/95 backdrop-blur-sm">
       <div className="flex items-center justify-between px-3 pt-2.5 pb-1">
         <span className="font-display text-[17px] font-extrabold text-white">المعلومات</span>
         <button onClick={onClose} aria-label="إغلاق" className="grid h-7 w-7 place-items-center rounded-full bg-white/15 text-[15px] font-black text-white">✕</button>
@@ -219,16 +220,16 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
           <div className="overflow-hidden rounded-[24px] border-[3px] border-[#E9C25B] bg-[#0c0a14] shadow-[0_8px_0_rgba(10,5,50,.5)]">
             <div className="relative flex items-center justify-center px-3 py-2" style={{ background: 'linear-gradient(135deg,#3a2a08,#8a6200 45%,#E9C25B)' }}>
               <span className="absolute inset-0 opacity-25" style={{ background: 'repeating-linear-gradient(135deg,#fff 0 6px,transparent 6px 14px)' }} />
-              <span className="relative font-display text-[16px] font-extrabold text-[#1a1428]">الكروت الأسطورية ⚡</span>
+              <span className="relative font-display text-[22px] font-extrabold text-[#1a1428]">الكروت الأسطورية ⚡</span>
             </div>
             <div className="px-2.5 pt-2 text-[10.5px] font-bold leading-snug text-[#e8ddf5]/80">
               الكروت الأسطورية بتظهر بنسبة 6% بدل أي كارت عادي — كل كارت بأثر ضخم يقلب الماتش.
             </div>
-            <div className="grid grid-cols-2 gap-1.5 p-2">
+            <div className="grid grid-cols-3 gap-2 p-2.5">
               {LEGEND_CARDS.map((c) => {
                 const art = legendArtUrl(c.id, drawerAsset);
                 return (
-                  <div key={c.id} className="overflow-hidden rounded-xl bg-black ring-1" style={{ boxShadow: `inset 0 0 0 1px ${(LEGEND_COLORS[c.id] ?? '#E9C25B')}66` }}>
+                  <button key={c.id} onClick={() => setOpenCard(c.id)} aria-label={c.title} className="overflow-hidden rounded-xl bg-black text-start ring-1 transition active:scale-95" style={{ boxShadow: `inset 0 0 0 1px ${(LEGEND_COLORS[c.id] ?? '#E9C25B')}66` }}>
                     {art ? (
                       <img src={art} alt={c.title} className="h-auto w-full select-none" draggable={false} loading="lazy" />
                     ) : (
@@ -238,7 +239,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
                         <span className="text-[10px] font-bold leading-snug text-[#e8ddf5]/90">{c.text}</span>
                       </div>
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -258,6 +259,27 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
           )
         )}
       </div>
+      {openCard && (() => {
+        const lc = LEGEND_CARDS.find((x) => x.id === openCard);
+        if (!lc) return null;
+        const art = legendArtUrl(lc.id, drawerAsset);
+        const col = LEGEND_COLORS[lc.id] ?? '#E9C25B';
+        return (
+          <div className="a-fade absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/90 p-3" onClick={() => setOpenCard(null)}>
+            {art ? (
+              <img src={art} alt={lc.title} className="min-h-0 w-auto max-w-full flex-1 select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} />
+            ) : (
+              <div className="flex flex-col items-center gap-2 rounded-2xl p-5 text-center" style={{ background: 'linear-gradient(165deg,#1a1428,#0c0a14)', boxShadow: `0 0 0 2px ${col}` }}>
+                <span className="text-[56px] leading-none">{lc.icon}</span>
+                <span className="font-display text-[24px] font-extrabold" style={{ color: col }}>{lc.title}</span>
+                <span className="text-[15px] font-bold leading-snug text-white">{lc.text}</span>
+              </div>
+            )}
+            <div className="max-w-full text-center text-[14px] font-bold leading-snug text-white" dir="rtl"><span className="font-display text-[18px] font-extrabold" style={{ color: col }}>{lc.title}</span> — {lc.text}</div>
+            <button className="rounded-full bg-white px-5 py-1 text-[13px] font-black text-[#2b2670]">رجوع ✕</button>
+          </div>
+        );
+      })()}
     </div>
   );
 }
@@ -371,7 +393,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       {drawer && (
         <>
           <div className="absolute inset-0 z-40 bg-black/55" onClick={() => setDrawer(false)} aria-hidden />
-          <div className="absolute inset-y-0 right-0 z-50 w-[290px] max-w-[88%] shadow-2xl">
+          <div className="absolute inset-y-0 right-0 z-50 w-[min(540px,94%)] shadow-2xl">
             <GameDrawer engine={engine} onTile={(i) => { setInspect(i); setDrawer(false); }} onClose={() => setDrawer(false)} onTrade={() => { setTradeOpen(true); setDrawer(false); }} />
           </div>
         </>

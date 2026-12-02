@@ -31,7 +31,7 @@ export const boardSize = (tx: number) => ({ BW: BOARD_COLS * tx, BH: BOARD_ROWS 
 
 const CORNER: Record<string, { label: string; short?: string; bg: string; top: boolean; kind: 'start' | 'club' | 'monorail' | 'jail' }> = {
   start: { label: 'البداية', bg: '#1FA855', top: false, kind: 'start' },
-  club: { label: 'النادي', bg: '#1d2a8a', top: true, kind: 'club' },
+  club: { label: 'البنك', bg: '#1d2a8a', top: true, kind: 'club' },
   monorail: { label: 'المترو', bg: '#6b3fe0', top: true, kind: 'monorail' },
   jail: { label: 'السجن', short: 'السجن', bg: '#d6334a', top: false, kind: 'jail' },
 };
@@ -252,6 +252,8 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
         background: owner ? `linear-gradient(180deg, ${owner.color}22, #FFF8E6 80%)` : `linear-gradient(180deg, ${g.color}33, #FFF8E6 75%)`,
         /* المشتراة: إطار بلون المالك + هالة ناعمة راقية (من غير برق ولا نيون صارخ) */
         border: owner ? `2px solid ${owner.color}` : '1.5px solid rgba(42,26,58,.45)',
+        filter: owner ? undefined : 'saturate(.5) brightness(.8)',
+        opacity: owner ? 1 : 0.82,
         boxShadow: owner
           ? `0 0 0 2.5px ${owner.color}88, 0 0 20px 5px ${owner.color}99, 0 9px 28px 6px ${owner.color}66, inset 0 0 14px ${owner.color}55`
           : 'inset 0 0 0 1px #fff8',

@@ -1648,7 +1648,7 @@ export class Engine {
       case 'club':
         this.gain(idx, this.money(300_000));
         this.mood(idx, 'cheer');
-        this.toast(`${p.name} استمتع بالنادي واستلم ${fmt(this.money(300_000))} 🏊`, 'good', { icon: '🏊', title: 'النادي', reason: 'وقف على النادي واستلم مكافأة', amount: this.money(300_000), sign: '+', who: p.name });
+        this.toast(`${p.name} زار البنك واستلم ${fmt(this.money(300_000))} 🏦`, 'good', { icon: '🏦', title: 'البنك', reason: 'وقف على البنك واستلم مكافأة', amount: this.money(300_000), sign: '+', who: p.name });
         await this.wait(1200);
         break;
       case 'chance':

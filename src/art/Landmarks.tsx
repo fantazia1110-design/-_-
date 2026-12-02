@@ -572,6 +572,17 @@ export function CornerArt({ kind, className = '' }: { kind: CornerKind; classNam
   if (kind === 'monorail') {
     return <img src={metroImageUrl()} alt="المترو" draggable={false} className={className} style={{ objectFit: 'cover', background: '#6b3fe0' }} />;
   }
+  if (kind === 'club') {
+    /* البنك مكان النادي: المبنى لوحده في الرسمة، وشعار النسر عنصر منفصل فوق اللوحة (مش مرسوم جوه الصورة) */
+    return (
+      <div className={`relative overflow-hidden ${className}`} style={{ background: 'linear-gradient(180deg,#bfe6ff 0%,#fdeec2 62%,#f0c97a 100%)' }}>
+        <BankBuilding className="absolute inset-x-[6%] bottom-[6%] h-[70%] w-[88%]" />
+        <span className="absolute right-[7%] top-[24%] z-10 grid h-[30%] w-[30%] place-items-center rounded-full bg-white/90 shadow-[0_2px_0_rgba(0,0,0,.25)] ring-2 ring-[#B58300]">
+          <svg viewBox="-14 -14 28 28" className="h-[92%] w-[92%]"><Eagle /></svg>
+        </span>
+      </div>
+    );
+  }
   return (
     <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" className={className}>
       {kind === 'start' && (
