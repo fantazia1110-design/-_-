@@ -363,6 +363,14 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
   }, [s.card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const modalOpen = (!!s.popup && !jailMin) || !!s.auction || !!s.card || s.showDice || s.phase === 'over';
 
+  /* أي نافذة بيفتحها اللاعب (تداول قبل الإرسال، بنك/رهن، تفاصيل عقار، قائمة، خروج) توقّف اللعبة كلها وتكمّل عند الإغلاق.
+     نوافذ سير اللعب (شراء، مزاد، كروت، نرد) والتفاوض الجاري مع البوت بتشتغل عادي. */
+  const userWin = !modalOpen && !s.trade && (tradeOpen || bank.open || inspect !== null || drawer || prefsOpen || confirmExit);
+  const winPaused = useRef(false);
+  useEffect(() => {
+    if (userWin && !winPaused.current) winPaused.current = engine.quietPause();
+    else if (!userWin && winPaused.current) { winPaused.current = false; engine.resume(); }
+  }, [userWin]); // eslint-disable-line react-hooks/exhaustive-deps
   const hideBar = modalOpen || tradeOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit || bank.open;
   const toolbar = (() => {
     const base = 'relative flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border-2 border-[#d9cff2] bg-[#f3f0ff] px-2 text-[11px] font-black text-[#2b2670] shadow-[0_2px_0_#cdbff0] transition-colors hover:bg-white active:translate-y-[1px] active:shadow-none disabled:opacity-45';
@@ -392,7 +400,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
   })();
 
   return (
-    <div className={`bg-felt relative h-full w-full overflow-hidden ${s.paused ? 'game-paused' : ''}`}>
+    <div className={`bg-felt relative h-full w-full overflow-hidden ${s.paused && !userWin ? 'game-paused' : ''}`}>
       <div className="absolute inset-0 flex items-center justify-center" dir="rtl">
         <div style={{ width: bw, height: bh }} className="relative shrink-0">
           <div dir="ltr" style={{ position: 'absolute', left: 0, top: 0, width: BW, height: BH, transform: `scale(${k})`, transformOrigin: '0 0' }}>
@@ -470,12 +478,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
         </div>
       )}
 
-      {/* زر الإيقاف وقت ما قائمة/مزاد/نرد مفتوحة (الأزرار العادية مخفية وقتها) */}
-      {!s.paused && (modalOpen || tradeOpen || !!s.trade) && s.phase !== 'over' && (
-        <button onClick={() => engine.pause()} aria-label="إيقاف مؤقت" title="إيقاف مؤقت للعبة"
-          className="absolute left-3 top-3 z-[64] grid h-10 w-10 place-items-center rounded-full bg-[#241a5e]/90 text-[18px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.4)] ring-2 ring-[#FFC928]/70">⏸</button>
-      )}
-      {s.paused && !prefsOpen && (
+      {s.paused && !prefsOpen && !userWin && (
         <div className="pause-ui a-fade absolute inset-0 z-[90] grid place-items-center bg-[#0c0520]/80 backdrop-blur-sm" dir="rtl">
           <div className="a-pop flex w-[min(380px,90%)] flex-col items-center gap-3 rounded-[30px] border-[5px] border-[#FFC928] bg-gradient-to-b from-[#4a22c4] to-[#2a1180] p-6 text-center text-white shadow-[0_10px_0_rgba(0,0,0,.4)]">
             <div className="text-[56px] leading-none">⏸</div>
