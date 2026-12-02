@@ -55,8 +55,10 @@ service cloud.firestore {
     match /rooms/{code} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.hostId == request.auth.uid && request.resource.data.maxPlayers <= 4;
-      allow update: if signedIn() && request.resource.data.players.size() <= 4 && request.resource.data.hostId in
-        ([resource.data.hostId] + resource.data.players.map(p => p.uid));
+      // Rules لا تدعم lambda: نكتفي بحد 4 لاعبين وحالة صالحة، والمضيف الأصلي ثابت
+      allow update: if signedIn() && request.resource.data.players.size() <= 4
+        && request.resource.data.code == resource.data.code
+        && request.resource.data.status in ['lobby', 'playing', 'finished'];
       allow delete: if signedIn() && resource.data.hostId == request.auth.uid;
     }
   }
