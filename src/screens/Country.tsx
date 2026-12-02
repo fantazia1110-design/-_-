@@ -23,11 +23,11 @@ const GROUP_COLORS: Record<string, string> = {
 /* مصر: ترتيب المحافظات حسب الإقليم */
 const EG_GROUPS: { title: string; color: string; names: string[] }[] = [
   { title: 'القاهرة الكبرى', color: '#fb923c', names: ['القاهرة', 'الجيزة', 'القليوبية'] },
-  { title: 'الدلتا', color: '#4ade80', names: ['الغربية', 'المنوفية', 'الدقهلية', 'كفر الشيخ', 'دمياط'] },
+  { title: 'الدلتا', color: '#4ade80', names: ['الغربية', 'المنوفية', 'الدقهلية', 'كفر الشيخ', 'دمياط', 'الشرقية', 'البحيرة'] },
   { title: 'القناة', color: '#38bdf8', names: ['بورسعيد', 'الإسماعيلية', 'السويس'] },
   { title: 'الساحل الشمالي', color: '#22d3ee', names: ['الإسكندرية', 'مطروح'] },
-  { title: 'الصعيد', color: '#fbbf24', names: ['الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان'] },
-  { title: 'البحر الأحمر وسيناء', color: '#f472b6', names: ['البحر الأحمر', 'جنوب سيناء'] },
+  { title: 'الصعيد', color: '#fbbf24', names: ['الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'الوادي الجديد'] },
+  { title: 'البحر الأحمر وسيناء', color: '#f472b6', names: ['البحر الأحمر', 'جنوب سيناء', 'شمال سيناء'] },
 ];
 const thumbOf = (name: string): string | null => {
   const f = EGYPT_IMAGES.find((i) => i.name === name)?.file;
@@ -43,7 +43,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
   const country = countryOf(countryId);
 
   /* المعالم ليست وحدات إدارية — تُستبعد من قائمة المحافظات */
-  const regions = country.places.filter((p) => p.type !== 'landmark');
+  const regions = [...country.places, ...country.extra].filter((p) => p.type !== 'landmark');
 
   return (
     <div dir="rtl" className="bg-app h-full w-full overflow-hidden">
