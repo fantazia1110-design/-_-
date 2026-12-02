@@ -63,6 +63,16 @@ export interface Player {
   frozen?: number;
   /** تحت «مصادرة الأرباح»: إيجارات عقاراته تروح للاعب `to` — العداد ينقص مع كل جولة جديدة */
   seizeTo?: { to: number; left: number };
+  /** «الحصانة الملكية»: جولات متبقية بلا إيجارات ولا ضرائب مؤهلة */
+  immune?: number;
+  /** «تجميد الإيجار»: جولات متبقية محدش يحصل إيجار منه */
+  rentFreeze?: number;
+  /** «عودة من الإفلاس» اتلعبت قبل كده في الماتش ده (مرة واحدة) */
+  rescued?: boolean;
+  /** كروت أسطورية محفوظة في الجيب (تتلعب في دور صاحبها) */
+  held?: string[];
+  /** «النرد الذهبي»: دور إضافي فوري بعد الدور الحالي */
+  extraTurn?: boolean;
   bankrupt: boolean;
   /** تحت المحكمة: دين مستحق + مهلة بالجولات قبل الإفلاس التلقائي */
   court?: { creditor: number | null; amount: number; left: number };
@@ -110,6 +120,7 @@ export type RemoteAction =
   | { type: 'closeCard' }
   | { type: 'pickTarget'; target: number }
   | { type: 'pickTile'; tile: number }
+  | { type: 'playHeld'; cardId: string }
   | { type: 'manage'; op: 'mortgage' | 'unmortgage' | 'sellBuilding'; tile: number }
   | { type: 'manage'; op: 'takeLoan' | 'repayLoan' | 'payoffDebt'; tile?: number; amount?: number };
 /** عرض تداول: `from` بيدّي give (+giveCash) ويستلم want (+wantCash) من `to` */
@@ -325,6 +336,12 @@ export class Engine {
         bankrupt: !!p.bankrupt, level: p.level, label: p.label,
         court: p.court && p.court.amount > 0 && p.court.left > 0 ? { creditor: p.court.creditor ?? null, amount: p.court.amount, left: p.court.left } : undefined,
         loan: p.loan && p.loan.owed > 0 ? { owed: p.loan.owed } : null,
+        frozen: Number((p as { frozen?: number }).frozen) || undefined,
+        seizeTo: (p as { seizeTo?: { to: number; left: number } }).seizeTo,
+        immune: Number((p as { immune?: number }).immune) || undefined,
+        rentFreeze: Number((p as { rentFreeze?: number }).rentFreeze) || undefined,
+        rescued: !!(p as { rescued?: boolean }).rescued,
+        held: Array.isArray((p as { held?: string[] }).held) ? ((p as { held?: string[] }).held as string[]).filter((id) => typeof id === 'string') : undefined,
       }));
     }
     this.s.players.forEach((pp) => { if (pp.skip > 0 || pp.inJail) this.jailed.add(pp.idx); });
@@ -458,6 +475,9 @@ export class Engine {
         if (!tg || tg.who !== seat) return false;
         return this.resolveTileTarget(seat, a.tile);
       }
+      case 'playHeld':
+        if (!myTurn) return false;
+        return this.playHeld(a.cardId);
       case 'manage': {
         if (a.op === 'mortgage' || a.op === 'unmortgage' || a.op === 'sellBuilding') {
           if (this.s.props[a.tile]?.owner !== seat) return false;
@@ -867,6 +887,14 @@ export class Engine {
           this.toast(`انتهت مصادرة أرباح ${p.name} — إيجاراته رجعت ليه 🏴`, 'info');
           p.seizeTo = undefined;
         }
+      }
+      if (p.immune && p.immune > 0) {
+        p.immune--;
+        if (p.immune <= 0) { this.toast(`انتهت الحصانة الملكية عن ${p.name} 🛡️`, 'info'); p.immune = undefined; }
+      }
+      if (p.rentFreeze && p.rentFreeze > 0) {
+        p.rentFreeze--;
+        if (p.rentFreeze <= 0) { this.toast(`انتهى تجميد الإيجار عن ${p.name} 🧾`, 'info'); p.rentFreeze = undefined; }
       }
     }
   }
@@ -1359,6 +1387,15 @@ export class Engine {
       await this.wait(1500);
       return;
     }
+    /* البوت يلعب كروته المحفوظة في أول دوره (الإنقاذ أولوية لو كاشه قليل) */
+    if (!p.human && !p.bankrupt && (p.held ?? []).length) {
+      const ids = [...p.held!].sort((a, b) => (a === 'L17' ? -1 : 0) - (b === 'L17' ? -1 : 0));
+      for (const id of ids) {
+        if (id === 'L17' && p.money > this.economy.salary * 0.5) continue; // الإنقاذ لوقت الحاجة
+        this.playHeldCore(idx, id);
+        await this.wait(900);
+      }
+    }
     if (!p.human && !p.bankrupt && !(p.frozen && p.frozen > 0)) { if (TRADING_ON) await this.botTradeRound(idx); this.botBuildRound(idx); }
     if (p.inJail && !p.bankrupt) {
       const out = await this.jailTurn(idx);
@@ -1371,32 +1408,49 @@ export class Engine {
     }
     let again = true;
     let doubles = 0;
-    while (again && !p.bankrupt) {
-      again = false;
-      this.s.phase = 'awaitRoll';
-      this.emit();
-      if (p.human) await new Promise<void>((res) => { this.res.roll = res; });
-      else await this.wait(900);
-      this.res.roll = undefined;
-      const [a, b] = await this.rollDice();
-      if (a === b) {
-        doubles++;
-        if (doubles >= 3) {
-          this.toast('3 مرات دبل ورا بعض! رايح السجن 🚔', 'bad');
-          this.s.moving = idx;
-          this.goJail(idx);
-          this.emit();
-          await this.wait(1200);
-          this.s.moving = null;
-          return;
+    this.inExtraTurn = false;
+    for (;;) {
+      while (again && !p.bankrupt) {
+        again = false;
+        this.s.phase = 'awaitRoll';
+        this.emit();
+        if (p.human) await new Promise<void>((res) => { this.res.roll = res; });
+        else await this.wait(900);
+        this.res.roll = undefined;
+        const [a, b] = await this.rollDice();
+        if (a === b) {
+          doubles++;
+          if (doubles >= 3) {
+            this.toast('3 مرات دبل ورا بعض! رايح السجن 🚔', 'bad');
+            this.s.moving = idx;
+            this.goJail(idx);
+            this.emit();
+            await this.wait(1200);
+            this.s.moving = null;
+            this.inExtraTurn = false;
+            return;
+          }
+          this.toast(`دبل ${a}! ${p.name} يلعب تاني 🎲`, 'good');
+          again = true;
         }
-        this.toast(`دبل ${a}! ${p.name} يلعب تاني 🎲`, 'good');
-        again = true;
+        await this.moveBy(idx, a + b);
+        await this.resolveTile(idx, 0);
+        if (p.skip > 0 || p.inJail) again = false;
       }
-      await this.moveBy(idx, a + b);
-      await this.resolveTile(idx, 0);
-      if (p.skip > 0 || p.inJail) again = false;
+      /* النرد الذهبي: دور إضافي فوري واحد بعد نهاية الدور (ممنوع يتسلسل) */
+      if (p.extraTurn && !p.bankrupt && !p.inJail && p.skip <= 0) {
+        p.extraTurn = false;
+        this.inExtraTurn = true;
+        again = true;
+        doubles = 0;
+        this.toast(`النرد الذهبي! دور إضافي فوري لـ ${p.name} 🎲✨`, 'good', { icon: '🎲', title: 'النرد الذهبي', reason: 'دور إضافي فوري واحد', who: p.name });
+        this.emit();
+        await this.wait(1300);
+        continue;
+      }
+      break;
     }
+    this.inExtraTurn = false;
     this.s.phase = 'idle';
     this.emit();
     await this.wait(500);
@@ -1602,6 +1656,11 @@ export class Engine {
         await this.drawCard(idx, t.kind === 'mixed' ? (Math.random() < 0.5 ? 'chance' : 'stamp') : t.kind, depth);
         break;
       case 'disaster': {
+        if ((p.immune ?? 0) > 0) {
+          this.toast(`${p.name} نجا من كارثة الدائري بالحصانة الملكية 🛡️`, 'good', { icon: '🛡️', title: 'حصانة ملكية', reason: 'لا ضرائب ولا كوارث عليه الجولة دي', who: p.name });
+          await this.wait(1100);
+          break;
+        }
         const amt = Math.max(this.money(500_000), roundTo(Math.max(0, p.money) * 0.06, this.step));
         voice.play(p.id, 'bad-luck');
         this.toast(`كارثة على الدائري! ${p.name} يدفع ${fmt(amt)} 🔧`, 'bad', { icon: '🔧', title: 'كارثة الدائري', reason: 'إصلاحات طارئة (6% من الكاش)', amount: amt, sign: '-', who: p.name });
@@ -1697,6 +1756,14 @@ export class Engine {
         this.toast(`تحالفك مع ${owner.name} وفّر عليك إيجار ${t.name} 🛡️`, 'good', { icon: '🛡️', title: 'تحالف', reason: `مفيش إيجار بينك وبين ${owner.name} على ${t.name} (اتوفّر ${fmt(this.rentOf(t.i))})`, who: p.name });
         this.persist();
         await this.wait(1400);
+        return;
+      }
+      /* الحصانة الملكية / تجميد الإيجار: لا إيجار على اللاعب ده */
+      if ((p.immune ?? 0) > 0 || (p.rentFreeze ?? 0) > 0) {
+        const why = (p.immune ?? 0) > 0 ? 'الحصانة الملكية 🛡️' : 'تجميد الإيجار 🧾';
+        this.toast(`${p.name} نجا من إيجار ${t.name} (${why})`, 'good', { icon: (p.immune ?? 0) > 0 ? '🛡️' : '🧾', title: 'نجاة من الإيجار', reason: `${why}: لا إيجار على ${t.name} (اتوفّر ${fmt(this.rentOf(t.i))})`, who: p.name });
+        this.mood(idx, 'cheer');
+        await this.wait(1200);
         return;
       }
       const rent = this.rentOf(t.i);
@@ -1812,9 +1879,68 @@ export class Engine {
     this.emit();
     if (this.appliedCards.has(cardId)) return;
     this.appliedCards.add(cardId);
-    if (card.deck === 'legend') await this.applyLegend(idx, card as LegendDef, depth);
+    if (card.deck === 'legend') {
+      const lc = card as LegendDef;
+      if (lc.holdable) {
+        /* كارت محفوظ: يدخل الجيب ويتلعب وقت ما صاحبه يحب في دوره */
+        p.held = [...(p.held ?? []), lc.id];
+        this.persist();
+        this.mood(idx, 'cheer');
+        this.toast(`${lc.title} اتحفظ في جيب ${p.name} 🃏 — يلعبه في أي دور من أدواره`, 'good', { icon: lc.icon, title: lc.title, reason: 'كارت محفوظ: العبه من زرار «كروتي» في دورك', who: p.name });
+        await this.wait(1300);
+      } else await this.applyLegend(idx, lc, depth);
+    }
     else await this.applyCard(idx, card as CardDef, depth);
   }
+
+  /** لعب كارت أسطوري محفوظ: في دورك فقط وقبل/بعد الرمية (طور الدور)، والنرد الذهبي ممنوع جوه دور إضافي */
+  playHeld(cardId: string): boolean {
+    const idx = this.s.turn;
+    const p = this.P(idx);
+    if (!p || !p.human || p.bankrupt) return false;
+    if (this.s.phase !== 'awaitRoll' && this.s.phase !== 'idle') return false;
+    return this.playHeldCore(idx, cardId);
+  }
+  private playHeldCore(idx: number, cardId: string): boolean {
+    const p = this.P(idx);
+    if (!(p.held ?? []).includes(cardId)) return false;
+    const card = LEGEND_CARDS.find((c) => c.id === cardId);
+    if (!card || !card.holdable) return false;
+    if (card.fx.t === 'rescue' && p.rescued) { this.toast('عودة من الإفلاس اتلعبت قبل كده في الماتش ده 🚑', 'warn'); return false; }
+    if (card.fx.t === 'goldenDice' && this.inExtraTurn) { this.toast('النرد الذهبي ممنوع جوه دور إضافي 🎲', 'warn'); return false; }
+    const at = p.held!.indexOf(cardId);
+    p.held = p.held!.filter((_, i) => i !== at); // يشيل نسخة واحدة بس — ممكن نفس الكارت يتسحب مرتين
+    this.persist();
+    switch (card.fx.t) {
+      case 'royalImmunity':
+        p.immune = card.fx.rounds;
+        this.toast(`${p.name} فعّل الحصانة الملكية: لا إيجارات ولا ضرائب مؤهلة عليه جولة كاملة 🛡️`, 'good', { icon: card.icon, title: card.title, reason: 'حصانة جولة كاملة (لا تشمل ديونًا سابقة)', who: p.name });
+        break;
+      case 'rentFreeze':
+        p.rentFreeze = card.fx.rounds;
+        this.toast(`${p.name} جمّد إيجاراته: محدش هيحصل إيجار منه جولة كاملة 🧾`, 'good', { icon: card.icon, title: card.title, reason: 'تجميد إيجار جولة كاملة (الإيجارات المؤجلة لا تتراكم)', who: p.name });
+        break;
+      case 'rescue': {
+        const v = roundTo(this.economy.salary * card.fx.salaryMult, this.step);
+        p.rescued = true;
+        this.gain(idx, v);
+        this.book('كارت أسطوري', null, idx, v, `${card.title} (دعم = مرتب كامل)`);
+        this.toast(`عودة من الإفلاس! البنك دعم ${p.name} بـ ${fmt(v)} 🚑`, 'good', { icon: card.icon, title: card.title, reason: 'دعم = مرتب كامل لتسوية الالتزامات (مرة واحدة في الماتش)', amount: v, sign: '+', who: p.name });
+        break;
+      }
+      case 'goldenDice':
+        p.extraTurn = true;
+        this.toast(`${p.name} جهّز النرد الذهبي: دور إضافي فوري بعد دوره ده 🎲`, 'good', { icon: card.icon, title: card.title, reason: 'دور إضافي واحد (ممنوع تلعبه جوه دور إضافي)', who: p.name });
+        break;
+    }
+    this.mood(idx, 'cheer');
+    sfx.legend();
+    voice.playAny(p.id, ['reward', 'good-luck']);
+    this.emit();
+    return true;
+  }
+  /** علم داخلي: هل الدور الحالي دور إضافي من النرد الذهبي؟ */
+  private inExtraTurn = false;
 
   /** كومتي الأحداث/الأختام: مخلوطتين بدون إرجاع — الكارت مبيتكررش لحد ما الكومة كلها تخلص */
   private cardBags: Record<'chance' | 'stamp', string[]> = { chance: [], stamp: [] };
@@ -1905,7 +2031,7 @@ export class Engine {
       case 'marketCrash': {
         voice.playAny(p.id, ['tax', 'bad-luck']);
         for (const o of this.s.players) {
-          if (o.bankrupt) continue;
+          if (o.bankrupt || (o.immune ?? 0) > 0) continue;
           const loss = roundTo(Math.max(0, o.money) * card.fx.pct / 100, this.step);
           if (loss <= 0) continue;
           o.money -= loss; this.pop(o.idx, -loss);
@@ -1919,7 +2045,7 @@ export class Engine {
       case 'disasterStrike': {
         voice.playAny(p.id, ['tax', 'bad-luck']);
         for (const o of this.s.players) {
-          if (o.bankrupt || o.idx === idx) continue;
+          if (o.bankrupt || o.idx === idx || (o.immune ?? 0) > 0) continue;
           const loss = roundTo(Math.max(0, o.money) * card.fx.pct / 100, this.step);
           if (loss <= 0) continue;
           o.money -= loss; this.pop(o.idx, -loss);
@@ -2213,6 +2339,11 @@ export class Engine {
         break;
       case 'propTax': {
         const n = this.ownedTiles(idx).length;
+        if (n && (p.immune ?? 0) > 0) {
+          this.toast(`${p.name} نجا من الضريبة العقارية بالحصانة الملكية 🛡️`, 'good', { icon: '🛡️', title: 'حصانة ملكية', reason: `اتوفّر ${fmt(n * fx.v)} ضريبة عقارية`, who: p.name });
+          await this.wait(1100);
+          break;
+        }
         if (n) voice.playAny(p.id, ['tax', 'bad-luck']);
         if (n) { this.charge(idx, n * fx.v); this.mood(idx, 'sad'); this.toast(`${p.name} دفع ضريبة عقارية ${fmt(n * fx.v)}`, 'bad', { icon: '🧾', title: 'ضرائب', reason: `ضريبة على ${n} عقار من عقاراتك`, amount: n * fx.v, sign: '-', who: p.name }); }
         else this.toast(`${p.name} مالوش عقارات… نجا من الضريبة 😅`, 'good', { icon: '😅', title: 'ضرائب', reason: 'مفيش عقارات، مفيش ضريبة', who: p.name });

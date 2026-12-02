@@ -43,6 +43,7 @@ export class RemoteEngine extends Engine {
   closeCard() { this.send({ type: 'closeCard' }); }
   pickTarget(target: number): boolean { this.send({ type: 'pickTarget', target }); return true; }
   pickTile(tile: number): boolean { this.send({ type: 'pickTile', tile }); return true; }
+  playHeld(cardId: string): boolean { this.send({ type: 'playHeld', cardId }); return true; }
   placeBid(_idx: number, amount: number): boolean { this.send({ type: 'auctionBid', amount }); return true; }
   raiseBid(_delta: number, _idx?: number): boolean { this.send({ type: 'auctionBid' }); return true; }
   skipAuctionResult() { /* نتيجة المزاد عند المضيف */ }

@@ -429,6 +429,9 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 {(p.jailFree ?? 0) > 0 && <span title="كارت خروج من السجن" className="shrink-0 text-[12px] leading-none">🗝️</span>}
                 {p.skip > 0 && <span title="موقوف دور" className="shrink-0 text-[12px] leading-none">⏳</span>}
                 {(p.frozen ?? 0) > 0 && <span title="مجمّد: ممنوع شراء وبناء وتداول لحد نهاية الجولة" className="shrink-0 text-[12px] leading-none">🧊</span>}
+                {(p.immune ?? 0) > 0 && <span title="حصانة ملكية: لا إيجارات ولا ضرائب عليه الجولة دي" className="shrink-0 text-[12px] leading-none">🛡️</span>}
+                {(p.rentFreeze ?? 0) > 0 && <span title="تجميد إيجار: محدش يحصل إيجار منه الجولة دي" className="shrink-0 text-[12px] leading-none">🧾</span>}
+                {(p.held ?? []).length > 0 && <span title={`في جيبه ${(p.held ?? []).length} كارت أسطوري`} className="shrink-0 text-[12px] leading-none">🃏</span>}
                 {p.seizeTo && <span title={`إيجاراته مصادَرة لـ ${s.players[p.seizeTo.to]?.name} الجولة دي`} className="shrink-0 text-[12px] leading-none">🏴</span>}
                 {p.court && <span title={`تحت المحكمة: دين ${fmt(p.court.amount)} · فاضل ${p.court.left} جولة`} className="shrink-0 text-[12px] leading-none">⚖️</span>}
               </div>
@@ -478,6 +481,8 @@ function TurnCard({ engine }: { engine: Engine }) {
   const p = s.players[s.turn];
   const c = charOf(p.id);
   const mine = p.human && s.phase === 'awaitRoll';
+  const held = (p.held ?? []).map((id) => LEGEND_CARDS.find((l) => l.id === id)!).filter(Boolean);
+  const [handOpen, setHandOpen] = useState(false);
   const status =
     s.phase === 'rolling' ? 'بيرمي النرد…' : s.phase === 'moving' ? 'بيتحرك…' : s.phase === 'decision' ? 'بيفكر في القرار…' :
     s.phase === 'auction' ? '🔨 المزاد شغال!' : s.phase === 'card' ? '🃏 سحب بطاقة' : s.phase === 'over' ? 'خلصت اللعبة' : p.human ? 'جاهز…' : 'بيجهز لدوره…';
@@ -511,6 +516,35 @@ function TurnCard({ engine }: { engine: Engine }) {
           </button>
         ) : (
           <div className="w-full rounded-2xl bg-black/25 py-2.5 text-center text-[22px] font-extrabold text-white/90">{status}</div>
+        )}
+        {/* جيب الكروت الأسطورية المحفوظة — يلعبها في دوره */}
+        {p.human && held.length > 0 && s.phase !== 'over' && (
+          <div className="relative mt-2">
+            <button onClick={() => setHandOpen((o) => !o)}
+              className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[#3b2a86] to-[#2a1b66] py-1.5 text-[15px] font-black text-[#ffd23f] ring-2 ring-[#ffd23f66]"
+              title="كروتك الأسطورية المحفوظة">
+              🃏 كروتي ({held.length}) {handOpen ? '▲' : '▼'}
+            </button>
+            {handOpen && (
+              <div className="absolute inset-x-0 top-full z-40 mt-1 flex flex-col gap-1.5 rounded-2xl bg-[#17103a] p-2 ring-2 ring-[#ffd23f88]" style={{ animation: 'a-pop .2s ease-out both' }}>
+                {held.map((l) => (
+                  <div key={l.id} className="flex items-center gap-2 rounded-xl bg-white/8 px-2 py-1.5">
+                    <span className="text-[18px]">{l.icon}</span>
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <div className="truncate text-[13px] font-black text-[#ffd23f]">{l.title}</div>
+                      <div className="text-[10px] font-bold text-white/70">{l.text}</div>
+                    </div>
+                    <button disabled={!mine} onClick={() => { engine.playHeld(l.id); setHandOpen(false); }}
+                      className="btn-3d shrink-0 rounded-xl bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] px-3 py-1 text-[13px] font-black text-[#3a2200]"
+                      style={mine ? undefined : { opacity: .5, filter: 'grayscale(.5)' }}
+                      title={mine ? 'العب الكارت' : 'استنى دورك'}>
+                      العب ▶
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>
