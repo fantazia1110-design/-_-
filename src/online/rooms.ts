@@ -1,10 +1,14 @@
-import { doc, collection, addDoc, setDoc, runTransaction, onSnapshot, deleteDoc, serverTimestamp, getDoc, getDocs, updateDoc, query, orderBy, type DocumentChange } from 'firebase/firestore';
+import { doc, collection, where, addDoc, setDoc, runTransaction, onSnapshot, deleteDoc, serverTimestamp, getDoc, getDocs, updateDoc, query, orderBy, type DocumentChange } from 'firebase/firestore';
 import { db } from './firebase';
 import type { PlayerProfile } from './types';
 
 export interface RoomPlayer { uid: string; name: string; photoURL: string; charId: string; ready: boolean; isBot?: boolean; level: number; }
+/** إعدادات المباراة اللي صاحب الغرفة بيختارها: الطور (الدولة/المنطقة)، الجولات، الرصيد، التقسيط، المزادات، شكل النهاية. */
+export interface RoomCfg { countryId: string; rounds: number; endMode: 'timed' | 'open'; startCash: number; installments: boolean; auctions: boolean; }
 export interface OnlineRoomDoc {
   code: string; hostId: string; maxPlayers: number; status: 'lobby' | 'playing' | 'finished'; players: RoomPlayer[]; seed: number; invited: string[];
+  /** غرفة معروضة في قايمة «لاعبين متاحين» */
+  public?: boolean; cfg?: RoomCfg; hb?: { toMillis?: () => number } | null;
 }
 
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -14,7 +18,9 @@ const asPlayer = (p: PlayerProfile, charId: string, ready = false): RoomPlayer =
   uid: p.uid, name: p.name, photoURL: p.photoURL, charId, ready, level: p.level,
 });
 
-export async function createRoom(me: PlayerProfile, charId: string, invited: string[] = []): Promise<string> {
+export interface CreateOpts { public?: boolean; maxPlayers?: number; cfg?: RoomCfg; }
+
+export async function createRoom(me: PlayerProfile, charId: string, invited: string[] = [], opts: CreateOpts = {}): Promise<string> {
   const d = need();
   for (let i = 0; i < 6; i++) {
     const code = genCode();
@@ -22,8 +28,9 @@ export async function createRoom(me: PlayerProfile, charId: string, invited: str
     const ok = await runTransaction(d, async (tx) => {
       if ((await tx.get(ref)).exists()) return false;
       tx.set(ref, {
-        code, hostId: me.uid, maxPlayers: 4, status: 'lobby', players: [asPlayer(me, charId, true)],
-        seed: Math.floor(Math.random() * 2 ** 31), invited, createdAt: serverTimestamp(),
+        code, hostId: me.uid, maxPlayers: Math.min(4, Math.max(2, opts.maxPlayers ?? 4)), status: 'lobby', players: [asPlayer(me, charId, true)],
+        seed: Math.floor(Math.random() * 2 ** 31), invited, createdAt: serverTimestamp(), hb: serverTimestamp(),
+        public: !!opts.public, ...(opts.cfg ? { cfg: opts.cfg } : {}),
       });
       return true;
     });
@@ -32,7 +39,7 @@ export async function createRoom(me: PlayerProfile, charId: string, invited: str
   throw new Error('code');
 }
 
-export async function joinRoom(me: PlayerProfile, code: string, charId: string) {
+export async function joinRoom(me: PlayerProfile, code: string, charId: string, ready = false) {
   const d = need();
   const ref = doc(d, 'rooms', code.trim().toUpperCase());
   await runTransaction(d, async (tx) => {
@@ -42,7 +49,8 @@ export async function joinRoom(me: PlayerProfile, code: string, charId: string) 
     if (r.players.some((p) => p.uid === me.uid)) return;
     if (r.status !== 'lobby') throw new Error('started');
     if (r.players.length >= r.maxPlayers) throw new Error('full');
-    tx.update(ref, { players: [...r.players, asPlayer(me, charId)] });
+    if (r.players.some((p) => p.charId === charId)) throw new Error('char-taken');
+    tx.update(ref, { players: [...r.players, asPlayer(me, charId, ready)] });
   });
 }
 
@@ -60,8 +68,56 @@ async function mutate(code: string, fn: (r: OnlineRoomDoc) => Partial<OnlineRoom
 export const setReady = (code: string, uid: string, ready: boolean) =>
   mutate(code, (r) => ({ players: r.players.map((p) => (p.uid === uid ? { ...p, ready } : p)) }));
 
+/** تغيير الشخصية جوه الغرفة — مرفوض لو حد تاني واخدها (مفيش تكرار ولا اختيار تلقائي). */
 export const setRoomChar = (code: string, uid: string, charId: string) =>
-  mutate(code, (r) => ({ players: r.players.map((p) => (p.uid === uid ? { ...p, charId } : p)) }));
+  mutate(code, (r) => (r.players.some((p) => p.uid !== uid && p.charId === charId) ? null : { players: r.players.map((p) => (p.uid === uid ? { ...p, charId } : p)) }));
+
+/** صاحب الغرفة يغيّر الإعدادات وهي لسه في اللوبي. تغيير الإعدادات بيرجّع الكل «مش جاهز» عشان محدش يتفاجئ. */
+export const updateRoomSettings = (code: string, hostUid: string, patch: { maxPlayers?: number; cfg?: RoomCfg; public?: boolean }) =>
+  mutate(code, (r) => {
+    if (r.hostId !== hostUid || r.status !== 'lobby') return null;
+    const maxPlayers = Math.min(4, Math.max(2, r.players.length, patch.maxPlayers ?? r.maxPlayers));
+    return {
+      maxPlayers, ...(patch.cfg ? { cfg: patch.cfg } : {}), ...(patch.public !== undefined ? { public: patch.public } : {}),
+      players: r.players.map((p) => (p.uid === hostUid || p.isBot ? p : { ...p, ready: false })),
+    };
+  });
+
+/** نبضة اللوبي: صاحب الغرفة بيجدد hb عشان الغرفة تفضل ظاهرة في «لاعبين متاحين». غرفة ساكتة بتختفي لوحدها. */
+export const touchRoom = (code: string) => { if (!db) return Promise.resolve(); return updateDoc(doc(db, 'rooms', code), { hb: serverTimestamp() }).catch(() => {}); };
+export const LOBBY_BEAT_MS = 20000;
+const LOBBY_FRESH_MS = 100000; // أكبر من دقيقة: تاب في الخلفية بيبطّأ التايمرز
+
+const isFresh = (r: OnlineRoomDoc) => {
+  const ms = r.hb && typeof r.hb.toMillis === 'function' ? r.hb.toMillis() : 0;
+  return !ms || Date.now() - ms < LOBBY_FRESH_MS; // لسه بيتكتب محليًا = جديدة
+};
+const isOpen = (r: OnlineRoomDoc) => r.public === true && r.status === 'lobby' && r.players.length < r.maxPlayers && r.players.some((p) => !p.isBot) && isFresh(r);
+
+/** قايمة الغرف المفتوحة دلوقتي (لاعبين مستنيين حد يلعب معاهم). */
+export function watchOpenRooms(cb: (r: OnlineRoomDoc[]) => void): () => void {
+  if (!db) return () => {};
+  let last: OnlineRoomDoc[] = [];
+  const emit = () => cb(last.filter(isOpen));
+  const un = onSnapshot(query(collection(db, 'rooms'), where('public', '==', true), where('status', '==', 'lobby')), (s) => {
+    last = s.docs.map((x) => x.data() as OnlineRoomDoc); emit();
+  }, () => cb([]));
+  const t = window.setInterval(emit, 15000); // يشيل الغرف اللي سكتت من غير ما نستنى تغيير
+  return () => { un(); window.clearInterval(t); };
+}
+
+/** بحث سريع: ينضم لأول غرفة مفتوحة فيها مكان والشخصية اللي اخترتها فاضية، وإلا يفتح غرفة عامة بإعداداتك. */
+export async function quickMatch(me: PlayerProfile, charId: string, mk: CreateOpts): Promise<{ code: string; created: boolean }> {
+  const d = need();
+  const s = await getDocs(query(collection(d, 'rooms'), where('public', '==', true), where('status', '==', 'lobby')));
+  const cands = s.docs.map((x) => x.data() as OnlineRoomDoc)
+    .filter((r) => isOpen(r) && r.hostId !== me.uid && !r.players.some((p) => p.charId === charId || p.uid === me.uid))
+    .sort((a, b) => b.players.length - a.players.length);
+  for (const r of cands) {
+    try { await joinRoom(me, r.code, charId, true); return { code: r.code, created: false }; } catch { /* اتملت أو اتحجزت الشخصية — الغرفة اللي بعدها */ }
+  }
+  return { code: await createRoom(me, charId, [], { ...mk, public: true }), created: true };
+}
 
 export const startRoom = (code: string, hostUid: string) =>
   mutate(code, (r) => (r.hostId === hostUid && r.players.length >= 2 && r.players.every((p) => p.ready || p.isBot) ? { status: 'playing' } : null));

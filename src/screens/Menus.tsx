@@ -52,8 +52,8 @@ function HowTo({ onClose }: { onClose: () => void }) {
 }
 
 /* ------------------------------ main menu ------------------------------ */
-export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, onNewSave, onOnline }: {
-  onPlay: () => void; onGallery: () => void; onSettings?: () => void; onOnline?: () => void;
+export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, onNewSave, onOnline, onProfile, onFriends }: {
+  onPlay: () => void; onGallery: () => void; onSettings?: () => void; onOnline?: () => void; onProfile?: () => void; onFriends?: () => void;
   onContinue?: () => void;
   saveInfo?: { countryId: string; nameAr: string; round: number; total: number } | null;
   onNewSave?: () => void;
@@ -109,6 +109,12 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
           <Button variant="gold" size={short ? 'lg' : 'xl'} glow shine onClick={() => { sfx.click(); onPlay(); }} className="w-full max-w-[340px]">◀ ابدأ اللعب</Button>
           {onOnline && (
             <Button variant="primary" size={short ? 'md' : 'lg'} glow onClick={() => { sfx.click(); onOnline(); }} className="w-full max-w-[340px]">🌐 أونلاين — العب مع أصحابك</Button>
+          )}
+          {(onProfile || onFriends) && (
+            <div className="flex w-full max-w-[340px] gap-3">
+              {onProfile && <Button variant="white" size="md" onClick={() => { sfx.click(); onProfile(); }} className="flex-1">👤 حسابي</Button>}
+              {onFriends && <Button variant="white" size="md" onClick={() => { sfx.click(); onFriends(); }} className="flex-1">👥 أصحابي</Button>}
+            </div>
           )}
           <div className="flex w-full max-w-[340px] gap-3">
             <Button variant="white" size="md" onClick={() => setHow(true)} className="flex-1">📖 طريقة اللعب</Button>

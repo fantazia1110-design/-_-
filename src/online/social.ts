@@ -1,9 +1,8 @@
 import {
-  collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, orderBy, startAt, endAt, limit, onSnapshot, serverTimestamp, writeBatch,
+  collection, doc, getDoc, setDoc, deleteDoc, query, where, onSnapshot, serverTimestamp, writeBatch,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import { encodeGeohash, decodeGeohash, distanceKm } from './geohash';
-import type { FriendEntry, FriendRequest, NearbyPlayer, PlayerProfile } from './types';
+import type { FriendEntry, FriendRequest, PlayerProfile } from './types';
 
 const need = () => { if (!db) throw new Error('offline'); return db; };
 
@@ -64,43 +63,3 @@ export function watchRequests(uid: string, cb: (r: FriendRequest[]) => void): ()
 /** رابط دعوة: بيفتح اللعبة ويملأ كود الصديق تلقائيًا. */
 export const inviteLink = (friendCode: string) => `${location.origin}${location.pathname}?friend=${friendCode}`;
 export const friendCodeFromUrl = () => new URLSearchParams(location.search).get('friend');
-
-/* ------------------------------- أقرب لاعبين (بموافقة) ------------------------------- */
-const NEARBY_PREC = 5; // ~ خلية 5 كم، مش موقع دقيق
-
-export function getPosition(): Promise<{ lat: number; lon: number }> {
-  return new Promise((res, rej) => {
-    if (!('geolocation' in navigator)) { rej(new Error('unsupported')); return; }
-    navigator.geolocation.getCurrentPosition(
-      (p) => res({ lat: p.coords.latitude, lon: p.coords.longitude }),
-      (e) => rej(e), { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
-    );
-  });
-}
-
-/** يشارك موقعًا تقريبيًا (geohash 5 خانات فقط، مش الإحداثيات) بعد موافقة المستخدم. */
-export async function shareNearby(me: PlayerProfile) {
-  const d = need();
-  const pos = await getPosition();
-  const gh = encodeGeohash(pos.lat, pos.lon, NEARBY_PREC);
-  await setDoc(doc(d, 'nearby', me.uid), { uid: me.uid, name: me.name, photoURL: me.photoURL, level: me.level, geohash: gh, ts: serverTimestamp() });
-  return { geohash: gh, pos };
-}
-
-export async function stopNearby(uid: string) { await deleteDoc(doc(need(), 'nearby', uid)); }
-
-export async function findNearby(me: PlayerProfile, pos: { lat: number; lon: number }): Promise<NearbyPlayer[]> {
-  const d = need();
-  const gh = encodeGeohash(pos.lat, pos.lon, 4); // نطاق أوسع للبحث (~20-40 كم)
-  const s = await getDocs(query(collection(d, 'nearby'), orderBy('geohash'), startAt(gh), endAt(gh + '\uf8ff'), limit(60)));
-  const cutoff = Date.now() - 24 * 3600 * 1000;
-  const out: NearbyPlayer[] = [];
-  s.forEach((x) => {
-    const v = x.data();
-    if (x.id === me.uid) return;
-    const t = v.ts?.toMillis?.() ?? 0;
-    if (t && t < cutoff) return;
-    out.push({ uid: x.id, name: v.name ?? 'لاعب', photoURL: v.photoURL ?? '', level: v.level ?? 1, distanceKm: distanceKm(pos, decodeGeohash(v.geohash)) });
-  });
-  return out.sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 20);
-}
