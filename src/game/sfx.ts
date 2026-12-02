@@ -103,8 +103,92 @@ function noise(dur = 0.5, from = 400, to = 2400, vol = 0.08, delay = 0, q = 1.1)
   src.stop(t + dur + 0.02);
 }
 
+/* ============ موسيقى الكارت الأسطوري الملحمية ============
+   خلفية خافتة (كوردات + نبضة طبل) بتلف طول عرض الكارت الأسطوري بس،
+   بتنزل جدًا تحت قراءة الراوي، وبتتوقف تمامًا لحظة قفل العرض. */
+import { isCardReading } from './cardVoice';
+
+let bedTimer: ReturnType<typeof setInterval> | null = null;
+let bedGain: GainNode | null = null;
+let bedNodes: (OscillatorNode | AudioBufferSourceNode)[] = [];
+const BED_CHORDS: number[][] = [
+  [110, 130.81, 164.81],  // A2 C3 E3
+  [87.31, 110, 130.81],   // F2 A2 C3
+  [98, 123.47, 146.83],   // G2 B2 D3
+  [110, 138.59, 164.81],  // A2 C#3 E3
+];
+
+function legendBedStartFn() {
+  const a = ac();
+  if (!a || bedTimer) return;
+  bedGain = a.createGain();
+  bedGain.gain.setValueAtTime(0.0001, a.currentTime);
+  bedGain.connect(outNode(a));
+  const lvl = () => 0.05 * master * (ducker() || isCardReading() ? 0.16 : 1);
+  let step = 0;
+  const playChord = () => {
+    const g0 = bedGain;
+    if (!g0) return;
+    const t = a.currentTime;
+    const chord = BED_CHORDS[step % BED_CHORDS.length]; step++;
+    g0.gain.cancelScheduledValues(t);
+    g0.gain.setValueAtTime(Math.max(0.0002, g0.gain.value), t);
+    g0.gain.linearRampToValueAtTime(Math.max(0.0002, lvl()), t + 0.3);
+    chord.forEach((f, i) => {
+      const o = a.createOscillator();
+      o.type = i === 0 ? 'sawtooth' : 'triangle';
+      o.frequency.setValueAtTime(f, t);
+      o.detune.setValueAtTime(i * 4 - 4, t);
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(i === 0 ? 0.5 : 0.34, t + 0.5);
+      g.gain.setValueAtTime(i === 0 ? 0.5 : 0.34, t + 1.2);
+      g.gain.linearRampToValueAtTime(0.0001, t + 1.9);
+      o.connect(g); g.connect(g0);
+      o.start(t); o.stop(t + 1.95);
+      bedNodes.push(o);
+    });
+    /* نبضة طبل عميقة */
+    const d = a.createOscillator();
+    d.type = 'sine';
+    d.frequency.setValueAtTime(58, t);
+    d.frequency.exponentialRampToValueAtTime(38, t + 0.18);
+    const dg = a.createGain();
+    dg.gain.setValueAtTime(0.9, t);
+    dg.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    d.connect(dg); dg.connect(g0);
+    d.start(t); d.stop(t + 0.26);
+    bedNodes.push(d);
+  };
+  playChord();
+  bedTimer = setInterval(playChord, 1900);
+}
+
+function legendBedStopFn() {
+  if (bedTimer) { clearInterval(bedTimer); bedTimer = null; }
+  const a = ctx;
+  const g = bedGain;
+  bedGain = null;
+  const nodes = bedNodes;
+  bedNodes = [];
+  if (a && g) {
+    const t = a.currentTime;
+    try {
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(Math.max(0.0002, g.gain.value), t);
+      g.gain.linearRampToValueAtTime(0.0001, t + 0.22);
+    } catch { /* تجاهل */ }
+    setTimeout(() => {
+      nodes.forEach((n) => { try { n.stop(); } catch { /* تجاهل */ } });
+      try { g.disconnect(); } catch { /* تجاهل */ }
+    }, 320);
+  }
+}
+
 export const sfx = {
   pause, resume, fadePause,
+  legendBedStart: legendBedStartFn,
+  legendBedStop: legendBedStopFn,
   click: () => tone(520, 0.07, 'triangle', 0.06),
   step: () => tone(300 + Math.random() * 60, 0.06, 'square', 0.025),
   dice: () => { for (let i = 0; i < 7; i++) tone(160 + Math.random() * 200, 0.05, 'square', 0.04, i * 0.14); },

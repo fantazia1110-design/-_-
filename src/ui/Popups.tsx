@@ -8,6 +8,7 @@ import { CARD_CATS, GROUPS, LEGEND_COLORS, LEVEL_NAMES, RENT_MULT, buildCost, ch
 import { PlacePhoto } from './PlacePhoto';
 import type { Engine } from '../game/engine';
 import { readCardAloud, stopCardReading } from '../game/cardVoice';
+import { sfx } from '../game/sfx';
 
 const splitMoney = (n: number) => {
   const [num, ...rest] = fmt(n).split(' ');
@@ -417,10 +418,25 @@ export function CardDialog({ engine }: { engine: Engine }) {
     setHeard(false);
     let live = true;
     let timer = 0;
-    const start = () => { void readCardAloud(card.title, card.text).then(() => { if (live) setHeard(true); }); };
-    /* الأسطوري: مؤثر الاشتعال واللحن بياخدوا لحظتهم الأولى، وبعدين الكارت يتقرا — القراءة مبتتقطعش أبدًا */
-    if (legend) timer = window.setTimeout(start, 1750); else start();
-    return () => { live = false; if (timer) clearTimeout(timer); stopCardReading(); };
+    let minTimer = 0;
+    let readDone = false;
+    let minDone = !legend;
+    const maybeHeard = () => { if (live && readDone && minDone) setHeard(true); };
+    const start = () => { void readCardAloud(card.title, card.text, { legend }).then(() => { readDone = true; maybeHeard(); }); };
+    /* الأسطوري: عرض ملحمي أطول — موسيقى خلفية من أول لحظة، مؤثر الاشتعال بياخد لحظته،
+       تقديمة الراوي + قراءة أعمق، وحد أدنى للعرض 5.2 ثانية — القراءة مبتتقطعش أبدًا */
+    if (legend) {
+      sfx.legendBedStart();
+      timer = window.setTimeout(start, 1750);
+      minTimer = window.setTimeout(() => { minDone = true; maybeHeard(); }, 5200);
+    } else start();
+    return () => {
+      live = false;
+      if (timer) clearTimeout(timer);
+      if (minTimer) clearTimeout(minTimer);
+      if (legend) sfx.legendBedStop();
+      stopCardReading();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.card!.id]);
   if (art) {
@@ -429,8 +445,9 @@ export function CardDialog({ engine }: { engine: Engine }) {
     return (
       <Dialog dw={830} dh={370} z={42}>
         <div className="relative flex h-full w-full items-center gap-6 overflow-hidden rounded-[28px] px-10" dir="rtl" style={{ background: `radial-gradient(ellipse at 30% 50%, color-mix(in srgb, ${lgc} 22%, #0c0716) 0%, #0c0716 68%)`, border: `3px solid ${lgc}66`, boxShadow: `inset 0 0 60px rgba(0,0,0,.55)` }}>
-          {/* وميض لحظة الظهور */}
+          {/* وميض لحظة الظهور + وميض ناري تاني مع التقديمة */}
           <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: '#FFF6D8', animation: 'legend-strike .45s .35s ease-out both' }} />
+          <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: `radial-gradient(circle at 26% 50%, ${lgc}B8, transparent 62%)`, animation: 'legend-strike .6s 1.15s ease-out both' }} />
           {/* أشعة هادية خلف الكارت */}
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-0 h-[760px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${lgc}16 0deg 5deg, transparent 5deg 16deg)`, maskImage: 'radial-gradient(circle, #000 0%, transparent 58%)', WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 58%)', animation: 'legend-rays 22s linear infinite' }} />
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-0 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, ${lgc}38, transparent 64%)`, animation: 'legend-glow 2.6s ease-in-out infinite' }} />

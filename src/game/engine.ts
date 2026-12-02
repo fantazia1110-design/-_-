@@ -1624,7 +1624,7 @@ export class Engine {
       if (legendId) await new Promise<void>((r) => setTimeout(r, 1800));
       /* البوت برضه يستنى القراءة الصوتية للكارت تخلص (بحد أقصى 12 ثانية) عشان الكل يسمعها */
       const reading = currentCardReading();
-      if (reading) await Promise.race([reading, this.wait(12000)]);
+      if (reading) await Promise.race([reading, this.wait(legendId ? 22000 : 12000)]);
       await this.wait(600);
     }
     /* منع غش: نفس الكارت (بنفس id) ميتطبقش مرتين */

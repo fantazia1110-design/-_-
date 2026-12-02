@@ -37,10 +37,23 @@ function fallbackMs(text: string): number {
 
 let activeCancel: (() => void) | null = null;
 let activeDone: Promise<void> | null = null;
+let cardReadingActive = false;
+/** هل قراءة كارت شغالة دلوقتي — موسيقى الأسطوري بتنزل تحتها */
+export const isCardReading = () => cardReadingActive;
 
-/** يبدأ قراءة الكارت ويرجّع Promise بيكمّل لما القراءة تخلص تمامًا */
-export function readCardAloud(title: string, text: string): Promise<void> {
+/* مقدمات الأسطوري: تقديمة حماسية ملحمية قبل قراءة الكارت نفسه */
+const LEGEND_INTROS = [
+  'استنى استنى! اللي جاي ده مش أي كارت! ده كارت أسطوري ناري!',
+  'لحظة تاريخية في اللعبة! كارت من كروت الأساطير نزل الملعب!',
+  'اسمعوا كويس! كارت أسطوري فخم جدًا وصل!',
+];
+
+/** يبدأ قراءة الكارت ويرجّع Promise بيكمّل لما القراءة تخلص تمامًا.
+ *  راوي واحد موحد: نفس الصوت لكل الكروت، العادي بحماس عالي،
+ *  والأسطوري بتقديمة خاصة وبأداء أعمق وأفخم. */
+export function readCardAloud(title: string, text: string, opts?: { legend?: boolean }): Promise<void> {
   stopCardReading();
+  const legend = !!opts?.legend;
   const full = `${title}. ${text}`;
   let doneFn: () => void = () => undefined;
   const done = new Promise<void>((r) => { doneFn = r; });
@@ -51,35 +64,65 @@ export function readCardAloud(title: string, text: string): Promise<void> {
     !voiceMuted();
 
   if (!canSpeak) {
-    const t = setTimeout(doneFn, fallbackMs(full));
+    const t = setTimeout(doneFn, fallbackMs(full) + (legend ? 3000 : 0));
     activeCancel = () => { clearTimeout(t); doneFn(); };
     activeDone = done;
     return done;
   }
 
   try {
-    const u = new SpeechSynthesisUtterance(full);
     const v = pickArabicVoice();
-    if (v) u.voice = v;
-    u.lang = v?.lang || 'ar-EG';
-    u.rate = 0.95;
-    u.pitch = 1;
-    u.volume = 1;
+    const mk = (say: string, rate: number, pitch: number) => {
+      const u = new SpeechSynthesisUtterance(say);
+      if (v) u.voice = v;
+      u.lang = v?.lang || 'ar-EG';
+      u.rate = rate;
+      u.pitch = pitch;
+      u.volume = 1;
+      return u;
+    };
     let ended = false;
-    const finish = () => { if (!ended) { ended = true; doneFn(); } };
-    u.onend = finish;
-    u.onerror = finish;
-    // حارس أقصى: لو المتصفح ماولّدش onend
-    const guard = setTimeout(finish, fallbackMs(full) + 4000);
-    const origFinish = finish;
-    const guarded = () => { clearTimeout(guard); origFinish(); };
-    u.onend = guarded;
-    u.onerror = guarded;
+    const finish = () => { if (!ended) { ended = true; cardReadingActive = false; doneFn(); } };
     window.speechSynthesis.cancel(); // يوقف أي قراءة سابقة فورًا
-    window.speechSynthesis.speak(u);
-    activeCancel = () => { clearTimeout(guard); try { window.speechSynthesis.cancel(); } catch { /* تجاهل */ } guarded(); };
+    cardReadingActive = true;
+    if (legend) {
+      /* الأسطوري: تقديمة ملحمية ← وقفة قصيرة ← قراءة الكارت بصوت أعمق */
+      const intro = mk(LEGEND_INTROS[Math.floor(Math.random() * LEGEND_INTROS.length)], 0.98, 0.82);
+      const body = mk(full, 0.92, 0.85);
+      let bodyStarted = false;
+      const startBody = () => {
+        if (bodyStarted || ended) return;
+        bodyStarted = true;
+        setTimeout(() => { if (!ended) { try { window.speechSynthesis.speak(body); } catch { finish(); } } }, 420);
+      };
+      intro.onend = startBody;
+      intro.onerror = startBody;
+      body.onend = finish;
+      body.onerror = finish;
+      // حراس: لو المقدمة معلّقة ابدأ الجسم، ولو كل حاجة علقت اقفل
+      const introGuard = setTimeout(startBody, 4500);
+      const guard = setTimeout(finish, fallbackMs(full) + 10000);
+      const guardedFinish = () => { clearTimeout(introGuard); clearTimeout(guard); finish(); };
+      body.onend = guardedFinish;
+      body.onerror = guardedFinish;
+      window.speechSynthesis.speak(intro);
+      activeCancel = () => { clearTimeout(introGuard); clearTimeout(guard); cardReadingActive = false; try { window.speechSynthesis.cancel(); } catch { /* تجاهل */ } finish(); };
+    } else {
+      /* العادي: راوي حماسي سريع شوية وبنبرة عالية */
+      const u = mk(full, 1.07, 1.16);
+      u.onend = finish;
+      u.onerror = finish;
+      // حارس أقصى: لو المتصفح ماولّدش onend
+      const guard = setTimeout(finish, fallbackMs(full) + 4000);
+      const guarded = () => { clearTimeout(guard); finish(); };
+      u.onend = guarded;
+      u.onerror = guarded;
+      window.speechSynthesis.speak(u);
+      activeCancel = () => { clearTimeout(guard); cardReadingActive = false; try { window.speechSynthesis.cancel(); } catch { /* تجاهل */ } guarded(); };
+    }
     activeDone = done;
   } catch {
+    cardReadingActive = false;
     const t = setTimeout(doneFn, fallbackMs(full));
     activeCancel = () => { clearTimeout(t); doneFn(); };
     activeDone = done;
