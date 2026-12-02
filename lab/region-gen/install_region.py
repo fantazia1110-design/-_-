@@ -2,7 +2,7 @@ import json, os, sys
 from PIL import Image
 
 region = sys.argv[1]  # e.g. cairo
-src_dir = "/downloads"
+src_dir = sys.argv[2] if len(sys.argv) > 2 else "/downloads"
 repo = "/tmp/g"
 
 manifest_path = f"{repo}/src/game/place-images.{region}.json"
