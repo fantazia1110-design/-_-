@@ -9,7 +9,7 @@
    ========================================================================= */
 
 import { voice } from './voice';
-import { setEnabled as sfxSetEnabled, setVolume as sfxSetVolume } from './sfx';
+import { setEnabled as sfxSetEnabled, setVolume as sfxSetVolume, setMusic as sfxSetMusic } from './sfx';
 
 export type Speed = 1 | 1.4 | 2;
 
@@ -24,6 +24,10 @@ export interface Prefs {
   sfxOn: boolean;
   /** مستوى المؤثرات 0..1 */
   sfxVol: number;
+  /** الموسيقى الخلفية */
+  musicOn: boolean;
+  /** مستوى الموسيقى 0..1 */
+  musicVol: number;
   /** معامل سرعة اللعب (1 عادي · 2 سريع) */
   speed: Speed;
   /** تشغيل الحركات والانتقالات */
@@ -50,6 +54,8 @@ export const DEFAULT_PREFS: Prefs = {
   placesOn: true,
   sfxOn: true,
   sfxVol: 0.65,
+  musicOn: true,
+  musicVol: 0.5,
   speed: 1,
   anim: true,
   installments: true,
@@ -78,6 +84,8 @@ function read(): Prefs {
       placesOn: bool(j.placesOn, DEFAULT_PREFS.placesOn),
       sfxOn: bool(j.sfxOn, DEFAULT_PREFS.sfxOn),
       sfxVol: clamp01(j.sfxVol, DEFAULT_PREFS.sfxVol),
+      musicOn: bool(j.musicOn, DEFAULT_PREFS.musicOn),
+      musicVol: clamp01(j.musicVol, DEFAULT_PREFS.musicVol),
       speed: speed as Speed,
       anim: bool(j.anim, DEFAULT_PREFS.anim),
       installments: bool(j.installments, DEFAULT_PREFS.installments),
@@ -108,6 +116,7 @@ export function applyPrefs(): void {
   try {
     sfxSetEnabled(cur.sfxOn);
     sfxSetVolume(cur.sfxVol);
+    sfxSetMusic(cur.musicOn, cur.musicVol);
   } catch { /* تجاهل */ }
   if (isBrowser()) document.documentElement.classList.toggle('no-anim', !cur.anim);
 }

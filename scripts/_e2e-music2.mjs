@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const B=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const pg=await B.newPage(); const errs=[];
+pg.on('pageerror',e=>errs.push(String(e)));
+await pg.goto('http://127.0.0.1:4174/',{waitUntil:'networkidle0'});
+await pg.mouse.click(400,300); await sleep(3000);
+const r = await pg.evaluate(()=>({ hook: typeof window.__musicBeat==='function', beats: window.__musicBeat? window.__musicBeat() : -1 }));
+const b1 = r.beats; await sleep(2000);
+const b2 = await pg.evaluate(()=>window.__musicBeat?window.__musicBeat():-1);
+console.log('hook:',r.hook,'beats@3s:',b1,'beats@5s:',b2,'advancing:',b2>b1);
+console.log('page errors:', errs.length?errs.slice(0,3):'none');
+await B.close();
