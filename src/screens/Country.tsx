@@ -12,7 +12,13 @@ import { CountrySelect } from '../ui/CountrySelect';
 import { countryOf } from '../game/countries';
 import type { Country } from '../game/countries';
 import { sfx } from '../game/sfx';
-import { EGYPT_IMAGES } from '../game/place-images';
+import { EGYPT_IMAGES, placeImageUrl } from '../game/place-images';
+import { GROUP_ORDER } from '../game/countries';
+
+const GROUP_COLORS: Record<string, string> = {
+  sky: '#38bdf8', red: '#f87171', orange: '#fb923c', teal: '#2dd4bf',
+  green: '#4ade80', pink: '#f472b6', gold: '#fbbf24', brown: '#c08457',
+};
 
 /* مصر: ترتيب المحافظات حسب الإقليم */
 const EG_GROUPS: { title: string; color: string; names: string[] }[] = [
@@ -93,10 +99,36 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
                 ))}
               </div>
             ) : (
-              <div className="flex flex-wrap gap-1.5">
-                {regions.map((p) => (
-                  <span key={p.id} className="rounded-xl bg-white/14 px-2.5 py-1 text-[11.5px] font-bold leading-tight text-white ring-1 ring-white/15">{p.nameAr}</span>
-                ))}
+              <div className="flex flex-col gap-2.5">
+                {[...GROUP_ORDER.map((gid) => ({ gid: gid as string, title: country.groupNames[gid], items: regions.filter((r) => r.group === gid && r.tile !== undefined) })),
+                  { gid: 'extra', title: 'أماكن أخرى', items: regions.filter((r) => r.tile === undefined) }]
+                  .filter((g) => g.items.length > 0)
+                  .map((g) => {
+                    const color = GROUP_COLORS[g.gid] ?? '#a78bfa';
+                    return (
+                      <div key={g.gid}>
+                        <div className="mb-1.5 flex items-center gap-1.5 px-0.5">
+                          <span className="h-2.5 w-2.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
+                          <span className="text-[12px] font-black" style={{ color }}>{g.title}</span>
+                          <span className="h-px flex-1" style={{ background: `${color}40` }} />
+                          <span className="text-[10px] font-black text-white/55">{g.items.length}</span>
+                        </div>
+                        <div className="grid grid-cols-5 gap-1">
+                          {g.items.map((r) => {
+                            const t = r.tile !== undefined ? placeImageUrl(country.id, r.tile, 'thumb') : null;
+                            return (
+                              <div key={r.id} className="flex min-w-0 flex-col items-center gap-0.5 rounded-xl bg-white/10 px-1 py-1.5 ring-1 ring-white/12" style={{ borderTop: `2px solid ${color}` }}>
+                                <div className="flex h-8 w-full items-center justify-center">
+                                  {t ? <img src={t} alt="" draggable={false} className="h-full w-auto max-w-full select-none object-contain" /> : <span className="text-[18px]">📍</span>}
+                                </div>
+                                <span className="w-full truncate text-center text-[10px] font-bold leading-tight text-white">{r.nameAr}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
             )}
           </div>
