@@ -11,7 +11,7 @@ const props=e.board.filter(t=>t.kind==='prop').map(t=>t.i);
 props.slice(0,6).forEach(k=>e.s.props[k].owner=e.human.idx);
 const o=e.s.players.filter(p=>p.idx!==e.human.idx);
 o.forEach((p,j)=>props.slice(6+j*4,10+j*4).forEach(k=>e.s.props[k].owner=p.idx));
-e.emit();return 'players '+e.s.players.length+' others '+o.map(p=>p.name).join(',')}));
+{const h=props.slice(0,3);e.s.props[h[0]].mortgaged=true;e.s.props[h[1]].debt=1;}e.emit();return 'players '+e.s.players.length+' others '+o.map(p=>p.name).join(',')}));
 await sleep(300);console.log(await click('تداول'));await sleep(1000);
 await pg.screenshot({path:`/tmp/trade-${tag}.png`});
 await B.close();
