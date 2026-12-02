@@ -243,7 +243,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
             </div>
 
             {over ? (
-              <div className="relative flex h-[84px] items-center gap-3 rounded-2xl px-4 text-white shadow-[0_5px_0_rgba(0,0,0,.25)]" style={{ background: sold ? 'linear-gradient(180deg,#1f9a46,#157a36)' : 'linear-gradient(180deg,#8d86a8,#6e6788)' }}>
+              <div className="relative flex h-[84px] items-center gap-3 rounded-2xl px-4 text-white shadow-[0_5px_0_rgba(0,0,0,.25)]" style={{ background: sold ? 'linear-gradient(180deg,#1f9a46,#157a36)' : 'linear-gradient(180deg,#9b8fd6,#6a5cb0)' }}>
                 {sold && bidder ? <span className="grid h-[58px] w-[58px] place-items-center rounded-full bg-white"><Avatar id={bidder.id} size={50} /></span> : <span className="text-[42px]">🤷</span>}
                 <div className="leading-tight">
                   <div className="text-[26px] font-black">{sold && bidder ? `${t.name} ل${bidder.name}` : 'محدش اشترى'}</div>
@@ -284,7 +284,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                 )}
                 <div className="grid grid-cols-4 gap-1.5">
                   {bumps.map(([d, label]) => (
-                    <Button key={d} variant="white" size="sm" disabled={!canBid || me.money < cur + d} onClick={() => engine.raiseBid(d, me.idx)} className="!px-1 !py-1.5 !text-[14px]">{label}</Button>
+                    <Button key={d} variant="primary" size="sm" disabled={!canBid || me.money < cur + d} onClick={() => engine.raiseBid(d, me.idx)} className="!px-1 !py-1.5 !text-[14px]">{label}</Button>
                   ))}
                 </div>
                 <div className="flex items-stretch gap-1.5">

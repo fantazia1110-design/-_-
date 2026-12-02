@@ -62,10 +62,10 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
       onClick={() => { sfx.click(); onChange(!on); }}
       className="relative h-[27px] w-[48px] shrink-0 rounded-full transition-[background,box-shadow] duration-200 active:translate-y-[1px]"
       style={{
-        background: on ? 'linear-gradient(180deg,#46dc86,#0f8a48)' : 'linear-gradient(180deg,#a2a8be,#5a5f74)',
+        background: on ? 'linear-gradient(180deg,#46dc86,#0f8a48)' : 'linear-gradient(180deg,#9b8fd6,#5a4aa8)',
         boxShadow: on
           ? 'inset 0 1px 4px rgba(0,0,0,.28), inset 0 -1px 0 rgba(255,255,255,.25), 0 2px 0 #086230, 0 0 10px rgba(52,199,106,.45)'
-          : 'inset 0 1px 4px rgba(0,0,0,.32), 0 2px 0 #3b3f52',
+          : 'inset 0 1px 4px rgba(0,0,0,.32), 0 2px 0 #3b2f7a',
         border: '1px solid rgba(255,255,255,.32)',
       }}
     >
@@ -75,7 +75,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
         className="absolute top-[3px] grid h-[19px] w-[19px] place-items-center rounded-full text-[10px] font-black transition-[right,box-shadow] duration-200 ease-out"
         style={{
           right: on ? 4 : 25,
-          color: on ? '#0f8a48' : '#6b7089',
+          color: on ? '#0f8a48' : '#6b5fa3',
           background: 'linear-gradient(180deg,#ffffff,#e8ebf3)',
           boxShadow: on ? '0 2px 5px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.6)' : '0 2px 4px rgba(0,0,0,.35)',
         }}

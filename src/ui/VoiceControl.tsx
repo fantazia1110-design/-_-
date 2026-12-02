@@ -64,10 +64,10 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
       className={`group relative flex w-full items-center gap-2.5 overflow-hidden rounded-2xl px-2.5 py-2 text-right transition-transform duration-150 active:translate-y-[2px] ${className}`}
       style={{
         background: muted
-          ? 'linear-gradient(160deg,#6b7089,#41455a)'
+          ? 'linear-gradient(160deg,#8b7fd0,#4a3d9a)'
           : 'linear-gradient(160deg,#3ad07a,#12874a)',
         boxShadow: muted
-          ? '0 4px 0 #2b2e3d, inset 0 1px 0 rgba(255,255,255,.22)'
+          ? '0 4px 0 #2a2070, inset 0 1px 0 rgba(255,255,255,.22)'
           : '0 4px 0 #0a6b38, 0 6px 14px rgba(26,143,69,.35), inset 0 1px 0 rgba(255,255,255,.28)',
         border: '1px solid rgba(255,255,255,.28)',
       }}
@@ -119,7 +119,7 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
           className="absolute top-[3px] grid h-4 w-4 place-items-center rounded-full text-[9px] font-black transition-[right,box-shadow] duration-200 ease-out"
           style={{
             right: muted ? 21 : 3,
-            color: muted ? '#6b7089' : '#12874a',
+            color: muted ? '#6b5fa3' : '#12874a',
             background: 'linear-gradient(180deg,#ffffff,#e9ecf4)',
             boxShadow: '0 1px 3px rgba(0,0,0,.4)',
           }}
