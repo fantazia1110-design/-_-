@@ -1,16 +1,19 @@
 import { rememberedRoom, forgetRoom } from '../online/resume';
 import { useEffect, useState } from 'react';
-import { Button, Card, Chip, IconButton, ProgressBar } from '../ui/kit';
+import { Avatar, Button, Card, Chip, IconButton, ProgressBar, Toggle } from '../ui/kit';
+import { CountrySelect } from '../ui/CountrySelect';
+import { RegionGroups, regionCount } from '../ui/RegionGroups';
+import { MOODS, MOOD_AR } from '../game/moods';
 import { CHARS } from '../game/data';
 import type { CharId } from '../game/data';
 import type { SeatConfig, BotLevel } from '../game/modes';
 import { auth } from '../online/firebase';
-import { COUNTRIES, countryOf } from '../game/countries';
+import { countryOf, nice } from '../game/countries';
 import { useOnline, providerEnabled, PRIZES, DAILY_CYCLE, TASKS, xpForLevel, taskStateFor, taskProgress, social, rooms } from '../online';
 import type { OnlineRoomDoc, RoomCfg } from '../online/rooms';
 import { Character } from '../art/Characters';
 import { sfx } from '../game/sfx';
-import { OIcon, IconCoin, IconCheck } from '../art/OnlineIcons';
+import { OIcon, IconCoin } from '../art/OnlineIcons';
 import type { OnlineIconName } from '../art/OnlineIcons';
 import { FlagBadge } from '../art/Flags';
 
@@ -51,13 +54,13 @@ export function OnlineHub({ onBack, onStart, view = 'hub' }: { onBack: () => voi
 
   return (
     <div className="bg-app scroll-y relative h-full w-full overflow-x-hidden" dir="rtl">
-      <div className="relative mx-auto flex min-h-full w-full max-w-[900px] flex-col gap-3 p-3 sm:p-5">
-        <div className="flex items-center gap-3">
+      <div className="relative mx-auto flex min-h-full w-full max-w-[520px] flex-col gap-5 px-5 py-6">
+        <div className="flex items-center gap-2">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
-          <h2 className="font-display min-w-0 flex-1 text-[30px] font-extrabold leading-none text-[#FFD23F] drop-shadow-[0_3px_0_#7a1fb3]">{VIEW_TITLE[view]}</h2>
+          <h2 className="font-display min-w-0 flex-1 text-[24px] font-extrabold leading-none text-[#FFD23F] sm:text-[30px]">{VIEW_TITLE[view]}</h2>
         </div>
 
-        {view === 'hub' && <div className="flex gap-2 overflow-x-auto pb-1">
+        {view === 'hub' && <div className="flex gap-2 overflow-x-auto">
           {TABS.map(([t, l, ic]) => (
             <Button key={t} size="sm" variant={tab === t ? 'gold' : 'primary'} onClick={() => { sfx.click(); setTab(t); }}><span className="flex items-center gap-1.5"><OIcon name={ic} size={22} />{l}</span></Button>
           ))}
@@ -261,48 +264,70 @@ function FriendsTab({ o, say }: Props) {
 }
 
 /** اللعب العشوائي (اللعبة بتجمع لاعبين ميعرفوش بعض) لسه متبنيش كطور: الأونلاين دلوقتي غرف بس. الكود جاهز ورا العلم ده. */
-const MATCHMAKING = false;
+const MATCHMAKING = false; // اللعب العشوائي: rooms.quickMatch / watchOpenRooms جاهزين، لسه مفيش واجهة ليهم
 
 const defaultCfg = (countryId = 'eg'): RoomCfg => ({ countryId, rounds: 30, endMode: 'timed', startCash: countryOf(countryId).economy.startingBalance, installments: true, auctions: true });
 const cfgOf = (r: OnlineRoomDoc): RoomCfg => r.cfg ?? defaultCfg();
 
-function Seg<T extends number | string | boolean>({ value, set, opts, disabled }: { value: T; set: (v: T) => void; opts: [T, React.ReactNode][]; disabled?: boolean }) {
+function Seg<T extends number | string | boolean>({ value, set, opts, disabled }: { value: T; set: (v: T) => void; opts: [T, string][]; disabled?: boolean }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0,1fr))` }}>
       {opts.map(([v, l]) => (
-        <Button key={String(v)} size="xs" variant={value === v ? 'gold' : 'primary'} disabled={disabled} onClick={() => { sfx.click(); set(v); }}>{l}</Button>
+        <button key={String(v)} tabIndex={disabled ? -1 : 0} onClick={() => { sfx.click(); set(v); }}
+          className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${disabled ? 'pointer-events-none' : ''} ${value === v ? 'bg-[#FFC928] text-[#3a2200] shadow-[0_4px_0_#b27400]' : 'bg-white/15 text-white ring-1 ring-white/20'} ${disabled && value !== v ? 'opacity-50' : ''}`}>{l}</button>
       ))}
     </div>
   );
 }
+const Label = ({ children }: { children: React.ReactNode }) => <span className="text-[12.5px] font-black text-white/80 sm:text-[13.5px]">{children}</span>;
 
-/** إعدادات الغرفة. اللي بيعدّل فيها صاحب الغرفة بس؛ الباقي بيشوفها للقراءة. */
+/** شاشة الدولة/المحافظات بنفس شكل النسخة المحلية. صاحب الغرفة بس بيغيّر. */
+function CountryBlock({ countryId, onChange, readOnly }: { countryId: string; onChange?: (id: string) => void; readOnly?: boolean }) {
+  const country = countryOf(countryId);
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <Label>{readOnly ? 'الدولة (صاحب الغرفة بيحددها)' : 'اختر الدولة'}</Label>
+        {readOnly
+          ? <div className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><FlagBadge id={country.id} size={28} /><div><div className="text-[15px] font-black text-white">{country.nameAr}</div><div className="text-[11px] font-bold text-white/65">{country.currency.symbol} · {country.currency.nameAr}</div></div></div>
+          : <CountrySelect value={country.id} onChange={(c) => onChange?.(c.id)} ariaLabel="اختر الدولة" />}
+      </div>
+      <div className="flex min-h-0 flex-col gap-2">
+        <div className="flex items-baseline justify-between">
+          <Label>{country.adminUnit.many}</Label>
+          <span className="rounded-full bg-white/12 px-2.5 py-px text-[10.5px] font-black text-white/70">{regionCount(country)}</span>
+        </div>
+        <RegionGroups country={country} />
+      </div>
+    </>
+  );
+}
+
+/** إعدادات الغرفة بشكل إعدادات الدخول المحلي. اللي بيعدّل فيها صاحب الغرفة بس؛ الباقي بيشوفها للقراءة. */
 function SettingsPanel({ max, cfg, onChange, readOnly }: { max: number; cfg: RoomCfg; onChange: (max: number, cfg: RoomCfg) => void; readOnly?: boolean }) {
   const base = countryOf(cfg.countryId).economy.startingBalance;
-  const cash: [number, string][] = [[Math.round(base / 2), fmt(Math.round(base / 2))], [base, fmt(base)], [base * 2, fmt(base * 2)]];
-  const row = (label: string, body: React.ReactNode) => <div className="mb-2"><div className="mb-1 text-[13px] font-black text-[#1b1147]">{label}</div>{body}</div>;
+  const cash: [number, string][] = [0.6, 1, 1.5].map((k) => { const v = nice(base * k); return [v, `${parseFloat((v / (v >= 1_000_000 ? 1_000_000 : 1000)).toFixed(v >= 1_000_000 ? 1 : 0))} ${v >= 1_000_000 ? 'مليون' : 'ألف'}`]; });
+  if (!cash.some(([v]) => v === cfg.startCash)) cash.push([cfg.startCash, fmt(cfg.startCash)]);
+  const row = (label: string, body: React.ReactNode) => <div><div className="mb-2 text-sm font-black text-white">{label}</div>{body}</div>;
+  const lock = readOnly ? 'pointer-events-none opacity-70' : '';
   return (
-    <div>
-      {row('الطور', <Seg value={cfg.countryId} disabled={readOnly} set={(id) => onChange(max, { ...cfg, countryId: id, startCash: countryOf(id).economy.startingBalance })}
-        opts={COUNTRIES.map((c) => [c.id, <span key={c.id} className="flex items-center gap-1"><FlagBadge id={c.id} size={18} />{c.nameAr}</span>] as [string, React.ReactNode])} />)}
+    <Card tone="glass" className="flex flex-col gap-5 p-5">
       {row('عدد اللاعبين', <Seg value={max} disabled={readOnly} set={(n) => onChange(n, cfg)} opts={[[2, '2 لاعبين'], [3, '3 لاعبين'], [4, '4 لاعبين']]} />)}
       {row('نهاية المباراة', <Seg value={cfg.endMode} disabled={readOnly} set={(m) => onChange(max, { ...cfg, endMode: m })} opts={[['timed', 'جولات محددة'], ['open', 'مفتوحة لحد الإفلاس']]} />)}
       {cfg.endMode === 'timed' && row('عدد الجولات', <Seg value={cfg.rounds} disabled={readOnly} set={(n) => onChange(max, { ...cfg, rounds: n })} opts={[[20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />)}
       {row('الرصيد الابتدائي', <Seg value={cfg.startCash} disabled={readOnly} set={(n) => onChange(max, { ...cfg, startCash: n })} opts={cash} />)}
-      {row('التقسيط', <Seg value={cfg.installments} disabled={readOnly} set={(v) => onChange(max, { ...cfg, installments: v })} opts={[[true, 'شغّال'], [false, 'مقفول']]} />)}
-      {row('المزادات', <Seg value={cfg.auctions} disabled={readOnly} set={(v) => onChange(max, { ...cfg, auctions: v })} opts={[[true, 'شغّالة'], [false, 'مقفولة']]} />)}
-    </div>
+      <div className={lock}><Toggle on={cfg.installments} onChange={(v) => onChange(max, { ...cfg, installments: v })} label="التقسيط" hint="مقدّم 30% + 4 أقساط مع كل لفة" /></div>
+      <div className={lock}><Toggle on={cfg.auctions} onChange={(v) => onChange(max, { ...cfg, auctions: v })} label="المزادات" hint="العقار اللي ما اتشتراش بيتباع بالمزاد" /></div>
+    </Card>
   );
 }
 
-const cfgLine = (c: RoomCfg) => `${countryOf(c.countryId).nameAr} · ${c.endMode === 'open' ? 'مفتوحة' : `${c.rounds} جولة`} · رصيد ${fmt(c.startCash)}`;
 
 function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: string, cfg?: RoomCfg) => void }) {
   const p = o.profile;
   const [code, setCode] = useState('');
   const [join, setJoin] = useState('');
   const [room, setRoom] = useState<OnlineRoomDoc | null>(null);
-  const [open, setOpen] = useState<OnlineRoomDoc[] | null>(null);
   const [char, setChar] = useState<CharId>(CHARS.some((c) => c.id === p.charId) ? (p.charId as CharId) : 'youssef');
   const [myName, setMyName] = useState(p.name);
   const [started, setStarted] = useState(false);
@@ -315,7 +340,6 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
   const named = { ...p, name: myName.trim().slice(0, 16) || p.name };
 
   useEffect(() => { if (!code) return; return rooms.watchRoom(code, (r) => { setRoom(r); if (!r) { setCode(''); forgetRoom(); } }); }, [code]);
-  useEffect(() => { if (!MATCHMAKING || !o.signedIn || code) return; return rooms.watchOpenRooms(setOpen); }, [o.signedIn, code]);
   const saved = rememberedRoom();
   const isHost = room?.hostId === p.uid;
   // صاحب الغرفة بيجدد نبضة اللوبي عشان الغرفة تفضل ظاهرة للي بيدوّر
@@ -338,131 +362,122 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
   const canStart = !!room && isHost && room.players.length >= 2 && room.players.every((x) => x.ready || x.isBot);
   const takenIn = (r: OnlineRoomDoc | null, id: string) => !!r?.players.some((x) => x.uid !== p.uid && x.charId === id);
   const enter = (c: string) => { setStarted(false); setCode(c); };
-  const searchNow = async () => {
-    sfx.click(); setBusy(true);
-    try {
-      const r = await rooms.quickMatch(named, char, { maxPlayers: max, cfg });
-      enter(r.code); say(r.created ? 'مفيش حد متاح دلوقتي. فتحنا غرفة وبنستنى لاعبين…' : 'لقينا لاعبين! انضميت للغرفة');
-    } catch (e) { err(e); }
-    setBusy(false);
-  };
   const pickChar = (id: CharId) => {
     if (takenIn(room, id)) return;
     sfx.click(); setChar(id); if (code) void rooms.setRoomChar(code, p.uid, id);
   };
 
+  const chosen = CHARS.find((c) => c.id === char)!;
   const charPicker = (
-    <Card className="p-4">
-      <Head icon="profile">اسمك وشخصيتك في اللعبة</Head>
-      <input value={myName} onChange={(e) => setMyName(e.target.value.slice(0, 16))} placeholder="اكتب اسمك" disabled={!!room}
-        className="mb-2 w-full rounded-xl border-2 border-[#1d2a8a] bg-white px-3 py-2 text-center text-[16px] font-black text-[#1b1147] disabled:opacity-60" />
-      <div className="grid grid-cols-4 gap-2">
+    <>
+      <div className="flex flex-col gap-2">
+        <h3 className="font-display text-[20px] font-extrabold leading-none text-[#FFD23F]">اختار شخصيتك</h3>
+        <p className="text-[12px] font-extrabold text-white/70">{room ? 'الشخصية اللي واخدها لاعب تاني مقفولة' : 'كل لاعب بيختار شخصيته. اللي اتاخدت بتتقفل لحظيًا'}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-4 pt-2">
         {CHARS.map((c) => {
+          const on = c.id === char;
           const taken = takenIn(room, c.id);
           const by = room?.players.find((x) => x.uid !== p.uid && x.charId === c.id);
           return (
-            <button key={c.id} type="button" disabled={taken} onClick={() => pickChar(c.id)}
-              className={`flex flex-col items-center gap-1 rounded-2xl px-1 py-2 ring-2 transition ${taken ? 'bg-[#e8e4f3] opacity-50 ring-[#c9c1e6]' : char === c.id ? 'bg-[#FFF8E8] ring-[#FF9A1F]' : 'bg-white ring-[#e3dcf5]'}`}>
-              <Character id={c.id} crop="face" size={44} still />
-              <span className="text-[13px] font-black text-[#1b1147]">{c.name}</span>
-              {taken && <span className="max-w-full truncate text-[10px] font-black text-[#d6334a]">واخدها {by?.name}</span>}
-              {!taken && char === c.id && <span className="flex items-center gap-0.5 text-[10px] font-black text-[#1c9a49]"><IconCheck size={12} />اختيارك</span>}
+            <button key={c.id} disabled={taken} onClick={() => pickChar(c.id)} className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition disabled:cursor-not-allowed"
+              style={{ background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px #fff, 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined, opacity: taken ? 0.4 : 1 }}>
+              {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[#1b1147]">✔ مختار</span>}
+              {taken && <span className="absolute -top-3 right-2 max-w-[90%] truncate rounded-full bg-[#d6334a] px-2 text-xs font-black text-white">واخدها {by?.name}</span>}
+              <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
+              <span className="font-display text-xl font-extrabold">{c.name}</span>
+              <span className="text-[11px] font-bold leading-tight text-white/80">{c.bio}</span>
             </button>
           );
         })}
       </div>
-    </Card>
+      <Card tone="glass" className="flex items-center gap-4 p-4">
+        <Avatar id={char} size={44} mood="win" still={false} />
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-black">تعبيرات {chosen.name}</div>
+          <div className="mt-2 flex flex-wrap gap-3">
+            {MOODS.filter((m) => m !== 'idle').map((m) => (
+              <span key={m} className="flex flex-col items-center"><Character id={char} mood={m} size={40} crop="face" /><span className="text-[10px] font-bold text-white/70">{MOOD_AR[m]}</span></span>
+            ))}
+          </div>
+        </div>
+      </Card>
+      <Card tone="glass" className="flex items-center gap-4 p-4">
+        <OIcon name="edit" size={26} />
+        <div className="min-w-0 flex-1">
+          <div className="mb-2 text-sm font-black">اسمك في اللعبة</div>
+          <input value={myName} onChange={(e) => setMyName(e.target.value.slice(0, 16))} placeholder="أنت" maxLength={16} aria-label="اسمك في اللعبة" disabled={!!room}
+            className="w-full rounded-xl bg-white/90 px-2.5 py-1.5 text-[14px] font-black text-[#1b1147] outline-none placeholder:text-[#1b1147]/45 focus:ring-2 focus:ring-[#FFC928] disabled:opacity-60" />
+        </div>
+      </Card>
+    </>
+  );
+
+  const lobby = !!room && (
+    <>
+      <div className="flex items-center gap-2">
+        <h3 className="font-display min-w-0 flex-1 text-[20px] font-extrabold leading-none text-[#FFD23F]">غرفة <b className="tracking-widest">{room.code}</b></h3>
+        <Chip color="#1d2a8a">{room.players.length}/{room.maxPlayers} لاعبين</Chip>
+        <Button size="xs" variant="primary" onClick={() => { void rooms.leaveRoom(room.code, p.uid); forgetRoom(); setCode(''); setRoom(null); }}>خروج</Button>
+      </div>
+      <Card tone="glass" className="flex flex-col gap-2 p-4">
+        {room.players.map((x) => (
+          <div key={x.uid} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/12">
+            <Face name={x.name} photo={x.photoURL} charId={x.charId} />
+            <span className="min-w-0 flex-1 truncate text-[14px] font-black text-white">{x.uid === room.hostId && <span className="ml-1 inline-block align-middle"><OIcon name="crown" size={20} /></span>}{x.name}{x.uid === p.uid ? ' (أنت)' : ''} <span className="text-[11px] font-bold text-white/65">· {CHARS.find((c) => c.id === x.charId)?.name}</span></span>
+            <Chip color={x.ready || x.isBot ? '#1c9a49' : '#8a7fbb'}>{x.ready || x.isBot ? 'جاهز' : 'مش جاهز'}</Chip>
+          </div>
+        ))}
+        {isHost && <Button variant="primary" disabled={room.players.length >= room.maxPlayers} onClick={() => void rooms.addBotToRoom(room.code, p.uid, CHARS.map((c) => c.id).find((c) => !room.players.some((x) => x.charId === c)) ?? 'mona')}>أضف كمبيوتر</Button>}
+      </Card>
+      <div className="flex flex-col gap-2">
+        <h3 className="font-display text-[20px] font-extrabold leading-none text-[#FFD23F]">{isHost ? 'إعدادات الغرفة (انت اللي بتحدد)' : 'إعدادات الغرفة (صاحب الغرفة بيحددها)'}</h3>
+      </div>
+      <CountryBlock countryId={cfgOf(room).countryId} readOnly={!isHost}
+        onChange={(id) => { void rooms.updateRoomSettings(room.code, p.uid, { maxPlayers: room.maxPlayers, cfg: { ...cfgOf(room), countryId: id, startCash: countryOf(id).economy.startingBalance } }); }} />
+      <SettingsPanel max={room.maxPlayers} cfg={cfgOf(room)} readOnly={!isHost}
+        onChange={(m, c) => { void rooms.updateRoomSettings(room.code, p.uid, { maxPlayers: m, cfg: c }); }} />
+      {isHost && MATCHMAKING && <Seg value={!!room.public} set={(v) => { void rooms.updateRoomSettings(room.code, p.uid, { public: v }); }} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
+      <div className="sticky bottom-0 z-20 -mx-5 flex flex-col gap-2 px-5 pb-3 pt-4" style={{ background: '#1a1040', borderTop: '2px solid rgba(255,255,255,.14)' }}>
+        {!isHost && <Button variant="gold" size="xl" glow onClick={() => void rooms.setReady(room.code, p.uid, !me?.ready)}>{me?.ready ? 'مش جاهز' : 'أنا جاهز'}</Button>}
+        {isHost && <Button variant="gold" size="xl" glow shine disabled={!canStart} onClick={() => void rooms.startRoom(room.code, p.uid)}>ابدأ المباراة</Button>}
+        <p className="text-center text-xs font-bold text-white/60">{isHost ? 'تبدأ المباراة لما كل اللاعبين يبقوا جاهزين' : 'اختار شخصيتك وادوس «أنا جاهز». المباراة بتبدأ لما صاحب الغرفة يبدأ'}</p>
+      </div>
+    </>
   );
 
   return (
     <>
       {charPicker}
-      {!room ? (
+      {room ? lobby : (
         <>
-          {MATCHMAKING ? (
-            <>
-            <Card className="p-4">
-              <Button className="w-full" variant="gold" size="lg" glow disabled={busy} onClick={() => void searchNow()}>دوّر على لاعبين دلوقتي</Button>
-              <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">بينضمك لغرفة مفتوحة فيها مكان وشخصيتك فاضية. لو مفيش، بيفتح غرفة باسمك وبيستنى لاعبين.</p>
-              {saved && <Button className="mt-3 w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button>}
-            </Card>
-            <Card className="p-4">
-              <h3 className="mb-2 text-[17px] font-black text-[#1b1147]">لاعبين متاحين دلوقتي</h3>
-              {open === null && <p className="text-[13px] font-bold text-[#6b5fa3]">بندوّر…</p>}
-              {open?.length === 0 && <p className="text-[13px] font-bold text-[#6b5fa3]">مفيش غرف مفتوحة دلوقتي. افتح غرفة وصحابك هيلاقوها هنا.</p>}
-              {open?.map((r) => {
-                const host = r.players.find((x) => x.uid === r.hostId) ?? r.players[0];
-                const clash = r.players.some((x) => x.charId === char);
-                return (
-                  <div key={r.code} className="mb-1.5 flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
-                    <Face name={host.name} photo={host.photoURL} charId={host.charId} />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-[14px] font-black text-[#1b1147]">{host.name} · مستوى {host.level}</div>
-                      <div className="truncate text-[11px] font-bold text-[#6b5fa3]">{cfgLine(cfgOf(r))} · {r.players.length}/{r.maxPlayers} لاعبين</div>
-                    </div>
-                    <Button size="xs" variant="gold" disabled={busy || clash} onClick={async () => { sfx.click(); setBusy(true); try { await rooms.joinRoom(named, r.code, char, true); enter(r.code); } catch (e) { err(e); } setBusy(false); }}>
-                      {clash ? 'شخصيتك واخداها' : 'العب'}
-                    </Button>
-                  </div>
-                );
-              })}
-            </Card>
-            </>
-          ) : (
-            <>
-              {saved && <Card className="p-4"><Button className="w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button></Card>}
-              <Card className="p-4">
-                <Button className="w-full" variant="primary" disabled><span className="flex items-center justify-center gap-2"><OIcon name="dice" size={24} />لعب عشوائي مع لاعبين متاحين — قريبًا</span></Button>
-                <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">دلوقتي الأونلاين بالغرف: صاحب الغرفة بيحدد كل حاجة وصحابك بيدخلوا بالكود.</p>
-              </Card>
-            </>
-          )}
-          <Card className="p-4">
-            {!creating ? (
-              <Button className="w-full" variant="primary" onClick={() => { sfx.click(); setCreating(true); }}><span className="flex items-center justify-center gap-2"><OIcon name="room" size={26} />إنشاء غرفة بإعداداتي</span></Button>
-            ) : (
-              <>
-                <Head icon="settings">إعدادات الغرفة (انت اللي بتحدد)</Head>
-                <SettingsPanel max={max} cfg={cfg} onChange={(m, c) => { setMax(m); setCfg(c); }} />
-                {MATCHMAKING && <div className="mb-2"><div className="mb-1 text-[13px] font-black text-[#1b1147]">مين يشوف الغرفة؟</div>
-                  <Seg value={pub} set={setPub} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} /></div>}
-                <Button className="w-full" variant="gold" disabled={busy} onClick={async () => { sfx.click(); setBusy(true); try { enter(await rooms.createRoom(named, char, [], { public: pub, maxPlayers: max, cfg })); setCreating(false); } catch (e) { err(e); } setBusy(false); }}>إنشاء الغرفة</Button>
-              </>
-            )}
-            <div className="mt-3 flex gap-2">
+          {saved && <Button className="w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button>}
+          <Card tone="glass" className="flex flex-col gap-2 p-4">
+            <div className="text-sm font-black">انضم بكود غرفة</div>
+            <div className="flex gap-2">
               <input dir="ltr" value={join} onChange={(e) => setJoin(e.target.value.toUpperCase().slice(0, 6))} placeholder="كود الغرفة"
-                className="min-w-0 flex-1 rounded-xl border-2 border-[#1d2a8a] bg-white px-3 py-2 text-center text-[18px] font-black tracking-widest text-[#1b1147]" />
+                className="min-w-0 flex-1 rounded-xl bg-white/90 px-3 py-2 text-center text-[18px] font-black tracking-widest text-[#1b1147] outline-none placeholder:text-[#1b1147]/45 focus:ring-2 focus:ring-[#FFC928]" />
               <Button variant="primary" onClick={async () => { sfx.click(); try { await rooms.joinRoom(named, join, char); enter(join); } catch (e) { err(e); } }}>انضم</Button>
             </div>
+            <p className="text-[11px] font-bold text-white/60">اللعب العشوائي مع ناس متعرفهمش جاي قريبًا. دلوقتي الأونلاين بالغرف بس.</p>
           </Card>
+          {!creating ? (
+            <Button variant="gold" size="xl" glow className="w-full" onClick={() => { sfx.click(); setCreating(true); }}><span className="flex items-center justify-center gap-2"><OIcon name="room" size={26} />إنشاء غرفة بإعداداتي</span></Button>
+          ) : (
+            <>
+              <div className="flex flex-col gap-2">
+                <h3 className="font-display text-[20px] font-extrabold leading-none text-[#FFD23F]">دولتك ومحافظتك</h3>
+                <p className="text-[12px] font-extrabold text-white/70">انت اللي بتحدد كل إعدادات الغرفة</p>
+              </div>
+              <CountryBlock countryId={cfg.countryId} onChange={(id) => setCfg({ ...cfg, countryId: id, startCash: countryOf(id).economy.startingBalance })} />
+              <SettingsPanel max={max} cfg={cfg} onChange={(m, c) => { setMax(m); setCfg(c); }} />
+              {MATCHMAKING && <Seg value={pub} set={setPub} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
+              <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: '#1a1040', borderTop: '2px solid rgba(255,255,255,.14)' }}>
+                <Button variant="gold" size="xl" glow shine className="w-full" disabled={busy} onClick={async () => { sfx.click(); setBusy(true); try { enter(await rooms.createRoom(named, char, [], { public: pub, maxPlayers: max, cfg })); setCreating(false); } catch (e) { err(e); } setBusy(false); }}>إنشاء الغرفة</Button>
+              </div>
+            </>
+          )}
         </>
-      ) : (
-        <Card className="p-4">
-          <div className="mb-2 flex items-center justify-between"><h3 className="text-[18px] font-black text-[#1b1147]">غرفة <b className="tracking-widest">{room.code}</b>{MATCHMAKING ? (room.public ? ' · مفتوحة' : ' · خاصة') : ''}</h3>
-            <Button size="xs" variant="primary" onClick={() => { void rooms.leaveRoom(room.code, p.uid); forgetRoom(); setCode(''); setRoom(null); }}>خروج</Button></div>
-          <p className="mb-2 text-[12px] font-extrabold text-[#6b5fa3]">{cfgLine(cfgOf(room))} · {room.players.length}/{room.maxPlayers} لاعبين</p>
-          {room.players.map((x) => (
-            <div key={x.uid} className="mb-1 flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
-              <Face name={x.name} photo={x.photoURL} charId={x.charId} />
-              <span className="flex-1 text-[14px] font-black text-[#1b1147]">{x.uid === room.hostId && <span className="ml-1 inline-block align-middle"><OIcon name="crown" size={20} /></span>}{x.name}{x.uid === p.uid ? ' (أنت)' : ''} <span className="text-[11px] text-[#6b5fa3]">· {CHARS.find((c) => c.id === x.charId)?.name}</span></span>
-              <Chip color={x.ready ? '#1c9a49' : '#8a7fbb'}>{x.ready ? 'جاهز' : 'مش جاهز'}</Chip>
-            </div>
-          ))}
-          <div className="mt-2 flex flex-wrap gap-2">
-            {!isHost && <Button variant="primary" onClick={() => void rooms.setReady(room.code, p.uid, !me?.ready)}>{me?.ready ? 'مش جاهز' : 'أنا جاهز'}</Button>}
-            {isHost && <Button variant="primary" disabled={room.players.length >= room.maxPlayers} onClick={() => void rooms.addBotToRoom(room.code, p.uid, CHARS.map((c) => c.id).find((c) => !room.players.some((x) => x.charId === c)) ?? 'mona')}>أضف كمبيوتر</Button>}
-            {isHost && <Button variant="gold" disabled={!canStart} onClick={() => void rooms.startRoom(room.code, p.uid)}>ابدأ المباراة</Button>}
-          </div>
-          <details className="mt-3" open={isHost}>
-            <summary className="cursor-pointer text-[14px] font-black text-[#1b1147]">{isHost ? 'إعدادات الغرفة (انت اللي بتحدد)' : 'إعدادات الغرفة (صاحب الغرفة بيحددها)'}</summary>
-            <div className="mt-2">
-              <SettingsPanel max={room.maxPlayers} cfg={cfgOf(room)} readOnly={!isHost}
-                onChange={(m, c) => { void rooms.updateRoomSettings(room.code, p.uid, { maxPlayers: m, cfg: c }); }} />
-              {isHost && MATCHMAKING && <Seg value={!!room.public} set={(v) => { void rooms.updateRoomSettings(room.code, p.uid, { public: v }); }} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
-            </div>
-          </details>
-          <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">{isHost ? 'صاحب الغرفة بيبدأ المباراة لما الكل يبقى جاهز.' : 'اختار شخصيتك وادوس «أنا جاهز». المباراة بتبدأ لما صاحب الغرفة يبدأ.'}</p>
-        </Card>
       )}
     </>
   );
