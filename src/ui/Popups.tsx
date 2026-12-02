@@ -227,7 +227,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
               {over ? (sold ? 'المزاد خلص!' : 'المزاد خلص من غير مزايدين') : a.bids === 0 ? `${trigger.name} رفضها · اللي يزوّد أكتر ياخدها` : `آخر مزايدة من ${bidder?.name} · زوّد وخدها!`}
             </span>
           </div>
-          <div className={`flex flex-col gap-1.5 pb-3 ${short ? 'pl-[180px]' : 'pl-[230px]'} pr-4`}>
+          <div className={`flex flex-col gap-1.5 pb-3 ${short ? 'pl-[200px]' : 'pl-[250px]'} pr-4`}>
             <div className="flex items-center gap-3">
               <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="-mt-1 h-[92px] w-[92px] shrink-0 drop-shadow-lg" />
               <div className="min-w-0 flex-1 leading-tight">
@@ -319,7 +319,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
           )}
         </div>
         <div className="pointer-events-none absolute -left-3 bottom-0 z-20">
-          <Dallal bang={sold || a.bids > 0} size={short ? 224 : 288} variant={dallalForCountry(engine.settings.countryId)} />
+          <Dallal bang={sold || a.bids > 0} size={short ? 190 : 240} variant={dallalForCountry(engine.settings.countryId)} />
         </div>
       </div>
     </Dialog>
