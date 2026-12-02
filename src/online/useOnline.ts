@@ -20,10 +20,16 @@ export function useOnline() {
       subs.current.forEach((f) => f()); subs.current = [];
       if (!u) { setProfile(loadGuest()); setFriends([]); setRequests([]); setReady(true); return; }
       try {
-        const p = await ensureProfile(u);
+        let p: PlayerProfile | null = null;
+        let last: unknown;
+        for (let i = 0; i < 3 && !p; i++) {
+          try { p = await ensureProfile(u); } catch (e) { last = e; await new Promise((r) => window.setTimeout(r, 900 * (i + 1))); }
+        }
+        if (!p) throw last;
+        setError('');
         setProfile(p);
         subs.current = [watchProfile(u.uid, setProfile), watchFriends(u.uid, setFriends), watchRequests(u.uid, setRequests)];
-      } catch (e) { console.warn('[online] profile', e); setError('مقدرناش نحمّل ملفك. جرب تاني.'); }
+      } catch (e) { console.warn('[online] profile', e); setError(`مقدرناش نحمّل ملفك. جرب تاني. (${(e as { code?: string }).code ?? (e as Error).message ?? '؟'})`); }
       setReady(true);
     });
     return () => { stop(); subs.current.forEach((f) => f()); };
