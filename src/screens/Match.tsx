@@ -10,7 +10,7 @@ import { SettingsScreen } from './Settings';
 import { PlacePhoto } from '../ui/PlacePhoto';
 import { Engine } from '../game/engine';
 import type { Settings } from '../game/engine';
-import { GROUPS, LEVEL_NAMES, LEGEND_CARDS, charOf, fmt, legendArtUrl } from '../game/data';
+import { GROUPS, LEGEND_COLORS, LEVEL_NAMES, LEGEND_CARDS, charOf, fmt, legendArtUrl } from '../game/data';
 import { isMuted, setMuted, sfx } from '../game/sfx';
 
 export function Match({ settings, onExit, onRestart }: { settings: Settings; onExit: () => void; onRestart: () => void }) {
@@ -136,13 +136,13 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
               {LEGEND_CARDS.map((c) => {
                 const art = legendArtUrl(c.id, drawerAsset);
                 return (
-                  <div key={c.id} className="overflow-hidden rounded-xl bg-black ring-1 ring-[#E9C25B66]">
+                  <div key={c.id} className="overflow-hidden rounded-xl bg-black ring-1" style={{ boxShadow: `inset 0 0 0 1px ${(LEGEND_COLORS[c.id] ?? '#E9C25B')}66` }}>
                     {art ? (
                       <img src={art} alt={c.title} className="h-auto w-full select-none" draggable={false} loading="lazy" />
                     ) : (
                       <div className="flex flex-col items-center gap-1 px-2 py-2.5 text-center" style={{ background: 'linear-gradient(165deg,#1a1428,#0c0a14)' }}>
-                        <span className="text-[30px] leading-none" style={{ filter: 'drop-shadow(0 0 8px #E9C25B)' }}>{c.icon}</span>
-                        <span className="font-display text-[14px] font-extrabold leading-tight text-[#E9C25B]">{c.title}</span>
+                        <span className="text-[30px] leading-none" style={{ filter: `drop-shadow(0 0 8px ${LEGEND_COLORS[c.id] ?? '#E9C25B'})` }}>{c.icon}</span>
+                        <span className="font-display text-[14px] font-extrabold leading-tight" style={{ color: LEGEND_COLORS[c.id] ?? '#E9C25B' }}>{c.title}</span>
                         <span className="text-[10px] font-bold leading-snug text-[#e8ddf5]/90">{c.text}</span>
                       </div>
                     )}

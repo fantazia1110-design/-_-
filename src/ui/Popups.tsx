@@ -4,7 +4,7 @@ import { Character, Dallal } from '../art/Characters';
 import { getPrefs } from '../game/prefs';
 import { CornerArt, Eagle, SpecialArt } from '../art/Landmarks';
 import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, TimerBar, useStage } from './kit';
-import { GROUPS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum, legendArtUrl } from '../game/data';
+import { CARD_CATS, GROUPS, LEGEND_COLORS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum, legendArtUrl } from '../game/data';
 import { PlacePhoto } from './PlacePhoto';
 import type { Engine } from '../game/engine';
 import { readCardAloud, stopCardReading } from '../game/cardVoice';
@@ -374,6 +374,8 @@ export function CardDialog({ engine }: { engine: Engine }) {
   const legend = card.deck === 'legend';
   const chance = card.deck === 'chance';
   const art = legend ? legendArtUrl(card.id, cardAsset) : null;
+  const lgc = legend ? (LEGEND_COLORS[card.id] ?? '#E9C25B') : null;
+  const cat = !legend ? CARD_CATS[(card as import('../game/data').CardDef).cat] : null;
   /* القراءة الصوتية الإجبارية: الكارت يتقرا كاملًا بصوت قبل ما الزر يتفعّل */
   const [heard, setHeard] = useState(false);
   useEffect(() => {
@@ -394,17 +396,17 @@ export function CardDialog({ engine }: { engine: Engine }) {
           {/* المشهد 2: وميض برق أبيض لحظة الضربة */}
           <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: '#FFF6D8', animation: 'legend-strike .5s .82s ease-out both' }} />
           {/* المشهد 3: حلقات طاقة بتتمدد من المركز */}
-          <div className="pointer-events-none absolute left-1/2 top-[45%] z-[1] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: '3px solid #E9C25B', animation: 'legend-ring .9s .9s cubic-bezier(.1,.7,.3,1) both' }} />
+          <div className="pointer-events-none absolute left-1/2 top-[45%] z-[1] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: `3px solid ${lgc}`, animation: 'legend-ring .9s .9s cubic-bezier(.1,.7,.3,1) both' }} />
           <div className="pointer-events-none absolute left-1/2 top-[45%] z-[1] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: '2px solid #FFF6C9', animation: 'legend-ring .9s 1.05s cubic-bezier(.1,.7,.3,1) both' }} />
           {/* المشهد 4: انفجار الأشعة الذهبية ودورانها */}
-          <div className="pointer-events-none absolute left-1/2 top-1/2 z-[1] h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'repeating-conic-gradient(#E9C25B21 0deg 7deg, transparent 7deg 22deg)', maskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', animation: 'legend-rays-in .55s .95s cubic-bezier(.1,.8,.3,1.2) both, legend-rays 14s 1.5s linear infinite' }} />
-          <div className="pointer-events-none absolute left-1/2 top-1/2 z-[1] h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, #E9C25B40, transparent 65%)', animation: 'legend-glow 2.2s 1.4s ease-in-out infinite' }} />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 z-[1] h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${lgc}21 0deg 7deg, transparent 7deg 22deg)`, maskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', animation: 'legend-rays-in .55s .95s cubic-bezier(.1,.8,.3,1.2) both, legend-rays 14s 1.5s linear infinite' }} />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 z-[1] h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, ${lgc}40, transparent 65%)`, animation: 'legend-glow 2.2s 1.4s ease-in-out infinite' }} />
           {/* المشهد 5: الكارت بينزل بضربة بطيئة الحركة ويثبت */}
           <div key={s.card!.id} className="relative z-[2]" style={{ animation: 'legend-in 1.15s .3s cubic-bezier(.16,.84,.3,1.04) both' }}>
             <FireAura />
-            <img src={art} alt={card.title} className="h-auto w-[248px] select-none rounded-[18px]" style={{ boxShadow: '0 0 0 3px #E9C25B, 0 0 44px 10px #E9C25B88, 0 18px 40px rgba(0,0,0,.6)', animation: 'legend-float 3.2s 2s ease-in-out infinite' }} draggable={false} />
+            <img src={art} alt={card.title} className="h-auto w-[248px] select-none rounded-[18px]" style={{ boxShadow: `0 0 0 3px ${lgc}, 0 0 44px 10px ${lgc}88, 0 18px 40px rgba(0,0,0,.6)`, animation: 'legend-float 3.2s 2s ease-in-out infinite' }} draggable={false} />
             <span aria-hidden className="pointer-events-none absolute inset-0 z-[3] overflow-hidden rounded-[18px]"><span className="absolute inset-y-0 w-[45%]" style={{ background: 'linear-gradient(105deg, transparent 15%, rgba(255,255,255,.6) 50%, transparent 85%)', mixBlendMode: 'screen', animation: 'tile-sheen 3.8s 2.4s linear infinite' }} /></span>
-            <span className="absolute -right-2 -top-3 rotate-3 rounded-full px-3 py-1 text-[13px] font-black" style={{ background: 'linear-gradient(135deg,#E9C25B,#b8860b)', color: '#1a1428', boxShadow: '0 3px 10px rgba(0,0,0,.45)', animation: 'legend-badge .5s 1.7s cubic-bezier(.2,.9,.3,1.4) both' }}>كارت أسطوري ⚡</span>
+            <span className="absolute -right-2 -top-3 rotate-3 rounded-full px-3 py-1 text-[13px] font-black" style={{ background: `linear-gradient(135deg,${lgc},#1a1428)`, color: '#fff', boxShadow: '0 3px 10px rgba(0,0,0,.45)', animation: 'legend-badge .5s 1.7s cubic-bezier(.2,.9,.3,1.4) both' }}>كارت أسطوري ⚡</span>
           </div>
           {/* المشهد 6: الأثر والزر بيطلعوا تباعًا */}
           <div className="relative z-[2] flex w-[300px] items-center justify-between gap-2 rounded-2xl border-2 px-3 py-1.5" style={{ background: col[0], borderColor: col[1], color: col[1], animation: 'legend-rise .5s 1.95s cubic-bezier(.2,.9,.3,1.2) both' }}>
@@ -423,19 +425,20 @@ export function CardDialog({ engine }: { engine: Engine }) {
   return (
     <Dialog dw={460} dh={420} z={42}>
       <div className="flex h-full w-full flex-col items-center justify-center gap-3" dir="rtl">
-        <div key={s.card!.id} className="relative w-[340px] overflow-hidden rounded-[30px] border-[5px] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: legend ? '#0c0a14' : chance ? '#6a3df0' : '#B58300', background: legend ? 'linear-gradient(165deg,#1a1428,#0c0a14)' : '#FFFDF4', animation: 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both', boxShadow: legend ? '0 0 0 2px #E9C25B, 0 0 34px 8px #E9C25B66, 0 10px 0 rgba(10,5,50,.5)' : undefined }}>
-          <div className="relative flex h-[104px] items-center justify-center" style={{ background: legend ? 'linear-gradient(135deg,#3a2a08,#8a6200 45%,#E9C25B)' : chance ? 'linear-gradient(135deg,#7b52ff,#4a22c4)' : 'linear-gradient(135deg,#ffd45e,#e5a000)' }}>
+        <div key={s.card!.id} className="relative w-[340px] overflow-hidden rounded-[30px] border-[5px] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: legend ? '#0c0a14' : cat!.color, background: 'linear-gradient(165deg,#1d1826,#0e0b16)', animation: 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both', boxShadow: legend ? `0 0 0 2px ${lgc}, 0 0 34px 8px ${lgc}66, 0 10px 0 rgba(10,5,50,.5)` : `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 0 rgba(10,5,50,.5)` }}>
+          <div className="relative flex h-[104px] items-center justify-center" style={{ background: legend ? `linear-gradient(135deg,#0c0a14,${lgc}66 55%,${lgc})` : `linear-gradient(135deg,${cat!.deep},${cat!.color})` }}>
             <span className="absolute inset-0 opacity-25" style={{ background: 'repeating-linear-gradient(135deg,#fff 0 6px,transparent 6px 14px)' }} />
             {legend
-              ? <span className="relative text-[64px] leading-none" style={{ filter: 'drop-shadow(0 0 10px #E9C25B)' }}>{card.icon}</span>
+              ? <span className="relative text-[64px] leading-none" style={{ filter: `drop-shadow(0 0 10px ${lgc})` }}>{card.icon}</span>
               : <SpecialArt kind={chance ? 'chance' : 'stamp'} className="relative h-[110px] w-[110px] translate-y-3" />}
-            <span className="absolute right-3 top-2 rounded-full px-3 py-0.5 text-[13px] font-black" style={{ background: legend ? '#E9C25B' : '#fff', color: legend ? '#1a1428' : chance ? '#4a22c4' : '#8a6200' }}>{legend ? 'كارت أسطوري ⚡' : chance ? 'إشعار' : 'ختم النسر'}</span>
+            <span className="absolute right-3 top-2 rounded-full px-3 py-0.5 text-[13px] font-black" style={{ background: legend ? lgc! : '#fff', color: legend ? '#1a1428' : cat!.deep }}>{legend ? 'كارت أسطوري ⚡' : chance ? 'إشعار' : 'ختم النسر'}</span>
+            {!legend && <span className="absolute left-3 bottom-2 rounded-full px-2.5 py-0.5 text-[11px] font-black text-white" style={{ background: `${cat!.deep}cc`, boxShadow: `inset 0 0 0 1px ${cat!.bright}66` }}>{cat!.name}</span>}
             {!chance && !legend && <svg className="absolute left-3 top-2" width={34} height={34} viewBox="-14 -14 28 28"><Eagle /></svg>}
           </div>
           <div className="flex flex-col items-center gap-1.5 px-5 pb-5 pt-3 text-center">
-            {!legend && <div className="text-[44px] leading-none a-float-sm">{card.icon}</div>}
-            <h3 className="font-display text-[28px] font-extrabold leading-tight" style={legend ? { color: '#E9C25B' } : undefined}>{card.title}</h3>
-            <p className="text-[16px] font-bold leading-snug" style={{ color: legend ? '#e8ddf5' : '#4a3f86' }}>{card.text}</p>
+            {!legend && <div className="text-[44px] leading-none a-float-sm" style={{ filter: `drop-shadow(0 0 10px ${cat!.color})` }}>{card.icon}</div>}
+            <h3 className="font-display text-[28px] font-extrabold leading-tight" style={{ color: legend ? lgc! : cat!.bright }}>{card.title}</h3>
+            <p className="text-[16px] font-bold leading-snug" style={{ color: '#e8ddf5' }}>{card.text}</p>
             {(() => {
               const ef = legend ? engine.legendEffect(card as import('../game/data').LegendDef, s.turn) : engine.cardEffect(card as import('../game/data').CardDef, s.turn);
               const col = { good: ['#e5fbe9', '#13803A'], bad: ['#ffe3e6', '#d6334a'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', '#1d2a8a'] }[ef.kind];
