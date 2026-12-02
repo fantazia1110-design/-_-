@@ -177,6 +177,10 @@ input { font-family: inherit; }
 
 /* -------- مشهد ظهور الكارت الأسطوري (سينمائي متعدد المراحل) -------- */
 /* الكارت بينزل من بعيد بضربة ويثبت */
+@keyframes reel-tick { 0% { transform: scale(1) } 50% { transform: scale(1.07); filter: brightness(1.5) } 100% { transform: scale(1) } }
+@keyframes reel-draw { to { stroke-dashoffset: 0 } }
+@keyframes reel-spark { 0% { transform: translateY(0) scale(1); opacity: 1 } 100% { transform: translateY(-90px) scale(.2); opacity: 0 } }
+@keyframes reel-title { 0% { transform: translate(-50%, 18px); opacity: 0; filter: blur(4px) } 100% { transform: translate(-50%, 0); opacity: 1; filter: none } }
 @keyframes reel-land-pop { 0% { transform: scale(1) } 45% { transform: scale(1.18); filter: brightness(1.5) } 100% { transform: scale(1.08); filter: brightness(1.1) } }
 @keyframes legend-in { 0% { transform: scale(2.6) rotate(4deg); opacity: 0; filter: brightness(2.8) } 38% { transform: scale(2.6) rotate(4deg); opacity: 0; filter: brightness(2.8) } 62% { transform: scale(.96) rotate(-.6deg); opacity: 1; filter: brightness(1.7) } 80% { transform: scale(1.03) rotate(.3deg); filter: brightness(1.15) } 100% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1) } }
 /* تعتيم سينمائي */

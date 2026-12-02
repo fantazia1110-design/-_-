@@ -52,8 +52,8 @@ function HowTo({ onClose }: { onClose: () => void }) {
 }
 
 /* ------------------------------ main menu ------------------------------ */
-export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, onNewSave }: {
-  onPlay: () => void; onGallery: () => void; onSettings?: () => void;
+export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, onNewSave, onOnline }: {
+  onPlay: () => void; onGallery: () => void; onSettings?: () => void; onOnline?: () => void;
   onContinue?: () => void;
   saveInfo?: { countryId: string; nameAr: string; round: number; total: number } | null;
   onNewSave?: () => void;
@@ -107,6 +107,9 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
             </div>
           )}
           <Button variant="gold" size={short ? 'lg' : 'xl'} glow shine onClick={() => { sfx.click(); onPlay(); }} className="w-full max-w-[340px]">◀ ابدأ اللعب</Button>
+          {onOnline && (
+            <Button variant="primary" size={short ? 'md' : 'lg'} glow onClick={() => { sfx.click(); onOnline(); }} className="w-full max-w-[340px]">🌐 أونلاين — العب مع أصحابك</Button>
+          )}
           <div className="flex w-full max-w-[340px] gap-3">
             <Button variant="white" size="md" onClick={() => setHow(true)} className="flex-1">📖 طريقة اللعب</Button>
             <Button variant="dark" size="md" onClick={onGallery} className="flex-1">🧩 العناصر</Button>

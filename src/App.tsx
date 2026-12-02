@@ -252,6 +252,7 @@ export default function App() {
           {screen === 'menu' && (
             <MainMenu
               onPlay={() => setScreen('modes')}
+              onOnline={() => setScreen('online')}
               onGallery={() => setScreen('gallery')}
               onSettings={() => setScreen('settings')}
               onContinue={save ? continueMatch : undefined}
