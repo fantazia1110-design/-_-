@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { OIcon } from '../art/OnlineIcons';
 import { Character, Dallal } from '../art/Characters';
 import { BankLogo, CityIllustration, PropertyArt } from '../art/Landmarks';
 import { Avatar, Button, Card, Chip, Coin, Confetti, Currency, Dialog, Die, IconButton, PlayerBadge, ProgressBar, PropertyCard, Stat, TimerBar, Toast0, Toggle, useStage } from '../ui/kit';
@@ -108,12 +109,12 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
           )}
           <Button variant="gold" size={short ? 'lg' : 'xl'} glow shine onClick={() => { sfx.click(); onPlay(); }} className="w-full max-w-[340px]">◀ ابدأ اللعب</Button>
           {onOnline && (
-            <Button variant="primary" size={short ? 'md' : 'lg'} glow onClick={() => { sfx.click(); onOnline(); }} className="w-full max-w-[340px]">🌐 أونلاين — العب مع أصحابك</Button>
+            <Button variant="primary" size={short ? 'md' : 'lg'} glow onClick={() => { sfx.click(); onOnline(); }} className="w-full max-w-[340px]"><span className="flex items-center justify-center gap-2"><OIcon name="online" size={30} />أونلاين — العب مع أصحابك</span></Button>
           )}
           {(onProfile || onFriends) && (
             <div className="flex w-full max-w-[340px] gap-3">
-              {onProfile && <Button variant="white" size="md" onClick={() => { sfx.click(); onProfile(); }} className="flex-1">👤 حسابي</Button>}
-              {onFriends && <Button variant="white" size="md" onClick={() => { sfx.click(); onFriends(); }} className="flex-1">👥 أصحابي</Button>}
+              {onProfile && <Button variant="white" size="md" onClick={() => { sfx.click(); onProfile(); }} className="flex-1"><span className="flex items-center justify-center gap-1.5"><OIcon name="profile" size={26} />حسابي</span></Button>}
+              {onFriends && <Button variant="white" size="md" onClick={() => { sfx.click(); onFriends(); }} className="flex-1"><span className="flex items-center justify-center gap-1.5"><OIcon name="friends" size={26} />أصحابي</span></Button>}
             </div>
           )}
           <div className="flex w-full max-w-[340px] gap-3">
