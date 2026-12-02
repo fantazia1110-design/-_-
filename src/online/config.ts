@@ -13,3 +13,6 @@ export const FIREBASE_CONFIG = {
 export const PROVIDERS = { google: true, facebook: false } as const;
 
 export const ONLINE_ENABLED = true;
+
+/** OAuth web client (Firebase تلقائي) لدخول جوجل عبر Google Identity Services. الأصل https://fantazia1110-design.github.io مسموح في Cloud Console. */
+export const GOOGLE_CLIENT_ID = '944612634904-kk0rgur4elqp2090fsuvdkm3uc819pag.apps.googleusercontent.com';

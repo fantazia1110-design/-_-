@@ -128,7 +128,8 @@ export function watchState(code: string, cb: (stateJson: string, version: number
 /** أي لاعب: يبعت أكشن للمضيف. */
 export async function sendAction(code: string, uid: string, a: RemoteAction) {
   const d = need();
-  await addDoc(collection(d, 'rooms', code, 'actions'), { ...a, uid, ts: serverTimestamp() });
+  const clean = Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined));
+  await addDoc(collection(d, 'rooms', code, 'actions'), { ...clean, uid, ts: serverTimestamp() });
 }
 
 /** المضيف فقط: يستقبل الأكشنز بالترتيب، وكل أكشن بيتمسح بعد تسليمه. */
