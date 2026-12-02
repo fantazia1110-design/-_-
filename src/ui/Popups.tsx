@@ -631,21 +631,40 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
 
 /* ============================ TRADE ============================ */
 function PropPick({ engine, owner, picked, toggle }: { engine: Engine; owner: number; picked: number[]; toggle: (k: number) => void }) {
-  const list = engine.ownedTiles(owner).filter((k) => engine.tradable(k));
-  if (!list.length) return <div className="py-3 text-center text-[12px] font-bold text-[#6b5fa3]">مفيش عقارات متاحة للتداول (اللي فيها مباني مش بتتبادل)</div>;
+  const all = engine.ownedTiles(owner);
+  const list = all.filter((k) => engine.tradable(k));
+  const locked = all.filter((k) => !engine.tradable(k));
+  if (!all.length) return <div className="py-3 text-center text-[12px] font-bold text-[#6b5fa3]">مفيش عقارات أصلًا</div>;
   return (
-    <div className="flex max-h-[150px] flex-col gap-1 overflow-y-auto pr-1">
-      {list.map((k) => {
-        const t = engine.board[k]; const on = picked.includes(k);
-        return (
-          <button key={k} onClick={() => toggle(k)} className={`flex items-center gap-2 rounded-xl border-2 px-2 py-1 text-right text-[13px] font-black ${on ? 'border-[#13803A] bg-[#e5fbe9]' : 'border-transparent bg-[#f3f0ff]'}`}>
-            <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: GROUPS[t.group!].color }} />
-            <span className="flex-1 truncate">{t.name}</span>
-            <span className="text-[11px] text-[#6b5fa3]">{fmt(t.price)}</span>
-            <span>{on ? '✅' : ''}</span>
-          </button>
-        );
-      })}
+    <div className="max-h-[120px] overflow-y-auto pr-1">
+      <div className="flex flex-wrap gap-1">
+        {list.map((k) => {
+          const t = engine.board[k]; const on = picked.includes(k);
+          const gc = GROUPS[t.group!].color;
+          return (
+            <button key={k} onClick={() => toggle(k)} title={fmt(t.price)}
+              className="flex items-center gap-1 rounded-full border-2 py-0.5 pl-2 pr-1.5 text-[11.5px] font-black transition"
+              style={on
+                ? { borderColor: gc, background: gc, color: '#fff', boxShadow: `0 2px 8px ${gc}88` }
+                : { borderColor: `${gc}55`, background: '#f6f3ff', color: '#1b1147' }}>
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: on ? '#fff' : gc }} />
+              <span>{t.name}</span>
+              {on && <span>✓</span>}
+            </button>
+          );
+        })}
+        {locked.map((k) => {
+          const t = engine.board[k]; const gc = GROUPS[t.group!].color;
+          return (
+            <span key={k} title="عليها مباني — مش بتتبادل" className="flex cursor-not-allowed items-center gap-1 rounded-full border-2 border-dashed py-0.5 pl-2 pr-1.5 text-[11.5px] font-black opacity-45"
+              style={{ borderColor: `${gc}66`, background: '#eeeaf8', color: '#6b5fa3' }}>
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: gc }} />
+              <span>{t.name}</span>
+              <span>🔒</span>
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -756,10 +775,10 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
     );
   }
   return (
-    <Dialog dw={800} dh={560} z={41}>
+    <Dialog dw={830} dh={440} z={41}>
       <div dir="rtl" className="relative h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] p-4 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
         <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
-        <h2 className="font-display text-[26px] font-extrabold">🤝 {t ? 'عرضك المضاد' : 'تداول مع لاعب'}</h2>
+        <h2 className="font-display text-[22px] font-extrabold">🤝 {t ? 'عرضك المضاد' : 'تداول مع لاعب'}</h2>
         <div className="mt-1 flex gap-2">
           {others.map((p) => (
             <button key={p.idx} disabled={!!t} onClick={() => { setTo(p.idx); setWant([]); setWantCash(0); }} className={`flex items-center gap-1.5 rounded-full border-2 px-2 py-0.5 text-[13px] font-black ${to === p.idx ? 'border-[#1d2a8a] bg-[#e6e9ff]' : 'border-transparent bg-white'}`}>
