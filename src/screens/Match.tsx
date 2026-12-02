@@ -13,7 +13,8 @@ import type { Settings } from '../game/engine';
 import { GROUPS, LEGEND_COLORS, LEVEL_NAMES, LEGEND_CARDS, charOf, fmt, legendArtUrl } from '../game/data';
 import { isMuted, setMuted, sfx } from '../game/sfx';
 
-export function Match({ settings, onExit, onRestart }: { settings: Settings; onExit: () => void; onRestart: () => void }) {
+export function Match({ settings, onExit, onRestart, onGameOver }: { settings: Settings; onExit: () => void; onRestart: () => void; onGameOver?: (won: boolean) => void }) {
+  const overFired = useRef(false);
   const [engine, setEngine] = useState<Engine | null>(null);
   useEffect(() => {
     const e = new Engine(settings);
@@ -21,6 +22,13 @@ export function Match({ settings, onExit, onRestart }: { settings: Settings; onE
     e.start();
     return () => e.stop();
   }, [settings]);
+  useEffect(() => {
+    if (engine && engine.s.phase === 'over' && !overFired.current) {
+      overFired.current = true;
+      onGameOver?.(engine.ranking()[0] === engine.human.idx);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, engine?.s.phase]);
   if (!engine) return null;
   return <MatchView engine={engine} onExit={onExit} onRestart={onRestart} />;
 }
