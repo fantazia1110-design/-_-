@@ -126,6 +126,7 @@ export const placeDir = (countryId: string) => `${AUDIO_ROOT}/places/${countryId
 
 export const charPath = (c: CharId | string, file: string) => `${charDir(c)}/${file}.mp3`;
 export const auctionPath = (file: string) => `${auctionDir()}/${file}.mp3`;
+export const auctionRegionPath = (region: string, file: string) => `${auctionDir()}/${region}/${file}.mp3`;
 export const placePath = (countryId: string, file: string) => `${placeDir(countryId)}/${file}.mp3`;
 
 /** أسماء الملفات المسموح بها في الفهرس (حماية من مسارات غريبة) */
@@ -136,6 +137,8 @@ export interface VoiceIndex {
   clips: Record<string, string[]>;
   /** ملفات راجل المزاد */
   auction: string[];
+  /** راجل المزاد بلهجة كل طور: countryId → أسماء ملفات */
+  auctionRegions: Record<string, string[]>;
   /** ملفات التعليق على الأماكن: countryId → أسماء ملفات (رقم الخانة أو default) */
   places: Record<string, string[]>;
 }
@@ -151,7 +154,7 @@ const cleanList = (v: unknown): string[] =>
  * الإصدار القديم يبقى صالحًا كما هو (توافق خلفي كامل).
  */
 export function normalizeIndex(json: unknown): VoiceIndex {
-  const out: VoiceIndex = { clips: {}, auction: [], places: {} };
+  const out: VoiceIndex = { clips: {}, auction: [], auctionRegions: {}, places: {} };
   if (!json || typeof json !== 'object') return out;
   const j = json as Record<string, unknown>;
 
@@ -163,6 +166,13 @@ export function normalizeIndex(json: unknown): VoiceIndex {
     }
   }
   out.auction = cleanList(j.auction);
+  const ar = j.auctionRegions;
+  if (ar && typeof ar === 'object' && !Array.isArray(ar)) {
+    for (const [region, list] of Object.entries(ar as Record<string, unknown>)) {
+      const files = cleanList(list);
+      if (files.length) out.auctionRegions[region] = files;
+    }
+  }
   const places = j.places;
   if (places && typeof places === 'object' && !Array.isArray(places)) {
     for (const [countryId, list] of Object.entries(places as Record<string, unknown>)) {
@@ -184,8 +194,9 @@ export function hasChar(index: VoiceIndex, charId: string, event: VoiceEvent): b
   return variantsOf(index.clips[charId], event).length > 0;
 }
 
-export function hasAuction(index: VoiceIndex, event: AuctionEvent): boolean {
-  return variantsOf(index.auction, event).length > 0;
+export function hasAuction(index: VoiceIndex, event: AuctionEvent, region?: string): boolean {
+  return variantsOf(region ? index.auctionRegions[region] : undefined, event).length > 0
+    || variantsOf(index.auction, event).length > 0;
 }
 
 /**
@@ -232,8 +243,9 @@ export function resolveChar(index: VoiceIndex, charId: CharId | string, event: V
 }
 
 /** المسار الكامل لملف راجل المزاد (null لو غير موجود) */
-export function resolveAuction(index: VoiceIndex, event: AuctionEvent): string[] {
-  return variantsOf(index.auction, event).map((f) => auctionPath(f));
+export function resolveAuction(index: VoiceIndex, event: AuctionEvent, region?: string): string[] {
+  const regional = region ? variantsOf(index.auctionRegions[region], event).map((f) => auctionRegionPath(region, f)) : [];
+  return regional.length ? regional : variantsOf(index.auction, event).map((f) => auctionPath(f));
 }
 
 /* ------------------------------- اختيار البديل ------------------------------- */

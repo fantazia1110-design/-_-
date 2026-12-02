@@ -349,15 +349,15 @@ class VoiceManager {
   }
 
   /** راجل المزاد — صوت مستقل تمامًا عن اللاعبين */
-  playAuction(event: AuctionEvent): boolean {
+  playAuction(event: AuctionEvent, region?: string): boolean {
     if (!isBrowser()) return false;
     if (this.muted || this.volume <= 0) return false;
     if (this.indexState === 'idle') { void this.loadIndex(); return false; }
-    if (!this.index || !hasAuction(this.index, event)) return false;
+    if (!this.index || !hasAuction(this.index, event, region)) return false;
 
-    const key = `auction:${event}`;
+    const key = `auction:${region ?? 'eg'}:${event}`;
     if (Date.now() - (this.lastAt.get(key) ?? 0) < DEDUPE_MS) return false;
-    const file = this.choose(resolveAuction(this.index, event), key);
+    const file = this.choose(resolveAuction(this.index, event, region), key);
     if (!file) return false;
     this.enqueue({ path: file, priority: priorityOfAuction(event), key, file });
     return true;

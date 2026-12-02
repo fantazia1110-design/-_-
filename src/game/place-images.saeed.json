@@ -1,0 +1,141 @@
+{
+ "countryId": "saeed",
+ "folder": "saeed",
+ "generatedAt": "2026-12-02T00:46:00Z",
+ "active": {
+  "set": "island",
+  "width": 1147,
+  "height": 1147,
+  "alpha": true,
+  "filePattern": "saeed_{tile}_island.png"
+ },
+ "images": [
+  {
+   "tile": 1,
+   "name": "قنا",
+   "file": "saeed_01_island.png"
+  },
+  {
+   "tile": 2,
+   "name": "أسوان",
+   "file": "saeed_02_island.png"
+  },
+  {
+   "tile": 4,
+   "name": "الأقصر",
+   "file": "saeed_04_island.png"
+  },
+  {
+   "tile": 6,
+   "name": "بني سويف",
+   "file": "saeed_06_island.png"
+  },
+  {
+   "tile": 7,
+   "name": "المنيا",
+   "file": "saeed_07_island.png"
+  },
+  {
+   "tile": 8,
+   "name": "أسيوط",
+   "file": "saeed_08_island.png"
+  },
+  {
+   "tile": 9,
+   "name": "سوهاج",
+   "file": "saeed_09_island.png"
+  },
+  {
+   "tile": 11,
+   "name": "قوص",
+   "file": "saeed_11_island.png"
+  },
+  {
+   "tile": 12,
+   "name": "نجع حمادي",
+   "file": "saeed_12_island.png"
+  },
+  {
+   "tile": 14,
+   "name": "الأقصر الجديدة",
+   "file": "saeed_14_island.png"
+  },
+  {
+   "tile": 15,
+   "name": "كوم أمبو",
+   "file": "saeed_15_island.png"
+  },
+  {
+   "tile": 16,
+   "name": "إدفو",
+   "file": "saeed_16_island.png"
+  },
+  {
+   "tile": 18,
+   "name": "أخميم",
+   "file": "saeed_18_island.png"
+  },
+  {
+   "tile": 19,
+   "name": "جرجا",
+   "file": "saeed_19_island.png"
+  },
+  {
+   "tile": 21,
+   "name": "طهطا",
+   "file": "saeed_21_island.png"
+  },
+  {
+   "tile": 23,
+   "name": "دراو",
+   "file": "saeed_23_island.png"
+  },
+  {
+   "tile": 25,
+   "name": "أرمنت",
+   "file": "saeed_25_island.png"
+  },
+  {
+   "tile": 26,
+   "name": "إسنا",
+   "file": "saeed_26_island.png"
+  },
+  {
+   "tile": 28,
+   "name": "معبد الكرنك",
+   "file": "saeed_28_island.png"
+  },
+  {
+   "tile": 29,
+   "name": "وادي الملوك",
+   "file": "saeed_29_island.png"
+  },
+  {
+   "tile": 31,
+   "name": "البلينا",
+   "file": "saeed_31_island.png"
+  },
+  {
+   "tile": 32,
+   "name": "دشنا",
+   "file": "saeed_32_island.png"
+  },
+  {
+   "tile": 33,
+   "name": "قفط",
+   "file": "saeed_33_island.png"
+  }
+ ],
+ "version": 1,
+ "accept": {
+  "sets": [
+   "island"
+  ],
+  "minSide": 512,
+  "maxSide": 2048,
+  "maxKB": 2600,
+  "requireAlpha": false,
+  "pattern": "saeed_{tile}_island.png",
+  "count": 23
+ }
+}

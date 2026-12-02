@@ -10,6 +10,10 @@
    ========================================================================= */
 
 import manifest from './place-images.manifest.json';
+import manifestGiza from './place-images.giza.json';
+import manifestCairo from './place-images.cairo.json';
+import manifestAlex from './place-images.alex.json';
+import manifestSaeed from './place-images.saeed.json';
 
 export interface PlaceImage {
   /** رقم الخانة على اللوحة (tile.i) */
@@ -66,6 +70,7 @@ export interface PlaceImageManifest {
 
 /** المانيفست الكامل — مصدر الحقيقة الوحيد لأسماء الملفات وربطها بالخانات */
 export const PLACE_MANIFEST = manifest as PlaceImageManifest;
+const REGION_MANIFESTS = [manifestGiza, manifestCairo, manifestAlex, manifestSaeed] as PlaceImageManifest[];
 
 /** صور مصر — 20 صورة فقط (لا بدائل للسويس/سوهاج/برج القاهرة) */
 export const EGYPT_IMAGES: PlaceImage[] = PLACE_MANIFEST.images;
@@ -75,14 +80,16 @@ export const EGYPT_IMAGES: PlaceImage[] = PLACE_MANIFEST.images;
  * مهم: معرّف الدولة («eg») ≠ اسم المجلد («egypt») — الخلط بينهما يجعل كل
  * الطلبات تسقط على index.html (SPA fallback) فلا تظهر أي صورة.
  */
-const FOLDERS: Record<string, string> = { [PLACE_MANIFEST.countryId]: PLACE_MANIFEST.folder };
+const FOLDERS: Record<string, string> = Object.fromEntries(
+  [PLACE_MANIFEST, ...REGION_MANIFESTS].map((m) => [m.countryId, m.folder]),
+);
 
 export const imageFolderOf = (countryId: string): string => FOLDERS[countryId] ?? countryId;
 
 /** دولة → (رقم الخانة → سجل الصورة) */
-const BY_COUNTRY: Record<string, Map<number, PlaceImage>> = {
-  [PLACE_MANIFEST.countryId]: new Map(EGYPT_IMAGES.map((i) => [i.tile, i])),
-};
+const BY_COUNTRY: Record<string, Map<number, PlaceImage>> = Object.fromEntries(
+  [PLACE_MANIFEST, ...REGION_MANIFESTS].map((m) => [m.countryId, new Map(m.images.map((i) => [i.tile, i]))]),
+);
 
 /** صندوق الشفافية الافتراضي (الصورة كلها محتوى) */
 export const FULL_RECT: ContentRect = { x: 0, y: 0, w: 1, h: 1 };
@@ -94,7 +101,7 @@ export function contentRectOf(countryId: string, tile: number): ContentRect {
 
 /** نسبة أبعاد الصورة الأصلية (عرض/ارتفاع) للمجموعة النشطة */
 export const naturalAspectOf = (countryId: string): number => {
-  const a = countryId === PLACE_MANIFEST.countryId ? PLACE_MANIFEST.active : null;
+  const a = [PLACE_MANIFEST, ...REGION_MANIFESTS].find((m) => m.countryId === countryId)?.active ?? null;
   return a ? a.width / a.height : 1;
 };
 

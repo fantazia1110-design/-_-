@@ -1,0 +1,141 @@
+{
+ "countryId": "giza",
+ "folder": "giza",
+ "generatedAt": "2026-12-02T00:46:00Z",
+ "active": {
+  "set": "island",
+  "width": 1147,
+  "height": 1147,
+  "alpha": true,
+  "filePattern": "giza_{tile}_island.png"
+ },
+ "images": [
+  {
+   "tile": 1,
+   "name": "العجوزة",
+   "file": "giza_01_island.png"
+  },
+  {
+   "tile": 2,
+   "name": "المهندسين",
+   "file": "giza_02_island.png"
+  },
+  {
+   "tile": 4,
+   "name": "الدقي",
+   "file": "giza_04_island.png"
+  },
+  {
+   "tile": 6,
+   "name": "حدائق الأهرام",
+   "file": "giza_06_island.png"
+  },
+  {
+   "tile": 7,
+   "name": "الطالبية",
+   "file": "giza_07_island.png"
+  },
+  {
+   "tile": 8,
+   "name": "فيصل",
+   "file": "giza_08_island.png"
+  },
+  {
+   "tile": 9,
+   "name": "الهرم",
+   "file": "giza_09_island.png"
+  },
+  {
+   "tile": 11,
+   "name": "العمرانية",
+   "file": "giza_11_island.png"
+  },
+  {
+   "tile": 12,
+   "name": "بولاق الدكرور",
+   "file": "giza_12_island.png"
+  },
+  {
+   "tile": 14,
+   "name": "حدائق أكتوبر",
+   "file": "giza_14_island.png"
+  },
+  {
+   "tile": 15,
+   "name": "الشيخ زايد",
+   "file": "giza_15_island.png"
+  },
+  {
+   "tile": 16,
+   "name": "6 أكتوبر",
+   "file": "giza_16_island.png"
+  },
+  {
+   "tile": 18,
+   "name": "الصف",
+   "file": "giza_18_island.png"
+  },
+  {
+   "tile": 19,
+   "name": "العياط",
+   "file": "giza_19_island.png"
+  },
+  {
+   "tile": 21,
+   "name": "البدرشين",
+   "file": "giza_21_island.png"
+  },
+  {
+   "tile": 23,
+   "name": "منشأة القناطر",
+   "file": "giza_23_island.png"
+  },
+  {
+   "tile": 25,
+   "name": "الحوامدية",
+   "file": "giza_25_island.png"
+  },
+  {
+   "tile": 26,
+   "name": "أبو النمرس",
+   "file": "giza_26_island.png"
+  },
+  {
+   "tile": 28,
+   "name": "أهرامات الجيزة",
+   "file": "giza_28_island.png"
+  },
+  {
+   "tile": 29,
+   "name": "المتحف المصري الكبير",
+   "file": "giza_29_island.png"
+  },
+  {
+   "tile": 31,
+   "name": "أوسيم",
+   "file": "giza_31_island.png"
+  },
+  {
+   "tile": 32,
+   "name": "الوراق",
+   "file": "giza_32_island.png"
+  },
+  {
+   "tile": 33,
+   "name": "إمبابة",
+   "file": "giza_33_island.png"
+  }
+ ],
+ "version": 1,
+ "accept": {
+  "sets": [
+   "island"
+  ],
+  "minSide": 512,
+  "maxSide": 2048,
+  "maxKB": 2600,
+  "requireAlpha": false,
+  "pattern": "giza_{tile}_island.png",
+  "count": 23
+ }
+}

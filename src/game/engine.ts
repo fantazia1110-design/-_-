@@ -1780,7 +1780,7 @@ export class Engine {
     this.s.phase = 'auction';
     this.auctionBidders.clear();
     voice.play(this.P(trigger).id, 'auction-enter');
-    for (const cue of auctionCues('start')) voice.playAuction(cue);
+    for (const cue of auctionCues('start')) voice.playAuction(cue, this.country.id);
     sfx.card();
     this.emit();
     const pers = players.map((p) => rnd(0.75, 1.3) * (p.human ? 1 : this.botAI(p.idx).auctionFactor));
@@ -1803,8 +1803,8 @@ export class Engine {
         const sec = Math.ceil(a.timeLeft);
         /* تكة العد التنازلي اتشالت ضمن تقليل المؤثرات */
         if (sec !== lastSec) {
-          if (sec === 3 && !saidOnce) { saidOnce = true; for (const cue of auctionCues('countdown', { sec })) voice.playAuction(cue); }
-          if (sec === 2 && !saidTwice) { saidTwice = true; for (const cue of auctionCues('countdown', { sec })) voice.playAuction(cue); }
+          if (sec === 3 && !saidOnce) { saidOnce = true; for (const cue of auctionCues('countdown', { sec })) voice.playAuction(cue, this.country.id); }
+          if (sec === 2 && !saidTwice) { saidTwice = true; for (const cue of auctionCues('countdown', { sec })) voice.playAuction(cue, this.country.id); }
         }
         lastSec = sec;
         players.forEach((p) => {
@@ -1847,7 +1847,7 @@ export class Engine {
       this.burst(a.tile, w.color);
       this.mood(w.idx, 'win', 3200);
       this.s.players.forEach((o) => { if (o.idx !== w.idx && !o.bankrupt) this.mood(o.idx, 'sad', 2600); });
-      for (const cue of auctionCues('sold')) voice.playAuction(cue);
+      for (const cue of auctionCues('sold')) voice.playAuction(cue, this.country.id);
       voice.play(w.id, 'auction-win');
       /* كل من زايد فعلًا ولم يفز (وغير مفلس) يسمع جملة الخسارة — لا مجرد الحاضرين */
       for (const o of this.s.players) if (o.idx !== w.idx && !o.bankrupt && this.auctionBidders.has(o.idx)) voice.play(o.id, 'auction-lose');
@@ -1858,7 +1858,7 @@ export class Engine {
     } else {
       a.status = 'nosale';
       a.message = 'محدش زايد · العقار فضل مع البنك';
-      for (const cue of auctionCues('nosale')) voice.playAuction(cue);
+      for (const cue of auctionCues('nosale')) voice.playAuction(cue, this.country.id);
     }
   }
 
@@ -1875,7 +1875,7 @@ export class Engine {
     this.auctionBidders.add(idx);
     a.timeLeft = Math.max(a.timeLeft, 7);
     a.maxTime = Math.max(a.maxTime, 15);
-    for (const cue of auctionCues('bid', { first: firstBid })) voice.playAuction(cue);
+    for (const cue of auctionCues('bid', { first: firstBid })) voice.playAuction(cue, this.country.id);
     /* صوت المزايدة الروتيني اتشال — المهم: صوت البيع (bang) */
     this.mood(idx, 'cheer', 1200);
     this.emit();
