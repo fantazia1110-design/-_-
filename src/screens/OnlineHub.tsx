@@ -65,7 +65,7 @@ function MeTab({ o, say }: Props) {
   return (
     <>
       {!o.signedIn && (
-        <Card>
+        <Card className="p-4">
           <p className="mb-2 text-[15px] font-black text-[#1b1147]">سجّل دخولك عشان تحفظ تقدمك وتلعب مع صحابك من أي جهاز.</p>
           {!o.configured && <p className="mb-2 text-[13px] font-bold text-[#d6334a]">الأونلاين مش متصل دلوقتي. لسه تقدر تلعب كضيف.</p>}
           <div className="flex flex-wrap gap-2">
@@ -76,7 +76,7 @@ function MeTab({ o, say }: Props) {
           </div>
         </Card>
       )}
-      <Card>
+      <Card className="p-4">
         <div className="flex items-center gap-3">
           <Face name={p.name} photo={p.photoURL} size={56} />
           <div className="min-w-0 flex-1">
@@ -92,7 +92,7 @@ function MeTab({ o, say }: Props) {
         </div>}
       </Card>
 
-      <Card>
+      <Card className="p-4">
         <div className="mb-2 flex items-center justify-between"><h3 className="text-[18px] font-black text-[#1b1147]">🎁 هدية الدخول اليومية</h3><Chip color="#FF9A1F">{fmt(p.streak)} يوم ورا بعض</Chip></div>
         <div className="grid grid-cols-7 gap-1.5">
           {DAILY_CYCLE.map((c, i) => (
@@ -107,7 +107,7 @@ function MeTab({ o, say }: Props) {
         </Button>
       </Card>
 
-      <Card>
+      <Card className="p-4">
         <h3 className="mb-2 text-[18px] font-black text-[#1b1147]">🏅 الجوائز</h3>
         <div className="flex flex-col gap-2">
           {PRIZES.map((z) => {
@@ -132,7 +132,7 @@ function MeTab({ o, say }: Props) {
 function FriendsTab({ o, say }: Props) {
   const [code, setCode] = useState(social.friendCodeFromUrl() ?? '');
   const [found, setFound] = useState<{ uid: string; name: string; photoURL: string; level: number } | null>(null);
-  if (!o.signedIn) return <Card><p className="text-[15px] font-black text-[#1b1147]">سجّل دخولك الأول عشان تضيف أصحاب.</p></Card>;
+  if (!o.signedIn) return <Card className="p-4"><p className="text-[15px] font-black text-[#1b1147]">سجّل دخولك الأول عشان تضيف أصحاب.</p></Card>;
   const p = o.profile;
   const link = social.inviteLink(p.friendCode);
   const share = async () => {
@@ -140,7 +140,7 @@ function FriendsTab({ o, say }: Props) {
   };
   return (
     <>
-      <Card>
+      <Card className="p-4">
         <h3 className="mb-2 text-[18px] font-black text-[#1b1147]">ضيف صاحب</h3>
         <div className="flex gap-2">
           <input dir="ltr" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 6))} placeholder="كود الصاحب"
@@ -159,7 +159,7 @@ function FriendsTab({ o, say }: Props) {
         <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">أصحاب فيسبوك اللي بيلعبوا اللعبة هيظهروا لما يسجلوا بنفس الطريقة. فيسبوك مش بيسمح بقايمة الأصحاب كاملة، فالدعوة بالرابط أو الكود.</p>
       </Card>
       {o.requests.length > 0 && (
-        <Card>
+        <Card className="p-4">
           <h3 className="mb-2 text-[18px] font-black text-[#1b1147]">طلبات صداقة</h3>
           {o.requests.map((r) => (
             <div key={r.id} className="mb-1 flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
@@ -170,7 +170,7 @@ function FriendsTab({ o, say }: Props) {
           ))}
         </Card>
       )}
-      <Card>
+      <Card className="p-4">
         <h3 className="mb-2 text-[18px] font-black text-[#1b1147]">أصحابي ({o.friends.length})</h3>
         {o.friends.length === 0 && <p className="text-[13px] font-bold text-[#6b5fa3]">لسه مفيش أصحاب. ابعت الكود أو الرابط.</p>}
         {o.friends.map((f) => (
@@ -188,7 +188,7 @@ function NearbyTab({ o, say }: Props) {
   const [list, setList] = useState<NearbyPlayer[] | null>(null);
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!o.signedIn) return <Card><p className="text-[15px] font-black text-[#1b1147]">سجّل دخولك الأول عشان تشوف اللاعبين القريبين.</p></Card>;
+  if (!o.signedIn) return <Card className="p-4"><p className="text-[15px] font-black text-[#1b1147]">سجّل دخولك الأول عشان تشوف اللاعبين القريبين.</p></Card>;
   const p = o.profile;
   const run = async () => {
     setBusy(true);
@@ -197,7 +197,7 @@ function NearbyTab({ o, say }: Props) {
     setBusy(false);
   };
   return (
-    <Card>
+    <Card className="p-4">
       <h3 className="mb-1 text-[18px] font-black text-[#1b1147]">📍 لاعبين قريبين منك</h3>
       <p className="mb-2 text-[12px] font-bold text-[#6b5fa3]">بنشارك منطقتك التقريبية بس (خلية حوالي 5 كم)، مش مكانك بالظبط. تقدر توقف المشاركة في أي وقت.</p>
       <div className="flex gap-2">
@@ -236,7 +236,7 @@ function RoomsTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: s
     onStart(seats, room.code);
   }, [room, started, onStart]);
 
-  if (!o.signedIn) return <Card><p className="text-[15px] font-black text-[#1b1147]">سجّل دخولك الأول عشان تعمل غرفة أو تدخل غرفة صاحبك.</p></Card>;
+  if (!o.signedIn) return <Card className="p-4"><p className="text-[15px] font-black text-[#1b1147]">سجّل دخولك الأول عشان تعمل غرفة أو تدخل غرفة صاحبك.</p></Card>;
   const err = (e: unknown) => say({ 'not-found': 'مفيش غرفة بالكود ده', full: 'الغرفة مليانة', started: 'المباراة بدأت' }[(e as Error).message] ?? 'حصلت مشكلة');
   const me = room?.players.find((x) => x.uid === p.uid);
   const isHost = room?.hostId === p.uid;
@@ -244,14 +244,14 @@ function RoomsTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: s
 
   return (
     <>
-      <Card>
+      <Card className="p-4">
         <h3 className="mb-2 text-[16px] font-black text-[#1b1147]">اختار شخصيتك</h3>
         <div className="flex flex-wrap gap-2">
           {CHARS.map((c) => <Button key={c.id} size="xs" variant={char === c.id ? 'gold' : 'primary'} onClick={() => { setChar(c.id); if (code) void rooms.setRoomChar(code, p.uid, c.id); }}>{c.name}</Button>)}
         </div>
       </Card>
       {!room ? (
-        <Card>
+        <Card className="p-4">
           <Button className="w-full" variant="gold" onClick={async () => { sfx.click(); try { setStarted(false); setCode(await rooms.createRoom(p, char)); } catch (e) { err(e); } }}>إنشاء غرفة جديدة</Button>
           <div className="mt-3 flex gap-2">
             <input dir="ltr" value={join} onChange={(e) => setJoin(e.target.value.toUpperCase().slice(0, 6))} placeholder="كود الغرفة"
@@ -260,7 +260,7 @@ function RoomsTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: s
           </div>
         </Card>
       ) : (
-        <Card>
+        <Card className="p-4">
           <div className="mb-2 flex items-center justify-between"><h3 className="text-[18px] font-black text-[#1b1147]">غرفة <b className="tracking-widest">{room.code}</b></h3>
             <Button size="xs" variant="primary" onClick={() => { void rooms.leaveRoom(room.code, p.uid); setCode(''); setRoom(null); }}>خروج</Button></div>
           {room.players.map((x) => (
