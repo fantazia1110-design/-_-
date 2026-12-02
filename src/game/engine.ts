@@ -898,6 +898,12 @@ export class Engine {
       }
       case 'courtFine':
         return [...cands].sort((a, b) => this.P(b).money - this.P(a).money)[0] ?? null;
+      case 'forceAuction':
+      case 'buyOffer': {
+        const owners = cands.filter((c) => this.ownedTiles(c).some((k) => this.tradable(k)));
+        if (!owners.length) return null;
+        return owners.sort((a, b) => this.net(b) - this.net(a))[0] ?? null;
+      }
       case 'freeze':
       default:
         return [...cands].sort((a, b) => this.net(b) - this.net(a))[0] ?? null;
@@ -945,12 +951,17 @@ export class Engine {
     const card = LEGEND_CARDS.find((c) => c.id === tg.cardId);
     if (!card) return false;
     if (card.fx.t === 'forceMove') return tg.victim === undefined || i !== this.P(tg.victim).pos;
+    if (card.fx.t === 'forceAuction' || card.fx.t === 'buyOffer') return tg.victim !== undefined && this.s.props[i]?.owner === tg.victim && this.tradable(i);
     return false;
   }
   /** اختيار خانة هدف (بعد اختيار المنافس لو محتاج) — البوت يحسم، واللاعب يضغط على اللوحة */
   private async pickLegendTile(idx: number, card: LegendDef, victim?: number): Promise<number | null> {
     const botPick = (): number | null => {
       if (card.fx.t === 'forceMove') return this.board.find((t) => t.kind === 'jail')?.i ?? null;
+      if (card.fx.t === 'forceAuction' && victim !== undefined)
+        return this.ownedTiles(victim).filter((k) => this.tradable(k)).sort((a, b) => this.board[b].price - this.board[a].price)[0] ?? null;
+      if (card.fx.t === 'buyOffer' && victim !== undefined)
+        return this.ownedTiles(victim).filter((k) => this.tradable(k) && this.board[k].price <= p.money).sort((a, b) => this.board[b].price - this.board[a].price)[0] ?? null;
       return null;
     };
     const p = this.P(idx);
@@ -1859,6 +1870,8 @@ export class Engine {
       case 'blackPaper': return { text: `هتختار منافسًا يُطالب بتسوية ${card.fx.startPct}% من رأس ماله ليك — يسدد خلال 3 جولات وإلا يفلس`, kind: 'good' };
       case 'duel': return { text: `هتختار منافسًا لتحدي نرد: الفائز ياخد ${card.fx.startPct}% من رأس مال الخاسر`, kind: 'warn' };
       case 'forceMove': return { text: 'هتختار منافسًا ثم خانة على اللوحة ينتقل إليها قسرًا — وقواعد الخانة تتطبق طبيعي', kind: 'good' };
+      case 'forceAuction': return { text: 'هتختار منافسًا ثم عقارًا من عقاراته يتطرح في مزاد عام — المالك يحتفظ به لو مفيش بيع صحيح', kind: 'good' };
+      case 'buyOffer': return { text: 'هتختار منافسًا ثم عقارًا من عقاراته تقدّم عليه عرض شراء بالسعر الأساسي — وللمالك القبول أو الرفض', kind: 'warn' };
       default: return { text: card.text, kind: 'info' };
     }
   }
@@ -2081,6 +2094,41 @@ export class Engine {
         await this.resolveTile(t, depth + 1);
         break;
       }
+      case 'forceAuction': {
+        const t = await this.pickLegendTarget(idx, card);
+        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس عنده عقار مؤهل'); break; }
+        const o = this.P(t);
+        const tile = await this.pickLegendTile(idx, card, t);
+        if (tile === null || !this.board[tile]) { this.legendCancel(idx, card, 'مفيش عقار مؤهل للمزاد'); break; }
+        this.mood(idx, 'cheer'); this.mood(t, 'sad');
+        voice.playAny(p.id, ['reward', 'good-luck']);
+        this.toast(`${p.name} طرح ${this.board[tile].name} بتاع ${o.name} في مزاد إجباري! 🔨`, 'warn', { icon: card.icon, title: card.title, reason: `مزاد عام على ${this.board[tile].name} — ${o.name} يحتفظ به لو مفيش بيع صحيح`, who: p.name });
+        await this.wait(1400);
+        await this.runAuction(tile, idx);
+        break;
+      }
+      case 'buyOffer': {
+        const t = await this.pickLegendTarget(idx, card);
+        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس عنده عقار مؤهل'); break; }
+        const o = this.P(t);
+        const tile = await this.pickLegendTile(idx, card, t);
+        if (tile === null || !this.board[tile]) { this.legendCancel(idx, card, 'مفيش عقار مؤهل أو رصيدك أقل من السعر الأساسي'); break; }
+        const price = this.board[tile].price;
+        if (p.money < price) { this.legendCancel(idx, card, 'رصيدك أقل من السعر الأساسي'); break; }
+        const offer: TradeOffer = { from: idx, to: t, give: [], want: [tile], giveCash: price, wantCash: 0 };
+        this.toast(`${p.name} قدّم عرض شراء لـ ${this.board[tile].name} بالسعر الأساسي ${fmt(price)} 🗝️`, 'info', { icon: card.icon, title: card.title, reason: `عرض على ${o.name}: ${fmt(price)} مقابل ${this.board[tile].name} — وللمالك القبول أو الرفض`, amount: price, sign: '-', who: p.name });
+        this.s.phase = 'decision';
+        this.emit();
+        const r = this.proposeTrade(offer);
+        let accepted = r === 'accepted';
+        if (r === 'pending') accepted = await new Promise<boolean>((res) => { this.res.trade = res; });
+        this.s.phase = 'idle';
+        this.emit();
+        this.mood(idx, accepted ? 'cheer' : 'sad');
+        if (!accepted) this.mood(t, 'cheer');
+        await this.wait(1200);
+        break;
+      }
       default:
         this.toast(`${card.title}: الكارت لسه بيتجهّز`, 'info', { icon: card.icon, title: card.title, reason: 'قيد التفعيل', who: p.name });
     }
@@ -2266,7 +2314,7 @@ export class Engine {
       this.persist();
     } else {
       a.status = 'nosale';
-      a.message = 'محدش زايد · العقار فضل مع البنك';
+      a.message = this.s.props[a.tile]?.owner !== null && this.s.props[a.tile]?.owner !== undefined ? 'محدش زايد · العقار فضل مع صاحبه' : 'محدش زايد · العقار فضل مع البنك';
       for (const cue of auctionCues('nosale')) voice.playAuction(cue, this.country.id);
     }
   }
