@@ -409,7 +409,7 @@ export function CardDialog({ engine }: { engine: Engine }) {
           {/* النصوص والأثر */}
           <div className="relative z-[2] flex min-w-0 flex-1 flex-col items-stretch gap-3">
             <div style={{ animation: 'legend-rise .5s .55s cubic-bezier(.2,.9,.3,1.2) both' }}>
-              <div className="text-[13px] font-black" style={{ color: lgc }}>{p.name} سحب بطاقة أسطورية</div>
+              <div className="text-[13px] font-black" style={{ color: lgc ?? undefined }}>{p.name} سحب بطاقة أسطورية</div>
               <h2 className="font-display text-[34px] font-extrabold leading-tight text-white" style={{ textShadow: `0 0 24px ${lgc}88` }}>{card.icon} {card.title}</h2>
               <p className="mt-1 text-[15px] font-bold leading-snug text-white/80">{card.text}</p>
             </div>
