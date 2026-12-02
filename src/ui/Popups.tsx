@@ -389,35 +389,42 @@ export function CardDialog({ engine }: { engine: Engine }) {
     const ef = engine.legendEffect(card as import('../game/data').LegendDef, s.turn);
     const col = { good: ['#e5fbe9', '#13803A'], bad: ['#ffe3e6', '#d6334a'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', '#1d2a8a'] }[ef.kind];
     return (
-      <Dialog dw={440} dh={640} z={42}>
-        <div className="relative flex h-full w-full flex-col items-center justify-center gap-2.5 overflow-hidden" dir="rtl" style={{ animation: 'legend-quake .6s .95s linear both' }}>
-          {/* المشهد 1: تعتيم سينمائي كامل */}
-          <div className="pointer-events-none absolute inset-0 z-0" style={{ background: 'radial-gradient(circle at 50% 45%, rgba(8,4,20,.38), rgba(8,4,20,.88) 78%)', animation: 'legend-dim .55s ease-out both' }} />
-          {/* المشهد 2: وميض برق أبيض لحظة الضربة */}
-          <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: '#FFF6D8', animation: 'legend-strike .5s .82s ease-out both' }} />
-          {/* المشهد 3: حلقات طاقة بتتمدد من المركز */}
-          <div className="pointer-events-none absolute left-1/2 top-[45%] z-[1] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: `3px solid ${lgc}`, animation: 'legend-ring .9s .9s cubic-bezier(.1,.7,.3,1) both' }} />
-          <div className="pointer-events-none absolute left-1/2 top-[45%] z-[1] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: '2px solid #FFF6C9', animation: 'legend-ring .9s 1.05s cubic-bezier(.1,.7,.3,1) both' }} />
-          {/* المشهد 4: انفجار الأشعة الذهبية ودورانها */}
-          <div className="pointer-events-none absolute left-1/2 top-1/2 z-[1] h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${lgc}21 0deg 7deg, transparent 7deg 22deg)`, maskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', animation: 'legend-rays-in .55s .95s cubic-bezier(.1,.8,.3,1.2) both, legend-rays 14s 1.5s linear infinite' }} />
-          <div className="pointer-events-none absolute left-1/2 top-1/2 z-[1] h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, ${lgc}40, transparent 65%)`, animation: 'legend-glow 2.2s 1.4s ease-in-out infinite' }} />
-          {/* المشهد 5: الكارت بينزل بضربة بطيئة الحركة ويثبت */}
-          <div key={s.card!.id} className="relative z-[2]" style={{ animation: 'legend-in 1.15s .3s cubic-bezier(.16,.84,.3,1.04) both' }}>
+      <Dialog dw={830} dh={370} z={42}>
+        <div className="relative flex h-full w-full items-center gap-6 overflow-hidden rounded-[28px] px-10" dir="rtl" style={{ background: `radial-gradient(ellipse at 30% 50%, color-mix(in srgb, ${lgc} 22%, #0c0716) 0%, #0c0716 68%)`, border: `3px solid ${lgc}66`, boxShadow: `inset 0 0 60px rgba(0,0,0,.55)` }}>
+          {/* وميض لحظة الظهور */}
+          <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: '#FFF6D8', animation: 'legend-strike .45s .35s ease-out both' }} />
+          {/* أشعة هادية خلف الكارت */}
+          <div className="pointer-events-none absolute left-[26%] top-1/2 z-0 h-[760px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${lgc}16 0deg 5deg, transparent 5deg 16deg)`, maskImage: 'radial-gradient(circle, #000 0%, transparent 58%)', WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 58%)', animation: 'legend-rays 22s linear infinite' }} />
+          <div className="pointer-events-none absolute left-[26%] top-1/2 z-0 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, ${lgc}38, transparent 64%)`, animation: 'legend-glow 2.6s ease-in-out infinite' }} />
+          {/* حلقة طاقة واحدة */}
+          <div className="pointer-events-none absolute left-[26%] top-1/2 z-[1] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: `2px solid ${lgc}`, animation: 'legend-ring 1s .4s cubic-bezier(.1,.7,.3,1) both' }} />
+          {/* الكارت في إطاره */}
+          <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in 1s .15s cubic-bezier(.16,.84,.3,1.04) both' }}>
             <FireAura />
-            <img src={art} alt={card.title} className="h-auto w-[248px] select-none rounded-[18px]" style={{ boxShadow: `0 0 0 3px ${lgc}, 0 0 44px 10px ${lgc}88, 0 18px 40px rgba(0,0,0,.6)`, animation: 'legend-float 3.2s 2s ease-in-out infinite' }} draggable={false} />
-            <span aria-hidden className="pointer-events-none absolute inset-0 z-[3] overflow-hidden rounded-[18px]"><span className="absolute inset-y-0 w-[45%]" style={{ background: 'linear-gradient(105deg, transparent 15%, rgba(255,255,255,.6) 50%, transparent 85%)', mixBlendMode: 'screen', animation: 'tile-sheen 3.8s 2.4s linear infinite' }} /></span>
-            <span className="absolute -right-2 -top-3 rotate-3 rounded-full px-3 py-1 text-[13px] font-black" style={{ background: `linear-gradient(135deg,${lgc},#1a1428)`, color: '#fff', boxShadow: '0 3px 10px rgba(0,0,0,.45)', animation: 'legend-badge .5s 1.7s cubic-bezier(.2,.9,.3,1.4) both' }}>كارت أسطوري ⚡</span>
+            <div className="rounded-[20px] p-[5px]" style={{ background: `linear-gradient(150deg, ${lgc}, color-mix(in srgb, ${lgc} 35%, #1a1428) 55%, ${lgc})`, boxShadow: `0 0 36px 6px ${lgc}66, 0 16px 34px rgba(0,0,0,.6)` }}>
+              <img src={art} alt={card.title} className="h-auto w-[218px] select-none rounded-[15px]" style={{ animation: 'legend-float 3.4s 1.4s ease-in-out infinite' }} draggable={false} />
+            </div>
+            <span className="absolute -right-3 -top-3 rotate-3 rounded-full px-3 py-1 text-[13px] font-black" style={{ background: `linear-gradient(135deg,${lgc},#1a1428)`, color: '#fff', boxShadow: '0 3px 10px rgba(0,0,0,.45)', animation: 'legend-badge .5s 1s cubic-bezier(.2,.9,.3,1.4) both' }}>كارت أسطوري ⚡</span>
           </div>
-          {/* المشهد 6: الأثر والزر بيطلعوا تباعًا */}
-          <div className="relative z-[2] flex w-[300px] items-center justify-between gap-2 rounded-2xl border-2 px-3 py-1.5" style={{ background: col[0], borderColor: col[1], color: col[1], animation: 'legend-rise .5s 1.95s cubic-bezier(.2,.9,.3,1.2) both' }}>
-            <div className="text-right"><div className="text-[11px] font-black opacity-80">اللي هيحصل</div><div className="text-[15px] font-black leading-tight">{ef.text}</div></div>
-            {ef.amount ? <div className="shrink-0 text-[20px] font-black tabular-nums">{ef.sign}{fmt(ef.amount)}</div> : null}
+          {/* النصوص والأثر */}
+          <div className="relative z-[2] flex min-w-0 flex-1 flex-col items-stretch gap-3">
+            <div style={{ animation: 'legend-rise .5s .55s cubic-bezier(.2,.9,.3,1.2) both' }}>
+              <div className="text-[13px] font-black" style={{ color: lgc }}>{p.name} سحب بطاقة أسطورية</div>
+              <h2 className="font-display text-[34px] font-extrabold leading-tight text-white" style={{ textShadow: `0 0 24px ${lgc}88` }}>{card.icon} {card.title}</h2>
+              <p className="mt-1 text-[15px] font-bold leading-snug text-white/80">{card.text}</p>
+            </div>
+            <div className="flex items-center justify-between gap-2 rounded-2xl border-2 px-3 py-2" style={{ background: col[0], borderColor: col[1], color: col[1], animation: 'legend-rise .5s .8s cubic-bezier(.2,.9,.3,1.2) both' }}>
+              <div className="text-right"><div className="text-[11px] font-black opacity-80">اللي هيحصل</div><div className="text-[15px] font-black leading-tight">{ef.text}</div></div>
+              {ef.amount ? <div className="shrink-0 text-[20px] font-black tabular-nums">{ef.sign}{fmt(ef.amount)}</div> : null}
+            </div>
+            <div style={{ animation: 'legend-rise .5s 1.05s cubic-bezier(.2,.9,.3,1.2) both' }}>
+              {p.human ? (
+                <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="w-full" disabled={!heard} style={heard ? {} : { opacity: .55, filter: 'grayscale(.4)' }}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
+              ) : (
+                <div className="rounded-full bg-black/40 px-4 py-1.5 text-center text-[15px] font-extrabold text-white">{p.name} بيسمع الكارت…</div>
+              )}
+            </div>
           </div>
-          {p.human ? (
-            <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="!px-14" disabled={!heard} style={{ animation: 'legend-rise .5s 2.2s cubic-bezier(.2,.9,.3,1.2) both', ...(heard ? {} : { opacity: .55, filter: 'grayscale(.4)' }) } as any}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
-          ) : (
-            <div className="relative z-[2] rounded-full bg-black/40 px-4 py-1.5 text-[15px] font-extrabold text-white" style={{ animation: 'legend-rise .5s 2.2s cubic-bezier(.2,.9,.3,1.2) both' }}>{p.name} سحب بطاقة أسطورية…</div>
-          )}
         </div>
       </Dialog>
     );
