@@ -55,9 +55,14 @@ export async function ensureProfile(u: User): Promise<PlayerProfile> {
     lastDaily: null, createdAt: serverTimestamp(), lastWrite: serverTimestamp(),
   };
   void migrate;
-  await setDoc(ref, base);
-  const fresh = await getDoc(ref);
-  return fromDoc(u.uid, fresh.data() ?? base);
+  try { await setDoc(ref, base); } catch (e) {
+    // سباق: نفس الحساب اتسجّل من تابين، فالمستند اتعمل بالفعل
+    const again = await getDoc(ref).catch(() => null);
+    if (again?.exists()) return fromDoc(u.uid, again.data());
+    throw e;
+  }
+  const fresh = await getDoc(ref).catch(() => null);
+  return fromDoc(u.uid, fresh?.data() ?? { ...base, lastDaily: null });
 }
 
 async function reserveFriendCode(uid: string): Promise<string> {

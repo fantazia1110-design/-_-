@@ -23,7 +23,7 @@ export function useOnline() {
         const p = await ensureProfile(u);
         setProfile(p);
         subs.current = [watchProfile(u.uid, setProfile), watchFriends(u.uid, setFriends), watchRequests(u.uid, setRequests)];
-      } catch { setError('مقدرناش نحمّل ملفك. جرب تاني.'); }
+      } catch (e) { console.warn('[online] profile', e); setError('مقدرناش نحمّل ملفك. جرب تاني.'); }
       setReady(true);
     });
     return () => { stop(); subs.current.forEach((f) => f()); };
