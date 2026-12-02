@@ -101,16 +101,26 @@ export interface RemoteAction { type: RemoteActionType; seat: number; tile?: num
 export interface StoredAction extends RemoteAction { id: string; uid: string; }
 
 const MIN_PUSH_GAP_MS = 250;
+const MAX_PUSH_GAP_MS = 30000;
 const lastPush = new Map<string, number>();
+const pushFails = new Map<string, number>();
 const pending = new Map<string, { json: string; version: number }>();
 
-/** المضيف فقط: يكتب لقطة الحالة (نص JSON واحد) بحد أدنى 250ms بين كل كتابتين. يدمج التغييرات السريعة. */
+/** المضيف فقط: يكتب لقطة الحالة (نص JSON واحد) بحد أدنى 250ms بين كل كتابتين. يدمج التغييرات السريعة.
+ *  كتابة فاشلة (مثلاً اتفقدت المضيفية) تبطّئ المحاولات تدريجيًا بدل قصف السيرفر كل 250ms. */
 export function pushState(code: string, stateJson: string, version: number) {
   const d = need();
   const flush = async () => {
     const q = pending.get(code); if (!q) return;
     pending.delete(code); lastPush.set(code, Date.now());
-    await setDoc(doc(d, 'rooms', code, 'state', 'current'), { json: q.json, version: q.version, ts: serverTimestamp() });
+    try {
+      await setDoc(doc(d, 'rooms', code, 'state', 'current'), { json: q.json, version: q.version, ts: serverTimestamp() });
+      pushFails.delete(code);
+    } catch {
+      // ممكن يكون اتسحب منه المضيفية (الـ Rules بترفض) أو الشبكة واقعة — نهدّي الإيقاع ونستنى
+      pushFails.set(code, (pushFails.get(code) ?? 0) + 1);
+      lastPush.set(code, Date.now() - MIN_PUSH_GAP_MS + Math.min(MAX_PUSH_GAP_MS, MIN_PUSH_GAP_MS * 2 ** (pushFails.get(code) ?? 1)));
+    }
   };
   const wait = Math.max(0, MIN_PUSH_GAP_MS - (Date.now() - (lastPush.get(code) ?? 0)));
   const had = pending.has(code);
@@ -149,7 +159,10 @@ export function watchActions(code: string, cb: (a: StoredAction) => void): () =>
 
 /* ----------------------------- نبض المضيف والحضور ----------------------------- */
 export const HOST_BEAT_MS = 8000;
-export const HOST_STALE_MS = 40000;
+// تاب في الخلفية (أو موبايل اتقفل) بيبطّل التايمرز لمرة كل دقيقة تقريبًا، فلازم نافذة الاستغناء عن المضيف
+// تبقى أكبر من كده بحاشية أمان، وإلا ضيف ياخد المضيفية من مضيف حي ويتعمل انشقاق في المباراة.
+// الـ Rules بتسمح بالتسليم بعد 75 ثانية سكون (أقل من 90 عشان العميل يستنى أكتر من السيرفر).
+export const HOST_STALE_MS = 90000;
 export const GUEST_BEAT_MS = 10000;
 export const GUEST_ABSENT_MS = 30000;
 
@@ -176,22 +189,31 @@ export function watchHostStale(code: string, cb: (stale: boolean) => void): () =
   return () => { un(); window.clearInterval(t); };
 }
 
-/** يستلم المضيفية (الـ Rules بترفض لو نبض المضيف الأصلي لسه حي). Transaction عشان واحد بس ياخدها. */
+/** يستلم المضيفية (الـ Rules بترفض لو نبض المضيف الأصلي لسه حي). Transaction عشان واحد بس ياخدها.
+ *  يحاول تاني كل شوية لو فشل — ممكن تكون محاولة بدري على نافذة السيرفر أو شبكة لحظية. */
 export async function claimHost(code: string, uid: string, expectedHost: string): Promise<boolean> {
   const d = need();
-  try {
-    return await runTransaction(d, async (tx) => {
-      const ref = doc(d, 'rooms', code);
-      const s = await tx.get(ref);
-      if (!s.exists()) return false;
-      if (s.data().hostId === uid) return true;
-      if (expectedHost && s.data().hostId !== expectedHost) return false; // واحد تاني سبقك
-      const st = await tx.get(doc(d, 'rooms', code, 'state', 'current'));
-      if (!st.exists()) return false;
-      tx.update(ref, { hostId: uid });
-      return true;
-    });
-  } catch { return false; }
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const ok = await runTransaction(d, async (tx) => {
+        const ref = doc(d, 'rooms', code);
+        const s = await tx.get(ref);
+        if (!s.exists()) return false;
+        if (s.data().hostId === uid) return true;
+        if (expectedHost && s.data().hostId !== expectedHost) return false; // واحد تاني سبقك
+        const st = await tx.get(doc(d, 'rooms', code, 'state', 'current'));
+        if (!st.exists()) return false;
+        tx.update(ref, { hostId: uid });
+        return true;
+      });
+      if (ok) return true;
+      return false; // حد تاني سبق — مفيش فايدة من إعادة المحاولة
+    } catch {
+      // رفض من الـ Rules (نبض المضيف لسه جوه النافذة) أو مشكلة شبكة — نحاول تاني بعد شوية
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+  return false;
 }
 
 export async function getStateJson(code: string): Promise<string | null> {
