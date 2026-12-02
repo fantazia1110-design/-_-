@@ -82,7 +82,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
               <div className="min-w-0 leading-tight">
                 <div className="text-[10px] font-bold text-white/80">{engine.mode === 'local' ? 'صاحب الدور' : engine.mode === 'online' ? 'لاعبك (أونلاين)' : 'لاعبك'}</div>
                 <div className="truncate font-display text-[22px] font-extrabold text-white">{me.name}</div>
-                {me.label && me.label !== 'أنت' ? <div className="truncate text-[11px] font-black text-white/85">✏️ {me.label}</div> : null}
+                {me.label && me.label !== 'أنت' && me.label !== me.name ? <div className="truncate text-[11px] font-black text-white/85">✏️ {me.label}</div> : null}
                 <div className="flex items-center gap-1 whitespace-nowrap text-[13px] font-black tabular-nums text-[#fff2a8]"><Coin size={14} />{fmt(me.money)}</div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] font-black text-white">
                   <span className="rounded-full bg-black/25 px-1.5">المركز {rank} من {s.players.length}</span>

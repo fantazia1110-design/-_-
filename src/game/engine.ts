@@ -265,8 +265,10 @@ export class Engine {
         }
         used.add(id);
         const c = charOf(id);
+        /* اسم مخصوص من اللاعب (تسمية الشاشة) يغلب اسم الشخصية في كل العرض */
+        const custom = seat.label && !/^(أنت|لاعب \d+|كمبيوتر \d+)$/.test(seat.label);
         return {
-          idx, id: c.id, name: c.name, color: c.color, human: seat.kind === 'human',
+          idx, id: c.id, name: custom ? seat.label! : c.name, color: c.color, human: seat.kind === 'human',
           money: settings.startCash, pos: 0, skip: 0, bankrupt: false,
           level: seat.kind === 'bot' ? seat.level ?? settings.botLevel ?? 'medium' : undefined,
           label: seat.label,
