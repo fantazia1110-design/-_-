@@ -29,6 +29,8 @@ export interface MatchRemote {
   watchActions?: (cb: (seat: number, a: RemoteAction) => void) => () => void;
   /** آخر لقطة مستلمة (ضيف) */
   state: EngineState | null;
+  /** مضيف: هل صاحب المقعد غايب (مفيش نبضة حضور)؟ المضيف بيلعب عنه رمية/رفض تلقائي */
+  isAbsent?: (seat: number) => boolean;
 }
 
 /** شاشة انتظار دور لاعب آخر (أونلاين) */
@@ -52,7 +54,7 @@ export function Match({ settings, onExit, onRestart, onGameOver, remote }: { set
     e.start();
     return () => e.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings]);
+  }, [settings, remote?.host]);
 
   /* ضيف: تطبيق لقطات المضيف + أصوات من فروق الحالة */
   const prevSnap = useRef<EngineState | null>(null);
@@ -70,6 +72,23 @@ export function Match({ settings, onExit, onRestart, onGameOver, remote }: { set
     engine.lockSeat(remote.seat);
     if (!remote.watchActions) return;
     return remote.watchActions((seat, a) => { engine.applyRemote(seat, a); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remote?.host, engine]);
+
+  /* مضيف: لو صاحب الدور غايب، العب عنه تلقائي عشان المباراة ما تقفش */
+  useEffect(() => {
+    if (!remote?.host || !remote.isAbsent || !engine) return;
+    const t = setInterval(() => {
+      const st = engine.s; const seat = st.players[st.turn]?.idx;
+      if (seat === undefined || seat === remote.seat || !remote.isAbsent!(seat)) return;
+      if (st.phase === 'awaitRoll') { engine.applyRemote(seat, { type: 'roll' }); return; }
+      const pt = st.popup?.type;
+      if (pt === 'buy') engine.applyRemote(seat, { type: 'declineBuy' });
+      else if (pt === 'build') engine.applyRemote(seat, { type: 'declineBuild' });
+      else if (pt === 'jail') engine.applyRemote(seat, { type: 'jailRoll' });
+      else if (st.card) engine.applyRemote(seat, { type: 'closeCard' });
+    }, 4000);
+    return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remote?.host, engine]);
 

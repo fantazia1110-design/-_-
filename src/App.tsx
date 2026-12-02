@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StageCtx } from './ui/kit';
 import { Gallery, MainMenu, Setup } from './screens/Menus';
 import { Modes } from './screens/Modes';
@@ -7,6 +7,8 @@ import { useOnline } from './online';
 import { Match } from './screens/Match';
 import type { MatchRemote } from './screens/Match';
 import * as rooms from './online/rooms';
+import { stateToResume, rememberRoom, forgetRoom } from './online/resume';
+import type { MatchSave } from './game/save';
 import type { State as EngineState } from './game/engine';
 import { CountryScreen } from './screens/Country';
 import { SettingsScreen } from './screens/Settings';
@@ -36,11 +38,54 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
   const [snap, setSnap] = useState<EngineState | null>(null);
   const verRef = useRef(0);
 
+  const hostIdRef = useRef('');
+  const playersRef = useRef<rooms.RoomPlayer[]>([]);
+  const absentRef = useRef<(uid: string) => boolean>(() => false);
+  // undefined = لسه بنجهز المضيف، null = مباراة جديدة، غير كده = كمّل من لقطة (مضيف جديد/راجع)
+  const [resume, setResume] = useState<MatchSave | null | undefined>(undefined);
+  const matchSettings = useMemo(() => (resume ? { ...settings, resume } : settings), [settings, resume]);
+
+  useEffect(() => { rememberRoom(code); }, [code]);
   useEffect(() => rooms.watchRoom(code, (r) => {
     if (!r) return;
+    hostIdRef.current = r.hostId; playersRef.current = r.players;
     const idx = r.players.findIndex((pl) => pl.uid === uid);
-    if (idx >= 0) setSeatInfo({ seat: idx, host: r.hostId === uid });
+    if (idx >= 0) setSeatInfo((cur) => (cur && cur.seat === idx && cur.host === (r.hostId === uid) ? cur : { seat: idx, host: r.hostId === uid }));
   }), [code, uid]);
+
+  const isHost = seatInfo?.host ?? false;
+  const mySeat = seatInfo?.seat ?? -1;
+
+  /* مضيف (أصلي، جديد، أو راجع): جهّز المحرك من آخر لقطة لو موجودة، وامسح الأكشنات القديمة، وابدأ النبض */
+  useEffect(() => {
+    if (!seatInfo?.host) { setResume(undefined); return; }
+    let live = true; let stopBeat = () => {}; let stopPresence = () => {};
+    void (async () => {
+      const json = await rooms.getStateJson(code);
+      if (json) await rooms.clearActions(code);
+      if (!live) return;
+      setResume(json ? stateToResume(json, settings) : null);
+      stopBeat = rooms.startHostBeat(code);
+      stopPresence = rooms.watchPresence(code, (f) => { absentRef.current = f; });
+    })();
+    return () => { live = false; stopBeat(); stopPresence(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, isHost]);
+
+  /* ضيف: نبضة حضور + لو المضيف وقع (مفيش لقطة جديدة 40 ث) أول ضيف بالترتيب ياخد المضيفية */
+  useEffect(() => {
+    if (!seatInfo || seatInfo.host) return;
+    const stopPresence = rooms.startPresence(code, uid);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stopWatch = rooms.watchHostStale(code, (stale) => {
+      if (timer) { clearTimeout(timer); timer = undefined; }
+      if (!stale) return;
+      const dead = hostIdRef.current;
+      timer = setTimeout(() => { void rooms.claimHost(code, uid, dead); }, 1500 * Math.max(1, mySeat));
+    });
+    return () => { stopPresence(); stopWatch(); if (timer) clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, uid, isHost, mySeat]);
 
   /* الضيوف بس اللي بيستقبلوا اللقطات — المضيف بيبث */
   useEffect(() => {
@@ -61,6 +106,16 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
     );
   }
 
+  if (seatInfo.host && resume === undefined) {
+    return (
+      <div className="grid h-full place-items-center bg-[#14101d]" dir="rtl">
+        <div className="a-pop rounded-3xl bg-[#1d1826] px-8 py-5 text-center ring-2 ring-white/25">
+          <div className="text-[26px]">📡</div>
+          <div className="mt-1 font-display text-[20px] font-extrabold text-[#FFD23F]">بنكمّل المباراة…</div>
+        </div>
+      </div>
+    );
+  }
   const remote: MatchRemote = {
     host: seatInfo.host,
     seat: seatInfo.seat,
@@ -68,8 +123,9 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
     pushState: (st) => rooms.pushState(code, JSON.stringify(st), ++verRef.current),
     watchActions: (cb) => rooms.watchActions(code, (sa) => cb(sa.seat, sa as import('./game/engine').RemoteAction)),
     state: snap,
+    isAbsent: (seat) => { const pl = playersRef.current[seat]; return !!pl && !pl.isBot && pl.uid !== uid && absentRef.current(pl.uid); },
   };
-  return <Match settings={settings} remote={remote} onExit={onExit} onRestart={onRestart} onGameOver={onGameOver} />;
+  return <Match settings={matchSettings} remote={remote} onExit={() => { forgetRoom(); onExit(); }} onRestart={onRestart} onGameOver={(w) => { forgetRoom(); onGameOver(w); }} />;
 }
 
 function useViewport() {

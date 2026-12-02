@@ -1,3 +1,4 @@
+import { rememberedRoom, forgetRoom } from '../online/resume';
 import { useEffect, useState } from 'react';
 import { Button, Card, Chip, IconButton, ProgressBar } from '../ui/kit';
 import { CHARS } from '../game/data';
@@ -223,7 +224,8 @@ function RoomsTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: s
   const [char, setChar] = useState<CharId>('youssef');
   const [started, setStarted] = useState(false);
 
-  useEffect(() => { if (!code) return; return rooms.watchRoom(code, (r) => { setRoom(r); if (!r) setCode(''); }); }, [code]);
+  useEffect(() => { if (!code) return; return rooms.watchRoom(code, (r) => { setRoom(r); if (!r) { setCode(''); forgetRoom(); } }); }, [code]);
+  const saved = rememberedRoom();
   useEffect(() => {
     if (!room || room.status !== 'playing' || started) return;
     setStarted(true);
@@ -252,6 +254,7 @@ function RoomsTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: s
       </Card>
       {!room ? (
         <Card className="p-4">
+          {saved && <Button className="mb-3 w-full" variant="primary" onClick={() => { sfx.click(); setStarted(false); setCode(saved); }}>رجّعني للمباراة ({saved})</Button>}
           <Button className="w-full" variant="gold" onClick={async () => { sfx.click(); try { setStarted(false); setCode(await rooms.createRoom(p, char)); } catch (e) { err(e); } }}>إنشاء غرفة جديدة</Button>
           <div className="mt-3 flex gap-2">
             <input dir="ltr" value={join} onChange={(e) => setJoin(e.target.value.toUpperCase().slice(0, 6))} placeholder="كود الغرفة"

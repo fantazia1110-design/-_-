@@ -177,7 +177,7 @@ export function watchHostStale(code: string, cb: (stale: boolean) => void): () =
 }
 
 /** يستلم المضيفية (الـ Rules بترفض لو نبض المضيف الأصلي لسه حي). Transaction عشان واحد بس ياخدها. */
-export async function claimHost(code: string, uid: string): Promise<boolean> {
+export async function claimHost(code: string, uid: string, expectedHost: string): Promise<boolean> {
   const d = need();
   try {
     return await runTransaction(d, async (tx) => {
@@ -185,6 +185,7 @@ export async function claimHost(code: string, uid: string): Promise<boolean> {
       const s = await tx.get(ref);
       if (!s.exists()) return false;
       if (s.data().hostId === uid) return true;
+      if (expectedHost && s.data().hostId !== expectedHost) return false; // واحد تاني سبقك
       const st = await tx.get(doc(d, 'rooms', code, 'state', 'current'));
       if (!st.exists()) return false;
       tx.update(ref, { hostId: uid });
