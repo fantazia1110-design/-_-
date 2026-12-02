@@ -55,7 +55,6 @@ export function OnlineHub({ onBack, onStart, view = 'hub' }: { onBack: () => voi
         <div className="flex items-center gap-3">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <h2 className="font-display min-w-0 flex-1 text-[30px] font-extrabold leading-none text-[#FFD23F] drop-shadow-[0_3px_0_#7a1fb3]">{VIEW_TITLE[view]}</h2>
-          <Chip color={o.signedIn ? '#1c9a49' : '#8a7fbb'}>{o.signedIn ? 'مسجّل' : 'ضيف'}</Chip>
         </div>
 
         {view === 'hub' && <div className="flex gap-2 overflow-x-auto pb-1">
