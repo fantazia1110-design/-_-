@@ -13,117 +13,255 @@
   {
    "tile": 1,
    "name": "العجوزة",
-   "file": "giza_01_island.png"
+   "file": "giza_01_island.png",
+   "content": {
+    "x": 0.0209,
+    "y": 0.1255,
+    "w": 0.9608,
+    "h": 0.8213
+   }
   },
   {
    "tile": 2,
    "name": "المهندسين",
-   "file": "giza_02_island.png"
+   "file": "giza_02_island.png",
+   "content": {
+    "x": 0.0192,
+    "y": 0.1447,
+    "w": 0.9616,
+    "h": 0.8082
+   }
   },
   {
    "tile": 4,
    "name": "الدقي",
-   "file": "giza_04_island.png"
+   "file": "giza_04_island.png",
+   "content": {
+    "x": 0.0087,
+    "y": 0.0445,
+    "w": 0.9817,
+    "h": 0.9276
+   }
   },
   {
    "tile": 6,
    "name": "حدائق الأهرام",
-   "file": "giza_06_island.png"
+   "file": "giza_06_island.png",
+   "content": {
+    "x": 0.0096,
+    "y": 0.0846,
+    "w": 0.9817,
+    "h": 0.8579
+   }
   },
   {
    "tile": 7,
    "name": "الطالبية",
-   "file": "giza_07_island.png"
+   "file": "giza_07_island.png",
+   "content": {
+    "x": 0.0096,
+    "y": 0.0767,
+    "w": 0.9782,
+    "h": 0.8867
+   }
   },
   {
    "tile": 8,
    "name": "فيصل",
-   "file": "giza_08_island.png"
+   "file": "giza_08_island.png",
+   "content": {
+    "x": 0.0087,
+    "y": 0.0453,
+    "w": 0.9826,
+    "h": 0.9364
+   }
   },
   {
    "tile": 9,
    "name": "الهرم",
-   "file": "giza_09_island.png"
+   "file": "giza_09_island.png",
+   "content": {
+    "x": 0.0052,
+    "y": 0.0323,
+    "w": 0.9895,
+    "h": 0.9364
+   }
   },
   {
    "tile": 11,
    "name": "العمرانية",
-   "file": "giza_11_island.png"
+   "file": "giza_11_island.png",
+   "content": {
+    "x": 0.0009,
+    "y": 0.1726,
+    "w": 0.9991,
+    "h": 0.7942
+   }
   },
   {
    "tile": 12,
    "name": "بولاق الدكرور",
-   "file": "giza_12_island.png"
+   "file": "giza_12_island.png",
+   "content": {
+    "x": 0.0139,
+    "y": 0.0907,
+    "w": 0.9826,
+    "h": 0.8622
+   }
   },
   {
    "tile": 14,
    "name": "حدائق أكتوبر",
-   "file": "giza_14_island.png"
+   "file": "giza_14_island.png",
+   "content": {
+    "x": 0.0061,
+    "y": 0.1412,
+    "w": 0.993,
+    "h": 0.7986
+   }
   },
   {
    "tile": 15,
    "name": "الشيخ زايد",
-   "file": "giza_15_island.png"
+   "file": "giza_15_island.png",
+   "content": {
+    "x": 0.0,
+    "y": 0.1944,
+    "w": 1.0,
+    "h": 0.714
+   }
   },
   {
    "tile": 16,
    "name": "6 أكتوبر",
-   "file": "giza_16_island.png"
+   "file": "giza_16_island.png",
+   "content": {
+    "x": 0.0,
+    "y": 0.1421,
+    "w": 1.0,
+    "h": 0.7864
+   }
   },
   {
    "tile": 18,
    "name": "الصف",
-   "file": "giza_18_island.png"
+   "file": "giza_18_island.png",
+   "content": {
+    "x": 0.0227,
+    "y": 0.1822,
+    "w": 0.959,
+    "h": 0.7768
+   }
   },
   {
    "tile": 19,
    "name": "العياط",
-   "file": "giza_19_island.png"
+   "file": "giza_19_island.png",
+   "content": {
+    "x": 0.0131,
+    "y": 0.0968,
+    "w": 0.9738,
+    "h": 0.8544
+   }
   },
   {
    "tile": 21,
    "name": "البدرشين",
-   "file": "giza_21_island.png"
+   "file": "giza_21_island.png",
+   "content": {
+    "x": 0.0148,
+    "y": 0.1866,
+    "w": 0.9738,
+    "h": 0.7663
+   }
   },
   {
    "tile": 23,
    "name": "منشأة القناطر",
-   "file": "giza_23_island.png"
+   "file": "giza_23_island.png",
+   "content": {
+    "x": 0.0201,
+    "y": 0.0131,
+    "w": 0.9608,
+    "h": 0.9738
+   }
   },
   {
    "tile": 25,
    "name": "الحوامدية",
-   "file": "giza_25_island.png"
+   "file": "giza_25_island.png",
+   "content": {
+    "x": 0.0061,
+    "y": 0.0157,
+    "w": 0.9895,
+    "h": 0.9695
+   }
   },
   {
    "tile": 26,
    "name": "أبو النمرس",
-   "file": "giza_26_island.png"
+   "file": "giza_26_island.png",
+   "content": {
+    "x": 0.0,
+    "y": 0.0279,
+    "w": 1.0,
+    "h": 0.9721
+   }
   },
   {
    "tile": 28,
    "name": "أهرامات الجيزة",
-   "file": "giza_28_island.png"
+   "file": "giza_28_island.png",
+   "content": {
+    "x": 0.0044,
+    "y": 0.0933,
+    "w": 0.9948,
+    "h": 0.8622
+   }
   },
   {
    "tile": 29,
    "name": "المتحف المصري الكبير",
-   "file": "giza_29_island.png"
+   "file": "giza_29_island.png",
+   "content": {
+    "x": 0.0,
+    "y": 0.0959,
+    "w": 1.0,
+    "h": 0.8361
+   }
   },
   {
    "tile": 31,
    "name": "أوسيم",
-   "file": "giza_31_island.png"
+   "file": "giza_31_island.png",
+   "content": {
+    "x": 0.0244,
+    "y": 0.0863,
+    "w": 0.9468,
+    "h": 0.8684
+   }
   },
   {
    "tile": 32,
    "name": "الوراق",
-   "file": "giza_32_island.png"
+   "file": "giza_32_island.png",
+   "content": {
+    "x": 0.0113,
+    "y": 0.0488,
+    "w": 0.9773,
+    "h": 0.9032
+   }
   },
   {
    "tile": 33,
    "name": "إمبابة",
-   "file": "giza_33_island.png"
+   "file": "giza_33_island.png",
+   "content": {
+    "x": 0.0139,
+    "y": 0.0776,
+    "w": 0.9704,
+    "h": 0.8779
+   }
   }
  ],
  "version": 1,
