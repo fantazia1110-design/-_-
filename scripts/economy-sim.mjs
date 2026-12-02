@@ -12,6 +12,9 @@ globalThis.document = { baseURI: 'http://localhost/' };
 globalThis.Audio = class { play() { return Promise.resolve(); } pause() {} addEventListener() {} };
 globalThis.fetch = async () => { throw new Error('offline'); };
 globalThis.window = globalThis;
+// ضغط مؤقتات المزاد (setInterval 250ms عدّاد 15 ثانية حقيقي) عشان المحاكاة متواقفش
+const _si = globalThis.setInterval;
+globalThis.setInterval = (fn, ms, ...a) => _si(fn, Math.min(ms, 5), ...a);
 const { Engine } = await import(bundle('src/game/engine.ts', 'e.mjs'));
 const GAMES = Number(process.argv[2] || 30);
 const M = 1_000_000;

@@ -601,7 +601,7 @@ const groupSlots: Record<GroupId, { tile: number; frac: number }[]> = GROUP_ORDE
 }, {} as Record<GroupId, { tile: number; frac: number }[]>);
 
 function buildCountry(raw: RawCountry): Country {
-  const economy = { startingBalance: raw.start, salary: nice(raw.start * 0.1), step: moneyStep(raw.start) };
+  const economy = { startingBalance: raw.start, salary: nice(raw.start * 0.2), step: moneyStep(raw.start) };
   const groupNames = GROUP_ORDER.reduce((acc, g, i) => { acc[g] = raw.groups[i]; return acc; }, {} as Record<GroupId, string>);
 
   const places: CountryPlace[] = [];

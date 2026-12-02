@@ -23,7 +23,7 @@ ok(eg.id === 'eg' && COUNTRIES.length === 5, 'مصر الأساسية + 4 أقا
 ok(COUNTRIES.every((c) => c.economy.startingBalance === 15 * M), 'كل الأقاليم: رصيد بداية 15');
 ok(COUNTRIES.every((c) => c.board.filter((t) => t.kind === 'prop').length === 23), 'كل الأقاليم: 23 عقار');
 ok(eg.economy.startingBalance === 15 * M, 'رصيد البداية 15');
-ok(eg.economy.salary === 1.5 * M, 'الراتب 1.5');
+ok(eg.economy.salary === 3 * M, 'الراتب 3 (معايرة الإيقاع الاقتصادي)');
 const props = eg.board.filter((t) => t.kind === 'prop');
 ok(props.length === 23, '23 عقار');
 const prices = props.map((t) => +(t.price / M).toFixed(2)).sort((a, b) => a - b);
