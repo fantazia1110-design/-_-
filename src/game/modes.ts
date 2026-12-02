@@ -17,7 +17,7 @@ export interface SeatConfig {
 
 export const MODE_NAME: Record<GameMode, string> = {
   online: 'الغرف',
-  quick: 'العب مع ناس غريبة',
+  quick: 'أونلاين',
   bots: 'ضد الكمبيوتر',
   local: 'لاعبين على نفس الجهاز',
 };

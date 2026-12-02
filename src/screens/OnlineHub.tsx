@@ -28,7 +28,7 @@ const Head = ({ icon, children, right }: { icon: OnlineIconName; children: React
 );
 /** hub = المركز كله بتابات · profile / friends = صفحات مستقلة تتفتح من القائمة الرئيسية */
 export type HubView = 'hub' | 'profile' | 'friends' | 'quick';
-const VIEW_TITLE: Record<HubView, string> = { hub: 'الغرف', quick: 'العب مع ناس غريبة', profile: 'حسابي', friends: 'أصحابي' };
+const VIEW_TITLE: Record<HubView, string> = { hub: 'الغرف', quick: 'أونلاين', profile: 'حسابي', friends: 'أصحابي' };
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const hhmm = (ms: number) => { const m = Math.ceil(ms / 60000); return `${Math.floor(m / 60)}س ${m % 60}د`; };
 

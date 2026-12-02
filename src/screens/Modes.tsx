@@ -113,7 +113,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           />
           <ModeCard
             mode="quick"
-            title="العب مع ناس غريبة"
+            title="أونلاين"
             subtitle="من غير كود — بندوّر لك على لاعب وتبدأ لوحدها"
             icon="🎲"
             characters={['youssef', 'karim']}
@@ -152,7 +152,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
         <Card tone="glass" className="flex items-center gap-3 p-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--c-gold2)] text-[22px] text-[var(--c-brown)]">💡</span>
           <p className="text-[12.5px] font-extrabold leading-snug text-white/85">
-            الغرف شغالة: اعمل غرفة وخد كود من 6 حروف وابعته لأصحابك، أو انضم لغرفتهم بالكود، أو ادوس «العب مع ناس غريبة» وهنلاقيلك لاعب.
+            الغرف شغالة: اعمل غرفة وخد كود من 6 حروف وابعته لأصحابك، أو انضم لغرفتهم بالكود، أو ادوس «أونلاين» وهنلاقيلك لاعب.
           </p>
         </Card>
 
