@@ -1616,7 +1616,7 @@ export class Engine {
       : this.drawNormalCard(deck);
     this.s.card = { card, id: this.uid++ };
     this.s.phase = 'card';
-    if (legendId) sfx.legend(); else sfx.card();
+    if (legendId) sfx.legend(); else sfx.reveal((card as CardDef).cat);
     this.emit();
     if (p.human) await new Promise<void>((res) => { this.res.card = res; });
     else {

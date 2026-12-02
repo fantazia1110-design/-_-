@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import { Character, Dallal } from '../art/Characters';
 import { dallalForCountry } from '../game/prefs';
 import { CornerArt, Eagle, SpecialArt } from '../art/Landmarks';
@@ -334,6 +334,31 @@ function cardAsset(relPath: string): string {
 }
 
 /** هالة نار حية حوالين الكارت: حزام لهب مشوّه بضوضاء + ألسنة بتتموّج + جمرات طايرة */
+/** كارت تفاعلي: ميلان مع الماوس/اللمس + لمعة بتعدي + وهج نار بيشتعل فوق الميدالية */
+function TiltCard({ children, lgc }: { children: ReactNode; lgc: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tf, setTf] = useState('perspective(900px)');
+  const move = (e: PointerEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    setTf(`perspective(900px) rotateY(${(px * 10).toFixed(2)}deg) rotateX(${(-py * 10).toFixed(2)}deg)`);
+  };
+  return (
+    <div ref={ref} onPointerMove={move} onPointerLeave={() => setTf('perspective(900px)')} className="relative" style={{ transform: tf, transition: 'transform .3s ease-out', transformStyle: 'preserve-3d' }}>
+      {children}
+      {/* وهج النار بيشتعل ورا الميدالية */}
+      <div className="pointer-events-none absolute left-1/2 top-[31%] h-[44%] w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(ellipse at 50% 62%, ${lgc}66, #ff8a0050 46%, transparent 72%)`, mixBlendMode: 'screen', animation: 'flame-flick 1.6s ease-in-out infinite' }} />
+      {/* لمعة قطرية بتعدي كل شوية */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px]">
+        <div style={{ position: 'absolute', inset: '-40%', background: 'linear-gradient(105deg, transparent 42%, rgba(255,255,255,.30) 50%, transparent 58%)', animation: 'shine 3.8s ease-in-out infinite' }} />
+      </div>
+    </div>
+  );
+}
+
 function FireAura() {
   const ringMask: any = { WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor', mask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', maskComposite: 'exclude' };
   const licks = Array.from({ length: 12 }, (_, i) => {
@@ -366,6 +391,16 @@ function FireAura() {
     </div>
   );
 }
+
+/** حركة كشف كل فئة كروت — مفيش كشفين متتاليين بنفس الإحساس */
+const REV_ANIM: Record<string, string> = {
+  money: 'rev-money .8s cubic-bezier(.2,.9,.3,1.1) both',
+  bills: 'rev-bills .75s cubic-bezier(.3,.8,.3,1.1) both',
+  family: 'rev-family .8s ease-out both',
+  home: 'rev-home .7s cubic-bezier(.25,.8,.3,1) both',
+  move: 'rev-move .55s cubic-bezier(.25,.9,.3,1.05) both',
+  health: 'rev-health .9s ease-in-out both',
+};
 
 export function CardDialog({ engine }: { engine: Engine }) {
   const s = engine.s;
@@ -404,10 +439,12 @@ export function CardDialog({ engine }: { engine: Engine }) {
           {/* الكارت في إطاره */}
           <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in 1s .15s cubic-bezier(.16,.84,.3,1.04) both' }}>
             <FireAura />
-            <div className="rounded-[20px] p-[5px]" style={{ background: `linear-gradient(150deg, ${lgc}, color-mix(in srgb, ${lgc} 35%, #1a1428) 55%, ${lgc})`, boxShadow: `0 0 36px 6px ${lgc}66, 0 16px 34px rgba(0,0,0,.6)` }}>
-              <img src={art} alt={card.title} className="h-auto w-[218px] select-none rounded-[15px]" style={{ animation: 'legend-float 3.4s 1.4s ease-in-out infinite' }} draggable={false} />
-            </div>
-            <span className="absolute -right-3 -top-3 rotate-3 rounded-full px-3 py-1 text-[13px] font-black" style={{ background: `linear-gradient(135deg,${lgc},#1a1428)`, color: '#fff', boxShadow: '0 3px 10px rgba(0,0,0,.45)', animation: 'legend-badge .5s 1s cubic-bezier(.2,.9,.3,1.4) both' }}>كارت أسطوري ⚡</span>
+            <TiltCard lgc={lgc!}>
+              <div className="rounded-[20px] p-[5px]" style={{ background: `linear-gradient(150deg, ${lgc}, color-mix(in srgb, ${lgc} 35%, #1a1428) 55%, ${lgc})`, boxShadow: `0 0 36px 6px ${lgc}66, 0 16px 34px rgba(0,0,0,.6)` }}>
+                <img src={art} alt={card.title} className="h-auto w-[218px] select-none rounded-[15px]" style={{ animation: 'legend-float 3.4s 1.4s ease-in-out infinite' }} draggable={false} />
+              </div>
+              <span className="absolute -right-3 -top-3 rotate-3 rounded-full px-3 py-1 text-[13px] font-black" style={{ background: `linear-gradient(135deg,${lgc},#1a1428)`, color: '#fff', boxShadow: '0 3px 10px rgba(0,0,0,.45)', animation: 'legend-badge .5s 1s cubic-bezier(.2,.9,.3,1.4) both' }}>كارت أسطوري ⚡</span>
+            </TiltCard>
           </div>
           {/* النصوص والأثر */}
           <div className="relative z-[2] flex min-w-0 flex-1 flex-col items-stretch gap-3">
@@ -434,8 +471,14 @@ export function CardDialog({ engine }: { engine: Engine }) {
   }
   return (
     <Dialog dw={460} dh={420} z={42}>
-      <div className="flex h-full w-full flex-col items-center justify-center gap-3" dir="rtl">
-        <div key={s.card!.id} className="relative w-[340px] overflow-hidden rounded-[30px] border-[5px] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: legend ? '#0c0a14' : cat!.color, background: 'linear-gradient(165deg,#1d1826,#0e0b16)', animation: 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both', boxShadow: legend ? `0 0 0 2px ${lgc}, 0 0 34px 8px ${lgc}66, 0 10px 0 rgba(10,5,50,.5)` : `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 0 rgba(10,5,50,.5)` }}>
+      <div className="relative flex h-full w-full flex-col items-center justify-center gap-3" dir="rtl">
+        {!legend && (card as import('../game/data').CardDef).cat === 'family' && Array.from({ length: 5 }, (_, i) => (
+          <span key={`h${i}`} className="pointer-events-none absolute text-[16px]" style={{ left: `${32 + i * 9}%`, top: '46%', ['--hr' as any]: `${(i % 2 ? -1 : 1) * (8 + i * 5)}deg`, animation: `heart-rise 1.9s ${0.15 + i * 0.18}s ease-out both` }}>💜</span>
+        ))}
+        {!legend && (card as import('../game/data').CardDef).cat === 'money' && Array.from({ length: 6 }, (_, i) => (
+          <span key={`c${i}`} className="pointer-events-none absolute h-[7px] w-[7px] rounded-full" style={{ left: `${30 + i * 8}%`, top: '48%', background: '#ffd23e', boxShadow: '0 0 6px 2px #ffb30088', ['--cx' as any]: `${(i % 2 ? -1 : 1) * (6 + i * 6)}px`, animation: `coin-pop 1.2s ${0.35 + i * 0.09}s ease-out both` }} />
+        ))}
+        <div key={s.card!.id} className="relative w-[340px] overflow-hidden rounded-[30px] border-[5px] text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: legend ? '#0c0a14' : cat!.color, background: 'linear-gradient(165deg,#1d1826,#0e0b16)', animation: legend ? 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both' : (REV_ANIM[(card as import('../game/data').CardDef).cat] ?? 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both'), ['--slide-from' as any]: `${(parseInt((card.id.match(/\d+/)?.[0] ?? '0'), 10) % 2 ? -1 : 1) * 140}px`, boxShadow: legend ? `0 0 0 2px ${lgc}, 0 0 34px 8px ${lgc}66, 0 10px 0 rgba(10,5,50,.5)` : `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 0 rgba(10,5,50,.5)` }}>
           <div className="relative flex h-[104px] items-center justify-center" style={{ background: legend ? `linear-gradient(135deg,#0c0a14,${lgc}66 55%,${lgc})` : `linear-gradient(135deg,${cat!.deep},${cat!.color})` }}>
             <span className="absolute inset-0 opacity-25" style={{ background: 'repeating-linear-gradient(135deg,#fff 0 6px,transparent 6px 14px)' }} />
             {legend

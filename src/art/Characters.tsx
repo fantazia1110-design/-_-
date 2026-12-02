@@ -557,9 +557,11 @@ const CHAR3D_MOOD: Record<CharId, Partial<Record<Mood, string>>> = {
   karim: { cheer: 'images/chars/karim_cheer.webp', sad: 'images/chars/karim_sad.webp', wow: 'images/chars/karim_wow.webp' },
   mona: { cheer: 'images/chars/mona_cheer.webp', sad: 'images/chars/mona_sad.webp', wow: 'images/chars/mona_wow.webp' },
 };
+/* التعابير المتولدة الحالية رفضها المستخدم (هوية الشخصية اتغيرت) — مقفولة لحد إعادة التوليد بقفل هوية صارم */
+const MOODS_LIVE = false;
 const char3dSrc = (id: CharId, mood: Mood): string => {
   const m = mood === 'win' ? 'cheer' : mood === 'lose' ? 'sad' : mood;
-  return CHAR3D_MOOD[id][m] ?? CHAR3D[id];
+  return MOODS_LIVE ? (CHAR3D_MOOD[id][m] ?? CHAR3D[id]) : CHAR3D[id];
 };
 const DALLAL3D: Record<DallalVariant, string> = {
   saeedi: 'images/chars/dallal_saeedi.webp',

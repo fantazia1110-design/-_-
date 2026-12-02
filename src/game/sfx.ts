@@ -136,4 +136,21 @@ export const sfx = {
     tone(2093, 0.9, 'sine', 0.035, 1.62);
   },
   bid: () => { tone(660, 0.08, 'triangle', 0.06); tone(880, 0.1, 'triangle', 0.06, 0.07); },
+  /* كشف الكروت العادية حسب الفئة — كل فئة ليها صوتها المميز */
+  revealMoney: () => { tone(988, 0.07, 'square', 0.05); tone(1319, 0.09, 'square', 0.05, 0.07); tone(1760, 0.16, 'square', 0.05, 0.14); noise(0.12, 3000, 5200, 0.045, 0.13, 1.6); },
+  revealBills: () => { tone(740, 0.16, 'triangle', 0.075, 0, -260); tone(540, 0.22, 'triangle', 0.075, 0.16, -200); tone(320, 0.3, 'sine', 0.055, 0.3, -80); },
+  revealFamily: () => { [392, 494, 587].forEach((f, i) => tone(f, 0.3, 'sine', 0.05, i * 0.12)); tone(784, 0.5, 'sine', 0.04, 0.4); },
+  revealHome: () => { for (let i = 0; i < 3; i++) { noise(0.05, 300, 140, 0.11, i * 0.17, 0.8); tone(150, 0.08, 'sine', 0.08, i * 0.17); } tone(520, 0.18, 'triangle', 0.05, 0.55); tone(660, 0.24, 'triangle', 0.05, 0.66); },
+  revealMove: () => { noise(0.45, 380, 2100, 0.085); tone(500, 0.3, 'sine', 0.04, 0.05, 700); },
+  revealHealth: () => { tone(62, 0.14, 'sine', 0.15, 0, -8); tone(58, 0.18, 'sine', 0.13, 0.22, -6); tone(660, 0.3, 'sine', 0.04, 0.55); },
+  /** صوت كشف كارت عادي حسب فئته */
+  reveal: (cat: string) => {
+    if (cat === 'money') sfx.revealMoney();
+    else if (cat === 'bills') sfx.revealBills();
+    else if (cat === 'family') sfx.revealFamily();
+    else if (cat === 'home') sfx.revealHome();
+    else if (cat === 'move') sfx.revealMove();
+    else if (cat === 'health') sfx.revealHealth();
+    else sfx.card();
+  },
 };
