@@ -5,6 +5,9 @@ import { Modes } from './screens/Modes';
 import { OnlineHub } from './screens/OnlineHub';
 import { useOnline } from './online';
 import { Match } from './screens/Match';
+import type { MatchRemote } from './screens/Match';
+import * as rooms from './online/rooms';
+import type { State as EngineState } from './game/engine';
 import { CountryScreen } from './screens/Country';
 import { SettingsScreen } from './screens/Settings';
 import type { Settings } from './game/engine';
@@ -21,6 +24,53 @@ const readCountryId = () => {
   try { return localStorage.getItem(COUNTRY_KEY) || DEFAULT_COUNTRY_ID; } catch { return DEFAULT_COUNTRY_ID; }
 };
 const writeCountryId = (id: string) => { try { localStorage.setItem(COUNTRY_KEY, id); } catch { /* ignore */ } };
+
+/** بوابة مباراة الأونلاين: بتحدد مقعد اللاعب ودوره (مضيف/ضيف) من الغرفة،
+    وتبني قناة المزامنة (أكشنات + لقطات) وتمررها للماتش. */
+function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
+  settings: Settings; uid: string;
+  onExit: () => void; onRestart: () => void; onGameOver: (won: boolean) => void;
+}) {
+  const code = settings.roomCode!;
+  const [seatInfo, setSeatInfo] = useState<{ seat: number; host: boolean } | null>(null);
+  const [snap, setSnap] = useState<EngineState | null>(null);
+  const verRef = useRef(0);
+
+  useEffect(() => rooms.watchRoom(code, (r) => {
+    if (!r) return;
+    const idx = r.players.findIndex((pl) => pl.uid === uid);
+    if (idx >= 0) setSeatInfo({ seat: idx, host: r.hostId === uid });
+  }), [code, uid]);
+
+  /* الضيوف بس اللي بيستقبلوا اللقطات — المضيف بيبث */
+  useEffect(() => {
+    if (!seatInfo || seatInfo.host) return;
+    return rooms.watchState(code, (json) => {
+      try { setSnap(JSON.parse(json) as EngineState); } catch { /* لقطة مكسورة تتجاهل */ }
+    });
+  }, [code, seatInfo]);
+
+  if (!seatInfo) {
+    return (
+      <div className="grid h-full place-items-center bg-[#14101d]" dir="rtl">
+        <div className="a-pop rounded-3xl bg-[#1d1826] px-8 py-5 text-center ring-2 ring-white/25">
+          <div className="text-[26px]">📡</div>
+          <div className="mt-1 font-display text-[20px] font-extrabold text-[#FFD23F]">بنجهز الغرفة…</div>
+        </div>
+      </div>
+    );
+  }
+
+  const remote: MatchRemote = {
+    host: seatInfo.host,
+    seat: seatInfo.seat,
+    push: (a) => { void rooms.sendAction(code, uid, { ...a, seat: seatInfo.seat }); },
+    pushState: (st) => rooms.pushState(code, JSON.stringify(st), ++verRef.current),
+    watchActions: (cb) => rooms.watchActions(code, (sa) => cb(sa.seat, sa as import('./game/engine').RemoteAction)),
+    state: snap,
+  };
+  return <Match settings={settings} remote={remote} onExit={onExit} onRestart={onRestart} onGameOver={onGameOver} />;
+}
 
 function useViewport() {
   /* visualViewport أدق على الموبايل: بيحسب المساحة الظاهرة فعلًا بعد شريط المتصفح،
@@ -179,12 +229,23 @@ export default function App() {
           {screen === 'gallery' && <Gallery onBack={() => setScreen('menu')} />}
           {screen === 'settings' && <SettingsScreen onBack={() => setScreen('menu')} />}
           {screen === 'match' && settings && (
-            <Match onGameOver={(won) => { void online.matchDone(won); }}
-              key={matchKey}
-              settings={settings}
-              onExit={() => { setSave(readSave()); setScreen('menu'); }}
-              onRestart={() => { setSettings({ ...settings, resume: null }); setMatchKey((k) => k + 1); }}
-            />
+            settings.mode === 'online' && settings.roomCode && online.profile ? (
+              <OnlineMatchGate
+                key={matchKey}
+                settings={settings}
+                uid={online.profile.uid}
+                onGameOver={(won) => { void online.matchDone(won); }}
+                onExit={() => { setSave(readSave()); setScreen('menu'); }}
+                onRestart={() => { setSettings({ ...settings, resume: null }); setMatchKey((k) => k + 1); }}
+              />
+            ) : (
+              <Match onGameOver={(won) => { void online.matchDone(won); }}
+                key={matchKey}
+                settings={settings}
+                onExit={() => { setSave(readSave()); setScreen('menu'); }}
+                onRestart={() => { setSettings({ ...settings, resume: null }); setMatchKey((k) => k + 1); }}
+              />
+            )
           )}
         </div>
       </div>

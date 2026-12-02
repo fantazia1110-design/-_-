@@ -41,14 +41,14 @@ export class RemoteEngine extends Engine {
     this.send(c === 'pay' ? { type: 'jailPay' } : c === 'card' ? { type: 'jailCard' } : { type: 'jailRoll' });
   }
   closeCard() { this.send({ type: 'closeCard' }); }
-  placeBid(idx: number, amount: number): boolean { this.send({ type: 'auctionBid', amount }); return true; }
-  raiseBid(_delta: number, idx?: number) { this.send({ type: 'auctionBid' }); }
+  placeBid(_idx: number, amount: number): boolean { this.send({ type: 'auctionBid', amount }); return true; }
+  raiseBid(_delta: number, _idx?: number): boolean { this.send({ type: 'auctionBid' }); return true; }
   skipAuctionResult() { /* نتيجة المزاد عند المضيف */ }
   mortgage(tile: number): boolean { this.send({ type: 'manage', op: 'mortgage', tile }); return true; }
   unmortgage(tile: number): boolean { this.send({ type: 'manage', op: 'unmortgage', tile }); return true; }
   sellBuilding(tile: number): boolean { this.send({ type: 'manage', op: 'sellBuilding', tile }); return true; }
-  takeLoan(tile: number): boolean { this.send({ type: 'manage', op: 'takeLoan', tile }); return true; }
-  repayLoan(idx?: number): boolean { this.send({ type: 'manage', op: 'repayLoan' }); return true; }
+  takeLoan(_idx: number, amount: number): boolean { this.send({ type: 'manage', op: 'takeLoan', amount }); return true; }
+  repayLoan(_idx?: number): boolean { this.send({ type: 'manage', op: 'repayLoan' }); return true; }
   payoffDebt(tile: number): boolean { this.send({ type: 'manage', op: 'payoffDebt', tile }); return true; }
 }
 

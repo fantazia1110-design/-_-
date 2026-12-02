@@ -105,7 +105,7 @@ export type RemoteAction =
   | { type: 'jailPay' } | { type: 'jailCard' } | { type: 'jailRoll' }
   | { type: 'closeCard' }
   | { type: 'manage'; op: 'mortgage' | 'unmortgage' | 'sellBuilding'; tile: number }
-  | { type: 'manage'; op: 'takeLoan' | 'repayLoan' | 'payoffDebt'; tile?: number };
+  | { type: 'manage'; op: 'takeLoan' | 'repayLoan' | 'payoffDebt'; tile?: number; amount?: number };
 /** عرض تداول: `from` بيدّي give (+giveCash) ويستلم want (+wantCash) من `to` */
 export interface TradeOffer { from: number; to: number; give: number[]; want: number[]; giveCash: number; wantCash: number }
 export interface TradeMsg { from: number; kind: 'offer' | 'counter' | 'accept' | 'reject'; offer: TradeOffer | null; line: string }
@@ -438,7 +438,7 @@ export class Engine {
           if (a.op === 'unmortgage') return this.unmortgage(a.tile);
           return this.sellBuilding(a.tile);
         }
-        if (a.op === 'takeLoan') return a.tile !== undefined && this.s.props[a.tile]?.owner === seat ? this.takeLoan(a.tile) : false;
+        if (a.op === 'takeLoan') return typeof a.amount === 'number' ? this.takeLoan(seat, a.amount) : false;
         if (a.op === 'repayLoan') return this.repayLoan(seat);
         return a.tile !== undefined && this.s.props[a.tile]?.owner === seat ? this.payoffDebt(a.tile) : false;
       }
@@ -478,11 +478,16 @@ export class Engine {
    * اللاعب البشري صاحب الدور الحالي (للّعب المحلي بأكثر من لاعب).
    * لو الدور على بوت، بيرجع أول لاعب بشري — وبكده كل واجهات اللعبة تفضل شغالة.
    */
+  /** قفل مقعد (أونلاين): «أنا» = مقعدي بس، والأكشنات المحلية لدوري بس */
+  private seatLock?: number;
+  lockSeat(seat: number) { this.seatLock = seat; }
   get human() {
+    if (this.seatLock !== undefined) return this.s.players[this.seatLock] ?? this.s.players[0];
     const cur = this.s.players[this.s.turn];
     if (cur && cur.human) return cur;
     return this.s.players.find((p) => p.human) ?? this.s.players[0];
   }
+  private myLockedTurn(): boolean { return this.seatLock === undefined || this.s.turn === this.seatLock; }
   get humans() { return this.s.players.filter((p) => p.human); }
   get mode(): GameMode { return this.settings.mode ?? 'bots'; }
   /** نمط النهاية مفتوح: المباراة شغالة حتى الإفلاس */
@@ -1312,6 +1317,7 @@ export class Engine {
     return 'stay';
   }
   chooseJail(c: JailChoice) {
+    if (!this.myLockedTurn()) return;
     const pop = this.s.popup;
     if (!pop || pop.type !== 'jail' || !this.res.jail) return;
     const p = this.human;
@@ -1980,9 +1986,11 @@ export class Engine {
 
   /* ---------- UI actions ---------- */
   roll() {
+    if (!this.myLockedTurn()) return;
     if (this.s.phase === 'awaitRoll' && this.P(this.s.turn).human) { sfx.click(); this.res.roll?.(); }
   }
   chooseBuy(c: BuyChoice) {
+    if (!this.myLockedTurn() && c !== 'timeout') return;
     const pop = this.s.popup;
     if (!pop || pop.type !== 'buy' || !this.res.buy) return;
     const t = this.board[pop.tile];
@@ -2000,13 +2008,14 @@ export class Engine {
     r(c);
   }
   chooseBuild(yes: boolean) {
+    if (!this.myLockedTurn()) return;
     const r = this.res.build; if (!r) return;
     this.res.build = undefined;
     this.s.popup = null;
     this.emit();
     r(yes);
   }
-  closeCard() { const r = this.res.card; if (r) { this.res.card = undefined; r(); } }
+  closeCard() { if (!this.myLockedTurn()) return; const r = this.res.card; if (r) { this.res.card = undefined; r(); } }
   /** رهن العقار للبنك مقابل 50% من قيمته (لازم يكون بلا مباني) */
   mortgage(tile: number): boolean {
     const st = this.s.props[tile];

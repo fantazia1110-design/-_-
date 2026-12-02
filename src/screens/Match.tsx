@@ -25,8 +25,22 @@ export interface MatchRemote {
   push: (a: RemoteAction) => void;
   /** بث لقطة حالة (مضيف) */
   pushState?: (s: EngineState) => void;
+  /** استقبال أكشنات الضيوف (مضيف) */
+  watchActions?: (cb: (seat: number, a: RemoteAction) => void) => () => void;
   /** آخر لقطة مستلمة (ضيف) */
   state: EngineState | null;
+}
+
+/** شاشة انتظار دور لاعب آخر (أونلاين) */
+function WaitTurn({ what, name }: { what: string; name: string }) {
+  return (
+    <div className="absolute inset-0 z-[42] grid place-items-center bg-black/45" dir="rtl">
+      <div className="a-pop rounded-3xl bg-[#1d1826] px-6 py-4 text-center ring-2 ring-white/25">
+        <div className="text-[15px] font-black text-white/85">{what}</div>
+        <div className="mt-1 font-display text-[24px] font-extrabold text-[#FFD23F]">⏳ {name} بيلعب…</div>
+      </div>
+    </div>
+  );
 }
 
 export function Match({ settings, onExit, onRestart, onGameOver, remote }: { settings: Settings; onExit: () => void; onRestart: () => void; onGameOver?: (won: boolean) => void; remote?: MatchRemote }) {
@@ -50,6 +64,15 @@ export function Match({ settings, onExit, onRestart, onGameOver, remote }: { set
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remote?.state, engine]);
 
+  /* مضيف: قفل مقعدي + استقبال أكشنات الضيوف وتنفيذها */
+  useEffect(() => {
+    if (!remote?.host || !engine) return;
+    engine.lockSeat(remote.seat);
+    if (!remote.watchActions) return;
+    return remote.watchActions((seat, a) => { engine.applyRemote(seat, a); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remote?.host, engine]);
+
   /* مضيف: بث اللقطات بحد أقصى مرة كل 250ms (مع دفعة أخيرة لاحقة) */
   useEffect(() => {
     if (!remote?.host || !remote.pushState || !engine) return;
@@ -72,7 +95,7 @@ export function Match({ settings, onExit, onRestart, onGameOver, remote }: { set
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, engine?.s.phase]);
   if (!engine) return null;
-  return <MatchView engine={engine} onExit={onExit} onRestart={onRestart} />;
+  return <MatchView engine={engine} onExit={onExit} onRestart={onRestart} remote={remote} />;
 }
 
 /* لوحة منسدلة: لاعبك · عقاراتي · الأحداث — تُفتح عند الطلب فقط،
@@ -220,10 +243,13 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
   );
 }
 
-function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () => void; onRestart: () => void }) {
+function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onExit: () => void; onRestart: () => void; remote?: MatchRemote }) {
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const { w, h } = useStage();
   const s = engine.s;
+  /* أونلاين: حوارات الدور تفاعلية بس في دور مقعدي — غير كده شاشة انتظار */
+  const iAct = !remote || s.players[s.turn]?.idx === remote.seat;
+  const turnName = s.players[s.turn]?.name ?? '';
   const [inspect, setInspect] = useState<number | null>(null);
   const [muted, setM] = useState(isMuted());
   const [confirmExit, setConfirmExit] = useState(false);
@@ -345,18 +371,18 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
         {!s.showDice && <Toasts items={s.toasts} compact={h < 500} />}
       </div>
       {s.showDice && <DiceOverlay engine={engine} />}
-      {s.popup?.type === 'buy' && <BuyDialog engine={engine} />}
+      {s.popup?.type === 'buy' && (iAct ? <BuyDialog engine={engine} /> : <WaitTurn what="قرار شراء" name={turnName} />)}
       {s.popup?.type === 'trade' && <TradeOfferDialog engine={engine} />}
       {(tradeOpen || s.trade) && !s.popup && <TradeDialog engine={engine} onClose={() => setTradeOpen(false)} />}
-      {s.popup?.type === 'build' && <BuildDialog engine={engine} />}
-      {s.popup?.type === 'jail' && !jailHidden && <JailDialog engine={engine} onManage={() => setJailHidden(true)} />}
+      {s.popup?.type === 'build' && (iAct ? <BuildDialog engine={engine} /> : <WaitTurn what="قرار بناء" name={turnName} />)}
+      {s.popup?.type === 'jail' && !jailHidden && (iAct ? <JailDialog engine={engine} onManage={() => setJailHidden(true)} /> : <WaitTurn what="محبوس" name={turnName} />)}
       {jailMin && (
         <button onClick={() => setJailHidden(false)} className="absolute bottom-3 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#d6334a] px-5 py-2 text-[15px] font-black text-white shadow-[0_4px_0_#8a1424] ring-2 ring-white" dir="rtl">⛓️ رجوع لقرار السجن</button>
       )}
       {s.auction && <AuctionDialog engine={engine} />}
       {s.card && (reelId === s.card.id
         ? <CardReel card={s.card.card as import('../game/data').CardDef} onDone={() => setReelId(null)} />
-        : <CardDialog engine={engine} />)}
+        : (iAct ? <CardDialog engine={engine} /> : <WaitTurn what="سحب كارت" name={turnName} />))}
       {inspect !== null && (!s.popup || jailMin) && !s.auction && !s.card && s.phase !== 'over' && <InspectDialog engine={engine} tile={inspect} onClose={() => setInspect(null)} onBank={(t) => setBank({ open: true, tile: t })} />}
       {bank.open && s.phase !== 'over' && <BankDialog engine={engine} focus={bank.tile} onClose={() => setBank({ open: false, tile: null })} />}
       {s.phase === 'over' && <ResultsDialog engine={engine} onExit={onExit} onRestart={onRestart} />}
