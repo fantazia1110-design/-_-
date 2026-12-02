@@ -47,7 +47,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
 
   return (
     <div dir="rtl" className="bg-app h-full w-full overflow-hidden">
-      <div className="mx-auto flex h-full w-full max-w-[520px] flex-col justify-center gap-3 overflow-y-auto px-4 py-4 sm:gap-3.5">
+      <div className="mx-auto flex h-full w-full max-w-[520px] flex-col justify-center gap-5 overflow-y-auto px-5 py-6">
 
         {/* العنوان */}
         <div className="flex items-center gap-2">
@@ -58,31 +58,31 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
         </div>
 
         {/* 1) الدولة */}
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <span className="text-[12.5px] font-black text-white/80 sm:text-[13.5px]">اختر الدولة</span>
           <CountrySelect value={country.id} onChange={(c) => setCountryId(c.id)} ariaLabel="اختر الدولة" />
         </div>
 
         {/* 2) المحافظات — عرض فقط، تتبدّل فورًا مع الدولة */}
-        <div className="flex min-h-0 flex-col gap-1.5">
+        <div className="flex min-h-0 flex-col gap-2">
           <div className="flex items-baseline justify-between">
             <span className="text-[12.5px] font-black text-white/80 sm:text-[13.5px]">{country.adminUnit.many}</span>
             <span className="rounded-full bg-white/12 px-2.5 py-px text-[10.5px] font-black text-white/70">
               {regions.length}
             </span>
           </div>
-          <div className="scroll-y max-h-[56vh] overflow-y-auto rounded-2xl bg-white/8 p-2 ring-1 ring-white/15">
+          <div className="scroll-y max-h-[56vh] overflow-y-auto rounded-2xl bg-white/8 p-3 ring-1 ring-white/15">
             {country.id === 'eg' && EG_GROUPS.every((g) => g.names.every((n) => regions.some((r) => r.nameAr === n))) ? (
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-4">
                 {EG_GROUPS.map((g) => (
                   <div key={g.title}>
-                    <div className="mb-1.5 flex items-center gap-1.5 px-0.5">
+                    <div className="mb-2 flex items-center gap-2 px-0.5">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ background: g.color, boxShadow: `0 0 8px ${g.color}` }} />
                       <span className="text-[12px] font-black" style={{ color: g.color }}>{g.title}</span>
                       <span className="h-px flex-1" style={{ background: `${g.color}40` }} />
                       <span className="text-[10px] font-black text-white/55">{g.names.length}</span>
                     </div>
-                    <div className="grid grid-cols-5 gap-1">
+                    <div className="grid grid-cols-5 gap-1.5">
                       {g.names.map((n) => {
                         const t = thumbOf(n);
                         return (
@@ -99,7 +99,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-4">
                 {[...GROUP_ORDER.map((gid) => ({ gid: gid as string, title: country.groupNames[gid], items: regions.filter((r) => r.group === gid && r.tile !== undefined) })),
                   { gid: 'extra', title: 'أماكن أخرى', items: regions.filter((r) => r.tile === undefined) }]
                   .filter((g) => g.items.length > 0)
@@ -107,13 +107,13 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
                     const color = GROUP_COLORS[g.gid] ?? '#a78bfa';
                     return (
                       <div key={g.gid}>
-                        <div className="mb-1.5 flex items-center gap-1.5 px-0.5">
+                        <div className="mb-2 flex items-center gap-2 px-0.5">
                           <span className="h-2.5 w-2.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
                           <span className="text-[12px] font-black" style={{ color }}>{g.title}</span>
                           <span className="h-px flex-1" style={{ background: `${color}40` }} />
                           <span className="text-[10px] font-black text-white/55">{g.items.length}</span>
                         </div>
-                        <div className="grid grid-cols-5 gap-1">
+                        <div className="grid grid-cols-5 gap-1.5">
                           {g.items.map((r) => {
                             const t = r.tile !== undefined ? placeImageUrl(country.id, r.tile, 'thumb') : null;
                             return (

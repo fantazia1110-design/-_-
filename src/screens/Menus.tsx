@@ -219,9 +219,9 @@ export function Setup({ mode, country, onBack, onStart }: {
 
   return (
     <div className="bg-app scroll-y relative h-full w-full" dir="rtl">
-      <div className="a-slide-up mx-auto flex min-h-full max-w-[1100px] flex-col gap-3 p-4 landscape:flex-row landscape:items-center landscape:gap-6 landscape:px-8">
-        <div className="flex flex-1 flex-col gap-3">
-          <div className="flex items-center gap-3">
+      <div className="a-slide-up mx-auto flex min-h-full max-w-[1100px] flex-col gap-6 px-5 py-6 landscape:flex-row landscape:items-center landscape:gap-8 landscape:px-8">
+        <div className="flex flex-1 flex-col gap-5">
+          <div className="flex items-center gap-4 pb-1">
             <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
             <div className="min-w-0">
               <h2 className="font-display text-[32px] font-extrabold leading-none text-[#FFD23F]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
@@ -230,13 +230,13 @@ export function Setup({ mode, country, onBack, onStart }: {
           </div>
 
           {isLocal ? (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4 pt-2">
               {localChars.map((id, i) => {
                 const c = CHARS.find((x) => x.id === id)!;
                 return (
                   <button
                     key={i} onClick={() => cycleSeat(i)}
-                    className="btn-3d relative flex flex-col items-center rounded-3xl px-2 pb-2 pt-3 text-white"
+                    className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white"
                     style={{ background: `linear-gradient(160deg, ${c.color}, ${c.dark})`, boxShadow: `0 0 0 4px #fff, 0 8px 0 ${c.dark}` }}
                   >
                     <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[#1b1147]">لاعب {i + 1}</span>
@@ -264,11 +264,11 @@ export function Setup({ mode, country, onBack, onStart }: {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-3 landscape:grid-cols-4 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-4 pt-2 landscape:grid-cols-4 sm:grid-cols-4">
                 {CHARS.map((c) => {
                   const on = c.id === sel;
                   return (
-                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="btn-3d relative flex flex-col items-center rounded-3xl px-2 pb-2 pt-3 text-white transition" style={{ background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px #fff, 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined }}>
+                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition" style={{ background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px #fff, 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined }}>
                       {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[#1b1147]">✔ مختار</span>}
                       <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
                       <span className="font-display text-xl font-extrabold">{on && myName.trim() ? myName.trim() : c.name}</span>
@@ -277,21 +277,21 @@ export function Setup({ mode, country, onBack, onStart }: {
                   );
                 })}
               </div>
-              <Card tone="glass" className="flex items-center gap-3 p-3">
+              <Card tone="glass" className="flex items-center gap-4 p-4">
                 <Avatar id={sel} size={44} mood="win" still={false} />
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-black">تعبيرات {chosen.name}</div>
-                  <div className="mt-1 flex flex-wrap gap-2">
+                  <div className="mt-2 flex flex-wrap gap-3">
                     {MOODS.filter((m) => m !== 'idle').map((m) => (
                       <span key={m} className="flex flex-col items-center"><Character id={sel} mood={m} size={40} crop="face" /><span className="text-[10px] font-bold text-white/70">{MOOD_AR[m]}</span></span>
                     ))}
                   </div>
                 </div>
               </Card>
-              <Card tone="glass" className="flex items-center gap-3 p-3">
+              <Card tone="glass" className="flex items-center gap-4 p-4">
                 <span className="text-[20px]">✏️</span>
                 <div className="min-w-0 flex-1">
-                  <div className="mb-1 text-sm font-black">اسمك في اللعبة</div>
+                  <div className="mb-2 text-sm font-black">اسمك في اللعبة</div>
                   <input
                     value={myName}
                     onChange={(e) => setMyName(e.target.value)}
@@ -306,21 +306,21 @@ export function Setup({ mode, country, onBack, onStart }: {
           )}
         </div>
 
-        <div className="flex w-full flex-col gap-3 landscape:w-[360px]">
-          <Card tone="glass" className="flex flex-col gap-3 p-4">
+        <div className="flex w-full flex-col gap-5 landscape:w-[360px]">
+          <Card tone="glass" className="flex flex-col gap-5 p-5">
             {isLocal ? (
               <div>
-                <div className="mb-1.5 text-sm font-black">عدد اللاعبين</div>
+                <div className="mb-2 text-sm font-black">عدد اللاعبين</div>
                 <Seg value={pCount} set={setPlayers} opts={[[2, '2 لاعبين'], [3, '3 لاعبين'], [4, '4 لاعبين']]} />
               </div>
             ) : (
               <>
                 <div>
-                  <div className="mb-1.5 text-sm font-black">عدد لاعبي الكمبيوتر</div>
+                  <div className="mb-2 text-sm font-black">عدد لاعبي الكمبيوتر</div>
                   <Seg value={botCount} set={(n) => { sfx.click(); setBotCount(n); }} opts={[[1, 'بوت 1'], [2, 'بوت 2'], [3, 'بوت 3']]} />
                 </div>
                 <div>
-                  <div className="mb-1.5 text-sm font-black">مستوى الذكاء</div>
+                  <div className="mb-2 text-sm font-black">مستوى الذكاء</div>
                   <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))' }}>
                     {BOT_LEVELS.map((b) => {
                       const on = b.id === level;
@@ -338,22 +338,22 @@ export function Setup({ mode, country, onBack, onStart }: {
               </>
             )}
             <div>
-              <div className="mb-1.5 text-sm font-black">مهلة المحكمة</div>
+              <div className="mb-2 text-sm font-black">مهلة المحكمة</div>
               <Seg value={courtG} set={setCourtG} opts={[[1, 'جولة'], [2, 'جولتين'], [3, '3 جولات']]} />
             </div>
             <div>
-              <div className="mb-1.5 text-sm font-black">نهاية المباراة</div>
+              <div className="mb-2 text-sm font-black">نهاية المباراة</div>
               <Seg value={endMode} set={setEndMode} opts={[['timed', 'جولات محددة'], ['open', 'مفتوحة لحد الإفلاس']]} />
               <p className="mt-1 text-[11px] font-bold text-white/60">{endMode === 'open' ? 'اللعب يفضل شغال لحد ما يفضل لاعب واحد واقف 🏆' : 'أعلى صافي ثروة بعد آخر جولة يكسب'}</p>
             </div>
             {endMode === 'timed' && (
               <div>
-                <div className="mb-1.5 text-sm font-black">عدد الجولات</div>
+                <div className="mb-2 text-sm font-black">عدد الجولات</div>
                 <Seg value={rounds} set={setRounds} opts={[[20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />
               </div>
             )}
             <div>
-              <div className="mb-1.5 text-sm font-black">الرصيد الابتدائي</div>
+              <div className="mb-2 text-sm font-black">الرصيد الابتدائي</div>
               <Seg value={cash} set={setCash} opts={cashOpts} />
             </div>
             <Toggle on={inst} onChange={setInst} label="التقسيط" hint="مقدّم 30% + 4 أقساط مع كل لفة" />
@@ -363,7 +363,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <Toggle on={loans} onChange={setLoans} label="القروض بضمان عقار" hint="قرض لحد 50% من قيمة الرهن بفايدة 10% كل لفة" />
             <Toggle on={ally} onChange={setAlly} label="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" />
           </Card>
-          <div className="sticky bottom-0 z-20 -mx-4 px-4 pb-2 pt-3" style={{ background: '#1a1040', borderTop: '2px solid rgba(255,255,255,.14)' }}>
+          <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: '#1a1040', borderTop: '2px solid rgba(255,255,255,.14)' }}>
             <Button variant="gold" size="xl" glow shine onClick={start} className="w-full">🎲 ابدأ المباراة</Button>
           </div>
           <p className="text-center text-xs font-bold text-white/60">
