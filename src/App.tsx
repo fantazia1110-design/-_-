@@ -19,7 +19,7 @@ import type { Country } from './game/countries';
 import { clearSave, readSave } from './game/save';
 import { applyPrefs } from './game/prefs';
 
-type Screen = 'menu' | 'modes' | 'online' | 'country' | 'setup' | 'match' | 'gallery' | 'settings';
+type Screen = 'menu' | 'modes' | 'online' | 'profile' | 'friends' | 'country' | 'setup' | 'match' | 'gallery' | 'settings';
 
 const COUNTRY_KEY = 'bank-elhaz-country';
 const readCountryId = () => {
@@ -257,8 +257,9 @@ export default function App() {
     startMatch({ ...saved.settings, countryId: saved.countryId, resume: saved });
   };
 
-  const startOnline = (seats: SeatConfig[], roomCode: string) => {
-    startMatch({ ...ONLINE_DEFAULTS, mode: 'online', roomCode, humanId: seats[0].id, seats });
+  const startOnline = (seats: SeatConfig[], roomCode: string, cfg?: Partial<Settings>) => {
+    // إعدادات الغرفة (الطور/الجولات/الرصيد…) بيحددها صاحب الغرفة وبتوصل لكل اللاعبين من مستند الغرفة
+    startMatch({ ...ONLINE_DEFAULTS, ...(cfg ?? {}), mode: 'online', roomCode, humanId: seats[0].id, seats });
   };
 
   return (
@@ -270,6 +271,8 @@ export default function App() {
             <MainMenu
               onPlay={() => setScreen('modes')}
               onOnline={() => setScreen('online')}
+              onProfile={() => setScreen('profile')}
+              onFriends={() => setScreen('friends')}
               onGallery={() => setScreen('gallery')}
               onSettings={() => setScreen('settings')}
               onContinue={save ? continueMatch : undefined}
@@ -284,6 +287,8 @@ export default function App() {
             />
           )}
           {screen === 'online' && <OnlineHub onBack={() => setScreen('modes')} onStart={startOnline} />}
+          {screen === 'profile' && <OnlineHub view="profile" onBack={() => setScreen('menu')} onStart={startOnline} />}
+          {screen === 'friends' && <OnlineHub view="friends" onBack={() => setScreen('menu')} onStart={startOnline} />}
           {screen === 'country' && (
             <CountryScreen
               currentId={countryId}
