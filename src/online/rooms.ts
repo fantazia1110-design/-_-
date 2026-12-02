@@ -119,6 +119,24 @@ export async function quickMatch(me: PlayerProfile, charId: string, mk: CreateOp
   return { code: await createRoom(me, charId, [], { ...mk, public: true }), created: true };
 }
 
+/** إعدادات البحث السريع: ثابتة (الغريب مبيختارش). دوري 1×1 على مصر، 30 جولة، تقسيط ومزادات. */
+export const QUICK_MAX = 2;
+
+/** لاعبين دوّروا في نفس اللحظة وكل واحد فتح غرفة: اللي كوده أصغر يفضل والتاني يروحله. بترجع الكود الجديد لو انتقلت. */
+export async function mergeQuick(me: PlayerProfile, code: string, charId: string): Promise<string | null> {
+  const d = need();
+  const s = await getDocs(query(collection(d, 'rooms'), where('public', '==', true), where('status', '==', 'lobby')));
+  const mine = s.docs.map((x) => x.data() as OnlineRoomDoc).find((r) => r.code === code);
+  if (!mine || mine.players.length !== 1) return null;
+  const other = s.docs.map((x) => x.data() as OnlineRoomDoc)
+    .filter((r) => isOpen(r) && r.code < code && r.hostId !== me.uid && !r.players.some((p) => p.charId === charId))
+    .sort((a, b) => a.code.localeCompare(b.code))[0];
+  if (!other) return null;
+  try { await joinRoom(me, other.code, charId, true); } catch { return null; }
+  await leaveRoom(code, me.uid).catch(() => {});
+  return other.code;
+}
+
 export const startRoom = (code: string, hostUid: string) =>
   mutate(code, (r) => (r.hostId === hostUid && r.players.length >= 2 && r.players.every((p) => p.ready || p.isBot) ? { status: 'playing' } : null));
 
