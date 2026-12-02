@@ -550,6 +550,17 @@ const CHAR3D: Record<CharId, string> = {
   karim: 'images/chars/karim.webp',
   mona: 'images/chars/mona.webp',
 };
+/** تعبيرات الوش 3D لكل شخصية — win ترث cheer و lose ترث sad، والافتراضي صورة idle */
+const CHAR3D_MOOD: Record<CharId, Partial<Record<Mood, string>>> = {
+  youssef: { cheer: 'images/chars/youssef_cheer.webp', sad: 'images/chars/youssef_sad.webp', wow: 'images/chars/youssef_wow.webp' },
+  layla: { cheer: 'images/chars/layla_cheer.webp', sad: 'images/chars/layla_sad.webp', wow: 'images/chars/layla_wow.webp' },
+  karim: { cheer: 'images/chars/karim_cheer.webp', sad: 'images/chars/karim_sad.webp', wow: 'images/chars/karim_wow.webp' },
+  mona: { cheer: 'images/chars/mona_cheer.webp', sad: 'images/chars/mona_sad.webp', wow: 'images/chars/mona_wow.webp' },
+};
+const char3dSrc = (id: CharId, mood: Mood): string => {
+  const m = mood === 'win' ? 'cheer' : mood === 'lose' ? 'sad' : mood;
+  return CHAR3D_MOOD[id][m] ?? CHAR3D[id];
+};
 const DALLAL3D: Record<DallalVariant, string> = {
   saeedi: 'images/chars/dallal_saeedi.webp',
   beach: 'images/chars/dallal_beach.webp',
@@ -571,9 +582,10 @@ export function Character({
       aria-label={def.name}
     >
       <img
-        src={asset(CHAR3D[id])}
+        src={asset(char3dSrc(id, mood))}
         alt={def.name}
         draggable={false}
+        onError={(ev) => { const img = ev.currentTarget; const fb = asset(CHAR3D[id]); if (!img.src.endsWith(fb)) img.src = fb; }}
         style={{
           width: '100%', height: '100%',
           objectFit: crop === 'face' ? 'cover' : 'contain',

@@ -12,35 +12,30 @@ await new Promise(r=>setTimeout(r,700));
 await clickText('ابدأ اللعب'); await new Promise(r=>setTimeout(r,500));
 await clickText('لاعبين على نفس الجهاز'); await new Promise(r=>setTimeout(r,500));
 await pg.evaluate(() => { [...document.querySelectorAll('button')].find(e=>/ابدأ بـ/.test(e.textContent))?.click(); });
-await new Promise(r=>setTimeout(r,500));
+await new Promise(r=>setTimeout(r,400));
 await pg.evaluate(() => { [...document.querySelectorAll('button')].find(e=>/ابدأ المباراة/.test(e.textContent))?.click(); });
-await new Promise(r=>setTimeout(r,1500));
-// seed ownership via engine hook
-const seeded = await pg.evaluate(() => {
+await new Promise(r=>setTimeout(r,1800));
+console.log('setup:', await pg.evaluate(() => {
   const e = window.__eng; if (!e) return 'no eng';
-  const props = Object.keys(e.s.props).map(Number);
-  const mine = props.slice(0, 8), theirs = props.slice(8, 15);
-  mine.forEach((k) => { e.s.props[k].owner = e.s.players[0].idx; });
-  theirs.forEach((k) => { e.s.props[k].owner = e.s.players[1].idx; });
-  e.s.props[props[3]].level = 2; // locked (buildings) to show the lock chip
+  // alliances on to cover the tallest layout
+  e.settings.alliances = true;
+  const props = e.board.filter((t) => t.kind === 'prop').map((t) => t.i);
+  props.slice(0, 9).forEach((k) => { e.s.props[k].owner = 0; });
+  props.slice(9, 18).forEach((k) => { e.s.props[k].owner = 1; });
   e.emit();
-  return { mine: mine.length, theirs: theirs.length };
-});
-console.log('seeded:', JSON.stringify(seeded));
-await new Promise(r=>setTimeout(r,300));
-console.log('trade-btn:', await pg.evaluate(() => {
-  const el = [...document.querySelectorAll('button')].find((e) => (e.title||'').includes('تداول'));
-  if (!el) return false; el.click(); return true;
-}));
-await new Promise(r=>setTimeout(r,700));
-await pg.screenshot({ path: '/tmp/trade.png' });
-// pick two chips on each side
-console.log('chips:', await pg.evaluate(() => {
-  const chips = [...document.querySelectorAll('button')].filter(b => b.title && /^[0-9]/.test(b.title));
-  if (chips.length < 4) return 'only ' + chips.length;
-  chips[0].click(); chips[1].click();
-  return chips.length;
+  return 'props set ' + props.length;
 }));
 await new Promise(r=>setTimeout(r,300));
-await pg.screenshot({ path: '/tmp/trade-picked.png' });
+console.log('trade btn:', await clickText('تداول'));
+await new Promise(r=>setTimeout(r,900));
+await pg.screenshot({ path: '/tmp/trade-compose.png' });
+// scroll the middle down to prove the pinned buttons stay
+console.log('scrolltest:', await pg.evaluate(() => {
+  const dlgs = [...document.querySelectorAll('div')].filter((d) => d.className.includes('overflow-y-auto') && d.className.includes('flex-1'));
+  const m = dlgs[dlgs.length-1]; if (!m) return 'no scroller';
+  m.scrollTop = m.scrollHeight; return 'scrolled to ' + m.scrollTop + '/' + m.scrollHeight;
+}));
+await new Promise(r=>setTimeout(r,400));
+await pg.screenshot({ path: '/tmp/trade-scrolled.png' });
 await B.close();
+console.log('done');

@@ -383,7 +383,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
           <div key={s.banner!.id} className="a-slide-down flex items-center gap-2.5 rounded-2xl px-4 py-1.5 text-white shadow-xl ring-[3px] ring-white/80" style={{ background: `linear-gradient(135deg, ${banner.color}, #3a1aa0)` }}>
             <Avatar id={banner.id} size={34} ring="#fff" />
             <span className="font-display text-[22px] font-extrabold leading-tight">
-              {banner.human ? (banner.label && banner.label !== 'أنت' ? `${banner.label}: ` : 'دورك يا ') : 'دور '}{banner.name}!
+              {banner.human ? (banner.label && banner.label !== 'أنت' && banner.label !== banner.name ? `${banner.label}: ` : 'دورك يا ') : 'دور '}{banner.name}!
             </span>
           </div>
         )}

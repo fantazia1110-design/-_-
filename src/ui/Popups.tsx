@@ -783,18 +783,19 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
   }
   return (
     <Dialog dw={830} dh={440} z={41}>
-      <div dir="rtl" className="relative h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] p-4 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+      <div dir="rtl" className="relative flex h-full w-full flex-col overflow-hidden rounded-[32px] border-[5px] border-[#1d2a8a] bg-[#FFF8E8] p-4 text-[#1b1147] shadow-[0_10px_0_rgba(10,5,50,.5)]">
         <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#1d2a8a] text-xl font-black text-white shadow-[0_3px_0_#0c1457]">✕</button>
-        <h2 className="font-display text-[22px] font-extrabold">🤝 {t ? 'عرضك المضاد' : 'تداول مع لاعب'}</h2>
-        <div className="mt-1 flex gap-2">
+        <h2 className="shrink-0 font-display text-[22px] font-extrabold">🤝 {t ? 'عرضك المضاد' : 'تداول مع لاعب'}</h2>
+        <div className="mt-1 flex shrink-0 gap-2">
           {others.map((p) => (
             <button key={p.idx} disabled={!!t} onClick={() => { setTo(p.idx); setWant([]); setWantCash(0); }} className={`flex items-center gap-1.5 rounded-full border-2 px-2 py-0.5 text-[13px] font-black ${to === p.idx ? 'border-[#1d2a8a] bg-[#e6e9ff]' : 'border-transparent bg-white'}`}>
               <Avatar id={p.id} size={26} />{p.name}
             </button>
           ))}
         </div>
+        <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
         {engine.settings.alliances && !t && (
-          <div className="mt-2 flex items-center gap-2 rounded-2xl bg-white/70 px-3 py-1.5">
+          <div className="flex items-center gap-2 rounded-2xl bg-white/70 px-3 py-1.5">
             <span className="text-[15px]">🛡️</span>
             {engine.areAllied(me.idx, to) ? (
               <>
@@ -811,7 +812,7 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
             )}
           </div>
         )}
-        <div className="mt-2 grid grid-cols-2 gap-3">
+        <div className="grid shrink-0 grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5 rounded-2xl bg-white/70 p-2">
             <div className="text-[14px] font-black text-[#d6334a]">انت بتدّي</div>
             <PropPick engine={engine} owner={me.idx} picked={give} toggle={tog(give, setGive)} />
@@ -823,11 +824,12 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
             <CashStep label={`💵 فلوس ${partner.name} ${she(partner.id) ? 'هتدّيهالك' : 'هيدّيهالك'}`} availLabel={`المتاح مع ${partner.name}: `} value={wantCash} max={partner.money} step={engine.step} onChange={(v) => { setWantCash(v); if (v) setGiveCash(0); }} />
           </div>
         </div>
-        <div className="mt-2 rounded-2xl border-2 border-dashed border-[#1d2a8a]/40 p-2">
+        <div className="shrink-0 rounded-2xl border-2 border-dashed border-[#1d2a8a]/40 p-2">
           <div className="mb-1 text-[12px] font-black text-[#6b5fa3]">ملخص الصفقة قبل الإرسال</div>
           {empty ? <div className="text-center text-[13px] font-bold text-[#6b5fa3]">اختار حاجة تدّيها أو تاخدها</div> : <DealSummary engine={engine} o={offer} me={me.idx} />}
         </div>
-        <div className="mt-2 flex gap-2">
+        </div>
+        <div className="mt-2 flex shrink-0 gap-2">
           <Button variant="primary" disabled={empty} onClick={send} className="flex-1 !py-2">ابعت العرض 🤝</Button>
           <Button variant="white" onClick={close} className="!py-2">إلغاء</Button>
         </div>
