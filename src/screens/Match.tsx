@@ -241,6 +241,9 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
 
         {tab === 'cards' && (
           <div className="overflow-hidden rounded-[24px] border-[3px] border-[#E9C25B] bg-[#0c0a14] shadow-[0_8px_0_rgba(10,5,50,.5)]">
+            <div className="relative flex items-center justify-center px-3 py-2" style={{ background: 'linear-gradient(135deg,#3a2a08,#8a6200 45%,#E9C25B)' }}>
+              <span className="relative font-display text-[22px] font-extrabold text-[#1a1428]">الكروت الأسطورية</span>
+            </div>
             <div className="flex items-end justify-between gap-2 px-3 pt-2">
               <Torch />
               <div className="pb-1 text-center text-[14px] font-extrabold leading-snug text-white" dir="rtl">
