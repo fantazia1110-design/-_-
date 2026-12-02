@@ -243,6 +243,9 @@ function FriendsTab({ o, say }: Props) {
   );
 }
 
+/** اللعب العشوائي (اللعبة بتجمع لاعبين ميعرفوش بعض) لسه متبنيش كطور: الأونلاين دلوقتي غرف بس. الكود جاهز ورا العلم ده. */
+const MATCHMAKING = false;
+
 const defaultCfg = (countryId = 'eg'): RoomCfg => ({ countryId, rounds: 30, endMode: 'timed', startCash: countryOf(countryId).economy.startingBalance, installments: true, auctions: true });
 const cfgOf = (r: OnlineRoomDoc): RoomCfg => r.cfg ?? defaultCfg();
 
@@ -288,14 +291,14 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
   const [started, setStarted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [pub, setPub] = useState(true);
+  const [pub, setPub] = useState(false);
   const [max, setMax] = useState(4);
   const [cfg, setCfg] = useState<RoomCfg>(() => defaultCfg());
   useEffect(() => { if (p.name && !myName) setMyName(p.name); }, [p.name]); // eslint-disable-line react-hooks/exhaustive-deps
   const named = { ...p, name: myName.trim().slice(0, 16) || p.name };
 
   useEffect(() => { if (!code) return; return rooms.watchRoom(code, (r) => { setRoom(r); if (!r) { setCode(''); forgetRoom(); } }); }, [code]);
-  useEffect(() => { if (!o.signedIn || code) return; return rooms.watchOpenRooms(setOpen); }, [o.signedIn, code]);
+  useEffect(() => { if (!MATCHMAKING || !o.signedIn || code) return; return rooms.watchOpenRooms(setOpen); }, [o.signedIn, code]);
   const saved = rememberedRoom();
   const isHost = room?.hostId === p.uid;
   // صاحب الغرفة بيجدد نبضة اللوبي عشان الغرفة تفضل ظاهرة للي بيدوّر
@@ -359,32 +362,44 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
       {charPicker}
       {!room ? (
         <>
-          <Card className="p-4">
-            <Button className="w-full" variant="gold" size="lg" glow disabled={busy} onClick={() => void searchNow()}>🔍 دوّر على لاعبين دلوقتي</Button>
-            <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">بينضمك لغرفة مفتوحة فيها مكان وشخصيتك فاضية. لو مفيش، بيفتح غرفة باسمك وبيستنى لاعبين.</p>
-            {saved && <Button className="mt-3 w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button>}
-          </Card>
-          <Card className="p-4">
-            <h3 className="mb-2 text-[17px] font-black text-[#1b1147]">🟢 لاعبين متاحين دلوقتي</h3>
-            {open === null && <p className="text-[13px] font-bold text-[#6b5fa3]">بندوّر…</p>}
-            {open?.length === 0 && <p className="text-[13px] font-bold text-[#6b5fa3]">مفيش غرف مفتوحة دلوقتي. افتح غرفة وصحابك هيلاقوها هنا.</p>}
-            {open?.map((r) => {
-              const host = r.players.find((x) => x.uid === r.hostId) ?? r.players[0];
-              const clash = r.players.some((x) => x.charId === char);
-              return (
-                <div key={r.code} className="mb-1.5 flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
-                  <Face name={host.name} photo={host.photoURL} charId={host.charId} />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14px] font-black text-[#1b1147]">{host.name} · مستوى {host.level}</div>
-                    <div className="truncate text-[11px] font-bold text-[#6b5fa3]">{cfgLine(cfgOf(r))} · {r.players.length}/{r.maxPlayers} لاعبين</div>
+          {MATCHMAKING ? (
+            <>
+            <Card className="p-4">
+              <Button className="w-full" variant="gold" size="lg" glow disabled={busy} onClick={() => void searchNow()}>🔍 دوّر على لاعبين دلوقتي</Button>
+              <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">بينضمك لغرفة مفتوحة فيها مكان وشخصيتك فاضية. لو مفيش، بيفتح غرفة باسمك وبيستنى لاعبين.</p>
+              {saved && <Button className="mt-3 w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button>}
+            </Card>
+            <Card className="p-4">
+              <h3 className="mb-2 text-[17px] font-black text-[#1b1147]">🟢 لاعبين متاحين دلوقتي</h3>
+              {open === null && <p className="text-[13px] font-bold text-[#6b5fa3]">بندوّر…</p>}
+              {open?.length === 0 && <p className="text-[13px] font-bold text-[#6b5fa3]">مفيش غرف مفتوحة دلوقتي. افتح غرفة وصحابك هيلاقوها هنا.</p>}
+              {open?.map((r) => {
+                const host = r.players.find((x) => x.uid === r.hostId) ?? r.players[0];
+                const clash = r.players.some((x) => x.charId === char);
+                return (
+                  <div key={r.code} className="mb-1.5 flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
+                    <Face name={host.name} photo={host.photoURL} charId={host.charId} />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[14px] font-black text-[#1b1147]">{host.name} · مستوى {host.level}</div>
+                      <div className="truncate text-[11px] font-bold text-[#6b5fa3]">{cfgLine(cfgOf(r))} · {r.players.length}/{r.maxPlayers} لاعبين</div>
+                    </div>
+                    <Button size="xs" variant="gold" disabled={busy || clash} onClick={async () => { sfx.click(); setBusy(true); try { await rooms.joinRoom(named, r.code, char, true); enter(r.code); } catch (e) { err(e); } setBusy(false); }}>
+                      {clash ? 'شخصيتك واخداها' : 'العب'}
+                    </Button>
                   </div>
-                  <Button size="xs" variant="gold" disabled={busy || clash} onClick={async () => { sfx.click(); setBusy(true); try { await rooms.joinRoom(named, r.code, char, true); enter(r.code); } catch (e) { err(e); } setBusy(false); }}>
-                    {clash ? 'شخصيتك واخداها' : 'العب'}
-                  </Button>
-                </div>
-              );
-            })}
-          </Card>
+                );
+              })}
+            </Card>
+            </>
+          ) : (
+            <>
+              {saved && <Card className="p-4"><Button className="w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button></Card>}
+              <Card className="p-4">
+                <Button className="w-full" variant="primary" disabled>🎲 لعب عشوائي مع لاعبين متاحين — قريبًا</Button>
+                <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">دلوقتي الأونلاين بالغرف: صاحب الغرفة بيحدد كل حاجة وصحابك بيدخلوا بالكود.</p>
+              </Card>
+            </>
+          )}
           <Card className="p-4">
             {!creating ? (
               <Button className="w-full" variant="primary" onClick={() => { sfx.click(); setCreating(true); }}>➕ إنشاء غرفة بإعداداتي</Button>
@@ -392,8 +407,8 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
               <>
                 <h3 className="mb-2 text-[17px] font-black text-[#1b1147]">إعدادات الغرفة (انت اللي بتحدد)</h3>
                 <SettingsPanel max={max} cfg={cfg} onChange={(m, c) => { setMax(m); setCfg(c); }} />
-                <div className="mb-2"><div className="mb-1 text-[13px] font-black text-[#1b1147]">مين يشوف الغرفة؟</div>
-                  <Seg value={pub} set={setPub} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} /></div>
+                {MATCHMAKING && <div className="mb-2"><div className="mb-1 text-[13px] font-black text-[#1b1147]">مين يشوف الغرفة؟</div>
+                  <Seg value={pub} set={setPub} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} /></div>}
                 <Button className="w-full" variant="gold" disabled={busy} onClick={async () => { sfx.click(); setBusy(true); try { enter(await rooms.createRoom(named, char, [], { public: pub, maxPlayers: max, cfg })); setCreating(false); } catch (e) { err(e); } setBusy(false); }}>إنشاء الغرفة</Button>
               </>
             )}
@@ -406,7 +421,7 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
         </>
       ) : (
         <Card className="p-4">
-          <div className="mb-2 flex items-center justify-between"><h3 className="text-[18px] font-black text-[#1b1147]">غرفة <b className="tracking-widest">{room.code}</b>{room.public ? ' · مفتوحة' : ' · خاصة'}</h3>
+          <div className="mb-2 flex items-center justify-between"><h3 className="text-[18px] font-black text-[#1b1147]">غرفة <b className="tracking-widest">{room.code}</b>{MATCHMAKING ? (room.public ? ' · مفتوحة' : ' · خاصة') : ''}</h3>
             <Button size="xs" variant="primary" onClick={() => { void rooms.leaveRoom(room.code, p.uid); forgetRoom(); setCode(''); setRoom(null); }}>خروج</Button></div>
           <p className="mb-2 text-[12px] font-extrabold text-[#6b5fa3]">{cfgLine(cfgOf(room))} · {room.players.length}/{room.maxPlayers} لاعبين</p>
           {room.players.map((x) => (
@@ -426,7 +441,7 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
             <div className="mt-2">
               <SettingsPanel max={room.maxPlayers} cfg={cfgOf(room)} readOnly={!isHost}
                 onChange={(m, c) => { void rooms.updateRoomSettings(room.code, p.uid, { maxPlayers: m, cfg: c }); }} />
-              {isHost && <Seg value={!!room.public} set={(v) => { void rooms.updateRoomSettings(room.code, p.uid, { public: v }); }} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
+              {isHost && MATCHMAKING && <Seg value={!!room.public} set={(v) => { void rooms.updateRoomSettings(room.code, p.uid, { public: v }); }} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
             </div>
           </details>
           <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">{isHost ? 'صاحب الغرفة بيبدأ المباراة لما الكل يبقى جاهز.' : 'اختار شخصيتك وادوس «أنا جاهز». المباراة بتبدأ لما صاحب الغرفة يبدأ.'}</p>
