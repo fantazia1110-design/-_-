@@ -311,6 +311,9 @@ class VoiceManager {
     if (!isBrowser()) return false;
     if (this.muted || this.volume <= 0) return false;
 
+    /* مطلوب من المستخدم: بدون صوت بداية الدور ولا خروج السجن ولا الرفض */
+    if (event === 'turn-start' || event === 'jail-out' || event === 'refuse') return false;
+
     /* ---- بداية الدور: عيّنة الشخصية نفسها فقط (ولا شيء غيرها) ---- */
     if (event === 'turn-start') {
       if (this.samplesState === 'idle') void this.loadTurnSamples();

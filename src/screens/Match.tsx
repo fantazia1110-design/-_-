@@ -401,7 +401,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       {s.auction && <AuctionDialog engine={engine} />}
       {s.card && (reelId === s.card.id
         ? <CardReel card={s.card.card as import('../game/data').CardDef} onDone={() => setReelId(null)} />
-        : (iAct ? <CardDialog engine={engine} /> : <WaitTurn what="سحب كارت" name={turnName} />))}
+        : <CardDialog engine={engine} spectator={!iAct || !engine.s.players[engine.s.turn]?.human} />)}
       {inspect !== null && (!s.popup || jailMin) && !s.auction && !s.card && s.phase !== 'over' && <InspectDialog engine={engine} tile={inspect} onClose={() => setInspect(null)} onBank={(t) => setBank({ open: true, tile: t })} />}
       {bank.open && s.phase !== 'over' && <BankDialog engine={engine} focus={bank.tile} onClose={() => setBank({ open: false, tile: null })} />}
       {s.phase === 'over' && <ResultsDialog engine={engine} onExit={onExit} onRestart={onRestart} />}

@@ -1589,7 +1589,8 @@ export class Engine {
     for (let k = 0; k < Math.abs(steps); k++) {
       p.pos = (p.pos + dir + N) % N;
       if (dir > 0 && p.pos === 0) this.passStart(idx);
-      /* صوت الخطوات اتشال — كان بيتكرر مع كل خانة */
+      /* صوت الخطوة: ماريمبا ناعمة بتطلع درجة مع كل خانة */
+      sfx.step(k);
       this.emit();
       await this.wait(260);
     }
@@ -1999,6 +2000,37 @@ export class Engine {
       case 'forceAuction': return { text: 'هتختار منافسًا ثم عقارًا من عقاراته يتطرح في مزاد عام — المالك يحتفظ به لو مفيش بيع صحيح', kind: 'good' };
       case 'buyOffer': return { text: 'هتختار منافسًا ثم عقارًا من عقاراته تقدّم عليه عرض شراء بالسعر الأساسي — وللمالك القبول أو الرفض', kind: 'warn' };
       default: return { text: card.text, kind: 'info' };
+    }
+  }
+
+  /** لوحة تفاصيل الكارت الأسطوري: الرقم المميّز، مين المتأثر، وإيه اللي هيحصل بعد كده سطر بسطر */
+  legendPanel(card: LegendDef, idx: number): { kind: 'good' | 'bad' | 'warn' | 'info'; big: string; bigLabel: string; who: string; steps: string[] } {
+    const e = this.legendEffect(card, idx);
+    const f = card.fx;
+    const rn = (n: number) => (n === 1 ? 'جولة كاملة' : `${n} جولات`);
+    const rich = this.s.players.filter((o) => o.idx !== idx && !o.bankrupt).sort((a, b) => b.money - a.money)[0];
+    const money = e.amount ? `${e.sign ?? ''}${fmt(e.amount)}` : '';
+    switch (f.t) {
+      case 'richTax': return { kind: e.kind, big: `${f.pct}%`, bigLabel: 'من كاش أغنى منافس', who: rich ? `المتأثر: ${rich.name}` : 'مفيش منافس مؤهل', steps: [`${rich?.name ?? 'الأغنى'} يدفع ليك ${money.replace('+', '')}`, 'التحويل فوري من كاشه لكاشك', 'العقارات والديون ما بتتأثرش'] };
+      case 'bankBonus': return { kind: e.kind, big: f.salaryMult === 1 ? 'مرتب' : `${f.salaryMult} مرتب`, bigLabel: money ? `= ${money}` : 'مكافأة من البنك', who: 'المستفيد: إنت', steps: ['البنك بيحوّل المكافأة فورًا', 'مفيش حد بيخسر حاجة', 'ما بتحسبش ضمن المرتب العادي'] };
+      case 'marketCrash': return { kind: e.kind, big: `${f.pct}%`, bigLabel: 'خسارة من كاش كل لاعب', who: 'المتأثر: كل اللاعبين (ومنهم إنت)', steps: ['كل واحد يدفع للبنك نسبته من كاشه', 'اللي محصّن مش بيدفع', 'العقارات ما بتتأثرش'] };
+      case 'swapCash': return { kind: e.kind, big: '⇄', bigLabel: 'تبادل الكاش كامل', who: 'المتأثر: منافس تختاره', steps: ['اختار المنافس اللي عايز تبدّل معاه', 'كاشك وكاشه يتبدّلوا', 'العقارات والديون ما بتنتقلش'] };
+      case 'disasterStrike': return { kind: e.kind, big: `${f.pct}%`, bigLabel: 'خسارة من كاش الباقي', who: 'المتأثر: كل المنافسين · المستفيد: إنت', steps: ['كل منافس يخسر نسبته للبنك', `إنت تاخد ${f.salaryMult === 0.5 ? 'نص مرتب' : 'مرتب'} من البنك`, 'اللي محصّن مش بيخسر'] };
+      case 'freeze': return { kind: e.kind, big: rn(f.rounds), bigLabel: 'تجميد كامل', who: 'المتأثر: منافس تختاره', steps: ['ممنوع يشتري ويبني ويتداول', 'الإيجار وتسوية الديون شغالين', 'بيخلص تلقائيًا بعد المدة'] };
+      case 'seizeRents': return { kind: e.kind, big: rn(f.rounds), bigLabel: 'إيجاراته ليك', who: 'المتأثر: منافس تختاره', steps: ['كل إيجار يتحصّل على عقاراته يروح ليك', 'الملكية ما بتنتقلش', 'بيرجع له تلقائيًا بعد المدة'] };
+      case 'blackPaper': return { kind: e.kind, big: `${f.startPct}%`, bigLabel: 'من رأس ماله', who: 'المتأثر: منافس تختاره', steps: ['بيُطالب بالتسوية ليك', 'قدامه 3 جولات يسدد', 'لو ما سددش يتفلّس'] };
+      case 'duel': return { kind: e.kind, big: `${f.startPct}%`, bigLabel: 'من رأس مال الخاسر', who: 'الطرفين: إنت ومنافس تختاره', steps: ['تحدي نرد بينكم', 'الفايز ياخد النسبة من الخاسر', 'التعادل = إعادة'] };
+      case 'courtFine': return { kind: e.kind, big: `${f.pct}%`, bigLabel: 'غرامة من كاشه', who: 'المتأثر: منافس تختاره', steps: ['المحكمة بتغرّمه للبنك', 'التفاصيل بتظهر قبل التنفيذ', 'العقارات ما بتتأثرش'] };
+      case 'inherit': return { kind: e.kind, big: '🎁', bigLabel: 'عقار هدية', who: 'المستفيد: إنت', steps: ['عقار عشوائي غير مملوك', 'ما يبقاش مرهون', 'بيتسجّل باسمك فورًا'] };
+      case 'forceAuction': return { kind: e.kind, big: '🔨', bigLabel: 'مزاد إجباري', who: 'المتأثر: منافس تختاره', steps: ['اختار عقار من عقاراته', 'يتطرح في مزاد عام للكل', 'المالك يحتفظ به لو مفيش بيع صحيح'] };
+      case 'buyOffer': return { kind: e.kind, big: '🗝️', bigLabel: 'عرض بالسعر الأساسي', who: 'المتأثر: منافس تختاره', steps: ['اختار عقار من عقاراته', 'تقدّم عرض شراء بالسعر الأساسي', 'المالك يقبل أو يرفض'] };
+      case 'estateFire': return { kind: e.kind, big: `${f.startPctPerLevel}%`, bigLabel: 'عن كل مستوى تطوير', who: 'المتأثر: منافس تختاره', steps: ['صيانة من رأس ماله عن كل مستوى', 'كل ما عقاراته أعلى المبلغ أكبر', 'بيدفع للبنك'] };
+      case 'royalImmunity': return { kind: e.kind, big: rn(f.rounds), bigLabel: 'حصانة ملكية', who: 'المستفيد: إنت', steps: ['لا إيجارات ولا ضرائب مؤهلة عليك', 'ما بتشملش ديون سابقة', 'بتتحفظ في جيبك وتلعبها في دورك'] };
+      case 'rentFreeze': return { kind: e.kind, big: rn(f.rounds), bigLabel: 'تجميد الإيجار', who: 'المستفيد: إنت', steps: ['محدش يحصل إيجار منك', 'الإيجارات المؤجلة ما بتتراكمش', 'بتتحفظ في جيبك وتلعبها في دورك'] };
+      case 'rescue': return { kind: e.kind, big: f.salaryMult === 1 ? 'مرتب' : `${f.salaryMult} مرتب`, bigLabel: 'دعم من البنك', who: 'المستفيد: إنت', steps: ['البنك يدعمك لتسوية التزاماتك', 'مرة واحدة بس في الماتش', 'بتتحفظ في جيبك'] };
+      case 'forceMove': return { kind: e.kind, big: '🧲', bigLabel: 'نقل إجباري', who: 'المتأثر: منافس تختاره', steps: ['اختار المنافس', 'اختار الخانة على اللوحة', 'قواعد الخانة تتطبق عليه طبيعي'] };
+      case 'goldenDice': return { kind: e.kind, big: '+1', bigLabel: 'دور إضافي', who: 'المستفيد: إنت', steps: ['ترمي النرد مرة زيادة فورًا', 'ممنوع تلعبه جوه دور إضافي', 'بتتحفظ في جيبك'] };
+      default: return { kind: e.kind, big: card.icon, bigLabel: card.title, who: '', steps: [e.text] };
     }
   }
 

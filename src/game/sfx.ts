@@ -190,7 +190,13 @@ export const sfx = {
   legendBedStart: legendBedStartFn,
   legendBedStop: legendBedStopFn,
   click: () => tone(520, 0.07, 'triangle', 0.06),
-  step: () => tone(300 + Math.random() * 60, 0.06, 'square', 0.025),
+  /* خطوة الطوكن: نغمة ماريمبا ناعمة بتطلع تدريجيًا على السلّم الخماسي — لطيفة ومش مزعجة */
+  step: (k = 0) => {
+    const SC = [392, 440, 523.25, 587.33, 659.25, 783.99];
+    const f = SC[((k % SC.length) + SC.length) % SC.length];
+    tone(f, 0.11, 'sine', 0.05);
+    tone(f * 2, 0.07, 'triangle', 0.014, 0.004);
+  },
   dice: () => { for (let i = 0; i < 7; i++) tone(160 + Math.random() * 200, 0.05, 'square', 0.04, i * 0.14); },
   coin: () => { tone(988, 0.08, 'square', 0.04); tone(1319, 0.18, 'square', 0.04, 0.08); },
   pay: () => { tone(440, 0.1, 'sawtooth', 0.04, 0, -120); tone(300, 0.18, 'sawtooth', 0.04, 0.09, -100); },

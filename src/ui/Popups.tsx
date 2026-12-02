@@ -368,7 +368,7 @@ function FireAura() {
   });
   const embers = Array.from({ length: 9 }, (_, i) => ({ x: 8 + i * 10.5, d: i * 0.42, dx: `${(i % 2 ? -1 : 1) * (10 + (i * 13) % 26)}px` }));
   return (
-    <div className="pointer-events-none absolute -inset-[30px]" style={{ zIndex: -1, animation: 'flame-in .55s 1.5s ease-out both' }}>
+    <div className="pointer-events-none absolute -inset-[22px]" style={{ zIndex: -1, animation: 'flame-in .55s 1.5s ease-out both' }}>
       <svg width="0" height="0" className="absolute" aria-hidden>
         <filter id="flame-warp" x="-40%" y="-40%" width="180%" height="180%">
           <feTurbulence type="fractalNoise" baseFrequency="0.015 0.06" numOctaves="2" seed="7" result="n">
@@ -403,7 +403,15 @@ const REV_ANIM: Record<string, string> = {
   health: 'rev-health .9s ease-in-out both',
 };
 
-export function CardDialog({ engine }: { engine: Engine }) {
+function SpecNote({ name, heard }: { name: string; heard: boolean }) {
+  return (
+    <div dir="rtl" className="rounded-2xl bg-white/12 px-4 py-2 text-center text-[15px] font-black text-white/90 ring-1 ring-white/25">
+      {heard ? `${name} بيكمل دوره…` : `🔊 ${name} سحب كارت — بيتقرا للكل`}
+    </div>
+  );
+}
+
+export function CardDialog({ engine, spectator = false }: { engine: Engine; spectator?: boolean }) {
   const s = engine.s;
   const { card } = s.card!;
   const p = s.players[s.turn];
@@ -446,10 +454,11 @@ export function CardDialog({ engine }: { engine: Engine }) {
   }, [s.card!.id]);
   if (art) {
     const ef = engine.legendEffect(card as import('../game/data').LegendDef, s.turn);
+    const pn = engine.legendPanel(card as import('../game/data').LegendDef, s.turn);
     const col = { good: ['#e5fbe9', '#13803A'], bad: ['#ffe3e6', '#d6334a'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', '#1d2a8a'] }[ef.kind];
     return (
       <Dialog dw={830} dh={370} z={42}>
-        <div className="relative flex h-full w-full items-center gap-6 overflow-hidden rounded-[28px] px-10" dir="rtl" style={{ background: `radial-gradient(ellipse at 30% 50%, color-mix(in srgb, ${lgc} 22%, #0c0716) 0%, #0c0716 68%)`, border: `3px solid ${lgc}66`, boxShadow: `inset 0 0 60px rgba(0,0,0,.55)` }}>
+        <div className="relative flex h-full w-full items-center gap-8 overflow-hidden rounded-[28px] px-10" dir="rtl" style={{ background: `radial-gradient(ellipse at 30% 50%, color-mix(in srgb, ${lgc} 22%, #0c0716) 0%, #0c0716 68%)`, border: `3px solid ${lgc}66`, boxShadow: `inset 0 0 60px rgba(0,0,0,.55)` }}>
           {/* وميض لحظة الظهور + وميض ناري تاني مع التقديمة */}
           <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: '#FFF6D8', animation: 'legend-strike .45s .35s ease-out both' }} />
           <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: `radial-gradient(circle at 26% 50%, ${lgc}B8, transparent 62%)`, animation: 'legend-strike .6s 1.15s ease-out both' }} />
@@ -458,29 +467,41 @@ export function CardDialog({ engine }: { engine: Engine }) {
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-0 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, ${lgc}38, transparent 64%)`, animation: 'legend-glow 2.6s ease-in-out infinite' }} />
           {/* حلقة طاقة واحدة */}
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-[1] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: `2px solid ${lgc}`, animation: 'legend-ring 1s .4s cubic-bezier(.1,.7,.3,1) both' }} />
-          {/* الكارت في إطاره */}
-          <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in 1s .15s cubic-bezier(.16,.84,.3,1.04) both' }}>
-            <FireAura />
+          {/* الكارت بحدّه الأصلي بس — من غير إطار كبير حواليه */}
+          <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in 1s .15s cubic-bezier(.16,.84,.3,1.04) both', margin: '0 6px' }}>
             <TiltCard lgc={lgc!}>
-              <div className="rounded-[20px] p-[5px]" style={{ background: `linear-gradient(150deg, ${lgc}, color-mix(in srgb, ${lgc} 35%, #1a1428) 55%, ${lgc})`, boxShadow: `0 0 36px 6px ${lgc}66, 0 16px 34px rgba(0,0,0,.6)` }}>
-                <img src={art} alt={card.title} className="h-auto w-[218px] select-none rounded-[15px]" style={{ animation: 'legend-float 3.4s 1.4s ease-in-out infinite' }} draggable={false} />
-              </div>
-              <span className="absolute -right-3 -top-3 rotate-3 rounded-full px-3 py-1 text-[13px] font-black" style={{ background: `linear-gradient(135deg,${lgc},#1a1428)`, color: '#fff', boxShadow: '0 3px 10px rgba(0,0,0,.45)', animation: 'legend-badge .5s 1s cubic-bezier(.2,.9,.3,1.4) both' }}>كارت أسطوري ⚡</span>
+              <img src={art} alt={card.title} className="block h-auto w-[218px] select-none rounded-[14px]" style={{ filter: `drop-shadow(0 0 14px ${lgc}88) drop-shadow(0 10px 18px rgba(0,0,0,.6))`, animation: 'legend-float 3.4s 1.4s ease-in-out infinite' }} draggable={false} />
             </TiltCard>
           </div>
           {/* النصوص والأثر */}
           <div className="relative z-[2] flex min-w-0 flex-1 flex-col items-stretch gap-3">
             <div style={{ animation: 'legend-rise .5s .55s cubic-bezier(.2,.9,.3,1.2) both' }}>
-              <div className="text-[13px] font-black" style={{ color: lgc ?? undefined }}>{p.name} سحب بطاقة أسطورية</div>
+              <div className="flex items-center gap-2 text-[13px] font-black" style={{ color: lgc ?? undefined }}>
+                <span className="rounded-full px-2.5 py-0.5 text-[12px] text-white" style={{ background: `linear-gradient(135deg,${lgc},#1a1428)`, boxShadow: '0 2px 8px rgba(0,0,0,.4)' }}>كارت أسطوري ⚡</span>
+                <span>{p.name} سحب بطاقة أسطورية</span>
+              </div>
               <h2 className="font-display text-[34px] font-extrabold leading-tight text-white" style={{ textShadow: `0 0 24px ${lgc}88` }}>{card.icon} {card.title}</h2>
-              <p className="mt-1 text-[15px] font-bold leading-snug text-white/80">{card.text}</p>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-2xl border-2 px-3 py-2" style={{ background: col[0], borderColor: col[1], color: col[1], animation: 'legend-rise .5s .8s cubic-bezier(.2,.9,.3,1.2) both' }}>
-              <div className="text-right"><div className="text-[11px] font-black opacity-80">اللي هيحصل</div><div className="text-[15px] font-black leading-tight">{ef.text}</div></div>
-              {ef.amount ? <div className="shrink-0 text-[20px] font-black tabular-nums">{ef.sign}{fmt(ef.amount)}</div> : null}
+            <div className="flex items-stretch gap-3 rounded-2xl px-3 py-2" style={{ background: `linear-gradient(160deg, ${col[0]}, #fff)`, border: `2px solid ${col[1]}`, color: '#1b1147', boxShadow: `0 6px 18px ${col[1]}44, inset 0 0 0 1px #fff`, animation: 'legend-rise .5s .8s cubic-bezier(.2,.9,.3,1.2) both' }}>
+              <div className="flex w-[104px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, #1a1428)`, color: '#fff' }}>
+                <div className="font-display text-[34px] font-extrabold leading-none" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}</div>
+                <div className="mt-1 text-[11px] font-black leading-tight text-white/90">{pn.bigLabel}</div>
+                {ef.amount ? <div className="mt-1 rounded-full bg-black/35 px-2 text-[12px] font-black tabular-nums text-[#fff3b0]">{ef.sign}{fmt(ef.amount)}</div> : null}
+              </div>
+              <div className="min-w-0 flex-1 text-right leading-tight">
+                <div className="mb-1 inline-block rounded-full px-2 py-[1px] text-[11.5px] font-black" style={{ background: `${col[1]}22`, color: col[1] }}>{pn.who}</div>
+                <ol className="flex flex-col gap-[3px]">
+                  {pn.steps.map((st, i) => (
+                    <li key={i} className="flex items-start gap-1.5 text-[12.5px] font-extrabold">
+                      <span className="mt-[1px] grid h-[16px] w-[16px] shrink-0 place-items-center rounded-full text-[10px] font-black text-white" style={{ background: col[1] }}>{i + 1}</span>
+                      <span>{st}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
             <div style={{ animation: 'legend-rise .5s 1.05s cubic-bezier(.2,.9,.3,1.2) both' }}>
-              {p.human ? (
+              {p.human && !spectator ? (
                 <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="w-full" disabled={!heard} style={heard ? {} : { opacity: .55, filter: 'grayscale(.4)' }}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
               ) : (
                 <div className="rounded-full bg-black/40 px-4 py-1.5 text-center text-[15px] font-extrabold text-white">{p.name} بيسمع الكارت…</div>
@@ -526,7 +547,7 @@ export function CardDialog({ engine }: { engine: Engine }) {
             })()}
           </div>
         </div>
-        {p.human ? (
+        {p.human && !spectator ? (
           <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="!px-14" disabled={!heard} style={heard ? undefined : { opacity: .55, filter: 'grayscale(.4)' } as any}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
         ) : (
           <div className="rounded-full bg-black/40 px-4 py-1.5 text-[15px] font-extrabold text-white">{p.name} سحب البطاقة…</div>
