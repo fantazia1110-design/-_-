@@ -8,6 +8,7 @@ import type { MatchSave, SavedProp, SavedLedgerEntry } from './save';
 import { BOT_AI } from './modes';
 import type { BotLevel, GameMode, SeatConfig } from './modes';
 import { sfx } from './sfx';
+import { currentCardReading, stopCardReading } from './cardVoice';
 import { voice } from './voice';
 import { auctionCues } from './voice-plan';
 import { speedFactor } from './prefs';
@@ -431,7 +432,7 @@ export class Engine {
   private pop(pid: number, amount: number) {
     const id = this.uid++;
     this.s.pops = [...this.s.pops, { id, pid, tile: this.P(pid).pos, amount }];
-    if (amount > 0) sfx.coin(); else sfx.pay();
+    /* صوت المكسب/الخصم لكل حركة فلوس اتشال — الصوت بقى للحاجات المهمة بس */
     this.later(() => { this.s.pops = this.s.pops.filter((p) => p.id !== id); this.emit(); }, 2100);
     this.emit();
   }
@@ -1272,7 +1273,7 @@ export class Engine {
     for (let k = 0; k < Math.abs(steps); k++) {
       p.pos = (p.pos + dir + N) % N;
       if (dir > 0 && p.pos === 0) this.passStart(idx);
-      sfx.step();
+      /* صوت الخطوات اتشال — كان بيتكرر مع كل خانة */
       this.emit();
       await this.wait(260);
     }
@@ -1522,10 +1523,16 @@ export class Engine {
     if (legendId) sfx.legend(); else sfx.card();
     this.emit();
     if (p.human) await new Promise<void>((res) => { this.res.card = res; });
-    else await this.wait(2800);
+    else {
+      /* البوت برضه يستنى القراءة الصوتية للكارت تخلص (بحد أقصى 12 ثانية) عشان الكل يسمعها */
+      const reading = currentCardReading();
+      if (reading) await Promise.race([reading, this.wait(12000)]);
+      await this.wait(600);
+    }
     /* منع غش: نفس الكارت (بنفس id) ميتطبقش مرتين */
     const cardId = this.s.card!.id;
     this.s.card = null;
+    stopCardReading();
     this.emit();
     if (this.appliedCards.has(cardId)) return;
     this.appliedCards.add(cardId);
@@ -1781,7 +1788,7 @@ export class Engine {
         if (!this.alive || a.status !== 'live' || this.paused) return;
         a.timeLeft = Math.max(0, a.timeLeft - 0.25);
         const sec = Math.ceil(a.timeLeft);
-        if (sec !== lastSec && sec <= 5 && sec > 0) sfx.tick();
+        /* تكة العد التنازلي اتشالت ضمن تقليل المؤثرات */
         if (sec !== lastSec) {
           if (sec === 3 && !saidOnce) { saidOnce = true; for (const cue of auctionCues('countdown', { sec })) voice.playAuction(cue); }
           if (sec === 2 && !saidTwice) { saidTwice = true; for (const cue of auctionCues('countdown', { sec })) voice.playAuction(cue); }
@@ -1856,7 +1863,7 @@ export class Engine {
     a.timeLeft = Math.max(a.timeLeft, 7);
     a.maxTime = Math.max(a.maxTime, 15);
     for (const cue of auctionCues('bid', { first: firstBid })) voice.playAuction(cue);
-    sfx.bid();
+    /* صوت المزايدة الروتيني اتشال — المهم: صوت البيع (bang) */
     this.mood(idx, 'cheer', 1200);
     this.emit();
     return true;

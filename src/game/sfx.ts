@@ -2,7 +2,7 @@
 let ctx: AudioContext | null = null;
 let muted = false;
 /** مستوى المؤثرات العام 0..1 (من الإعدادات) */
-let master = 0.65;
+let master = 0.5;
 let enabled = true;
 /** لما تسجيل صوتي شغال، المؤثرات بتتخفض عشان متغطيش على الكلام */
 let ducker: () => boolean = () => false;

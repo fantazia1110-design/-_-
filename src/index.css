@@ -199,3 +199,8 @@ input { font-family: inherit; }
 @keyframes flame-flick2 { 0%,100% { transform: scaleY(1) translateY(0); opacity: .75 } 30% { transform: scaleY(1.16) translateY(-4px); opacity: .95 } 60% { transform: scaleY(.9) translateY(2px); opacity: .68 } }
 @keyframes flame-in { 0% { opacity: 0; transform: scale(.6) } 100% { opacity: 1; transform: scale(1) } }
 @keyframes ember-rise { 0% { transform: translate(0,0) scale(1); opacity: 0 } 12% { opacity: 1 } 100% { transform: translate(var(--dx), -180px) scale(.15); opacity: 0 } }
+
+/* ============ توهج الملكية الناعم + اللمعان ============ */
+@keyframes tile-breathe { 0%,100% { opacity: .5 } 50% { opacity: 1 } }
+@keyframes tile-sheen { 0% { transform: translateX(-170%) skewX(-12deg) } 55%,100% { transform: translateX(330%) skewX(-12deg) } }
+@keyframes tile-rays { to { transform: translate(-50%,-50%) rotate(360deg) } }

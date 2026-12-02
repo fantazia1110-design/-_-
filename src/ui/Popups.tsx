@@ -7,6 +7,7 @@ import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, Time
 import { GROUPS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum, legendArtUrl } from '../game/data';
 import { PlacePhoto } from './PlacePhoto';
 import type { Engine } from '../game/engine';
+import { readCardAloud, stopCardReading } from '../game/cardVoice';
 
 const splitMoney = (n: number) => {
   const [num, ...rest] = fmt(n).split(' ');
@@ -373,6 +374,15 @@ export function CardDialog({ engine }: { engine: Engine }) {
   const legend = card.deck === 'legend';
   const chance = card.deck === 'chance';
   const art = legend ? legendArtUrl(card.id, cardAsset) : null;
+  /* القراءة الصوتية الإجبارية: الكارت يتقرا كاملًا بصوت قبل ما الزر يتفعّل */
+  const [heard, setHeard] = useState(false);
+  useEffect(() => {
+    setHeard(false);
+    let live = true;
+    void readCardAloud(card.title, card.text).then(() => { if (live) setHeard(true); });
+    return () => { live = false; stopCardReading(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.card!.id]);
   if (art) {
     const ef = engine.legendEffect(card as import('../game/data').LegendDef, s.turn);
     const col = { good: ['#e5fbe9', '#13803A'], bad: ['#ffe3e6', '#d6334a'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', '#1d2a8a'] }[ef.kind];
@@ -393,6 +403,7 @@ export function CardDialog({ engine }: { engine: Engine }) {
           <div key={s.card!.id} className="relative z-[2]" style={{ animation: 'legend-in 1.15s .3s cubic-bezier(.16,.84,.3,1.04) both' }}>
             <FireAura />
             <img src={art} alt={card.title} className="h-auto w-[248px] select-none rounded-[18px]" style={{ boxShadow: '0 0 0 3px #E9C25B, 0 0 44px 10px #E9C25B88, 0 18px 40px rgba(0,0,0,.6)', animation: 'legend-float 3.2s 2s ease-in-out infinite' }} draggable={false} />
+            <span aria-hidden className="pointer-events-none absolute inset-0 z-[3] overflow-hidden rounded-[18px]"><span className="absolute inset-y-0 w-[45%]" style={{ background: 'linear-gradient(105deg, transparent 15%, rgba(255,255,255,.6) 50%, transparent 85%)', mixBlendMode: 'screen', animation: 'tile-sheen 3.8s 2.4s linear infinite' }} /></span>
             <span className="absolute -right-2 -top-3 rotate-3 rounded-full px-3 py-1 text-[13px] font-black" style={{ background: 'linear-gradient(135deg,#E9C25B,#b8860b)', color: '#1a1428', boxShadow: '0 3px 10px rgba(0,0,0,.45)', animation: 'legend-badge .5s 1.7s cubic-bezier(.2,.9,.3,1.4) both' }}>كارت أسطوري ⚡</span>
           </div>
           {/* المشهد 6: الأثر والزر بيطلعوا تباعًا */}
@@ -401,7 +412,7 @@ export function CardDialog({ engine }: { engine: Engine }) {
             {ef.amount ? <div className="shrink-0 text-[20px] font-black tabular-nums">{ef.sign}{fmt(ef.amount)}</div> : null}
           </div>
           {p.human ? (
-            <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="!px-14" style={{ animation: 'legend-rise .5s 2.2s cubic-bezier(.2,.9,.3,1.2) both' } as any}>تمام ✔</Button>
+            <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="!px-14" disabled={!heard} style={{ animation: 'legend-rise .5s 2.2s cubic-bezier(.2,.9,.3,1.2) both', ...(heard ? {} : { opacity: .55, filter: 'grayscale(.4)' }) } as any}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
           ) : (
             <div className="relative z-[2] rounded-full bg-black/40 px-4 py-1.5 text-[15px] font-extrabold text-white" style={{ animation: 'legend-rise .5s 2.2s cubic-bezier(.2,.9,.3,1.2) both' }}>{p.name} سحب بطاقة أسطورية…</div>
           )}
@@ -438,7 +449,7 @@ export function CardDialog({ engine }: { engine: Engine }) {
           </div>
         </div>
         {p.human ? (
-          <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="!px-14">تمام ✔</Button>
+          <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="!px-14" disabled={!heard} style={heard ? undefined : { opacity: .55, filter: 'grayscale(.4)' } as any}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
         ) : (
           <div className="rounded-full bg-black/40 px-4 py-1.5 text-[15px] font-extrabold text-white">{p.name} سحب البطاقة…</div>
         )}

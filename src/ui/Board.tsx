@@ -235,11 +235,11 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
       className={`a-tile absolute flex flex-col items-center overflow-hidden text-[#2a1a3a]${s.groupCele?.group === t.group ? ' a-cele' : ''}`}
       style={{
         ...base,
-        background: owner ? `linear-gradient(180deg, ${owner.color}30, #FFF8E6 78%)` : `linear-gradient(180deg, ${g.color}33, #FFF8E6 75%)`,
-        /* حدود واضحة لكل بلد؛ المشتراة تشع بلون صاحبها (إطار + وهج خارجي وداخلي قوي وواضح) */
-        border: owner ? `2.5px solid ${owner.color}` : '1.5px solid rgba(42,26,58,.45)',
+        background: owner ? `linear-gradient(180deg, ${owner.color}22, #FFF8E6 80%)` : `linear-gradient(180deg, ${g.color}33, #FFF8E6 75%)`,
+        /* المشتراة: إطار بلون المالك + هالة ناعمة راقية (من غير برق ولا نيون صارخ) */
+        border: owner ? `2px solid ${owner.color}` : '1.5px solid rgba(42,26,58,.45)',
         boxShadow: owner
-          ? `0 0 0 2.5px ${owner.color}, 0 0 16px 5px ${owner.color}, 0 0 30px 9px ${owner.color}66, inset 0 0 12px ${owner.color}88`
+          ? `0 0 0 2px ${owner.color}55, 0 6px 22px 3px ${owner.color}66, inset 0 0 10px ${owner.color}44`
           : 'inset 0 0 0 1px #fff8',
         padding: 1,
         flexDirection: nameFirst ? 'column' : 'column-reverse',
@@ -248,6 +248,9 @@ function TileView({ t, engine, onClick, tx }: { t: Tile; engine: Engine; onClick
       title={`${t.name}${owner ? ' — ' + owner.name : ''} · ${price}`}
     >
       <span className="absolute" style={bandStyle(t.side, g.color)} />
+      {owner && <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[240%] w-[240%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${owner.color}52 0deg 5deg, transparent 5deg 16deg)`, maskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', filter: 'blur(2px)', animation: 'tile-rays 26s linear infinite, tile-breathe 3.8s ease-in-out infinite' }} />}
+      {owner && <span aria-hidden className="pointer-events-none absolute inset-0 z-0" style={{ background: `radial-gradient(100% 100% at 50% 50%, ${owner.color}2e, transparent 75%)` }} />}
+      {owner && <span aria-hidden className="pointer-events-none absolute inset-y-0 z-[1] w-[55%]" style={{ background: 'linear-gradient(105deg, transparent 12%, rgba(255,255,255,.55) 50%, transparent 88%)', mixBlendMode: 'screen', animation: `tile-sheen 4.8s ${(t.i % 7) * 0.7}s linear infinite` }} />}
       {owner && <span className="absolute right-1 top-1 z-10"><Avatar id={owner.id} size={22} still /></span>}
       {owner && <Buildings level={st.level} color={owner.color} dim={st.mortgaged} />}
       {st.debt && <span className="absolute bottom-[14px] right-1 z-10 text-[11px]">⏳</span>}
