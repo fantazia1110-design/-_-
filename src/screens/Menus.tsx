@@ -237,7 +237,7 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
                   >
                     <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[#1b1147]">لاعب {i + 1}</span>
                     <Character id={c.id} mood="cheer" size={80} />
-                    <span className="font-display text-xl font-extrabold">{c.name}</span>
+                    <span className="font-display text-xl font-extrabold">{names[i]?.trim() || c.name}</span>
                     <input
                       value={names[i] ?? ''}
                       onClick={(e) => e.stopPropagation()}
@@ -267,7 +267,7 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
                     <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="btn-3d relative flex flex-col items-center rounded-3xl px-2 pb-2 pt-3 text-white transition" style={{ background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px #fff, 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined }}>
                       {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[#1b1147]">✔ مختار</span>}
                       <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
-                      <span className="font-display text-xl font-extrabold">{c.name}</span>
+                      <span className="font-display text-xl font-extrabold">{on && myName.trim() ? myName.trim() : c.name}</span>
                       <span className="text-[11px] font-bold leading-tight text-white/80">{c.bio}</span>
                     </button>
                   );

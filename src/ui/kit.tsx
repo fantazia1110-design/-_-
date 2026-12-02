@@ -169,7 +169,7 @@ export function NoticeCardView({ card, kind = 'info' }: { card: NonNullable<Toas
       <div className="flex min-w-0 flex-1 flex-col justify-center px-3 py-1.5 leading-tight">
         <div className="flex items-center gap-1.5">
           <span className="font-display text-[19px] font-extrabold text-[#1b1147]">{card.title}</span>
-          {card.who && <span className="rounded-full px-2 text-[11px] font-black text-white" style={{ background: tone.b }}>{card.who}</span>}
+          {card.who && !card.reason.includes(card.who) && <span className="rounded-full px-2 text-[11px] font-black text-white" style={{ background: tone.b }}>{card.who}</span>}
         </div>
         <span className="text-[13px] font-bold leading-snug text-[#5c5189]">{card.reason}</span>
       </div>
