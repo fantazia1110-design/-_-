@@ -40,6 +40,8 @@ export const fadePause = (ms = 350) => {
     fadeTimer = setTimeout(() => { try { void c.suspend(); } catch { /* تجاهل */ } }, ms + 40);
   } catch { try { void c.suspend(); } catch { /* تجاهل */ } }
 };
+/** أول لمسة: نفتح الـAudioContext جوه الإيماءة (شرط الموبايل) */
+export const unlock = () => { try { const a = ac(); if (a && a.state === 'suspended') void a.resume(); } catch { /* تجاهل */ } };
 export const isMuted = () => muted;
 export const setMuted = (m: boolean) => { muted = m; };
 export const setVolume = (v: number) => { master = Math.min(1, Math.max(0, v)); };
@@ -202,7 +204,12 @@ export const sfx = {
   pay: () => { tone(440, 0.1, 'sawtooth', 0.04, 0, -120); tone(300, 0.18, 'sawtooth', 0.04, 0.09, -100); },
   buy: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, 'triangle', 0.06, i * 0.07)); },
   bang: () => { tone(120, 0.18, 'square', 0.12, 0, -60); tone(90, 0.25, 'sine', 0.12, 0.02, -40); },
-  card: () => { tone(700, 0.08, 'triangle', 0.05); tone(920, 0.12, 'triangle', 0.05, 0.08); },
+  /* نقرة ورقة خفيفة + نغمتين دافيتين (جرس ناعم) بدل الصفّارتين القديمتين */
+  card: () => {
+    noise(0.07, 2600, 1400, 0.05, 0, 1.2);
+    tone(587, 0.34, 'sine', 0.045, 0.05); tone(1174, 0.22, 'sine', 0.012, 0.05);
+    tone(880, 0.5, 'sine', 0.04, 0.17); tone(1760, 0.3, 'sine', 0.01, 0.17);
+  },
   win: () => { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.07, i * 0.11)); },
   lose: () => { [400, 340, 280, 200].forEach((f, i) => tone(f, 0.22, 'sawtooth', 0.04, i * 0.16)); },
   tick: () => tone(880, 0.04, 'square', 0.03),

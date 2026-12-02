@@ -255,6 +255,7 @@ class VoiceManager {
     this.queue.push(item);
   }
 
+  private failCount = new Map<string, number>();
   private start(item: Queued) {
     if (this.muted || this.volume <= 0) return;
     /* ملف واحد بس في أي لحظة: لو في تسجيل شغال، ده يستنى دوره قدّام الطابور (من غير قطع) */
@@ -265,8 +266,10 @@ class VoiceManager {
     audio.preload = 'auto';
     audio.onended = () => { if (this.el === audio) this.next(); };
     audio.onerror = () => {
-      // ملف تالف/ناقص → نمنعه من التكرار ونكمل اللعب بصمت
-      this.dropFile(item.path);
+      // فشل تحميل مؤقت (شبكة موبايل) مايتشالش من الفهرس من أول مرة: بعد فشلين متتاليين بس
+      const n = (this.failCount.get(item.path) ?? 0) + 1;
+      this.failCount.set(item.path, n);
+      if (n >= 2) this.dropFile(item.path);
       if (this.el === audio) this.next();
     };
     this.el = audio;

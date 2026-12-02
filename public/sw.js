@@ -11,7 +11,7 @@
    ========================================================================= */
 
 const SHELL_CACHE = 'beh-shell-v3';
-const MEDIA_CACHE = 'beh-media-v2';
+const MEDIA_CACHE = 'beh-media-v3';
 const MEDIA_LIMIT = 800; // سقف عدد الملفات المخزَّنة (صور + أصوات)
 
 /* ---------------- التثبيت: لا ننتظر ---------------- */
@@ -52,14 +52,51 @@ async function cacheFirst(request) {
   if (hit) return hit;
   try {
     const res = await fetch(request);
-    if (res && res.ok) {
-      await cache.put(request, res.clone());
-      trim(MEDIA_CACHE, MEDIA_LIMIT);
+    if (res && res.status === 200) {
+      try { await cache.put(request, res.clone()); trim(MEDIA_CACHE, MEDIA_LIMIT); } catch { /* تجاهل */ }
     }
     return res;
   } catch {
     return new Response('', { status: 504, statusText: 'offline' });
   }
+}
+
+/* ---------------- الصوت: مشغّل الموبايل بيطلب Range، والـ206 مينفعش يتخزّن (cache.put بيرمي خطأ)
+   فكنا بنرجّع 504 لكل ملف صوت. الحل: نجيب الملف كامل (200) ونخزّنه، ونرد على الـRange من النسخة المخزّنة. ---------------- */
+async function audioFirst(request) {
+  const cache = await caches.open(MEDIA_CACHE);
+  const key = request.url;
+  let res = await cache.match(key);
+  if (!res) {
+    try {
+      const net = await fetch(key);
+      if (!net.ok || net.status !== 200) return net;
+      try { await cache.put(key, net.clone()); trim(MEDIA_CACHE, MEDIA_LIMIT); } catch { /* تجاهل */ }
+      res = net;
+    } catch {
+      try { return await fetch(request); } catch { return new Response('', { status: 504, statusText: 'offline' }); }
+    }
+  }
+  const range = request.headers.get('range');
+  if (!range) return res;
+  const m = /bytes=(\d*)-(\d*)/.exec(range);
+  if (!m) return res;
+  const buf = await res.arrayBuffer();
+  const size = buf.byteLength;
+  let start = m[1] === '' ? Math.max(0, size - Number(m[2])) : Number(m[1]);
+  let end = m[1] === '' || m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
+  if (!(start <= end) || start >= size) return new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+  const part = buf.slice(start, end + 1);
+  return new Response(part, {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': res.headers.get('Content-Type') || 'audio/mpeg',
+      'Content-Range': 'bytes ' + start + '-' + end + '/' + size,
+      'Content-Length': String(part.byteLength),
+      'Accept-Ranges': 'bytes',
+    },
+  });
 }
 
 /* ---------------- Network First (الصفحة) ---------------- */
@@ -104,6 +141,10 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     event.respondWith(networkFirst(req));
+    return;
+  }
+  if (/\/audio\//.test(url.pathname)) {
+    event.respondWith(audioFirst(req));
     return;
   }
   if (isMedia(url.pathname)) {

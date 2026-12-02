@@ -49,3 +49,10 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>
 );
+
+/* فتح الصوت من أول لمسة (قيد autoplay على الموبايل) */
+{
+  const un = () => { void import('./game/sfx').then((m) => m.sfx && m.unlock()); };
+  window.addEventListener('pointerdown', un, { once: true, passive: true });
+  window.addEventListener('touchend', un, { once: true, passive: true });
+}
