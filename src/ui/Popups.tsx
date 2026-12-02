@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Character, Dallal } from '../art/Characters';
-import { getPrefs } from '../game/prefs';
+import { dallalForCountry } from '../game/prefs';
 import { CornerArt, Eagle, SpecialArt } from '../art/Landmarks';
 import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, TimerBar, useStage } from './kit';
 import { CARD_CATS, GROUPS, LEGEND_COLORS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum, legendArtUrl } from '../game/data';
@@ -319,7 +319,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
           )}
         </div>
         <div className="pointer-events-none absolute -left-3 bottom-0 z-20">
-          <Dallal bang={sold || a.bids > 0} size={short ? 224 : 288} variant={getPrefs().dallal} />
+          <Dallal bang={sold || a.bids > 0} size={short ? 224 : 288} variant={dallalForCountry(engine.settings.countryId)} />
         </div>
       </div>
     </Dialog>
