@@ -339,7 +339,7 @@ function cardAsset(relPath: string): string {
 
 /** هالة نار حية حوالين الكارت: حزام لهب مشوّه بضوضاء + ألسنة بتتموّج + جمرات طايرة */
 /** كارت تفاعلي: ميلان مع الماوس/اللمس + لمعة بتعدي + وهج نار بيشتعل فوق الميدالية */
-function TiltCard({ children, lgc }: { children: ReactNode; lgc: string }) {
+function TiltCard({ children, lgc, txt }: { children: ReactNode; lgc: string; txt?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [tf, setTf] = useState('perspective(900px)');
   const move = (e: PointerEvent) => {
@@ -353,7 +353,7 @@ function TiltCard({ children, lgc }: { children: ReactNode; lgc: string }) {
   return (
     <div ref={ref} onPointerMove={move} onPointerLeave={() => setTf('perspective(900px)')} className="relative" style={{ transform: tf, transition: 'transform .3s ease-out', transformStyle: 'preserve-3d' }}>
       {children}
-      <LegendFlames color={lgc} />
+      <LegendFlames color={lgc} text={txt} />
       {/* وهج النار بيشتعل ورا الميدالية */}
       <div className="pointer-events-none absolute left-1/2 top-[31%] h-[44%] w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(ellipse at 50% 62%, ${lgc}66, #ff8a0050 46%, transparent 72%)`, mixBlendMode: 'screen', animation: 'flame-flick 1.6s ease-in-out infinite' }} />
       {/* لمعة قطرية بتعدي كل شوية */}
@@ -473,7 +473,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-[1] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: `2px solid ${lgc}`, animation: 'legend-ring 1s .4s cubic-bezier(.1,.7,.3,1) both' }} />
           {/* الكارت بحدّه الأصلي بس — من غير إطار كبير حواليه */}
           <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in 1s .15s cubic-bezier(.16,.84,.3,1.04) both', margin: '0 6px' }}>
-            <TiltCard lgc={lgc!}>
+            <TiltCard lgc={lgc!} txt={card.text}>
               <img src={art} alt={card.title} className="block h-auto w-[218px] select-none rounded-[14px]" style={{ filter: `drop-shadow(0 0 14px ${lgc}88) drop-shadow(0 10px 18px rgba(0,0,0,.6))`, animation: 'legend-float 3.4s 1.4s ease-in-out infinite' }} draggable={false} />
             </TiltCard>
           </div>

@@ -120,7 +120,7 @@ function loop() {
 }
 const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
 
-export function LegendFlames({ small = false }: { color?: string; small?: boolean }) {
+export function LegendFlames({ small = false, text }: { color?: string; small?: boolean; text?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current!; const ctx = cv.getContext('2d')!;
@@ -130,9 +130,14 @@ export function LegendFlames({ small = false }: { color?: string; small?: boolea
     io?.observe(cv);
     return () => { insts.delete(inst); io?.disconnect(); };
   }, []);
-  return (
+  return (<>
+    {text && (
+      <div className="pointer-events-none absolute" style={{ zIndex: 4, left: '9%', right: '9%', top: '72.4%', height: '11%', containerType: 'inline-size', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div dir="rtl" style={{ fontSize: '4.35cqw', lineHeight: 1.45, fontWeight: 600, color: '#e3dfd2', textAlign: 'center', textShadow: '0 1px 2px rgba(0,0,0,.6)' }}>{text}</div>
+      </div>
+    )}
     <div aria-hidden className="pointer-events-none absolute" style={{ zIndex: 5, inset: '3.2% 3.4% 3.2% 3.4%', borderRadius: small ? 9 : 14, overflow: 'hidden' }}>
       <canvas ref={ref} width={small ? 210 : GW} height={small ? 315 : GH} className="h-full w-full" style={{ mixBlendMode: 'screen' }} />
     </div>
-  );
+  </>);
 }

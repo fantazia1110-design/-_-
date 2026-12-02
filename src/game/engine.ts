@@ -1922,18 +1922,18 @@ export class Engine {
     switch (card.fx.t) {
       case 'royalImmunity':
         p.immune = card.fx.rounds;
-        this.toast(`${p.name} فعّل الحصانة الملكية: لا إيجارات ولا ضرائب مؤهلة عليه جولة كاملة 🛡️`, 'good', { icon: card.icon, title: card.title, reason: 'حصانة جولة كاملة (لا تشمل ديونًا سابقة)', who: p.name });
+        this.toast(`${p.name} فعّل الحصانة الملكية: لا إيجارات ولا ضرائب مؤهلة عليه جولتين كاملتين 🛡️`, 'good', { icon: card.icon, title: card.title, reason: 'حصانة جولتين كاملتين (لا تشمل ديونًا سابقة)', who: p.name });
         break;
       case 'rentFreeze':
         p.rentFreeze = card.fx.rounds;
-        this.toast(`${p.name} جمّد إيجاراته: محدش هيحصل إيجار منه جولة كاملة 🧾`, 'good', { icon: card.icon, title: card.title, reason: 'تجميد إيجار جولة كاملة (الإيجارات المؤجلة لا تتراكم)', who: p.name });
+        this.toast(`${p.name} جمّد إيجاراته: محدش هيحصل إيجار منه جولتين كاملتين 🧾`, 'good', { icon: card.icon, title: card.title, reason: 'تجميد إيجار جولتين كاملتين (الإيجارات المؤجلة لا تتراكم)', who: p.name });
         break;
       case 'rescue': {
         const v = roundTo(this.economy.salary * card.fx.salaryMult, this.step);
         p.rescued = true;
         this.gain(idx, v);
-        this.book('كارت أسطوري', null, idx, v, `${card.title} (دعم = مرتب كامل)`);
-        this.toast(`عودة من الإفلاس! البنك دعم ${p.name} بـ ${fmt(v)} 🚑`, 'good', { icon: card.icon, title: card.title, reason: 'دعم = مرتب كامل لتسوية الالتزامات (مرة واحدة في الماتش)', amount: v, sign: '+', who: p.name });
+        this.book('كارت أسطوري', null, idx, v, `${card.title} (دعم = مرتبين كاملين)`);
+        this.toast(`عودة من الإفلاس! البنك دعم ${p.name} بـ ${fmt(v)} 🚑`, 'good', { icon: card.icon, title: card.title, reason: 'دعم = مرتبين كاملين لتسوية الالتزامات (مرة واحدة في الماتش)', amount: v, sign: '+', who: p.name });
         break;
       }
       case 'goldenDice':
@@ -1997,8 +1997,8 @@ export class Engine {
         return free.length ? { text: 'هتاخد عقارًا عشوائيًا غير مملوك هدية من البنك', kind: 'good' } : { text: 'مفيش عقار فاضي عند البنك — هتاخد تعويض نص مرتب بدلها', kind: 'info' };
       }
       case 'swapCash': return { text: 'هتختار منافسًا تتبادل معه الكاش كاملًا', kind: 'warn' };
-      case 'freeze': return { text: `هتختار منافسًا يتجمّد ${card.fx.rounds === 1 ? 'جولة كاملة' : `${card.fx.rounds} جولات`}: ممنوع شراء وبناء وتداول`, kind: 'good' };
-      case 'seizeRents': return { text: `هتختار منافسًا إيجارات عقاراته تروح ليك ${card.fx.rounds === 1 ? 'جولة كاملة' : `${card.fx.rounds} جولات`}`, kind: 'good' };
+      case 'freeze': return { text: `هتختار منافسًا يتجمّد ${card.fx.rounds === 1 ? 'جولة كاملة' : card.fx.rounds === 2 ? 'جولتين كاملتين' : `${card.fx.rounds} جولات`}: ممنوع شراء وبناء وتداول`, kind: 'good' };
+      case 'seizeRents': return { text: `هتختار منافسًا إيجارات عقاراته تروح ليك ${card.fx.rounds === 1 ? 'جولة كاملة' : card.fx.rounds === 2 ? 'جولتين كاملتين' : `${card.fx.rounds} جولات`}`, kind: 'good' };
       case 'courtFine': return { text: `هتختار منافسًا تغرمّه المحكمة ${card.fx.pct}% من كاشه للبنك`, kind: 'good' };
       case 'estateFire': return { text: `هتختار منافسًا يدفع صيانة ${card.fx.startPctPerLevel}% من رأس ماله عن كل مستوى تطوير عنده`, kind: 'good' };
       case 'blackPaper': return { text: `هتختار منافسًا يُطالب بتسوية ${card.fx.startPct}% من رأس ماله ليك — يسدد خلال 3 جولات وإلا يفلس`, kind: 'good' };
@@ -2014,7 +2014,7 @@ export class Engine {
   legendPanel(card: LegendDef, idx: number): { kind: 'good' | 'bad' | 'warn' | 'info'; big: string; bigLabel: string; who: string; steps: string[] } {
     const e = this.legendEffect(card, idx);
     const f = card.fx;
-    const rn = (n: number) => (n === 1 ? 'جولة كاملة' : `${n} جولات`);
+    const rn = (n: number) => (n === 1 ? 'جولة كاملة' : n === 2 ? 'جولتين' : `${n} جولات`);
     const rich = this.s.players.filter((o) => o.idx !== idx && !o.bankrupt).sort((a, b) => b.money - a.money)[0];
     const money = e.amount ? `${e.sign ?? ''}${fmt(e.amount)}` : '';
     switch (f.t) {
@@ -2022,7 +2022,7 @@ export class Engine {
       case 'bankBonus': return { kind: e.kind, big: f.salaryMult === 1 ? 'مرتب' : `${f.salaryMult} مرتب`, bigLabel: money ? `= ${money}` : 'مكافأة من البنك', who: 'المستفيد: إنت', steps: ['البنك بيحوّل المكافأة فورًا', 'مفيش حد بيخسر حاجة', 'ما بتحسبش ضمن المرتب العادي'] };
       case 'marketCrash': return { kind: e.kind, big: `${f.pct}%`, bigLabel: 'خسارة من كاش كل لاعب', who: 'المتأثر: كل اللاعبين (ومنهم إنت)', steps: ['كل واحد يدفع للبنك نسبته من كاشه', 'اللي محصّن مش بيدفع', 'العقارات ما بتتأثرش'] };
       case 'swapCash': return { kind: e.kind, big: '⇄', bigLabel: 'تبادل الكاش كامل', who: 'المتأثر: منافس تختاره', steps: ['اختار المنافس اللي عايز تبدّل معاه', 'كاشك وكاشه يتبدّلوا', 'العقارات والديون ما بتنتقلش'] };
-      case 'disasterStrike': return { kind: e.kind, big: `${f.pct}%`, bigLabel: 'خسارة من كاش الباقي', who: 'المتأثر: كل المنافسين · المستفيد: إنت', steps: ['كل منافس يخسر نسبته للبنك', `إنت تاخد ${f.salaryMult === 0.5 ? 'نص مرتب' : 'مرتب'} من البنك`, 'اللي محصّن مش بيخسر'] };
+      case 'disasterStrike': return { kind: e.kind, big: `${f.pct}%`, bigLabel: 'خسارة من كاش الباقي', who: 'المتأثر: كل المنافسين · المستفيد: إنت', steps: ['كل منافس يخسر نسبته للبنك', 'إنت تاخد مرتب كامل من البنك', 'اللي محصّن مش بيخسر'] };
       case 'freeze': return { kind: e.kind, big: rn(f.rounds), bigLabel: 'تجميد كامل', who: 'المتأثر: منافس تختاره', steps: ['ممنوع يشتري ويبني ويتداول', 'الإيجار وتسوية الديون شغالين', 'بيخلص تلقائيًا بعد المدة'] };
       case 'seizeRents': return { kind: e.kind, big: rn(f.rounds), bigLabel: 'إيجاراته ليك', who: 'المتأثر: منافس تختاره', steps: ['كل إيجار يتحصّل على عقاراته يروح ليك', 'الملكية ما بتنتقلش', 'بيرجع له تلقائيًا بعد المدة'] };
       case 'blackPaper': return { kind: e.kind, big: `${f.startPct}%`, bigLabel: 'من رأس ماله', who: 'المتأثر: منافس تختاره', steps: ['بيُطالب بالتسوية ليك', 'قدامه 3 جولات يسدد', 'لو ما سددش يتفلّس'] };
@@ -2093,7 +2093,7 @@ export class Engine {
         }
         const v = roundTo(this.economy.salary * card.fx.salaryMult, this.step);
         this.gain(idx, v);
-        this.book('كارت أسطوري', null, idx, v, `${card.title} (مكافأة = نص مرتب)`);
+        this.book('كارت أسطوري', null, idx, v, `${card.title} (مكافأة = مرتب كامل)`);
         this.mood(idx, 'cheer');
         this.toast(`ضربة الكارثة! الكل خسر ${card.fx.pct}% من كاشه، و${p.name} كسب ${fmt(v)} من البنك ☄️`, 'warn', { icon: card.icon, title: card.title, reason: `${card.fx.pct}% من الكل + مكافأة لصاحب الكارت`, amount: v, sign: '+', who: p.name });
         await this.wait(1500);
@@ -2147,7 +2147,7 @@ export class Engine {
         this.persist();
         this.mood(t, 'sad'); this.mood(idx, 'cheer');
         voice.playAny(p.id, ['reward', 'good-luck']);
-        this.toast(`${p.name} جمّد ${o.name} جولة كاملة: ممنوع شراء وبناء وتداول 🧊`, 'good', { icon: card.icon, title: card.title, reason: `${o.name} متجمّد لحد نهاية الجولة (الإيجار وتسوية الديون شغالين)`, who: p.name });
+        this.toast(`${p.name} جمّد ${o.name} جولتين كاملتين: ممنوع شراء وبناء وتداول 🧊`, 'good', { icon: card.icon, title: card.title, reason: `${o.name} متجمّد لحد نهاية الجولة (الإيجار وتسوية الديون شغالين)`, who: p.name });
         await this.wait(1500);
         break;
       }
@@ -2159,7 +2159,7 @@ export class Engine {
         this.persist();
         this.mood(t, 'sad'); this.mood(idx, 'cheer');
         voice.playAny(p.id, ['reward', 'good-luck']);
-        this.toast(`${p.name} صادَر إيجارات ${o.name} جولة كاملة 🏴`, 'good', { icon: card.icon, title: card.title, reason: `كل إيجارات عقارات ${o.name} تروح لـ ${p.name} لحد نهاية الجولة (الملكية لا تنتقل)`, who: p.name });
+        this.toast(`${p.name} صادَر إيجارات ${o.name} جولتين كاملتين 🏴`, 'good', { icon: card.icon, title: card.title, reason: `كل إيجارات عقارات ${o.name} تروح لـ ${p.name} لحد نهاية الجولة (الملكية لا تنتقل)`, who: p.name });
         await this.wait(1500);
         break;
       }

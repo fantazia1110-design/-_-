@@ -265,7 +265,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
                         <span className="text-[10px] font-bold leading-snug text-[#e8ddf5]/90">{c.text}</span>
                       </div>
                     )}
-                    <LegendFlames color={LEGEND_COLORS[c.id] ?? '#ff8a00'} small />
+                    <LegendFlames color={LEGEND_COLORS[c.id] ?? '#ff8a00'} small text={art ? c.text : undefined} />
                   </button>
                 );
               })}
@@ -294,7 +294,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
         return (
           <div className="a-fade absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/90 p-3" onClick={() => setOpenCard(null)}>
             {art ? (
-              <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={art} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} /></div>
+              <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={art} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} text={art ? lc.text : undefined} /></div>
             ) : (
               <div className="flex flex-col items-center gap-2 rounded-2xl p-5 text-center" style={{ background: 'linear-gradient(165deg,#1a1428,#0c0a14)', boxShadow: `0 0 0 2px ${col}` }}>
                 <span className="text-[56px] leading-none">{lc.icon}</span>
