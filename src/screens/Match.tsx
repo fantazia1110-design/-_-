@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { RemoteEngine, diffSfx } from '../game/remote';
+import type { RemoteAction } from '../game/engine';
+import type { State as EngineState } from '../game/engine';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Board, boardSize, tileWidthFor } from '../ui/Board';
@@ -13,15 +16,54 @@ import type { Settings } from '../game/engine';
 import { GROUPS, LEGEND_COLORS, LEVEL_NAMES, LEGEND_CARDS, charOf, fmt, legendArtUrl } from '../game/data';
 import { isMuted, setMuted, sfx } from '../game/sfx';
 
-export function Match({ settings, onExit, onRestart, onGameOver }: { settings: Settings; onExit: () => void; onRestart: () => void; onGameOver?: (won: boolean) => void }) {
+export interface MatchRemote {
+  /** هذا الجهاز هو المضيف (بيشغّل المحرك ويبث اللقطات) */
+  host: boolean;
+  /** مقعد اللاعب على هذا الجهاز */
+  seat: number;
+  /** إرسال أكشن للمضيف (ضيف) */
+  push: (a: RemoteAction) => void;
+  /** بث لقطة حالة (مضيف) */
+  pushState?: (s: EngineState) => void;
+  /** آخر لقطة مستلمة (ضيف) */
+  state: EngineState | null;
+}
+
+export function Match({ settings, onExit, onRestart, onGameOver, remote }: { settings: Settings; onExit: () => void; onRestart: () => void; onGameOver?: (won: boolean) => void; remote?: MatchRemote }) {
   const overFired = useRef(false);
   const [engine, setEngine] = useState<Engine | null>(null);
   useEffect(() => {
-    const e = new Engine(settings);
+    const e = remote && !remote.host ? new RemoteEngine(settings, remote) : new Engine(settings);
     setEngine(e);
     e.start();
     return () => e.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings]);
+
+  /* ضيف: تطبيق لقطات المضيف + أصوات من فروق الحالة */
+  const prevSnap = useRef<EngineState | null>(null);
+  useEffect(() => {
+    if (!remote || remote.host || !remote.state || !engine) return;
+    diffSfx(prevSnap.current, remote.state, sfx);
+    prevSnap.current = remote.state;
+    (engine as RemoteEngine).applySnapshot(remote.state);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remote?.state, engine]);
+
+  /* مضيف: بث اللقطات بحد أقصى مرة كل 250ms (مع دفعة أخيرة لاحقة) */
+  useEffect(() => {
+    if (!remote?.host || !remote.pushState || !engine) return;
+    let last = 0; let trailing: ReturnType<typeof setTimeout> | null = null;
+    const un = engine.subscribe(() => {
+      const now = Date.now();
+      if (now - last >= 250) { last = now; remote.pushState!(engine.syncSnapshot()); }
+      else if (!trailing) {
+        trailing = setTimeout(() => { trailing = null; last = Date.now(); remote.pushState!(engine.syncSnapshot()); }, 250 - (now - last));
+      }
+    });
+    return () => { un(); if (trailing) clearTimeout(trailing); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remote?.host, engine]);
   useEffect(() => {
     if (engine && engine.s.phase === 'over' && !overFired.current) {
       overFired.current = true;

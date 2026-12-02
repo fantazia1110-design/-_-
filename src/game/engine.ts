@@ -96,6 +96,16 @@ export type Popup = { type: 'buy'; tile: number; deadline: number } | { type: 'b
 export type Phase = 'idle' | 'awaitRoll' | 'rolling' | 'moving' | 'landing' | 'decision' | 'auction' | 'card' | 'over';
 export type BuyChoice = 'cash' | 'install' | 'auction' | 'close' | 'timeout';
 export type JailChoice = 'pay' | 'card' | 'roll';
+/** أكشن لاعب عن بُعد (مزامنة الأونلاين — مضيف موثوق). المضيف يتحقق من الدور/الملكية قبل التنفيذ */
+export type RemoteAction =
+  | { type: 'roll' }
+  | { type: 'buy' } | { type: 'install' } | { type: 'declineBuy' } | { type: 'chooseAuction' }
+  | { type: 'auctionBid'; amount?: number }
+  | { type: 'build' } | { type: 'declineBuild' }
+  | { type: 'jailPay' } | { type: 'jailCard' } | { type: 'jailRoll' }
+  | { type: 'closeCard' }
+  | { type: 'manage'; op: 'mortgage' | 'unmortgage' | 'sellBuilding'; tile: number }
+  | { type: 'manage'; op: 'takeLoan' | 'repayLoan' | 'payoffDebt'; tile?: number };
 /** عرض تداول: `from` بيدّي give (+giveCash) ويستلم want (+wantCash) من `to` */
 export interface TradeOffer { from: number; to: number; give: number[]; want: number[]; giveCash: number; wantCash: number }
 export interface TradeMsg { from: number; kind: 'offer' | 'counter' | 'accept' | 'reject'; offer: TradeOffer | null; line: string }
@@ -363,6 +373,77 @@ export class Engine {
   persist() {
     if (this.s.phase === 'over') { clearSave(); return; }
     saveMatch(this.snapshot());
+  }
+
+  /** لقطة الحالة الكاملة للمزامنة الأونلاين (JSON نقي بلا دوال — تُبث للضيوف) */
+  syncSnapshot(): State {
+    return JSON.parse(JSON.stringify(this.s)) as State;
+  }
+
+  /**
+   * تنفيذ أكشن لاعب عن بُعد على محرك المضيف.
+   * يتحقق أن الأكشن من صاحب الدور (لأكشنات الدور) أو من مالك العقار (للإدارة) قبل التنفيذ.
+   * يرجع true لو الأكشن اتنفّذ.
+   */
+  applyRemote(seat: number, a: RemoteAction): boolean {
+    const p = this.s.players[seat];
+    if (!p || p.bankrupt || this.s.phase === 'over') return false;
+    const myTurn = this.s.turn === seat;
+    const pop = this.s.popup;
+    switch (a.type) {
+      case 'roll':
+        if (!myTurn || this.s.phase !== 'awaitRoll') return false;
+        this.roll(); return true;
+      case 'buy':
+        if (!myTurn || pop?.type !== 'buy') return false;
+        this.chooseBuy('cash'); return true;
+      case 'install':
+        if (!myTurn || pop?.type !== 'buy') return false;
+        this.chooseBuy('install'); return true;
+      case 'chooseAuction':
+        if (!myTurn || pop?.type !== 'buy') return false;
+        this.chooseBuy('auction'); return true;
+      case 'declineBuy':
+        if (!myTurn || pop?.type !== 'buy') return false;
+        this.chooseBuy('close'); return true;
+      case 'auctionBid': {
+        const au = this.s.auction;
+        if (!au || au.status !== 'live' || au.withdrawn[seat]) return false;
+        if (typeof a.amount === 'number') return this.placeBid(seat, a.amount);
+        const minNext = (au.bidder === null ? au.start : au.bid) + this.step;
+        return this.placeBid(seat, minNext);
+      }
+      case 'build':
+        if (!myTurn || pop?.type !== 'build') return false;
+        this.chooseBuild(true); return true;
+      case 'declineBuild':
+        if (!myTurn || pop?.type !== 'build') return false;
+        this.chooseBuild(false); return true;
+      case 'jailPay':
+        if (!myTurn || pop?.type !== 'jail') return false;
+        this.chooseJail('pay'); return true;
+      case 'jailCard':
+        if (!myTurn || pop?.type !== 'jail') return false;
+        this.chooseJail('card'); return true;
+      case 'jailRoll':
+        if (!myTurn || pop?.type !== 'jail') return false;
+        this.chooseJail('roll'); return true;
+      case 'closeCard':
+        if (!this.s.card || !myTurn) return false;
+        this.closeCard(); return true;
+      case 'manage': {
+        if (a.op === 'mortgage' || a.op === 'unmortgage' || a.op === 'sellBuilding') {
+          if (this.s.props[a.tile]?.owner !== seat) return false;
+          if (a.op === 'mortgage') return this.mortgage(a.tile);
+          if (a.op === 'unmortgage') return this.unmortgage(a.tile);
+          return this.sellBuilding(a.tile);
+        }
+        if (a.op === 'takeLoan') return a.tile !== undefined && this.s.props[a.tile]?.owner === seat ? this.takeLoan(a.tile) : false;
+        if (a.op === 'repayLoan') return this.repayLoan(seat);
+        return a.tile !== undefined && this.s.props[a.tile]?.owner === seat ? this.payoffDebt(a.tile) : false;
+      }
+      default: return false;
+    }
   }
 
   /* ---------- plumbing ---------- */
