@@ -48,6 +48,7 @@ function WaitTurn({ what, name }: { what: string; name: string }) {
 export function Match({ settings, onExit, onRestart, onGameOver, remote }: { settings: Settings; onExit: () => void; onRestart: () => void; onGameOver?: (won: boolean) => void; remote?: MatchRemote }) {
   const overFired = useRef(false);
   const [engine, setEngine] = useState<Engine | null>(null);
+  useEffect(() => { const w = window as unknown as Record<string, unknown>; w.__eng = engine; }, [engine]);
   useEffect(() => {
     const e = remote && !remote.host ? new RemoteEngine(settings, remote) : new Engine(settings);
     setEngine(e);

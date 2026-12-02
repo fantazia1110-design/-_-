@@ -158,11 +158,11 @@ const CARD_TONE = {
   warn: { a: '#ffb02e', b: '#c76a08', fg: '#b45f06' },
 };
 /** كارت إشعار موحّد: أيقونة · عنوان · سبب · مبلغ بارز */
-export function NoticeCardView({ card, kind = 'info' }: { card: NonNullable<ToastItem['card']>; kind?: ToastItem['kind'] }) {
+export function NoticeCardView({ card, kind = 'info', animate = true }: { card: NonNullable<ToastItem['card']>; kind?: ToastItem['kind']; animate?: boolean }) {
   const tone = CARD_TONE[kind];
   const amt = card.amount !== undefined ? fmt(card.amount).split(' ') : null;
   return (
-    <div dir="rtl" className="a-slide-down flex w-full items-stretch overflow-hidden rounded-2xl bg-[#FFFBF0] shadow-[0_6px_0_rgba(20,10,60,.28),0_10px_22px_rgba(20,10,60,.3)]" style={{ border: `3px solid ${tone.b}` }}>
+    <div dir="rtl" className={`${animate ? 'a-slide-down ' : ''}flex w-full items-stretch overflow-hidden rounded-2xl bg-[#FFFBF0] shadow-[0_6px_0_rgba(20,10,60,.28),0_10px_22px_rgba(20,10,60,.3)]`} style={{ border: `3px solid ${tone.b}` }}>
       <div className="grid w-[62px] shrink-0 place-items-center text-[32px] leading-none" style={{ background: `linear-gradient(160deg, ${tone.a}, ${tone.b})`, boxShadow: 'inset -3px 0 0 rgba(255,255,255,.28)' }}>
         <span className="drop-shadow">{card.icon}</span>
       </div>
@@ -183,8 +183,9 @@ export function NoticeCardView({ card, kind = 'info' }: { card: NonNullable<Toas
   );
 }
 export function Toast0({ text, kind = 'info', card }: { text: string; kind?: ToastItem['kind']; card?: ToastItem['card'] }) {
-  if (card) return <NoticeCardView card={card} kind={kind} />;
-  return <div className={`a-slide-down w-full rounded-2xl px-4 py-1.5 text-center text-[14px] font-extrabold leading-snug text-white shadow-xl ring-[3px] ring-white/80 ${TOAST_BG[kind]}`}>{text}</div>;
+  const on = useRafMounted();
+  if (card) return <div style={{ opacity: on ? 1 : 0 }}><NoticeCardView card={card} kind={kind} animate={on} /></div>;
+  return <div className={`${on ? 'a-slide-down ' : ''}w-full rounded-2xl px-4 py-1.5 text-center text-[14px] font-extrabold leading-snug text-white shadow-xl ring-[3px] ring-white/80 ${TOAST_BG[kind]}`} style={{ opacity: on ? 1 : 0 }}>{text}</div>;
 }
 export function Toasts({ items, compact }: { items: ToastItem[]; compact?: boolean }) {
   return (
@@ -321,14 +322,27 @@ export function Confetti({ count = 70 }: { count?: number }) {
 }
 
 /* ---------------- Dialog (scaled to always fit) ---------------- */
+/** يضمن إن أول فريم مرسوم للنوافذ/الإشعارات يكون بالفعل جوه أنيميشن الدخول —
+ *  بدونه بتظهر فريم واحدة بالمحتوى بدون تحويل (جليتش لحظة فتح النافذة). */
+function useRafMounted() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let id2 = 0;
+    const id1 = requestAnimationFrame(() => { id2 = requestAnimationFrame(() => setOn(true)); });
+    return () => { cancelAnimationFrame(id1); if (id2) cancelAnimationFrame(id2); };
+  }, []);
+  return on;
+}
+
 export function Dialog({ children, dw = 720, dh = 420, z = 40, dim = 0.72 }: { children: ReactNode; dw?: number; dh?: number; z?: number; dim?: number }) {
   const { w, h } = useStage();
   const k = Math.min((w - 12) / dw, (h - 10) / dh, 1.6);
+  const on = useRafMounted();
   return (
-    <div className="a-fade absolute inset-0 grid place-items-center" style={{ zIndex: z, background: `rgba(14,5,38,${dim})`, backdropFilter: 'blur(3px)' }}>
+    <div className={`${on ? 'a-fade ' : ''}absolute inset-0 grid place-items-center`} style={{ zIndex: z, background: `rgba(14,5,38,${dim})`, backdropFilter: 'blur(3px)', opacity: on ? 1 : 0 }}>
       <div style={{ width: dw * k, height: dh * k, position: 'relative' }}>
         <div style={{ position: 'absolute', left: 0, top: 0, width: dw, height: dh, transform: `scale(${k})`, transformOrigin: '0 0' }}>
-          <div className="a-pop h-full w-full">{children}</div>
+          <div className={`${on ? 'a-pop ' : ''}h-full w-full`}>{children}</div>
         </div>
       </div>
     </div>
