@@ -17,6 +17,8 @@ function voiceMuted(): boolean {
   return false;
 }
 
+let speechStarted = false;
+export function hasSpeechStarted(): boolean { return speechStarted; }
 export function hasArabicVoice(): boolean { try { return !!pickArabicVoice(); } catch { return false; } }
 function pickArabicVoice(): SpeechSynthesisVoice | null {
   try {
@@ -54,6 +56,7 @@ const LEGEND_INTROS = [
  *  والأسطوري بتقديمة خاصة وبأداء أعمق وأفخم. */
 export function readCardAloud(title: string, text: string, opts?: { legend?: boolean }): Promise<void> {
   stopCardReading();
+  speechStarted = false;
   const legend = !!opts?.legend;
   const full = `${title}. ${text}`;
   let doneFn: () => void = () => undefined;
@@ -80,6 +83,7 @@ export function readCardAloud(title: string, text: string, opts?: { legend?: boo
       u.rate = rate;
       u.pitch = pitch;
       u.volume = 1;
+      u.onstart = () => { speechStarted = true; };
       return u;
     };
     let ended = false;

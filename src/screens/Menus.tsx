@@ -365,7 +365,7 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
             <Toggle on={loans} onChange={setLoans} label="القروض بضمان عقار" hint="قرض لحد 50% من قيمة الرهن بفايدة 10% كل لفة" />
             <Toggle on={ally} onChange={setAlly} label="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" />
           </Card>
-          <div className="sticky bottom-0 z-20 -mx-4 px-4 pb-2 pt-3" style={{ background: 'linear-gradient(to top, rgba(14,8,40,.96) 55%, rgba(14,8,40,0))' }}>
+          <div className="sticky bottom-0 z-20 -mx-4 px-4 pb-2 pt-3" style={{ background: '#1a1040', borderTop: '2px solid rgba(255,255,255,.14)' }}>
             <Button variant="gold" size="xl" glow shine onClick={start} className="w-full">🎲 ابدأ المباراة</Button>
           </div>
           <p className="text-center text-xs font-bold text-white/60">
