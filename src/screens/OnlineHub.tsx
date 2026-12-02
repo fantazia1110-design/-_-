@@ -4,14 +4,18 @@ import { Button, Card, Chip, IconButton, ProgressBar } from '../ui/kit';
 import { CHARS } from '../game/data';
 import type { CharId } from '../game/data';
 import type { SeatConfig, BotLevel } from '../game/modes';
+import { auth } from '../online/firebase';
+import { COUNTRIES, countryOf } from '../game/countries';
 import { useOnline, providerEnabled, PRIZES, DAILY_CYCLE, TASKS, xpForLevel, taskStateFor, taskProgress, social, rooms } from '../online';
-import type { NearbyPlayer } from '../online';
-import type { OnlineRoomDoc } from '../online/rooms';
+import type { OnlineRoomDoc, RoomCfg } from '../online/rooms';
 import { Character } from '../art/Characters';
 import { sfx } from '../game/sfx';
 
-type Tab = 'me' | 'friends' | 'nearby' | 'rooms';
-const TABS: [Tab, string][] = [['me', '🏠 حسابي'], ['rooms', '🚪 الغرف'], ['friends', '👥 أصحابي'], ['nearby', '📍 قريبين']];
+type Tab = 'me' | 'friends' | 'play';
+const TABS: [Tab, string][] = [['play', '🎮 العب أونلاين'], ['friends', '👥 أصحابي'], ['me', '🏠 حسابي']];
+/** hub = المركز كله بتابات · profile / friends = صفحات مستقلة تتفتح من القائمة الرئيسية */
+export type HubView = 'hub' | 'profile' | 'friends';
+const VIEW_TITLE: Record<HubView, string> = { hub: 'أونلاين', profile: 'حسابي', friends: 'أصحابي' };
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const hhmm = (ms: number) => { const m = Math.ceil(ms / 60000); return `${Math.floor(m / 60)}س ${m % 60}د`; };
 
@@ -28,9 +32,9 @@ function Face({ name, photo, size = 38, charId }: { name: string; photo: string;
     : <span className="grid place-items-center rounded-full bg-[#1d2a8a] font-black text-white" style={{ width: size, height: size }}>{name.slice(0, 1)}</span>;
 }
 
-export function OnlineHub({ onBack, onStart }: { onBack: () => void; onStart: (seats: SeatConfig[], roomCode: string) => void }) {
+export function OnlineHub({ onBack, onStart, view = 'hub' }: { onBack: () => void; onStart: (seats: SeatConfig[], roomCode: string, cfg?: RoomCfg) => void; view?: HubView }) {
   const o = useOnline();
-  const [tab, setTab] = useState<Tab>('me');
+  const [tab, setTab] = useState<Tab>(view === 'profile' ? 'me' : view === 'friends' ? 'friends' : 'play');
   const [msg, setMsg] = useState('');
   const p = o.profile;
   const say = (t: string) => { setMsg(t); window.setTimeout(() => setMsg(''), 3500); };
@@ -40,23 +44,22 @@ export function OnlineHub({ onBack, onStart }: { onBack: () => void; onStart: (s
       <div className="relative mx-auto flex min-h-full w-full max-w-[900px] flex-col gap-3 p-3 sm:p-5">
         <div className="flex items-center gap-3">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
-          <h2 className="font-display min-w-0 flex-1 text-[30px] font-extrabold leading-none text-[#FFD23F] drop-shadow-[0_3px_0_#7a1fb3]">أونلاين</h2>
+          <h2 className="font-display min-w-0 flex-1 text-[30px] font-extrabold leading-none text-[#FFD23F] drop-shadow-[0_3px_0_#7a1fb3]">{VIEW_TITLE[view]}</h2>
           <Chip color={o.signedIn ? '#1c9a49' : '#8a7fbb'}>{o.signedIn ? 'مسجّل' : 'ضيف'}</Chip>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        {view === 'hub' && <div className="flex gap-2 overflow-x-auto pb-1">
           {TABS.map(([t, l]) => (
             <Button key={t} size="sm" variant={tab === t ? 'gold' : 'primary'} onClick={() => { sfx.click(); setTab(t); }}>{l}</Button>
           ))}
-        </div>
+        </div>}
 
         {msg && <div className="rounded-2xl bg-[#FFF8E8] px-4 py-2 text-center text-[14px] font-black text-[#1b1147]">{msg}</div>}
         {o.error && <div className="rounded-2xl bg-[#d6334a] px-4 py-2 text-center text-[14px] font-black text-white">{o.error}</div>}
 
         {tab === 'me' && <MeTab o={o} say={say} />}
-        {tab === 'rooms' && <RoomsTab o={o} say={say} onStart={onStart} />}
+        {tab === 'play' && <PlayTab o={o} say={say} onStart={onStart} />}
         {tab === 'friends' && <FriendsTab o={o} say={say} />}
-        {tab === 'nearby' && <NearbyTab o={o} say={say} />}
         <div className="h-4 shrink-0" aria-hidden />
         <span className="hidden">{p.uid}</span>
       </div>
@@ -102,6 +105,7 @@ function MeTab({ o, say }: Props) {
           </button>
           <div className="min-w-0 flex-1">
             <div className="truncate text-[20px] font-black text-[#1b1147]">{p.name}</div>
+            {o.signedIn && auth?.currentUser?.email && <div dir="ltr" className="truncate text-right text-[12px] font-bold text-[#6b5fa3]">{auth.currentUser.email}</div>}
             <div className="text-[12px] font-extrabold text-[#6b5fa3]">مستوى {p.level} · {fmt(p.wins)} فوز من {fmt(p.games)} مباراة</div>
             <ProgressBar value={p.xp - lvStart} max={Math.max(1, lvEnd - lvStart)} h={8} />
           </div>
@@ -239,99 +243,193 @@ function FriendsTab({ o, say }: Props) {
   );
 }
 
-function NearbyTab({ o, say }: Props) {
-  const [list, setList] = useState<NearbyPlayer[] | null>(null);
-  const [on, setOn] = useState(false);
-  const [busy, setBusy] = useState(false);
-  if (!o.signedIn) return <Card className="p-4"><p className="text-[15px] font-black text-[#1b1147]">سجّل دخولك الأول عشان تشوف اللاعبين القريبين.</p></Card>;
-  const p = o.profile;
-  const run = async () => {
-    setBusy(true);
-    try { const { pos } = await social.shareNearby(p); setOn(true); setList(await social.findNearby(p, pos)); }
-    catch (e) { say((e as GeolocationPositionError)?.code === 1 ? 'لازم تسمح بالموقع عشان نلاقي القريبين.' : 'مقدرناش نحدد موقعك.'); }
-    setBusy(false);
-  };
+const defaultCfg = (countryId = 'eg'): RoomCfg => ({ countryId, rounds: 30, endMode: 'timed', startCash: countryOf(countryId).economy.startingBalance, installments: true, auctions: true });
+const cfgOf = (r: OnlineRoomDoc): RoomCfg => r.cfg ?? defaultCfg();
+
+function Seg<T extends number | string | boolean>({ value, set, opts, disabled }: { value: T; set: (v: T) => void; opts: [T, string][]; disabled?: boolean }) {
   return (
-    <Card className="p-4">
-      <h3 className="mb-1 text-[18px] font-black text-[#1b1147]">📍 لاعبين قريبين منك</h3>
-      <p className="mb-2 text-[12px] font-bold text-[#6b5fa3]">بنشارك منطقتك التقريبية بس (خلية حوالي 5 كم)، مش مكانك بالظبط. تقدر توقف المشاركة في أي وقت.</p>
-      <div className="flex gap-2">
-        <Button variant="gold" disabled={busy} onClick={() => void run()}>{on ? 'حدّث' : 'اسمح وابحث'}</Button>
-        {on && <Button variant="primary" onClick={async () => { await social.stopNearby(p.uid); setOn(false); setList(null); say('وقفنا مشاركة موقعك'); }}>أوقف المشاركة</Button>}
-      </div>
-      {list && list.length === 0 && <p className="mt-3 text-[13px] font-bold text-[#6b5fa3]">مفيش لاعبين قريبين دلوقتي.</p>}
-      {list?.map((n) => (
-        <div key={n.uid} className="mt-2 flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
-          <Face name={n.name} photo={n.photoURL} /><span className="flex-1 text-[14px] font-black text-[#1b1147]">{n.name} · مستوى {n.level} · تقريبًا {Math.max(1, Math.round(n.distanceKm))} كم</span>
-          <Button size="xs" variant="gold" onClick={async () => { try { await social.sendFriendRequest(p, n.uid); say('اتبعت الطلب'); } catch { say('مقدرناش نبعت'); } }}>إضافة</Button>
-        </div>
+    <div className="flex flex-wrap gap-1.5">
+      {opts.map(([v, l]) => (
+        <Button key={String(v)} size="xs" variant={value === v ? 'gold' : 'primary'} disabled={disabled} onClick={() => { sfx.click(); set(v); }}>{l}</Button>
       ))}
-    </Card>
+    </div>
   );
 }
 
-function RoomsTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: string) => void }) {
+/** إعدادات الغرفة. اللي بيعدّل فيها صاحب الغرفة بس؛ الباقي بيشوفها للقراءة. */
+function SettingsPanel({ max, cfg, onChange, readOnly }: { max: number; cfg: RoomCfg; onChange: (max: number, cfg: RoomCfg) => void; readOnly?: boolean }) {
+  const base = countryOf(cfg.countryId).economy.startingBalance;
+  const cash: [number, string][] = [[Math.round(base / 2), fmt(Math.round(base / 2))], [base, fmt(base)], [base * 2, fmt(base * 2)]];
+  const row = (label: string, body: React.ReactNode) => <div className="mb-2"><div className="mb-1 text-[13px] font-black text-[#1b1147]">{label}</div>{body}</div>;
+  return (
+    <div>
+      {row('الطور', <Seg value={cfg.countryId} disabled={readOnly} set={(id) => onChange(max, { ...cfg, countryId: id, startCash: countryOf(id).economy.startingBalance })}
+        opts={COUNTRIES.map((c) => [c.id, `${c.flag} ${c.nameAr}`] as [string, string])} />)}
+      {row('عدد اللاعبين', <Seg value={max} disabled={readOnly} set={(n) => onChange(n, cfg)} opts={[[2, '2 لاعبين'], [3, '3 لاعبين'], [4, '4 لاعبين']]} />)}
+      {row('نهاية المباراة', <Seg value={cfg.endMode} disabled={readOnly} set={(m) => onChange(max, { ...cfg, endMode: m })} opts={[['timed', 'جولات محددة'], ['open', 'مفتوحة لحد الإفلاس']]} />)}
+      {cfg.endMode === 'timed' && row('عدد الجولات', <Seg value={cfg.rounds} disabled={readOnly} set={(n) => onChange(max, { ...cfg, rounds: n })} opts={[[20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />)}
+      {row('الرصيد الابتدائي', <Seg value={cfg.startCash} disabled={readOnly} set={(n) => onChange(max, { ...cfg, startCash: n })} opts={cash} />)}
+      {row('التقسيط', <Seg value={cfg.installments} disabled={readOnly} set={(v) => onChange(max, { ...cfg, installments: v })} opts={[[true, 'شغّال'], [false, 'مقفول']]} />)}
+      {row('المزادات', <Seg value={cfg.auctions} disabled={readOnly} set={(v) => onChange(max, { ...cfg, auctions: v })} opts={[[true, 'شغّالة'], [false, 'مقفولة']]} />)}
+    </div>
+  );
+}
+
+const cfgLine = (c: RoomCfg) => `${countryOf(c.countryId).flag} ${countryOf(c.countryId).nameAr} · ${c.endMode === 'open' ? 'مفتوحة' : `${c.rounds} جولة`} · رصيد ${fmt(c.startCash)}`;
+
+function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: string, cfg?: RoomCfg) => void }) {
   const p = o.profile;
   const [code, setCode] = useState('');
   const [join, setJoin] = useState('');
   const [room, setRoom] = useState<OnlineRoomDoc | null>(null);
+  const [open, setOpen] = useState<OnlineRoomDoc[] | null>(null);
   const [char, setChar] = useState<CharId>(CHARS.some((c) => c.id === p.charId) ? (p.charId as CharId) : 'youssef');
+  const [myName, setMyName] = useState(p.name);
   const [started, setStarted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [pub, setPub] = useState(true);
+  const [max, setMax] = useState(4);
+  const [cfg, setCfg] = useState<RoomCfg>(() => defaultCfg());
+  useEffect(() => { if (p.name && !myName) setMyName(p.name); }, [p.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  const named = { ...p, name: myName.trim().slice(0, 16) || p.name };
 
   useEffect(() => { if (!code) return; return rooms.watchRoom(code, (r) => { setRoom(r); if (!r) { setCode(''); forgetRoom(); } }); }, [code]);
+  useEffect(() => { if (!o.signedIn || code) return; return rooms.watchOpenRooms(setOpen); }, [o.signedIn, code]);
   const saved = rememberedRoom();
+  const isHost = room?.hostId === p.uid;
+  // صاحب الغرفة بيجدد نبضة اللوبي عشان الغرفة تفضل ظاهرة للي بيدوّر
+  useEffect(() => {
+    if (!code || !isHost || room?.status !== 'lobby') return;
+    const t = window.setInterval(() => { void rooms.touchRoom(code); }, rooms.LOBBY_BEAT_MS);
+    return () => window.clearInterval(t);
+  }, [code, isHost, room?.status]);
   useEffect(() => {
     if (!room || room.status !== 'playing' || started) return;
     setStarted(true);
-    const used = new Set(room.players.map((x) => x.charId as CharId));
-    const fill = CHARS.map((c) => c.id).filter((c) => !used.has(c)).slice(0, Math.max(0, 4 - room.players.length));
-    const seats: SeatConfig[] = [
-      ...room.players.map((x) => ({ id: x.charId as CharId, kind: x.isBot ? ('bot' as const) : ('human' as const), level: x.isBot ? ('medium' as BotLevel) : undefined })),
-      ...fill.map((id, i) => ({ id, kind: 'bot' as const, level: 'medium' as BotLevel, label: `كمبيوتر ${i + 1}` })),
-    ];
-    onStart(seats, room.code);
+    // المقاعد = اللي في الغرفة فعلًا بشخصياتهم اللي اختاروها. مفيش تعبئة ولا اختيار تلقائي.
+    const seats: SeatConfig[] = room.players.map((x) => ({ id: x.charId as CharId, kind: x.isBot ? ('bot' as const) : ('human' as const), level: x.isBot ? ('medium' as BotLevel) : undefined, label: x.isBot ? undefined : x.name }));
+    onStart(seats, room.code, cfgOf(room));
   }, [room, started, onStart]);
 
-  if (!o.signedIn) return <Card className="p-4"><p className="text-[15px] font-black text-[#1b1147]">سجّل دخولك الأول عشان تعمل غرفة أو تدخل غرفة صاحبك.</p></Card>;
-  const err = (e: unknown) => say({ 'not-found': 'مفيش غرفة بالكود ده', full: 'الغرفة مليانة', started: 'المباراة بدأت' }[(e as Error).message] ?? 'حصلت مشكلة');
+  if (!o.signedIn) return <Card className="p-4"><p className="text-[15px] font-black text-[#1b1147]">سجّل دخولك الأول (من «حسابي») عشان تدوّر على لاعبين أو تعمل غرفة.</p></Card>;
+  const err = (e: unknown) => say({ 'not-found': 'مفيش غرفة بالكود ده', full: 'الغرفة مليانة', started: 'المباراة بدأت', 'char-taken': 'الشخصية دي واخدها لاعب تاني. اختار غيرها.' }[(e as Error).message] ?? 'حصلت مشكلة');
   const me = room?.players.find((x) => x.uid === p.uid);
-  const isHost = room?.hostId === p.uid;
   const canStart = !!room && isHost && room.players.length >= 2 && room.players.every((x) => x.ready || x.isBot);
+  const takenIn = (r: OnlineRoomDoc | null, id: string) => !!r?.players.some((x) => x.uid !== p.uid && x.charId === id);
+  const enter = (c: string) => { setStarted(false); setCode(c); };
+  const searchNow = async () => {
+    sfx.click(); setBusy(true);
+    try {
+      const r = await rooms.quickMatch(named, char, { maxPlayers: max, cfg });
+      enter(r.code); say(r.created ? 'مفيش حد متاح دلوقتي. فتحنا غرفة وبنستنى لاعبين…' : 'لقينا لاعبين! انضميت للغرفة');
+    } catch (e) { err(e); }
+    setBusy(false);
+  };
+  const pickChar = (id: CharId) => {
+    if (takenIn(room, id)) return;
+    sfx.click(); setChar(id); if (code) void rooms.setRoomChar(code, p.uid, id);
+  };
+
+  const charPicker = (
+    <Card className="p-4">
+      <h3 className="mb-2 text-[16px] font-black text-[#1b1147]">اسمك وشخصيتك في اللعبة</h3>
+      <input value={myName} onChange={(e) => setMyName(e.target.value.slice(0, 16))} placeholder="اكتب اسمك" disabled={!!room}
+        className="mb-2 w-full rounded-xl border-2 border-[#1d2a8a] bg-white px-3 py-2 text-center text-[16px] font-black text-[#1b1147] disabled:opacity-60" />
+      <div className="grid grid-cols-4 gap-2">
+        {CHARS.map((c) => {
+          const taken = takenIn(room, c.id);
+          const by = room?.players.find((x) => x.uid !== p.uid && x.charId === c.id);
+          return (
+            <button key={c.id} type="button" disabled={taken} onClick={() => pickChar(c.id)}
+              className={`flex flex-col items-center gap-1 rounded-2xl px-1 py-2 ring-2 transition ${taken ? 'bg-[#e8e4f3] opacity-50 ring-[#c9c1e6]' : char === c.id ? 'bg-[#FFF8E8] ring-[#FF9A1F]' : 'bg-white ring-[#e3dcf5]'}`}>
+              <Character id={c.id} crop="face" size={44} still />
+              <span className="text-[13px] font-black text-[#1b1147]">{c.name}</span>
+              {taken && <span className="max-w-full truncate text-[10px] font-black text-[#d6334a]">واخدها {by?.name}</span>}
+              {!taken && char === c.id && <span className="text-[10px] font-black text-[#1c9a49]">اختيارك ✓</span>}
+            </button>
+          );
+        })}
+      </div>
+    </Card>
+  );
 
   return (
     <>
-      <Card className="p-4">
-        <h3 className="mb-2 text-[16px] font-black text-[#1b1147]">اختار شخصيتك</h3>
-        <div className="flex flex-wrap gap-2">
-          {CHARS.map((c) => <Button key={c.id} size="xs" variant={char === c.id ? 'gold' : 'primary'} onClick={() => { setChar(c.id); if (code) void rooms.setRoomChar(code, p.uid, c.id); }}>{c.name}</Button>)}
-        </div>
-      </Card>
+      {charPicker}
       {!room ? (
-        <Card className="p-4">
-          {saved && <Button className="mb-3 w-full" variant="primary" onClick={() => { sfx.click(); setStarted(false); setCode(saved); }}>رجّعني للمباراة ({saved})</Button>}
-          <Button className="w-full" variant="gold" onClick={async () => { sfx.click(); try { setStarted(false); setCode(await rooms.createRoom(p, char)); } catch (e) { err(e); } }}>إنشاء غرفة جديدة</Button>
-          <div className="mt-3 flex gap-2">
-            <input dir="ltr" value={join} onChange={(e) => setJoin(e.target.value.toUpperCase().slice(0, 6))} placeholder="كود الغرفة"
-              className="min-w-0 flex-1 rounded-xl border-2 border-[#1d2a8a] bg-white px-3 py-2 text-center text-[18px] font-black tracking-widest text-[#1b1147]" />
-            <Button variant="primary" onClick={async () => { sfx.click(); try { await rooms.joinRoom(p, join, char); setStarted(false); setCode(join); } catch (e) { err(e); } }}>انضم</Button>
-          </div>
-        </Card>
+        <>
+          <Card className="p-4">
+            <Button className="w-full" variant="gold" size="lg" glow disabled={busy} onClick={() => void searchNow()}>🔍 دوّر على لاعبين دلوقتي</Button>
+            <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">بينضمك لغرفة مفتوحة فيها مكان وشخصيتك فاضية. لو مفيش، بيفتح غرفة باسمك وبيستنى لاعبين.</p>
+            {saved && <Button className="mt-3 w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button>}
+          </Card>
+          <Card className="p-4">
+            <h3 className="mb-2 text-[17px] font-black text-[#1b1147]">🟢 لاعبين متاحين دلوقتي</h3>
+            {open === null && <p className="text-[13px] font-bold text-[#6b5fa3]">بندوّر…</p>}
+            {open?.length === 0 && <p className="text-[13px] font-bold text-[#6b5fa3]">مفيش غرف مفتوحة دلوقتي. افتح غرفة وصحابك هيلاقوها هنا.</p>}
+            {open?.map((r) => {
+              const host = r.players.find((x) => x.uid === r.hostId) ?? r.players[0];
+              const clash = r.players.some((x) => x.charId === char);
+              return (
+                <div key={r.code} className="mb-1.5 flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
+                  <Face name={host.name} photo={host.photoURL} charId={host.charId} />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[14px] font-black text-[#1b1147]">{host.name} · مستوى {host.level}</div>
+                    <div className="truncate text-[11px] font-bold text-[#6b5fa3]">{cfgLine(cfgOf(r))} · {r.players.length}/{r.maxPlayers} لاعبين</div>
+                  </div>
+                  <Button size="xs" variant="gold" disabled={busy || clash} onClick={async () => { sfx.click(); setBusy(true); try { await rooms.joinRoom(named, r.code, char, true); enter(r.code); } catch (e) { err(e); } setBusy(false); }}>
+                    {clash ? 'شخصيتك واخداها' : 'العب'}
+                  </Button>
+                </div>
+              );
+            })}
+          </Card>
+          <Card className="p-4">
+            {!creating ? (
+              <Button className="w-full" variant="primary" onClick={() => { sfx.click(); setCreating(true); }}>➕ إنشاء غرفة بإعداداتي</Button>
+            ) : (
+              <>
+                <h3 className="mb-2 text-[17px] font-black text-[#1b1147]">إعدادات الغرفة (انت اللي بتحدد)</h3>
+                <SettingsPanel max={max} cfg={cfg} onChange={(m, c) => { setMax(m); setCfg(c); }} />
+                <div className="mb-2"><div className="mb-1 text-[13px] font-black text-[#1b1147]">مين يشوف الغرفة؟</div>
+                  <Seg value={pub} set={setPub} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} /></div>
+                <Button className="w-full" variant="gold" disabled={busy} onClick={async () => { sfx.click(); setBusy(true); try { enter(await rooms.createRoom(named, char, [], { public: pub, maxPlayers: max, cfg })); setCreating(false); } catch (e) { err(e); } setBusy(false); }}>إنشاء الغرفة</Button>
+              </>
+            )}
+            <div className="mt-3 flex gap-2">
+              <input dir="ltr" value={join} onChange={(e) => setJoin(e.target.value.toUpperCase().slice(0, 6))} placeholder="كود الغرفة"
+                className="min-w-0 flex-1 rounded-xl border-2 border-[#1d2a8a] bg-white px-3 py-2 text-center text-[18px] font-black tracking-widest text-[#1b1147]" />
+              <Button variant="primary" onClick={async () => { sfx.click(); try { await rooms.joinRoom(named, join, char); enter(join); } catch (e) { err(e); } }}>انضم</Button>
+            </div>
+          </Card>
+        </>
       ) : (
         <Card className="p-4">
-          <div className="mb-2 flex items-center justify-between"><h3 className="text-[18px] font-black text-[#1b1147]">غرفة <b className="tracking-widest">{room.code}</b></h3>
-            <Button size="xs" variant="primary" onClick={() => { void rooms.leaveRoom(room.code, p.uid); setCode(''); setRoom(null); }}>خروج</Button></div>
+          <div className="mb-2 flex items-center justify-between"><h3 className="text-[18px] font-black text-[#1b1147]">غرفة <b className="tracking-widest">{room.code}</b>{room.public ? ' · مفتوحة' : ' · خاصة'}</h3>
+            <Button size="xs" variant="primary" onClick={() => { void rooms.leaveRoom(room.code, p.uid); forgetRoom(); setCode(''); setRoom(null); }}>خروج</Button></div>
+          <p className="mb-2 text-[12px] font-extrabold text-[#6b5fa3]">{cfgLine(cfgOf(room))} · {room.players.length}/{room.maxPlayers} لاعبين</p>
           {room.players.map((x) => (
             <div key={x.uid} className="mb-1 flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
-              <Face name={x.name} photo={x.photoURL} /><span className="flex-1 text-[14px] font-black text-[#1b1147]">{x.name}{x.uid === room.hostId ? ' 👑' : ''}</span>
+              <Face name={x.name} photo={x.photoURL} charId={x.charId} />
+              <span className="flex-1 text-[14px] font-black text-[#1b1147]">{x.name}{x.uid === room.hostId ? ' 👑' : ''}{x.uid === p.uid ? ' (أنت)' : ''} <span className="text-[11px] text-[#6b5fa3]">· {CHARS.find((c) => c.id === x.charId)?.name}</span></span>
               <Chip color={x.ready ? '#1c9a49' : '#8a7fbb'}>{x.ready ? 'جاهز' : 'مش جاهز'}</Chip>
             </div>
           ))}
           <div className="mt-2 flex flex-wrap gap-2">
-            <Button variant="primary" onClick={() => void rooms.setReady(room.code, p.uid, !me?.ready)}>{me?.ready ? 'مش جاهز' : 'أنا جاهز'}</Button>
-            {isHost && <Button variant="primary" disabled={room.players.length >= 4} onClick={() => void rooms.addBotToRoom(room.code, p.uid, CHARS.map((c) => c.id).find((c) => !room.players.some((x) => x.charId === c)) ?? 'mona')}>أضف كمبيوتر</Button>}
+            {!isHost && <Button variant="primary" onClick={() => void rooms.setReady(room.code, p.uid, !me?.ready)}>{me?.ready ? 'مش جاهز' : 'أنا جاهز'}</Button>}
+            {isHost && <Button variant="primary" disabled={room.players.length >= room.maxPlayers} onClick={() => void rooms.addBotToRoom(room.code, p.uid, CHARS.map((c) => c.id).find((c) => !room.players.some((x) => x.charId === c)) ?? 'mona')}>أضف كمبيوتر</Button>}
             {isHost && <Button variant="gold" disabled={!canStart} onClick={() => void rooms.startRoom(room.code, p.uid)}>ابدأ المباراة</Button>}
           </div>
-          <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">شارك الكود مع صحابك. المباراة بتبدأ عند الكل لما صاحب الغرفة يبدأ.</p>
+          <details className="mt-3" open={isHost}>
+            <summary className="cursor-pointer text-[14px] font-black text-[#1b1147]">{isHost ? 'إعدادات الغرفة (انت اللي بتحدد)' : 'إعدادات الغرفة (صاحب الغرفة بيحددها)'}</summary>
+            <div className="mt-2">
+              <SettingsPanel max={room.maxPlayers} cfg={cfgOf(room)} readOnly={!isHost}
+                onChange={(m, c) => { void rooms.updateRoomSettings(room.code, p.uid, { maxPlayers: m, cfg: c }); }} />
+              {isHost && <Seg value={!!room.public} set={(v) => { void rooms.updateRoomSettings(room.code, p.uid, { public: v }); }} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
+            </div>
+          </details>
+          <p className="mt-2 text-[11px] font-bold text-[#6b5fa3]">{isHost ? 'صاحب الغرفة بيبدأ المباراة لما الكل يبقى جاهز.' : 'اختار شخصيتك وادوس «أنا جاهز». المباراة بتبدأ لما صاحب الغرفة يبدأ.'}</p>
         </Card>
       )}
     </>
