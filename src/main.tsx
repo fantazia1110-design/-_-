@@ -1,7 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import "./themes/themes.css";
+import { initTheme } from "./themes/themes";
 import App from "./App";
+
+initTheme();
 
 /* تسجيل Service Worker: يخزّن الصور والأصوات محليًا فيُفتح اللعب فورًا
    بعد أول زيارة (وبدون إنترنت أيضًا). يعمل في البناء فقط، لا أثناء dev. */

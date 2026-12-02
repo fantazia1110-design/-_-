@@ -9,6 +9,7 @@ import { voice } from '../game/voice';
 import { sfx } from '../game/sfx';
 import { clearSave, readSave } from '../game/save';
 import { countryOf } from '../game/countries';
+import { ThemeSection } from '../themes/ThemePicker';
 
 /* ------------------------------- عناصر مساعدة ------------------------------- */
 
@@ -283,6 +284,9 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             })}
           </div>
         </Section>
+
+        {/* شكل اللعبة (الثيمات) */}
+        <ThemeSection />
 
         {/* البيانات */}
         <Section icon="💾" title="البيانات" tint={['#5c6bc0', '#2b3a8f']}>
