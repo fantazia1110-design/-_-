@@ -387,9 +387,6 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
           <svg {...ic}><path d="M4 6h16M4 12h16M4 18h16" /></svg>القائمة
           {mine > 0 && <span className="grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[var(--c-violet2)] px-[3px] text-[9px] font-black leading-none text-white">{mine}</span>}
         </button>
-        <button onClick={() => { sfx.click(); engine.togglePause(); }} title={s.paused ? 'استئناف اللعبة' : 'إيقاف مؤقت للعبة'} className={base}>
-          {s.paused ? <svg {...ic}><path d="M7 4l13 8-13 8z" fill="currentColor" /></svg> : <svg {...ic}><path d="M8 5v14M16 5v14" strokeWidth={3} /></svg>}{s.paused ? 'استئناف' : 'إيقاف'}
-        </button>
         <button onClick={() => { setDrawer(false); prefsPaused.current = engine.quietPause(); setPrefsOpen(true); }} title="الإعدادات: الصوت · السرعة · الحركات" className={base}>
           <svg {...ic}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>الإعدادات
         </button>

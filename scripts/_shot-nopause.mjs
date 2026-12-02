@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const B=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-gpu']});
+const pg=await B.newPage(); await pg.setViewport({width:844,height:390,deviceScaleFactor:1.5,isMobile:true,hasTouch:true});
+await pg.goto('http://127.0.0.1:4174/',{waitUntil:'networkidle0'});
+const click=(re)=>pg.evaluate((s)=>{const el=[...document.querySelectorAll('button')].find(e=>new RegExp(s).test(e.textContent)&&!e.disabled);if(!el)return false;el.click();return true},re);
+await sleep(800);await click('ابدأ اللعب');await sleep(600);await click('ضد الكمبيوتر');await sleep(800);await click('ابدأ بـ');await sleep(1200);await click('ابدأ المباراة');await sleep(3500);
+const hasPause = await pg.evaluate(()=>[...document.querySelectorAll('button')].some(b=>/إيقاف|استئناف/.test(b.textContent)));
+console.log('pause button present:', hasPause);
+await pg.screenshot({path:'/tmp/tok-board2.png'});
+await B.close();
