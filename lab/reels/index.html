@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>reel lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
+<style>html,body{margin:0;background:#04110a;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="cv" width="844" height="390"></canvas>
+<script>
+const W = 844, H = 390, cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let DATA = null;
+fetch('cards.json').then(r => r.json()).then(async d => { DATA = d; await document.fonts.ready; await document.fonts.load('40px "Noto Color Emoji"', '🦅💸🎂'); start(); });
+
+/* ---------- easings ---------- */
+const easeOutQuint = t => 1 - Math.pow(1 - t, 5);
+const easeInOutCubic = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const easeOutBack = t => { const c = 1.70158; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+const easeOutExpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10*t);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp = (a,b,t) => a + (b-a)*t;
+
+/* ---------- card faces ---------- */
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function cardFace(card, x, y, w, h, o = {}) {
+  const cat = DATA.cats[card.cat];
+  const alpha = o.alpha ?? 1, glow = o.glow ?? 0, hot = o.hot ?? 0;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  if (glow > 0) { ctx.shadowColor = cat.color; ctx.shadowBlur = 30 * glow; }
+  roundRect(x, y, w, h, w * 0.09);
+  const g = ctx.createLinearGradient(x, y, x, y+h);
+  g.addColorStop(0, '#101d33'); g.addColorStop(1, '#060b16');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = hot > 0 ? 3 : 1.6;
+  ctx.strokeStyle = hot > 0 ? '#ffd873' : cat.color;
+  ctx.globalAlpha = alpha * (0.55 + 0.45 * hot);
+  ctx.stroke();
+  ctx.globalAlpha = alpha;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `${Math.round(h * 0.30)}px "Noto Color Emoji", serif`;
+  ctx.fillText(card.icon, x + w/2, y + h * 0.38);
+  ctx.font = `bold ${Math.round(h * 0.115)}px "Segoe UI", Tahoma, sans-serif`;
+  ctx.fillStyle = hot > 0 ? '#ffe9b0' : '#e8ecf4';
+  ctx.fillText(card.title, x + w/2, y + h * 0.74, w * 0.9);
+  ctx.restore();
+}
+function cardBack(x, y, w, h, o = {}) {
+  ctx.save();
+  ctx.globalAlpha = o.alpha ?? 1;
+  roundRect(x, y, w, h, w * 0.09);
+  const g = ctx.createLinearGradient(x, y, x+w, y+h);
+  g.addColorStop(0, '#1a2b1f'); g.addColorStop(0.5, '#0c1a10'); g.addColorStop(1, '#1a2b1f');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(201,162,39,.35)';
+  roundRect(x+5, y+5, w-10, h-10, w*0.07); ctx.stroke();
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font = `${Math.round(h*0.34)}px "Noto Color Emoji", serif`;
+  ctx.fillText('🦅', x+w/2, y+h/2);
+  ctx.restore();
+}
+
+/* ---------- background & fx ---------- */
+function bg(tint = '#04110a') {
+  const g = ctx.createRadialGradient(W/2, H*0.45, 40, W/2, H/2, W*0.75);
+  g.addColorStop(0, '#0a2416'); g.addColorStop(1, tint);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function rays(cx, cy, R, alpha, color = '#ffd873', n = 18, rot = 0) {
+  ctx.save();
+  ctx.globalAlpha = alpha; ctx.translate(cx, cy); ctx.rotate(rot);
+  for (let i = 0; i < n; i++) {
+    ctx.rotate(Math.PI * 2 / n);
+    const g = ctx.createLinearGradient(0, 0, R, 0);
+    g.addColorStop(0, color); g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.arc(0, 0, R, -0.05, 0.05); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+const sparks = [];
+function burst(x, y, n, color = '#ffd873', speed = 3.2) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = (0.4 + Math.random()) * speed;
+    sparks.push({ x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 0.6, life: 1, sz: 1.5 + Math.random()*2.5, color });
+  }
+}
+function drawSparks(dt) {
+  for (let i = sparks.length-1; i >= 0; i--) {
+    const s = sparks[i];
+    s.x += s.vx * dt * 60; s.y += s.vy * dt * 60; s.vy += 0.045 * dt * 60; s.life -= dt * 1.1;
+    if (s.life <= 0) { sparks.splice(i, 1); continue; }
+    ctx.save(); ctx.globalAlpha = s.life; ctx.fillStyle = s.color;
+    ctx.shadowColor = s.color; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.sz * s.life, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+}
+function titlePill(text, cx, y, scale, alpha) {
+  ctx.save();
+  ctx.translate(cx, y); ctx.scale(scale, scale); ctx.globalAlpha = alpha;
+  ctx.font = 'bold 21px "Segoe UI", Tahoma, "Noto Color Emoji", sans-serif';
+  const w = ctx.measureText(text).width + 44;
+  roundRect(-w/2, -19, w, 38, 19);
+  const g = ctx.createLinearGradient(0, -19, 0, 19);
+  g.addColorStop(0, '#1d3a26'); g.addColorStop(1, '#0c2113');
+  ctx.fillStyle = g; ctx.shadowColor = '#22b573'; ctx.shadowBlur = 18; ctx.fill();
+  ctx.shadowBlur = 0; ctx.strokeStyle = '#2fe08a'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.fillStyle = '#d9ffe9'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 0, 1);
+  ctx.restore();
+}
+function vignette() {
+  const g = ctx.createRadialGradient(W/2, H/2, H*0.35, W/2, H/2, W*0.72);
+  g.addColorStop(0, 'transparent'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+/* ---------- concept 1: slot strip (case-opening perfected) ---------- */
+function conceptStrip() {
+  const CW = 92, CH = 134, GAP = 10, SPAN = CW + GAP;
+  const cards = []; for (let i = 0; i < 46; i++) cards.push(DATA.cards[i % DATA.cards.length]);
+  const winIdx = 34;
+  const total = winIdx * SPAN + CW/2 - W/2 + (Math.random()*40-20);
+  const T_SPIN = 2.6, T_SETTLE = 3.1, T_END = 4.4;
+  let lastTick = -1, won = false;
+  return (t, dt) => {
+    bg();
+    const stripY = H/2 - CH/2;
+    let off;
+    if (t < T_SPIN) {
+      const p = easeOutQuint(t / T_SPIN);
+      off = total * p;
+    } else if (t < T_SETTLE) {
+      const p = easeOutBack((t - T_SPIN) / (T_SETTLE - T_SPIN));
+      off = total + 14 * (1 - p) * 0 + 10 * Math.sin(p * Math.PI) * -1 + total * 0;
+      off = total - 12 * (1 - easeOutBack((t - T_SPIN) / 0.5));
+    } else off = total - 12;
+    // velocity for blur
+    const vel = t < T_SPIN ? (1 - easeOutQuint(t / T_SPIN)) : 0;
+    // tick pulses
+    const tickN = Math.floor(off / SPAN);
+    let tickPulse = 0;
+    if (tickN !== lastTick) { lastTick = tickN; tickPulse = 1; }
+    tickPulse = Math.max(0, 1 - ((off / SPAN) % 1) * 3);
+    rays(W/2, H/2, W*0.5, 0.05 + 0.03 * Math.sin(t*2));
+    ctx.save();
+    // motion blur: draw strip twice with offset alpha
+    const passes = vel > 0.25 ? [[-14*vel, .35], [0, 1]] : [[0, 1]];
+    for (const [dx, a] of passes) {
+      ctx.save(); ctx.globalAlpha = a;
+      for (let i = 0; i < cards.length; i++) {
+        const x = i * SPAN - off + dx;
+        if (x < -CW || x > W) continue;
+        const isWin = i === winIdx && t >= T_SETTLE;
+        const lift = isWin ? easeOutBack(clamp((t - T_SETTLE)/0.4, 0, 1)) * 14 : 0;
+        cardFace(cards[i], x, stripY - lift, CW, CH, { hot: isWin ? 1 : 0, glow: isWin ? 1 : 0 });
+      }
+      ctx.restore();
+    }
+    // edge fade
+    for (const [fx, fw, dir] of [[0, 120, 1], [W-120, 120, -1]]) {
+      const g = ctx.createLinearGradient(dir > 0 ? 0 : W, 0, dir > 0 ? fw : W-fw, 0);
+      g.addColorStop(0, 'rgba(4,17,10,1)'); g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g; ctx.fillRect(fx, 0, fw, H);
+    }
+    ctx.restore();
+    // center marker
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,216,115,${0.7 + 0.3*tickPulse})`;
+    ctx.lineWidth = 2 + 3*tickPulse;
+    ctx.shadowColor = '#ffd873'; ctx.shadowBlur = 12 + 26*tickPulse;
+    ctx.beginPath(); ctx.moveTo(W/2, stripY - 14); ctx.lineTo(W/2, stripY + CH + 14); ctx.stroke();
+    ctx.restore();
+    if (t >= T_SETTLE && !won) { won = true; burst(W/2, H/2, 26); }
+    if (won) {
+      rays(W/2, H/2, W*0.42, clamp((t - T_SETTLE)*1.4, 0, .35), '#ffd873', 14, t*0.15);
+      titlePill(DATA.cards[winIdx % DATA.cards.length].icon + ' ' + DATA.cards[winIdx % DATA.cards.length].title, W/2, H - 46,
+        easeOutBack(clamp((t - T_SETTLE - 0.15)/0.35, 0.001, 1)), clamp((t - T_SETTLE - 0.1)*4, 0, 1));
+    }
+    drawSparks(dt);
+    vignette();
+    return t >= T_END;
+  };
+}
+
+/* ---------- concept 2: chest open ---------- */
+function conceptChest() {
+  const card = DATA.cards[3];
+  const T_OPEN = 1.7, T_RISE = 2.6, T_END = 4.4;
+  let opened = false;
+  return (t, dt) => {
+    bg('#030a06');
+    const cx = W/2, cy = H*0.62;
+    const shake = t < T_OPEN ? Math.sin(t * 34) * clamp((t - 1.1) * 3, 0, 1) * 2.4 : 0;
+    const openP = clamp((t - T_OPEN) / 0.35, 0, 1);
+    // anticipation glow under chest
+    ctx.save();
+    const gl = clamp((t - 0.7) / 1, 0, 1);
+    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 150);
+    g.addColorStop(0, `rgba(255,216,115,${0.30 * gl + 0.5 * openP})`); g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g; ctx.fillRect(cx-160, cy-150, 320, 300);
+    ctx.restore();
+    if (openP > 0) rays(cx, cy - 40, W*0.55, 0.45 * openP, '#ffe9a8', 16, t * 0.1);
+    if (t >= T_OPEN && !opened) { opened = true; burst(cx, cy - 40, 40, '#ffe9a8', 4.5); }
+    // rising card
+    if (t > T_OPEN + 0.15) {
+      const rp = easeOutBack(clamp((t - T_OPEN - 0.15) / (T_RISE - T_OPEN), 0, 1));
+      const ry = lerp(cy - 30, H*0.34, rp);
+      const sc = lerp(0.35, 1, rp);
+      ctx.save();
+      ctx.translate(cx, ry); ctx.scale(sc, sc);
+      ctx.rotate(Math.sin((t - T_OPEN) * 3) * 0.06 * (1 - rp));
+      cardFace(card, -55, -80, 110, 160, { hot: 1, glow: rp });
+      ctx.restore();
+    }
+    // chest body
+    ctx.save();
+    ctx.translate(cx + shake, cy);
+    // base
+    roundRect(-85, -28, 170, 78, 10);
+    const gb = ctx.createLinearGradient(0, -28, 0, 50);
+    gb.addColorStop(0, '#3a2a12'); gb.addColorStop(1, '#1c1307');
+    ctx.fillStyle = gb; ctx.fill();
+    ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#ffd873'; roundRect(-12, -6, 24, 22, 5); ctx.fill();
+    // lid (rotates open)
+    ctx.save();
+    ctx.translate(-85, -28);
+    ctx.rotate(-openP * 1.9);
+    roundRect(0, -46, 170, 48, 10);
+    const gl2 = ctx.createLinearGradient(0, -46, 0, 2);
+    gl2.addColorStop(0, '#4a3718'); gl2.addColorStop(1, '#2a1e0c');
+    ctx.fillStyle = gl2; ctx.fill();
+    ctx.strokeStyle = '#c9a227'; ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+    if (t > T_RISE) titlePill(card.icon + ' ' + card.title, W/2, H - 40,
+      easeOutBack(clamp((t - T_RISE)/0.3, 0.001, 1)), clamp((t - T_RISE)*5, 0, 1));
+    drawSparks(dt);
+    vignette();
+    return t >= T_END;
+  };
+}
+
+/* ---------- concept 3: particle assemble ---------- */
+function conceptParticles() {
+  const card = DATA.cards[7];
+  const T_CONV = 1.9, T_FLASH = 2.15, T_END = 4.3;
+  const pts = [];
+  for (let i = 0; i < 260; i++) {
+    const edge = Math.random();
+    const x = edge < .5 ? (Math.random() < .5 ? -20 : W+20) : Math.random() * W;
+    const y = edge < .5 ? Math.random() * H : (Math.random() < .5 ? -20 : H+20);
+    pts.push({ x, y, d: 0.25 + Math.random() * 0.75, sz: 1 + Math.random()*2.4 });
+  }
+  let flashed = false;
+  return (t, dt) => {
+    bg('#020805');
+    const cx = W/2, cy = H/2 - 10;
+    const p = clamp(t / T_CONV, 0, 1);
+    const e = easeInOutCubic(p);
+    // convergence toward card silhouette (ellipse-ish)
+    for (const q of pts) {
+      const tx = cx + Math.sin(q.d * 40) * 70 * (1 - q.d) * 1.4;
+      const ty = cy + Math.cos(q.d * 55) * 100 * (1 - q.d);
+      const x = lerp(q.x, tx, e), y = lerp(q.y, ty, e);
+      const tw = 0.5 + 0.5 * Math.sin(t * 6 + q.d * 30);
+      ctx.save();
+      ctx.globalAlpha = (0.35 + 0.65 * tw) * (p < 1 ? 1 : clamp(1 - (t - T_CONV) * 2, 0, 1));
+      ctx.fillStyle = q.d > 0.7 ? '#ffe9a8' : '#c9a227';
+      ctx.shadowColor = '#ffd873'; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.arc(x, y, q.sz, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+    // swirl trail
+    if (p < 1) {
+      ctx.save(); ctx.globalAlpha = 0.25;
+      ctx.translate(cx, cy); ctx.rotate(t * 2.2);
+      for (let i = 0; i < 3; i++) {
+        ctx.rotate(Math.PI * 2 / 3);
+        const g = ctx.createLinearGradient(0, 0, 190 * (1 - e), 0);
+        g.addColorStop(0, 'rgba(255,216,115,.7)'); g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 190 * (1 - e) + 30, -0.09, 0.09); ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (t >= T_FLASH && !flashed) { flashed = true; burst(cx, cy, 34, '#ffe9a8', 4); }
+    if (flashed) {
+      const ap = easeOutBack(clamp((t - T_FLASH) / 0.45, 0, 1));
+      rays(cx, cy, W*0.45, clamp((t - T_FLASH)*2, 0, .3), '#ffd873', 14, t*0.12);
+      ctx.save();
+      ctx.translate(cx, cy); ctx.scale(ap, ap);
+      cardFace(card, -58, -84, 116, 168, { hot: 1, glow: 1 });
+      ctx.restore();
+      titlePill(card.icon + ' ' + card.title, W/2, H - 40,
+        easeOutBack(clamp((t - T_FLASH - 0.3)/0.3, 0.001, 1)), clamp((t - T_FLASH - 0.25)*5, 0, 1));
+    }
+    drawSparks(dt);
+    vignette();
+    return t >= T_END;
+  };
+}
+
+/* ---------- concept 4: vertical wheel ---------- */
+function conceptWheel() {
+  const CW = 150, CH = 96, SPAN = 108;
+  const cards = []; for (let i = 0; i < 40; i++) cards.push(DATA.cards[i % DATA.cards.length]);
+  const winIdx = 30;
+  const total = winIdx * SPAN - (H/2 - CH/2) + 0;
+  const T_SPIN = 2.5, T_SETTLE = 3.0, T_END = 4.4;
+  let won = false;
+  return (t, dt) => {
+    bg();
+    let off;
+    if (t < T_SPIN) off = total * easeOutQuint(t / T_SPIN);
+    else if (t < T_SETTLE) off = total - 10 * (1 - easeOutBack((t - T_SPIN) / 0.5));
+    else off = total - 10;
+    const vel = t < T_SPIN ? (1 - easeOutQuint(t / T_SPIN)) : 0;
+    rays(W/2, H/2, W*0.5, 0.05);
+    ctx.save();
+    const passes = vel > 0.3 ? [[-16*vel, .3], [0, 1]] : [[0, 1]];
+    for (const [dy, a] of passes) {
+      for (let i = 0; i < cards.length; i++) {
+        const y = i * SPAN - off + dy;
+        if (y < -CH || y > H) continue;
+        const d = Math.abs(y + CH/2 - H/2) / (H/2);
+        const sc = 1 - d * 0.28;
+        const isWin = i === winIdx && t >= T_SETTLE;
+        ctx.save();
+        ctx.globalAlpha = a * (1 - d * 0.55);
+        ctx.translate(W/2, y + CH/2);
+        ctx.scale(sc, sc);
+        ctx.translate(-CW/2, -CH/2);
+        cardFace(cards[i], 0, 0, CW, CH, { hot: isWin ? 1 : 0, glow: isWin ? 1 : 0 });
+        ctx.restore();
+      }
+    }
+    // top/bottom fade
+    for (const [fy, dir] of [[0, 1], [H-90, -1]]) {
+      const g = ctx.createLinearGradient(0, dir > 0 ? 0 : H, 0, dir > 0 ? 90 : H-90);
+      g.addColorStop(0, 'rgba(4,17,10,1)'); g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g; ctx.fillRect(0, fy, W, 90);
+    }
+    ctx.restore();
+    // needle
+    ctx.save();
+    ctx.fillStyle = '#ffd873'; ctx.shadowColor = '#ffd873'; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.moveTo(W/2 + CW/2 + 8, H/2); ctx.lineTo(W/2 + CW/2 + 26, H/2 - 10); ctx.lineTo(W/2 + CW/2 + 26, H/2 + 10); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(W/2 - CW/2 - 8, H/2); ctx.lineTo(W/2 - CW/2 - 26, H/2 - 10); ctx.lineTo(W/2 - CW/2 - 26, H/2 + 10); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    if (t >= T_SETTLE && !won) { won = true; burst(W/2, H/2, 26); }
+    if (won) {
+      rays(W/2, H/2, W*0.42, clamp((t - T_SETTLE)*1.4, 0, .35), '#ffd873', 14, t*0.15);
+      titlePill(DATA.cards[winIdx % DATA.cards.length].icon + ' ' + DATA.cards[winIdx % DATA.cards.length].title, W/2, H - 34,
+        easeOutBack(clamp((t - T_SETTLE - 0.12)/0.3, 0.001, 1)), clamp((t - T_SETTLE - 0.1)*4, 0, 1));
+    }
+    drawSparks(dt);
+    vignette();
+    return t >= T_END;
+  };
+}
+
+/* ---------- concept 5: card fan ---------- */
+function conceptFan() {
+  const N = 9, CW = 84, CH = 122;
+  const idxs = []; for (let i = 0; i < N; i++) idxs.push(Math.floor(Math.random() * DATA.cards.length));
+  const winI = 4;
+  const T_DEAL = 1.2, T_SWEEP = 2.4, T_FLIP = 3.0, T_END = 4.4;
+  let burstDone = false;
+  return (t, dt) => {
+    bg('#050d08');
+    const cx = W/2, cy = H + 260; // fan pivot below screen
+    const spread = 1.05;
+    // deal progress per card
+    for (let i = 0; i < N; i++) {
+      const dp = easeOutBack(clamp((t - i * 0.09) / 0.5, 0, 1));
+      const ang = lerp(0, (i - (N-1)/2) / ((N-1)/2) * spread, dp);
+      const gone = t > T_SWEEP && i !== winI ? clamp((t - T_SWEEP) * 3, 0, 1) : 0;
+      const isWin = i === winI;
+      const winP = isWin && t > T_SWEEP ? easeOutBack(clamp((t - T_SWEEP) / 0.6, 0, 1)) : 0;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang * (1 - winP * 0.0));
+      ctx.translate(0, -400 * dp - winP * 46);
+      ctx.rotate(-ang);
+      ctx.globalAlpha = 1 - gone;
+      const sc = 1 + winP * 0.55;
+      ctx.scale(sc, sc);
+      if (isWin && t > T_FLIP) {
+        const fp = clamp((t - T_FLIP) / 0.4, 0, 1);
+        const sx = Math.abs(Math.cos(fp * Math.PI));
+        ctx.scale(Math.max(0.04, sx), 1);
+        if (fp > 0.5) cardFace(DATA.cards[idxs[i]], -CW/2, -CH/2, CW, CH, { hot: 1, glow: 1 });
+        else cardBack(-CW/2, -CH/2, CW, CH);
+      } else if (isWin && winP > 0.5) {
+        cardFace(DATA.cards[idxs[i]], -CW/2, -CH/2, CW, CH, { hot: 1, glow: winP });
+      } else {
+        cardBack(-CW/2, -CH/2, CW, CH);
+      }
+      ctx.restore();
+    }
+    // sweep light
+    if (t > T_DEAL && t < T_SWEEP) {
+      const sp = (t - T_DEAL) / (T_SWEEP - T_DEAL);
+      const sx = lerp(W*0.2, W*0.8, sp);
+      const g = ctx.createLinearGradient(sx - 60, 0, sx + 60, 0);
+      g.addColorStop(0, 'transparent'); g.addColorStop(0.5, 'rgba(255,216,115,.35)'); g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    if (t >= T_FLIP + 0.2 && !burstDone) { burstDone = true; burst(W/2, H/2 - 30, 30); }
+    if (t > T_FLIP + 0.3) {
+      rays(W/2, H/2 - 20, W*0.42, clamp((t - T_FLIP - 0.3)*1.5, 0, .32), '#ffd873', 14, t*0.12);
+      const c = DATA.cards[idxs[winI]];
+      titlePill(c.icon + ' ' + c.title, W/2, H - 38,
+        easeOutBack(clamp((t - T_FLIP - 0.35)/0.3, 0.001, 1)), clamp((t - T_FLIP - 0.3)*5, 0, 1));
+    }
+    drawSparks(dt);
+    vignette();
+    return t >= T_END;
+  };
+}
+
+/* ---------- concept 6: roulette ring ---------- */
+function conceptRing() {
+  const N = 10, CW = 74, CH = 108, R = 128;
+  const idxs = []; for (let i = 0; i < N; i++) idxs.push(i * 2 % DATA.cards.length);
+  const winI = 3;
+  const SPINS = 3.2;
+  // target: winI lands at top (-90deg)
+  const startAng = Math.PI / 2 - (winI / N) * Math.PI * 2 + 0.0;
+  const totalRot = SPINS * Math.PI * 2 + (Math.PI * 2 - (startAng % (Math.PI * 2)));
+  const T_SPIN = 2.7, T_ZOOM = 3.3, T_END = 4.5;
+  let won = false;
+  return (t, dt) => {
+    bg('#040b07');
+    const cx = W/2, cy = H/2 - 8;
+    let rot = 0;
+    if (t < T_SPIN) rot = totalRot * easeOutQuint(t / T_SPIN);
+    else rot = totalRot;
+    const zoomP = t > T_ZOOM ? easeOutBack(clamp((t - T_ZOOM) / 0.5, 0, 1)) : 0;
+    rays(cx, cy, W*0.5, 0.06, '#ffd873', 18, rot * 0.05);
+    // ring track
+    ctx.save();
+    ctx.strokeStyle = 'rgba(201,162,39,.4)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, R + 2, 0, 7); ctx.stroke();
+    ctx.restore();
+    const vel = t < T_SPIN ? (1 - easeOutQuint(t / T_SPIN)) : 0;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 - Math.PI/2 + rot;
+      const isWin = i === winI;
+      if (isWin && zoomP > 0) continue;
+      const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.92;
+      const depth = (Math.sin(a) + 1) / 2; // 0 top, 1 bottom
+      const sc = 0.7 + depth * 0.3;
+      ctx.save();
+      ctx.globalAlpha = (0.45 + depth * 0.55) * (1 - zoomP * 0.9);
+      ctx.translate(x, y); ctx.scale(sc, sc);
+      if (vel > 0.35) ctx.globalAlpha *= 0.75;
+      cardFace(DATA.cards[idxs[i]], -CW/2, -CH/2, CW, CH, {});
+      ctx.restore();
+    }
+    // pointer at top
+    ctx.save();
+    ctx.fillStyle = '#ffd873'; ctx.shadowColor = '#ffd873'; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.moveTo(cx, cy - R - 14); ctx.lineTo(cx - 11, cy - R - 34); ctx.lineTo(cx + 11, cy - R - 34); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    if (t >= T_SPIN && t < T_ZOOM) {
+      // winner glows at top
+      const x = cx, y = cy - R * 0.92;
+      cardFace(DATA.cards[idxs[winI]], x - CW/2, y - CH/2, CW, CH, { hot: 1, glow: 0.8 });
+    }
+    if (t >= T_ZOOM && !won) { won = true; burst(cx, cy, 30); }
+    if (won) {
+      rays(cx, cy, W*0.45, clamp((t - T_ZOOM)*1.5, 0, .34), '#ffd873', 14, t*0.12);
+      ctx.save();
+      ctx.translate(cx, cy); ctx.scale(1 + zoomP * 0.5, 1 + zoomP * 0.5);
+      cardFace(DATA.cards[idxs[winI]], -CW/2, -CH/2, CW, CH, { hot: 1, glow: 1 });
+      ctx.restore();
+      const c = DATA.cards[idxs[winI]];
+      titlePill(c.icon + ' ' + c.title, W/2, H - 34,
+        easeOutBack(clamp((t - T_ZOOM - 0.25)/0.3, 0.001, 1)), clamp((t - T_ZOOM - 0.2)*5, 0, 1));
+    }
+    drawSparks(dt);
+    vignette();
+    return t >= T_END;
+  };
+}
+
+/* ---------- concept 7: scratch reveal ---------- */
+function conceptScratch() {
+  const card = DATA.cards[0];
+  const foil = document.createElement('canvas');
+  foil.width = 300; foil.height = 430;
+  const fx = foil.getContext('2d');
+  const g0 = fx.createLinearGradient(0, 0, 300, 430);
+  g0.addColorStop(0, '#d8b44a'); g0.addColorStop(0.5, '#a8842c'); g0.addColorStop(1, '#d8b44a');
+  fx.fillStyle = g0; fx.fillRect(0, 0, 300, 430);
+  fx.fillStyle = 'rgba(255,255,255,.14)';
+  for (let i = 0; i < 26; i++) fx.fillRect(Math.random()*300, Math.random()*430, 60, 2);
+  fx.fillStyle = 'rgba(60,42,8,.5)';
+  fx.font = 'bold 26px Tahoma'; fx.textAlign = 'center';
+  fx.fillText('اخدش هنا', 150, 225);
+  // scratch path: sweeping arcs
+  const path = [];
+  for (let i = 0; i < 46; i++) {
+    const a = i / 46;
+    path.push({ x: 150 + Math.sin(a * 9) * 120 * (0.3 + a * 0.7), y: 40 + a * 350, r: 26 + a * 30 });
+  }
+  const T_SCR = 2.6, T_END = 4.4;
+  let lastN = 0;
+  return (t, dt) => {
+    bg('#050b07');
+    const cx = W/2, cy = H/2 - 6;
+    const appear = easeOutBack(clamp(t / 0.5, 0, 1));
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(appear, appear);
+    cardFace(card, -75, -107, 150, 214, { hot: 1, glow: 0.6 });
+    // scratched foil
+    const p = clamp((t - 0.5) / T_SCR, 0, 1);
+    const n = Math.floor(p * path.length);
+    if (n > lastN) {
+      fx.globalCompositeOperation = 'destination-out';
+      for (let i = lastN; i < n; i++) {
+        const q = path[i];
+        fx.beginPath(); fx.arc(q.x, q.y, q.r, 0, 7); fx.fill();
+        burst(cx - 75 + q.x / 2, cy - 107 + q.y / 2, 2, '#d8b44a', 1.4);
+      }
+      lastN = n;
+    }
+    ctx.save();
+    if (p >= 1) ctx.globalAlpha = clamp(1 - (t - 0.5 - T_SCR) * 4, 0, 1);
+    ctx.drawImage(foil, -75, -107, 150, 214);
+    ctx.restore();
+    ctx.restore();
+    if (p >= 1) {
+      rays(cx, cy, W*0.42, clamp((t - 0.5 - T_SCR)*1.5, 0, .3), '#ffd873', 14, t*0.12);
+      titlePill(card.icon + ' ' + card.title, W/2, H - 38,
+        easeOutBack(clamp((t - 0.5 - T_SCR - 0.15)/0.3, 0.001, 1)), clamp((t - 0.5 - T_SCR - 0.1)*5, 0, 1));
+    }
+    drawSparks(dt);
+    vignette();
+    return t >= T_END;
+  };
+}
+
+/* ---------- concept 8: cinematic tunnel ---------- */
+function conceptTunnel() {
+  const N = 26;
+  const items = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 + (i % 3) * 0.35;
+    items.push({ card: DATA.cards[(i * 3) % DATA.cards.length], a, z: 0.5 + i * 0.34, r: 210 + (i % 4) * 55 });
+  }
+  const win = DATA.cards[11];
+  const T_FLY = 2.5, T_LOCK = 3.0, T_END = 4.5;
+  let won = false;
+  return (t, dt) => {
+    bg('#020604');
+    const cx = W/2, cy = H/2;
+    const speed = t < T_FLY ? lerp(3.4, 0.12, easeInOutCubic(t / T_FLY)) : 0;
+    for (const it of items) { it.z -= speed * dt; if (it.z < 0.18) it.z += 9; }
+    // speed lines
+    if (speed > 0.6) {
+      ctx.save(); ctx.globalAlpha = clamp(speed / 3.4, 0, 1) * 0.5;
+      ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 1.4;
+      for (let i = 0; i < 22; i++) {
+        const a = (i / 22) * Math.PI * 2;
+        const r0 = 90 + (i % 5) * 30, r1 = r0 + speed * 26;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // far to near
+    const sorted = items.slice().sort((a, b) => b.z - a.z);
+    for (const it of sorted) {
+      const s = 0.78 / it.z;
+      if (s > 1.6) continue;
+      const x = cx + Math.cos(it.a) * it.r * s * 1.5;
+      const y = cy + Math.sin(it.a) * it.r * s;
+      ctx.save();
+      ctx.globalAlpha = clamp(1.7 - it.z / 3.2, 0, 1) * (t > T_LOCK ? 0.15 : 1);
+      ctx.translate(x, y); ctx.scale(s, s);
+      cardFace(it.card, -46, -66, 92, 132, {});
+      ctx.restore();
+    }
+    if (t >= T_FLY) {
+      const lp = easeOutBack(clamp((t - T_FLY) / (T_LOCK - T_FLY), 0, 1));
+      ctx.save();
+      ctx.translate(cx, cy); ctx.scale(0.4 + lp * 0.72, 0.4 + lp * 0.72);
+      cardFace(win, -64, -92, 128, 184, { hot: lp, glow: lp });
+      ctx.restore();
+    }
+    if (t >= T_LOCK && !won) { won = true; burst(cx, cy, 30); }
+    if (won) {
+      rays(cx, cy, W*0.45, clamp((t - T_LOCK)*1.5, 0, .34), '#ffd873', 14, t*0.12);
+      titlePill(win.icon + ' ' + win.title, W/2, H - 34,
+        easeOutBack(clamp((t - T_LOCK - 0.2)/0.3, 0.001, 1)), clamp((t - T_LOCK - 0.15)*5, 0, 1));
+    }
+    drawSparks(dt);
+    vignette();
+    return t >= T_END;
+  };
+}
+
+/* ---------- concept 9: 3D coverflow carousel ---------- */
+function conceptCoverflow() {
+  const N = 15, CW = 96, CH = 140;
+  const cards = []; for (let i = 0; i < N; i++) cards.push(DATA.cards[(i * 5) % DATA.cards.length]);
+  const winI = 11;
+  // rotate so winI lands at front center
+  const total = winI * 1.0; // in card units
+  const T_SPIN = 2.5, T_LAND = 3.0, T_END = 4.5;
+  let won = false;
+  return (t, dt) => {
+    bg('#040a07');
+    const cx = W/2, cy = H/2 - 12;
+    let pos;
+    if (t < T_SPIN) pos = total * easeOutQuint(t / T_SPIN);
+    else pos = total;
+    const landP = t > T_LAND ? easeOutBack(clamp((t - T_LAND) / 0.5, 0, 1)) : 0;
+    // floor reflection hint
+    ctx.save();
+    const g = ctx.createLinearGradient(0, cy + CH*0.62, 0, H);
+    g.addColorStop(0, 'rgba(201,162,39,.10)'); g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g; ctx.fillRect(0, cy + CH*0.62, W, H);
+    ctx.restore();
+    // draw back-to-front by |i - pos|
+    const order = cards.map((c, i) => i).sort((a, b) => Math.abs(b - pos) - Math.abs(a - pos));
+    for (const i of order) {
+      const d = i - pos; // signed card offset
+      if (Math.abs(d) > 5) continue;
+      const isWin = i === winI && t >= T_SPIN;
+      const x = cx + d * 105 - CW/2;
+      const depth = clamp(1 - Math.abs(d) * 0.16, 0.3, 1);
+      const ry = clamp(d * 0.9, -1.1, 1.1); // fake rotationY
+      const sx = Math.cos(ry);
+      const lift = isWin ? landP * 26 : 0;
+      ctx.save();
+      ctx.globalAlpha = depth * (isWin ? 1 : 0.85);
+      ctx.translate(x + CW/2, cy - lift);
+      ctx.scale(sx * (0.82 + depth * 0.18) * (isWin ? 1 + landP * 0.25 : 1), 0.82 + depth * 0.18);
+      if (isWin && landP > 0.4) cardFace(cards[i], -CW/2, -CH/2, CW, CH, { hot: 1, glow: landP });
+      else cardFace(cards[i], -CW/2, -CH/2, CW, CH, {});
+      ctx.restore();
+    }
+    if (t >= T_SPIN && !won) { won = true; burst(cx, cy - 20, 24); }
+    if (t > T_LAND) {
+      rays(cx, cy - 20, W*0.42, clamp((t - T_LAND)*1.5, 0, .32), '#ffd873', 14, t*0.12);
+      const c = cards[winI];
+      titlePill(c.icon + ' ' + c.title, W/2, H - 34,
+        easeOutBack(clamp((t - T_LAND - 0.2)/0.3, 0.001, 1)), clamp((t - T_LAND - 0.15)*5, 0, 1));
+    }
+    drawSparks(dt);
+    vignette();
+    return t >= T_END;
+  };
+}
+
+/* ---------- concept 10: flip wall elimination ---------- */
+function conceptWall() {
+  const COLS = 6, ROWS = 3, N = COLS * ROWS;
+  const CW = 88, CH = 108, GX = 14, GY = 12;
+  const WALLW = COLS * CW + (COLS-1) * GX;
+  const x0 = (W - WALLW) / 2, y0 = 46;
+  const winIdx = 7;
+  const cards = []; for (let i = 0; i < N; i++) cards.push(DATA.cards[(i * 3 + 1) % DATA.cards.length]);
+  // elimination order: random minus winner
+  const order = Array.from({ length: N }, (_, i) => i).filter((i) => i !== winIdx).sort(() => Math.random() - 0.5);
+  const T_START = 0.6, PER = 0.145, T_WIN = T_START + order.length * PER + 0.5, T_END = T_WIN + 1.5;
+  let won = false;
+  return (t, dt) => {
+    bg('#050b08');
+    // how many eliminated
+    const elim = t < T_START ? 0 : Math.min(order.length, Math.floor((t - T_START) / PER) + 1);
+    const elimSet = new Set(order.slice(0, elim));
+    for (let i = 0; i < N; i++) {
+      const r = Math.floor(i / COLS), c = i % COLS;
+      const x = x0 + c * (CW + GX), y = y0 + r * (CH + GY);
+      const isWin = i === winIdx;
+      const gone = elimSet.has(i);
+      const appearP = easeOutBack(clamp((t - i * 0.02) / 0.4, 0, 1));
+      ctx.save();
+      ctx.translate(x + CW/2, y + CH/2);
+      ctx.scale(appearP, appearP);
+      if (gone) ctx.globalAlpha = 0.14;
+      if (isWin && t >= T_WIN) {
+        const fp = clamp((t - T_WIN) / 0.45, 0, 1);
+        const sx = Math.abs(Math.cos(fp * Math.PI));
+        ctx.scale(Math.max(0.04, sx), 1);
+        if (fp > 0.5) cardFace(cards[i], -CW/2, -CH/2, CW, CH, { hot: 1, glow: 1 });
+        else cardBack(-CW/2, -CH/2, CW, CH);
+      } else if (gone) {
+        // brief reveal then gray
+        cardFace(cards[i], -CW/2, -CH/2, CW, CH, {});
+      } else {
+        cardBack(-CW/2, -CH/2, CW, CH);
+      }
+      ctx.restore();
+      if (gone && !isWin) {
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        ctx.strokeStyle = '#e05252'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x + CW/2 - 12, y + CH/2 - 12); ctx.lineTo(x + CW/2 + 12, y + CH/2 + 12);
+        ctx.moveTo(x + CW/2 + 12, y + CH/2 - 12); ctx.lineTo(x + CW/2 - 12, y + CH/2 + 12);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    if (t >= T_WIN + 0.2 && !won) { won = true; const x = x0 + (winIdx % COLS) * (CW + GX) + CW/2, y = y0 + Math.floor(winIdx / COLS) * (CH + GY) + CH/2; burst(x, y, 30); }
+    if (won) {
+      const x = x0 + (winIdx % COLS) * (CW + GX) + CW/2, y = y0 + Math.floor(winIdx / COLS) * (CH + GY) + CH/2;
+      rays(x, y, 240, clamp((t - T_WIN - 0.2)*1.6, 0, .4), '#ffd873', 12, t*0.15);
+      const cd = cards[winIdx];
+      titlePill(cd.icon + ' ' + cd.title, W/2, H - 32,
+        easeOutBack(clamp((t - T_WIN - 0.35)/0.3, 0.001, 1)), clamp((t - T_WIN - 0.3)*5, 0, 1));
+    }
+    drawSparks(dt);
+    vignette();
+    return t >= T_END;
+  };
+}
+
+/* ---------- runner ---------- */
+const concepts = { 1: conceptStrip, 2: conceptChest, 3: conceptParticles, 4: conceptWheel, 5: conceptFan, 6: conceptRing, 7: conceptScratch, 8: conceptTunnel, 9: conceptCoverflow, 10: conceptWall };
+let startT = 0, lastT = 0, drawFn = null;
+function start() {
+  const n = Number(new URLSearchParams(location.search).get('c') || 1);
+  drawFn = concepts[n]();
+  startT = lastT = performance.now();
+  requestAnimationFrame(loop);
+}
+function loop(now) {
+  const t = (now - startT) / 1000;
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  const done = drawFn(t, dt);
+  if (!done) requestAnimationFrame(loop);
+  else window.__done = true;
+}
+</script>
+</body>
+</html>

@@ -97,7 +97,7 @@ function HandsOnFace({ mood, skin, sleeve }: { mood: Mood; skin: string; sleeve:
   );
 }
 
-export function Character({
+export function CharacterClassic({
   id, mood = 'idle', size = 96, crop = 'bust', className = '', still = false,
 }: { id: CharId; mood?: Mood; size?: number; crop?: 'bust' | 'face'; className?: string; still?: boolean }) {
   const def = charOf(id);
@@ -329,7 +329,7 @@ const LOOKS = {
   },
 } as const;
 
-export function Dallal({ bang = false, size = 220, className = '', variant = 'saeedi' }: {
+export function DallalClassic({ bang = false, size = 220, className = '', variant = 'saeedi' }: {
   bang?: boolean; size?: number; className?: string; variant?: DallalVariant;
 }) {
   const L = LOOKS[variant];
@@ -539,6 +539,63 @@ export function Dallal({ bang = false, size = 220, className = '', variant = 'sa
           {head}
         </g>
       </svg>
+    </div>
+  );
+}
+
+/* ---------------- 3D cast (صور الشخصيات ثلاثية الأبعاد) ---------------- */
+const CHAR3D: Record<CharId, string> = {
+  youssef: 'images/chars/youssef.webp',
+  layla: 'images/chars/layla.webp',
+  karim: 'images/chars/karim.webp',
+  mona: 'images/chars/mona.webp',
+};
+const DALLAL3D: Record<DallalVariant, string> = {
+  saeedi: 'images/chars/dallal_saeedi.webp',
+  beach: 'images/chars/dallal_beach.webp',
+  suit: 'images/chars/dallal_suit.webp',
+  bahary: 'images/chars/dallal_bahary.webp',
+};
+const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
+
+/** نفس واجهة CharacterClassic لكن بيرسم البورتريه 3D — كل الاستخدامات (أفاتار، منيو، مزاد) تترقى تلقائيًا */
+export function Character({
+  id, mood = 'idle', size = 96, crop = 'bust', className = '', still = false,
+}: { id: CharId; mood?: Mood; size?: number; crop?: 'bust' | 'face'; className?: string; still?: boolean }) {
+  const def = charOf(id);
+  const h = crop === 'face' ? size : size * (140 / 120);
+  return (
+    <div
+      className={`char-wrap inline-block shrink-0 ${still ? '' : moodClass[mood]} ${className}`}
+      style={{ width: size, height: h, overflow: crop === 'face' ? 'hidden' : 'visible' }}
+      aria-label={def.name}
+    >
+      <img
+        src={asset(CHAR3D[id])}
+        alt={def.name}
+        draggable={false}
+        style={{
+          width: '100%', height: '100%',
+          objectFit: crop === 'face' ? 'cover' : 'contain',
+          objectPosition: crop === 'face' ? 'center top' : 'center bottom',
+        }}
+      />
+    </div>
+  );
+}
+
+/** الدلال 3D بأربع هيئات (صعيدي · ساحل · بدلة · بحري) — نفس واجهة DallalClassic */
+export function Dallal({ bang = false, size = 220, className = '', variant = 'saeedi' }: {
+  bang?: boolean; size?: number; className?: string; variant?: DallalVariant;
+}) {
+  return (
+    <div className={`inline-block ${className}`} style={{ width: size, height: size * (312 / 266), animation: 'dallal-enter .7s cubic-bezier(.2,1,.4,1) both' }}>
+      <img
+        src={asset(DALLAL3D[variant])}
+        alt="الدلال"
+        draggable={false}
+        style={{ width: '100%', height: '100%', objectFit: 'contain', transformOrigin: '50% 92%', animation: bang ? 'dallal-bang .5s ease-in-out infinite' : 'dallal-bob 1.6s ease-in-out infinite' }}
+      />
     </div>
   );
 }
