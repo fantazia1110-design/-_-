@@ -306,7 +306,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                   <div key={p.idx} className={`flex items-center gap-1.5 rounded-xl px-1.5 py-1 transition ${top ? 'bg-[#FFF0B0] ring-2 ring-[#F5B700]' : 'bg-white ring-1 ring-[#e3dcf5]'} ${out ? 'opacity-45 grayscale' : ''}`}>
                     <Avatar id={p.id} size={short ? 22 : 30} />
                     <div className="min-w-0 leading-tight">
-                      <div className={`truncate font-black ${short ? 'text-[11px]' : 'text-[13px]'}`}>{p.name}{p.human ? (p.label && p.label !== 'أنت' ? ` (${p.label})` : ' (أنت)') : ''}</div>
+                      <div className={`truncate font-black ${short ? 'text-[11px]' : 'text-[13px]'}`}>{p.name}{p.idx === engine.human.idx ? (p.label && p.label !== 'أنت' ? ` (${p.label})` : ' (أنت)') : ''}</div>
                       {!short && <div className="truncate text-[11px] font-bold text-[#6b5fa3]">{top ? `أعلى مزايدة` : out ? 'انسحب' : 'بيزايد'}</div>}
                     </div>
                   </div>
@@ -618,7 +618,7 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[18px] font-black text-[#1b1147]">{r + 1}</span>
                 <Avatar id={p.id} size={46} mood={s.mood[idx] ?? 'idle'} still={false} />
                 <div className="flex-1 leading-tight">
-                  <div className="text-[20px] font-black">{p.name}{p.human ? ' (أنت)' : ''} {p.bankrupt && '· أفلس'}</div>
+                  <div className="text-[20px] font-black">{p.name}{p.idx === engine.human.idx ? ' (أنت)' : ''} {p.bankrupt && '· أفلس'}</div>
                   <div className="text-[12px] font-bold text-white/70">كاش {fmt(p.money)} · ممتلكات {fmt(engine.assets(idx))} · {engine.ownedTiles(idx).length} عقار</div>
                 </div>
                 <span className="flex items-center gap-1 text-[20px] font-black text-[#ffe27a]"><Coin size={20} />{fmt(engine.net(idx))}</span>

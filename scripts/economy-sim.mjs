@@ -16,19 +16,23 @@ const { Engine } = await import(bundle('src/game/engine.ts', 'e.mjs'));
 const GAMES = Number(process.argv[2] || 30);
 const M = 1_000_000;
 let bankrAt = [], cashSamples = [], declinesNoCash = 0, buys = 0, propsLeftEnd = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 for (let g = 0; g < GAMES; g++) {
   const e = new Engine({ humanId: 'youssef', rounds: 30, startCash: 15 * M, installments: true, auctions: true, events: true, countryId: 'eg',
     seats: [{ id: 'youssef', kind: 'bot', level: 'medium' }, { id: 'layla', kind: 'bot', level: 'medium' }, { id: 'karim', kind: 'bot', level: 'medium' }, { id: 'mona', kind: 'bot', level: 'medium' }] });
-  e.wait = async () => {}; e.later = () => {}; e.toast = () => {};
+  e.wait = async () => {}; e.later = (f) => setTimeout(f, 5); e.toast = () => {};
   const seenBankr = new Set();
-  const iv = setInterval(() => {
-    e.s.players.forEach((p) => { if (p.bankrupt && !seenBankr.has(p.idx)) { seenBankr.add(p.idx); bankrAt.push(e.s.round); } });
-    e.s.players.forEach((p) => { if (!p.bankrupt) cashSamples.push(p.money); });
-  }, 5);
-  await e.run();
-  clearInterval(iv);
+  const p = e.run();
+  const t0 = Date.now();
+  while (e.s.phase !== 'over' && Date.now() - t0 < 25000) {
+    e.s.players.forEach((pl) => { if (pl.bankrupt && !seenBankr.has(pl.idx)) { seenBankr.add(pl.idx); bankrAt.push(e.s.round); } });
+    e.s.players.forEach((pl) => { if (!pl.bankrupt) cashSamples.push(pl.money); });
+    await sleep(10);
+  }
+  if (e.s.phase !== 'over') console.log('   (لعبة ' + g + ' متتاش في جولة ' + e.s.round + ' — بتتحسب كما هي)');
   propsLeftEnd += Object.values(e.s.props).filter((st) => st.owner === null).length;
   e.stop();
+  void p.catch(() => {});
 }
 cashSamples.sort((a, b) => a - b);
 const q = (p) => (cashSamples[Math.floor(cashSamples.length * p)] / M).toFixed(1);

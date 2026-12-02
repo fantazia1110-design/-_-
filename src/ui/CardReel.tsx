@@ -45,8 +45,8 @@ export function CardReel({ card, onDone }: { card: CardDef; onDone: () => void }
   const [land, setLand] = useState(false);
   useEffect(() => {
     const t1 = setTimeout(() => setGo(true), 60);
-    const t2 = setTimeout(() => setLand(true), 1250);
-    const t3 = setTimeout(onDone, 3400);
+    const t2 = setTimeout(() => setLand(true), 1750);
+    const t3 = setTimeout(onDone, 3050);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [onDone]);
   const x0 = w + 40;                                  // الشريط كله بره يمين الشاشة
@@ -63,35 +63,26 @@ export function CardReel({ card, onDone }: { card: CardDef; onDone: () => void }
         style={{
           gap: GAP,
           transform: `translate(${go ? x1 : x0}px, -50%)`,
-          transition: go ? 'transform 1.15s cubic-bezier(.06,.68,.14,1)' : 'none',
-          filter: land ? 'none' : 'blur(3.5px)',
+          transition: go ? 'transform 1.65s cubic-bezier(.08,.72,.16,1)' : 'none',
+          filter: land ? 'none' : 'blur(2.5px)',
           transitionProperty: 'transform, filter',
-          transitionDuration: go ? '1.15s, .5s' : '0s, 0s',
+          transitionDuration: go ? '1.65s, .5s' : '0s, 0s',
           transitionTimingFunction: 'cubic-bezier(.08,.72,.16,1), ease',
-          transitionDelay: '0s, .95s',
+          transitionDelay: '0s, 1.25s',
         }}
       >
-        {strip.map((c, i) => {
-          const dist = Math.abs(i - TARGET);
-          const waveDelay = (8 - dist) * 75; // الموجة بتجري من الأطراف وتجمع على الكارت
-          return (
-            <div key={`${c.id}-${i}`} style={{
-              ...(land ? { animation: `reel-wave .5s ${waveDelay}ms ease-out both` } : {}),
-              ...(i === TARGET && land ? { animation: `reel-wave .5s ${waveDelay}ms ease-out both, reel-land-pop .5s ${waveDelay + 60}ms cubic-bezier(.18,.9,.3,1.25) both` } : {}),
-              ...(i !== TARGET && land ? { opacity: 0.5, transition: `opacity .5s ease ${waveDelay + 250}ms` } : {}),
-            }}>
-              <Mini c={c} glow={i === TARGET && land} />
-            </div>
-          );
-        })}
+        {strip.map((c, i) => (
+          <div key={`${c.id}-${i}`} style={{
+            ...(i === TARGET && land ? { animation: 'reel-land-pop .5s cubic-bezier(.18,.9,.3,1.25) both' } : {}),
+            ...(i !== TARGET && land ? { opacity: 0.45, transition: 'opacity .4s ease' } : {}),
+          }}>
+            <Mini c={c} glow={i === TARGET && land} />
+          </div>
+        ))}
       </div>
       {/* إطار التوقف المضيء */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[20px]" style={{ width: CW + 16, height: 152, border: `3px solid ${accent}`, boxShadow: `0 0 24px 4px ${accent}88, inset 0 0 18px ${accent}44`, opacity: land ? 1 : 0, transition: 'opacity .35s ease' }} />
-      {/* خطوط سرعة أثناء العدّة */}
-      {!land && go && <div className="pointer-events-none absolute inset-0" style={{ background: `repeating-linear-gradient(90deg, transparent 0 46px, ${accent}12 46px 50px)`, animation: 'reel-streaks .35s linear infinite' }} />}
-      {/* حلقة طاقة لما الموجة توصل */}
-      {land && <div className="pointer-events-none absolute left-1/2 top-1/2 z-[1] h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: `3px solid ${accent}`, animation: 'legend-ring .8s .55s cubic-bezier(.1,.7,.3,1) both' }} />}
-      {land && <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: `radial-gradient(circle at 50% 50%, ${accent}55, transparent 45%)`, animation: 'legend-strike .45s .55s ease-out both' }} />}
+      {land && <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: `radial-gradient(circle at 50% 50%, ${accent}55, transparent 45%)`, animation: 'legend-strike .45s ease-out both' }} />}
       {land && (
         <div className="absolute bottom-[12%] left-1/2 -translate-x-1/2 rounded-full px-6 py-2 text-xl font-black a-pop" dir="rtl" style={{ background: accent, color: '#0e0b16', boxShadow: `0 4px 18px ${accent}88`, animationDelay: '.25s' }}>
           {card.icon} {card.title}

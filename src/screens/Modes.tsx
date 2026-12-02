@@ -3,7 +3,6 @@ import { Character } from '../art/Characters';
 import { Card, IconButton, useStage } from '../ui/kit';
 import { BOT_LEVELS } from '../game/modes';
 import type { GameMode } from '../game/modes';
-import { isMultiplayerConfigured } from '../net/multiplayer';
 import type { CharId } from '../game/data';
 import { sfx } from '../game/sfx';
 
@@ -76,7 +75,6 @@ function ModeCard({
 export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: GameMode) => void }) {
   const short = useStage().h < 470;
   const [tick, setTick] = useState(0);
-  const onlineReady = isMultiplayerConfigured();
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 2400);
     return () => clearInterval(id);
@@ -108,7 +106,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             icon="🌐"
             characters={['karim', 'mona']}
             tint={['#3f7cf0', '#1b3fa0']}
-            badge={onlineReady ? { text: 'خادم مكوّن', tone: 'ok' } : { text: 'يحتاج خادم', tone: 'warn' }}
+            badge={{ text: 'غرف بكود 🌐', tone: 'ok' }}
             bullets={['غرفة بكود فريد 6 حروف', '2 – 4 لاعبين + بوتات للفراغ', 'مزامنة النرد والفلوس والعقارات']}
             onPick={onPick}
             delay={0}
@@ -142,14 +140,12 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
         <Card tone="glass" className="flex items-center gap-3 p-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#FFC928] text-[22px] text-[#3a2200]">💡</span>
           <p className="text-[12.5px] font-extrabold leading-snug text-white/85">
-            {onlineReady
-              ? 'خادم المباريات مكوّن — افتح شاشة الأونلاين واعمل غرفة أو انضم بكود.'
-              : 'الأونلاين محتاج خادم مباريات (WebSocket) — اللعبة منشورة على GitHub Pages وهي استضافة ثابتة لا تشغّل خوادم. تقدر تجهّز الواجهة وتشوف المتطلبات من شاشة الأونلاين، أو تلعب أوفلاين فورًا.'}
+            الأونلاين شغال: اعمل غرفة وخد كود من 6 حروف وابعته لأصحابك، أو انضم لغرفتهم بالكود — من أي موبايل.
           </p>
         </Card>
 
         <p className="pb-1 text-center text-[11px] font-bold text-white/45">
-          {isMultiplayerConfigured() ? 'الخادم مربوط عبر VITE_MULTIPLAYER_URL' : 'الوضعان الأوفلاين يعملان بدون إنترنت بالكامل'} · {BOT_LEVELS.length} مستويات ذكاء
+          الأونلاين بيتزامن لحظيًا عبر السحابة · الوضعان الأوفلاين يعملان بدون إنترنت بالكامل · {BOT_LEVELS.length} مستويات ذكاء
         </p>
       </div>
     </div>
