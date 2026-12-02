@@ -100,7 +100,7 @@ const paths = IMG.EGYPT_IMAGES.map((im) => IMG.placeImagePath('eg', im.tile, 'mi
 ok('8. مسار كل صورة = images/egypt/mids/<file.webp> (اسم المجلد ≠ معرّف الدولة)',
   paths.every((p, k) => p === `images/egypt/mids/${IMG.EGYPT_IMAGES[k].file.replace(/\.png$/i, '.webp')}`)
   && IMG.imageFolderOf('eg') === 'egypt' && IMG.imageFolderOf('eg') !== 'eg', paths.slice(0, 3));
-ok('9. لا صور لدول أخرى بعد', IMG.placeImagePath('sa', 1) === null && IMG.placeImageUrl('ae', 4) === null && IMG.IMAGE_COUNTRIES.join(',') === 'eg',
+ok('9. لا صور لدول أخرى بعد', IMG.placeImagePath('sa', 1) === null && IMG.placeImageUrl('ae', 4) === null && IMG.IMAGE_COUNTRIES.join(',') === 'eg,giza,cairo,alex,saeed',
   IMG.IMAGE_COUNTRIES);
 ok('10. الرابط النهائي يشير إلى ملف موجود', IMG.EGYPT_IMAGES.every((im) => {
   const url = IMG.placeImageUrl('eg', im.tile, 'mid');
