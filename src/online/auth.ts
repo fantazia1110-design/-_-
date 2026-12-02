@@ -1,8 +1,8 @@
 import {
-  GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signOut as fbSignOut, onAuthStateChanged, type User,
+  GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signInWithCredential, signOut as fbSignOut, onAuthStateChanged, type User,
 } from 'firebase/auth';
 import { auth } from './firebase';
-import { PROVIDERS } from './config';
+import { PROVIDERS, GOOGLE_CLIENT_ID } from './config';
 import type { ProviderId } from './types';
 
 export const providerEnabled = (p: ProviderId) => !!auth && PROVIDERS[p];
@@ -27,12 +27,47 @@ export function authErrorText(e: unknown): string {
   }
 }
 
+/* دخول جوجل عبر Google Identity Services: ما بيعتمدش على صفحة firebaseapp.com عبر الدومينات،
+   فبيشتغل حتى لو المتصفح بيقيّد التخزين لطرف تالت (سفاري/موبايل). */
+interface GisTokenResponse { access_token?: string; error?: string }
+interface GisClient { requestAccessToken(o?: { prompt?: string }): void }
+declare global {
+  interface Window {
+    google?: { accounts: { oauth2: { initTokenClient(c: { client_id: string; scope: string; callback: (r: GisTokenResponse) => void; error_callback?: (e: { type?: string }) => void }): GisClient } } };
+  }
+}
+let gisLoading: Promise<void> | null = null;
+function loadGis(): Promise<void> {
+  if (window.google?.accounts?.oauth2) return Promise.resolve();
+  gisLoading ??= new Promise<void>((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => res(); s.onerror = () => { gisLoading = null; rej(Object.assign(new Error('gis'), { code: 'auth/network-request-failed' })); };
+    document.head.appendChild(s);
+  });
+  return gisLoading;
+}
+
+async function googleAccessToken(): Promise<string> {
+  await loadGis();
+  return new Promise((res, rej) => {
+    const client = window.google!.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID, scope: 'openid email profile',
+      callback: (r) => (r.access_token ? res(r.access_token) : rej(Object.assign(new Error(r.error ?? 'gis'), { code: 'auth/cancelled-popup-request' }))),
+      error_callback: (e) => rej(Object.assign(new Error(e.type ?? 'gis'), { code: e.type === 'popup_failed_to_open' ? 'auth/popup-blocked' : 'auth/popup-closed-by-user' })),
+    });
+    client.requestAccessToken({ prompt: 'select_account' });
+  });
+}
+
 export async function signIn(p: ProviderId): Promise<User> {
   if (!auth) throw Object.assign(new Error('offline'), { code: 'auth/network-request-failed' });
   if (!PROVIDERS[p]) throw Object.assign(new Error('disabled'), { code: 'auth/operation-not-allowed' });
-  const provider = p === 'google' ? new GoogleAuthProvider() : new FacebookAuthProvider();
-  if (p === 'google') (provider as GoogleAuthProvider).setCustomParameters({ prompt: 'select_account' });
-  const cred = await signInWithPopup(auth, provider);
+  if (p === 'google') {
+    const token = await googleAccessToken();
+    return (await signInWithCredential(auth, GoogleAuthProvider.credential(null, token))).user;
+  }
+  const cred = await signInWithPopup(auth, new FacebookAuthProvider());
   return cred.user;
 }
 
