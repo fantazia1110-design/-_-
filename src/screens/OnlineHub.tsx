@@ -18,7 +18,7 @@ import type { OnlineIconName } from '../art/OnlineIcons';
 import { FlagBadge } from '../art/Flags';
 
 type Tab = 'me' | 'friends' | 'play';
-const TABS: [Tab, string, OnlineIconName][] = [['play', 'العب أونلاين', 'online'], ['friends', 'أصحابي', 'friends'], ['me', 'حسابي', 'profile']];
+const TABS: [Tab, string, OnlineIconName][] = [['play', 'الغرف', 'online'], ['friends', 'أصحابي', 'friends'], ['me', 'حسابي', 'profile']];
 const PRIZE_ICON: OnlineIconName[] = ['dice', 'crown', 'level', 'gift', 'level', 'level', 'users'];
 const TASK_ICON: Record<string, OnlineIconName> = { 't-play': 'dice', 't-win': 'crown', 't-gift': 'gift' };
 const Coins = ({ k }: { k: number }) => <span className="inline-flex items-center gap-1"><IconCoin size={16} />{fmt(k / 1000)}ك</span>;
@@ -27,8 +27,8 @@ const Head = ({ icon, children, right }: { icon: OnlineIconName; children: React
   <div className="mb-3 flex items-center gap-2"><OIcon name={icon} size={30} /><h3 className="flex-1 text-[18px] font-black text-[var(--c-ink)]">{children}</h3>{right}</div>
 );
 /** hub = المركز كله بتابات · profile / friends = صفحات مستقلة تتفتح من القائمة الرئيسية */
-export type HubView = 'hub' | 'profile' | 'friends';
-const VIEW_TITLE: Record<HubView, string> = { hub: 'أونلاين', profile: 'حسابي', friends: 'أصحابي' };
+export type HubView = 'hub' | 'profile' | 'friends' | 'quick';
+const VIEW_TITLE: Record<HubView, string> = { hub: 'الغرف', quick: 'العب مع ناس غريبة', profile: 'حسابي', friends: 'أصحابي' };
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const hhmm = (ms: number) => { const m = Math.ceil(ms / 60000); return `${Math.floor(m / 60)}س ${m % 60}د`; };
 
@@ -70,7 +70,7 @@ export function OnlineHub({ onBack, onStart, view = 'hub' }: { onBack: () => voi
         {o.error && <div className="rounded-2xl bg-[var(--c-red)] px-4 py-2 text-center text-[14px] font-black text-white">{o.error}</div>}
 
         {tab === 'me' && <MeTab o={o} say={say} />}
-        {tab === 'play' && <PlayTab o={o} say={say} onStart={onStart} />}
+        {tab === 'play' && <PlayTab o={o} say={say} onStart={onStart} quickOnly={view === 'quick'} />}
         {tab === 'friends' && <FriendsTab o={o} say={say} />}
         <div className="h-4 shrink-0" aria-hidden />
         <span className="hidden">{p.uid}</span>
@@ -323,7 +323,7 @@ function SettingsPanel({ max, cfg, onChange, readOnly }: { max: number; cfg: Roo
 }
 
 
-function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: string, cfg?: RoomCfg) => void }) {
+function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConfig[], c: string, cfg?: RoomCfg) => void; quickOnly?: boolean }) {
   const p = o.profile;
   const [code, setCode] = useState('');
   const [join, setJoin] = useState('');
@@ -486,6 +486,13 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
       {room ? lobby : (
         <>
           {saved && <Button className="w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button>}
+          {quickOnly ? (
+            <>
+          <Button variant="gold" size="xl" glow shine className="w-full" disabled={busy} onClick={() => void quick()}><span className="flex items-center justify-center gap-2"><OIcon name="room" size={26} />العب مع ناس غريبة</span></Button>
+          <p className="-mt-2 text-center text-[11px] font-bold text-white/60">من غير كود. بتتحط مع لاعب تاني (مصر، 30 جولة) وتبدأ لوحدها</p>
+            </>
+          ) : (
+            <>
           <Card tone="glass" className="flex flex-col gap-2 p-4">
             <div className="text-sm font-black">انضم بكود غرفة</div>
             <div className="flex gap-2">
@@ -494,8 +501,6 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
               <Button variant="primary" onClick={async () => { sfx.click(); try { await rooms.joinRoom(named, join, char); enter(join); } catch (e) { err(e); } }}>انضم</Button>
             </div>
           </Card>
-          <Button variant="gold" size="xl" glow shine className="w-full" disabled={busy} onClick={() => void quick()}><span className="flex items-center justify-center gap-2"><OIcon name="room" size={26} />العب مع ناس غريبة</span></Button>
-          <p className="-mt-2 text-center text-[11px] font-bold text-white/60">من غير كود. بتتحط مع لاعب تاني (مصر، 30 جولة) وتبدأ لوحدها</p>
           {!creating ? (
             <Button variant="gold" size="xl" glow className="w-full" onClick={() => { sfx.click(); setCreating(true); }}><span className="flex items-center justify-center gap-2"><OIcon name="room" size={26} />إنشاء غرفة بإعداداتي</span></Button>
           ) : (
@@ -510,6 +515,8 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
               <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: '#1a1040', borderTop: '2px solid rgba(255,255,255,.14)' }}>
                 <Button variant="gold" size="xl" glow shine className="w-full" disabled={busy} onClick={async () => { sfx.click(); setBusy(true); try { enter(await rooms.createRoom(named, char, [], { public: pub, maxPlayers: max, cfg })); setCreating(false); } catch (e) { err(e); } setBusy(false); }}>إنشاء الغرفة</Button>
               </div>
+            </>
+          )}
             </>
           )}
         </>

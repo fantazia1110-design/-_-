@@ -94,14 +94,14 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <div className="min-w-0">
             <h2 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_3px_0_#7a1fb3] ${short ? 'text-[30px]' : 'text-[38px] sm:text-[44px]'}`}>اختار نمط اللعب</h2>
-            <p className="text-[12px] font-extrabold text-white/75 sm:text-sm">بنك الحظ 2027 — ثلاث طرق للعب على نفس اللوحة والقواعد</p>
+            <p className="text-[12px] font-extrabold text-white/75 sm:text-sm">بنك الحظ 2027 — أربع طرق للعب على نفس اللوحة والقواعد</p>
           </div>
         </div>
 
-        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <ModeCard
             mode="online"
-            title="أونلاين"
+            title="الغرف"
             subtitle="غرفة خاصة بكود — العب مع أصحابك من أي مكان"
             icon="🌐"
             characters={['karim', 'mona']}
@@ -110,6 +110,18 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             bullets={['غرفة بكود فريد 6 حروف', '2 – 4 لاعبين + بوتات للفراغ', 'مزامنة النرد والفلوس والعقارات']}
             onPick={onPick}
             delay={0}
+          />
+          <ModeCard
+            mode="quick"
+            title="العب مع ناس غريبة"
+            subtitle="من غير كود — بندوّر لك على لاعب وتبدأ لوحدها"
+            icon="🎲"
+            characters={['youssef', 'karim']}
+            tint={['#f08a3f', '#b4501a']}
+            badge={{ text: 'أونلاين ⚡', tone: 'ok' }}
+            bullets={['بحث سريع بضغطة واحدة', 'لاعبين اتنين على لوحة مصر', 'بتبدأ أول ما لاعب يدخل']}
+            onPick={onPick}
+            delay={45}
           />
           <ModeCard
             mode="bots"
@@ -140,12 +152,12 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
         <Card tone="glass" className="flex items-center gap-3 p-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--c-gold2)] text-[22px] text-[var(--c-brown)]">💡</span>
           <p className="text-[12.5px] font-extrabold leading-snug text-white/85">
-            الأونلاين شغال: اعمل غرفة وخد كود من 6 حروف وابعته لأصحابك، أو انضم لغرفتهم بالكود — من أي موبايل.
+            الغرف شغالة: اعمل غرفة وخد كود من 6 حروف وابعته لأصحابك، أو انضم لغرفتهم بالكود، أو ادوس «العب مع ناس غريبة» وهنلاقيلك لاعب.
           </p>
         </Card>
 
         <p className="pb-1 text-center text-[11px] font-bold text-white/45">
-          الأونلاين بيتزامن لحظيًا عبر السحابة · الوضعان الأوفلاين يعملان بدون إنترنت بالكامل · {BOT_LEVELS.length} مستويات ذكاء
+          الأونلاين (الغرف والغرباء) بيتزامن لحظيًا عبر السحابة · الوضعان الأوفلاين يعملان بدون إنترنت بالكامل · {BOT_LEVELS.length} مستويات ذكاء
         </p>
       </div>
     </div>

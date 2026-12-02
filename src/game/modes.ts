@@ -4,7 +4,7 @@ import type { CharId } from './data';
    أنماط اللعب — Game modes
    ========================================================================= */
 
-export type GameMode = 'online' | 'bots' | 'local';
+export type GameMode = 'online' | 'quick' | 'bots' | 'local';
 export type BotLevel = 'easy' | 'medium' | 'hard';
 
 export interface SeatConfig {
@@ -16,7 +16,8 @@ export interface SeatConfig {
 }
 
 export const MODE_NAME: Record<GameMode, string> = {
-  online: 'أونلاين',
+  online: 'الغرف',
+  quick: 'العب مع ناس غريبة',
   bots: 'ضد الكمبيوتر',
   local: 'لاعبين على نفس الجهاز',
 };
