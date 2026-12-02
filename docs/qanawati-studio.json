@@ -1,23 +1,26 @@
 {
- "updatedAt": "2026-12-02T15:20:00+02:00",
+ "updatedAt": "2026-12-02T15:30:00+02:00",
  "channels": {
   "hakawy": {
    "subs": 28,
    "views": 24000,
-   "watchHours365": 43,
-   "shortsViews90": null
+   "qualifyingWatchHours365": 0,
+   "qualifyingShortsViews90": 0,
+   "totalWatchHours365": 43
   },
   "trendaty": {
    "subs": null,
    "views": null,
-   "watchHours365": null,
-   "shortsViews90": null
+   "qualifyingWatchHours365": null,
+   "qualifyingShortsViews90": null,
+   "totalWatchHours365": null
   },
   "fantazia": {
    "subs": null,
    "views": null,
-   "watchHours365": null,
-   "shortsViews90": null
+   "qualifyingWatchHours365": null,
+   "qualifyingShortsViews90": null,
+   "totalWatchHours365": null
   }
  }
 }
