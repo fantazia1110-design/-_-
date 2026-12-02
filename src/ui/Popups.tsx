@@ -381,8 +381,11 @@ export function CardDialog({ engine }: { engine: Engine }) {
   useEffect(() => {
     setHeard(false);
     let live = true;
-    void readCardAloud(card.title, card.text).then(() => { if (live) setHeard(true); });
-    return () => { live = false; stopCardReading(); };
+    let timer = 0;
+    const start = () => { void readCardAloud(card.title, card.text).then(() => { if (live) setHeard(true); }); };
+    /* الأسطوري: مؤثر الاشتعال واللحن بياخدوا لحظتهم الأولى، وبعدين الكارت يتقرا — القراءة مبتتقطعش أبدًا */
+    if (legend) timer = window.setTimeout(start, 1750); else start();
+    return () => { live = false; if (timer) clearTimeout(timer); stopCardReading(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.card!.id]);
   if (art) {

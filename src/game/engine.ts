@@ -1620,6 +1620,8 @@ export class Engine {
     this.emit();
     if (p.human) await new Promise<void>((res) => { this.res.card = res; });
     else {
+      /* الأسطوري: الديالوج بيأخر القراءة 1.75ث عشان مؤثر الاشتعال ياخد لحظته — البوت يستنى نفس اللحظة قبل ما يدور على القراءة */
+      if (legendId) await new Promise<void>((r) => setTimeout(r, 1800));
       /* البوت برضه يستنى القراءة الصوتية للكارت تخلص (بحد أقصى 12 ثانية) عشان الكل يسمعها */
       const reading = currentCardReading();
       if (reading) await Promise.race([reading, this.wait(12000)]);

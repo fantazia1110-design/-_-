@@ -78,6 +78,31 @@ function tone(freq: number, dur = 0.12, type: OscillatorType = 'sine', vol = 0.0
   o.stop(t + dur + 0.02);
 }
 
+/** ضجيج مفلتر (وشوشة نار/فرقعة) — بلا أصول خارجية */
+function noise(dur = 0.5, from = 400, to = 2400, vol = 0.08, delay = 0, q = 1.1) {
+  const a = ac();
+  if (!a) return;
+  const t = a.currentTime + delay;
+  const len = Math.max(1, Math.floor(a.sampleRate * dur));
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const f = a.createBiquadFilter();
+  f.type = 'bandpass';
+  f.Q.value = q;
+  f.frequency.setValueAtTime(from, t);
+  f.frequency.exponentialRampToValueAtTime(Math.max(40, to), t + dur);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * master * (ducker() ? 0.25 : 1)), t + dur * 0.22);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(outNode(a));
+  src.start(t);
+  src.stop(t + dur + 0.02);
+}
+
 export const sfx = {
   pause, resume, fadePause,
   click: () => tone(520, 0.07, 'triangle', 0.06),
@@ -96,10 +121,14 @@ export const sfx = {
     /* رايزر صاعد */
     tone(70, 0.85, 'sawtooth', 0.09, 0, 240);
     tone(105, 0.85, 'sawtooth', 0.05, 0.02, 360);
+    /* وشوشة اشتعال لحظة الوميض */
+    noise(0.55, 260, 2800, 0.11, 0.3);
     /* رعد/انفجار عند الظهور */
     tone(130, 0.4, 'square', 0.14, 0.85, -85);
     tone(62, 0.65, 'sine', 0.17, 0.87, -28);
     tone(46, 0.8, 'sine', 0.12, 0.89, -16);
+    /* فرقعة نار متتابعة */
+    for (let i = 0; i < 6; i++) noise(0.07, 1900 - i * 160, 950, 0.035, 0.95 + i * 0.13, 2.2);
     /* رنين ذهبي متتابع */
     [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.22, 'triangle', 0.06, 1.05 + i * 0.09));
     /* كورد النهاية الفخم */
