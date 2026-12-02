@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function mine(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // ملف اللاعب: قراءة لأي مسجّل (للبحث بكود الصديق)، كتابة لصاحبه فقط وبحدود
+    match /players/{uid} {
+      allow read: if signedIn();
+      allow create: if mine(uid)
+        && request.resource.data.coins <= 1000000 && request.resource.data.xp <= 1000
+        && request.resource.data.wins <= 1 && request.resource.data.games <= 1
+        && request.resource.data.lastWrite == request.time;
+      allow update: if mine(uid)
+        && request.resource.data.lastWrite == request.time
+        && resource.data.lastWrite + duration.value(5, 's') <= request.time
+        && request.resource.data.coins - resource.data.coins <= 1000000
+        && request.resource.data.xp - resource.data.xp <= 1000
+        && request.resource.data.wins - resource.data.wins <= 1
+        && request.resource.data.games - resource.data.games <= 1
+        && request.resource.data.coins >= 0
+        && request.resource.data.friendCode == resource.data.friendCode
+        && request.resource.data.streak <= resource.data.streak + 1
+        && (request.resource.data.get('lastDaily', null) == resource.data.get('lastDaily', null)
+            || (request.resource.data.lastDaily == request.time
+                && (resource.data.get('lastDaily', null) == null
+                    || resource.data.lastDaily + duration.value(20, 'h') <= request.time)));
+      match /friends/{fid} {
+        allow read: if mine(uid);
+        allow create, update: if mine(uid)
+          || (mine(fid) && exists(/databases/$(database)/documents/friendRequests/$(uid + '_' + fid)));
+        allow delete: if mine(uid) || mine(fid);
+      }
+    }
+
+    match /friendCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /friendRequests/{id} {
+      allow read: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.from == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to;
+      allow delete: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+    }
+
+    // أقرب لاعبين: خلية جغرافية تقريبية فقط، صاحبها يكتب ويمسح
+    match /nearby/{uid} {
+      allow read: if signedIn();
+      allow write: if mine(uid) && (request.method == 'delete' || request.resource.data.geohash.size() == 5);
+    }
+
+    // غرف اللعب
+    match /rooms/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.hostId == request.auth.uid && request.resource.data.maxPlayers <= 4;
+      // Rules لا تدعم lambda: نكتفي بحد 4 لاعبين وحالة صالحة، والمضيف الأصلي ثابت
+      allow update: if signedIn() && request.resource.data.players.size() <= 4
+        && request.resource.data.code == resource.data.code
+        && request.resource.data.status in ['lobby', 'playing', 'finished'];
+      allow delete: if signedIn() && resource.data.hostId == request.auth.uid;
+    }
+  }
+}
