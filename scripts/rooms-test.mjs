@@ -51,5 +51,15 @@ r = await get(code2); ok(r.players.find((x) => x.uid === 'f').ready === true, '�
 await R.setReady(code2, 'e', true); await R.startRoom(code2, 'e'); r = await get(code2);
 ok(r.status === 'playing', 'المضيف بيبدأ لما الكل جاهز');
 await R.leaveRoom(code2, 'e'); await R.leaveRoom(code2, 'f');
+// دمج بحثين متزامنين: غرفتين فاضيتين، اللي كوده أكبر ينتقل للتاني
+const qa = await R.createRoom(P('m1', 'م١'), 'youssef', [], { maxPlayers: R.QUICK_MAX, cfg, public: true });
+const qb = await R.createRoom(P('m2', 'م٢'), 'layla', [], { maxPlayers: R.QUICK_MAX, cfg, public: true });
+const [lo, hi] = [qa, qb].sort(); const hiUser = hi === qa ? P('m1', 'م١') : P('m2', 'م٢'); const hiChar = hi === qa ? 'youssef' : 'layla';
+const loUser = lo === qa ? 'm1' : 'm2';
+ok(await R.mergeQuick(P(loUser, 'x'), lo, lo === qa ? 'youssef' : 'layla') === null, 'صاحب الكود الأصغر مبينتقلش');
+ok(await R.mergeQuick(hiUser, hi, hiChar) === lo, 'صاحب الكود الأكبر بينتقل للغرفة التانية');
+ok((await get(hi)) === null, 'غرفته الفاضية اتمسحت');
+r = await get(lo); ok(r.players.length === 2 && r.players.every((x) => x.ready), 'الاتنين في غرفة واحدة وجاهزين');
+await R.startRoom(lo, r.hostId); r = await get(lo); ok(r.status === 'playing', 'المباراة بتبدأ لما الغرفة تتملى');
 console.log(`منطق الغرف — ${pass} ناجح · ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

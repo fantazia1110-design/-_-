@@ -334,6 +334,7 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
   const [pub, setPub] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [max, setMax] = useState(4);
   const [cfg, setCfg] = useState<RoomCfg>(() => defaultCfg());
   useEffect(() => { if (p.name && !myName) setMyName(p.name); }, [p.name]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -348,6 +349,19 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
     const t = window.setInterval(() => { void rooms.touchRoom(code); }, rooms.LOBBY_BEAT_MS);
     return () => window.clearInterval(t);
   }, [code, isHost, room?.status]);
+  // بحث سريع: لما الغرفة العامة تتملى وكله جاهز، المضيف يبدأ لوحده بعد ثانيتين
+  useEffect(() => {
+    if (!room || !isHost || !room.public || room.status !== 'lobby' || room.players.length < room.maxPlayers || !room.players.every((x) => x.ready || x.isBot)) return;
+    const t = window.setTimeout(() => { void rooms.startRoom(room.code, p.uid); }, 2000);
+    return () => window.clearTimeout(t);
+  }, [room, isHost, p.uid]);
+  // لو اتنين دوّروا مع بعض وفتحوا غرفتين، واحد منهم ينتقل للتاني
+  useEffect(() => {
+    if (!searching || !room || !isHost || room.players.length !== 1 || room.status !== 'lobby') return;
+    const t = window.setInterval(() => { void rooms.mergeQuick(named, room.code, char).then((c) => { if (c) enter(c); }).catch(() => {}); }, 6000);
+    return () => window.clearInterval(t);
+  }, [searching, room, isHost]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (room && room.players.length > 1) setSearching(false); }, [room]);
   useEffect(() => {
     if (!room || room.status !== 'playing' || started) return;
     setStarted(true);
@@ -362,6 +376,13 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
   const canStart = !!room && isHost && room.players.length >= 2 && room.players.every((x) => x.ready || x.isBot);
   const takenIn = (r: OnlineRoomDoc | null, id: string) => !!r?.players.some((x) => x.uid !== p.uid && x.charId === id);
   const enter = (c: string) => { setStarted(false); setCode(c); };
+  const quick = async () => {
+    sfx.click(); setBusy(true); setSearching(true);
+    try { const r = await rooms.quickMatch(named, char, { maxPlayers: rooms.QUICK_MAX, cfg: defaultCfg() }); enter(r.code); }
+    catch (e) { setSearching(false); err(e); }
+    setBusy(false);
+  };
+  const cancelQuick = () => { if (room) void rooms.leaveRoom(room.code, p.uid); forgetRoom(); setCode(''); setRoom(null); setSearching(false); };
   const pickChar = (id: CharId) => {
     if (takenIn(room, id)) return;
     sfx.click(); setChar(id); if (code) void rooms.setRoomChar(code, p.uid, id);
@@ -420,6 +441,13 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
         <Chip color="#1d2a8a">{room.players.length}/{room.maxPlayers} لاعبين</Chip>
         <Button size="xs" variant="primary" onClick={() => { void rooms.leaveRoom(room.code, p.uid); forgetRoom(); setCode(''); setRoom(null); }}>خروج</Button>
       </div>
+      {room.public && room.players.length < room.maxPlayers && (
+        <Card tone="glass" className="flex flex-col items-center gap-3 p-5 text-center">
+          <div className="text-[16px] font-black text-[#FFD23F]">بندوّر لك على لاعب...</div>
+          <p className="text-[12px] font-bold text-white/70">أول ما حد يدخل المباراة بتبدأ لوحدها. سيب الصفحة مفتوحة.</p>
+          <Button variant="primary" onClick={cancelQuick}>إلغاء البحث</Button>
+        </Card>
+      )}
       <Card tone="glass" className="flex flex-col gap-2 p-4">
         {room.players.map((x) => (
           <div key={x.uid} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/12">
@@ -459,8 +487,9 @@ function PlayTab({ o, say, onStart }: Props & { onStart: (s: SeatConfig[], c: st
                 className="min-w-0 flex-1 rounded-xl bg-white/90 px-3 py-2 text-center text-[18px] font-black tracking-widest text-[#1b1147] outline-none placeholder:text-[#1b1147]/45 focus:ring-2 focus:ring-[#FFC928]" />
               <Button variant="primary" onClick={async () => { sfx.click(); try { await rooms.joinRoom(named, join, char); enter(join); } catch (e) { err(e); } }}>انضم</Button>
             </div>
-            <p className="text-[11px] font-bold text-white/60">اللعب العشوائي مع ناس متعرفهمش جاي قريبًا. دلوقتي الأونلاين بالغرف بس.</p>
           </Card>
+          <Button variant="gold" size="xl" glow shine className="w-full" disabled={busy} onClick={() => void quick()}><span className="flex items-center justify-center gap-2"><OIcon name="room" size={26} />العب مع ناس غريبة</span></Button>
+          <p className="-mt-2 text-center text-[11px] font-bold text-white/60">من غير كود. بتتحط مع لاعب تاني (مصر، 30 جولة) وتبدأ لوحدها</p>
           {!creating ? (
             <Button variant="gold" size="xl" glow className="w-full" onClick={() => { sfx.click(); setCreating(true); }}><span className="flex items-center justify-center gap-2"><OIcon name="room" size={26} />إنشاء غرفة بإعداداتي</span></Button>
           ) : (
