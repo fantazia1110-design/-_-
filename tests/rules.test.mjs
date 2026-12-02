@@ -52,6 +52,15 @@ await t('action bad type denied', assertFails(addDoc(collection(B,'rooms/ABC/act
 await t('action spoof uid denied', assertFails(addDoc(collection(B,'rooms/ABC/actions'), {type:'roll',seat:1,uid:'alice'})));
 await t('guest cannot read actions', assertFails(getDoc(doc(B,'rooms/ABC/actions/x'))));
 await t('host deletes action path read ok', assertSucceeds(getDoc(doc(A,'rooms/ABC/actions/x'))));
+await t('host takeover with fresh heartbeat denied', assertFails(updateDoc(doc(B,'rooms/ABC'), {hostId:'bob'})));
+await env.withSecurityRulesDisabled(async c=>{ await setDoc(doc(c.firestore(),'rooms/ABC/state/current'), {json:'{}',version:1,ts:new Date(Date.now()-120000)}); });
+await t('takeover to someone else denied even if stale', assertFails(updateDoc(doc(B,'rooms/ABC'), {hostId:'carol'})));
+await t('takeover by claimant when heartbeat stale ok', assertSucceeds(updateDoc(doc(B,'rooms/ABC'), {hostId:'bob'})));
+await t('new host writes state', assertSucceeds(setDoc(doc(B,'rooms/ABC/state/current'), {json:'{}',version:2,ts:serverTimestamp()})));
+await t('old host cannot write state anymore', assertFails(setDoc(doc(A,'rooms/ABC/state/current'), {json:'{}',version:3,ts:serverTimestamp()})));
+await t('presence own write ok', assertSucceeds(setDoc(doc(B,'rooms/ABC/presence/bob'), {ts:serverTimestamp()})));
+await t('presence spoof denied', assertFails(setDoc(doc(A,'rooms/ABC/presence/bob'), {ts:serverTimestamp()})));
+await t('presence readable by members', assertSucceeds(getDoc(doc(A,'rooms/ABC/presence/bob'))));
 await t('friendCodes create own', assertSucceeds(setDoc(doc(A,'friendCodes/AAA111'), {uid:'alice'})));
 await t('friendCodes spoof denied', assertFails(setDoc(doc(B,'friendCodes/BBB222'), {uid:'alice'})));
 console.log(`\n${pass} passed, ${fail} failed`);

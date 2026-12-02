@@ -58,8 +58,19 @@ service cloud.firestore {
       // Rules لا تدعم lambda: نكتفي بحد 4 لاعبين وحالة صالحة، والمضيف الأصلي ثابت
       allow update: if signedIn() && request.resource.data.players.size() <= 4
         && request.resource.data.code == resource.data.code
-        && request.resource.data.status in ['lobby', 'playing', 'finished'];
+        && request.resource.data.status in ['lobby', 'playing', 'finished']
+        // المضيف ثابت، إلا لو نبضه واقف أكتر من 30 ثانية: أي لاعب مسجّل ياخد المضيف لنفسه (تسليم الغرفة)
+        && (request.resource.data.hostId == resource.data.hostId
+            || (request.resource.data.hostId == request.auth.uid
+                && exists(/databases/$(database)/documents/rooms/$(code)/state/current)
+                && get(/databases/$(database)/documents/rooms/$(code)/state/current).data.ts + duration.value(30, 's') < request.time));
       allow delete: if signedIn() && resource.data.hostId == request.auth.uid;
+
+      // حضور اللاعب: نبضة كل 10 ثواني، كل واحد يكتب نبضته بس
+      match /presence/{pid} {
+        allow read: if signedIn();
+        allow write: if mine(pid);
+      }
 
       // لقطة الحالة: المضيف فقط يكتب، الكل يقرأ
       match /state/{docId} {

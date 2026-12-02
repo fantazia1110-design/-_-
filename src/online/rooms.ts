@@ -1,4 +1,4 @@
-import { doc, collection, addDoc, setDoc, runTransaction, onSnapshot, deleteDoc, serverTimestamp, getDoc, query, orderBy, type DocumentChange } from 'firebase/firestore';
+import { doc, collection, addDoc, setDoc, runTransaction, onSnapshot, deleteDoc, serverTimestamp, getDoc, getDocs, updateDoc, query, orderBy, type DocumentChange } from 'firebase/firestore';
 import { db } from './firebase';
 import type { PlayerProfile } from './types';
 
@@ -143,5 +143,90 @@ export function watchActions(code: string, cb: (a: StoredAction) => void): () =>
       cb({ id: c.doc.id, uid: v.uid, type: v.type, seat: v.seat, tile: v.tile, amount: v.amount, op: v.op });
       void deleteDoc(c.doc.ref);
     });
+  }, () => {});
+}
+
+
+/* ----------------------------- نبض المضيف والحضور ----------------------------- */
+export const HOST_BEAT_MS = 8000;
+export const HOST_STALE_MS = 40000;
+export const GUEST_BEAT_MS = 10000;
+export const GUEST_ABSENT_MS = 30000;
+
+/** المضيف: يجدّد ts في لقطة الحالة كل 8 ثواني حتى لو اللعبة واقفة (الضيوف بيعتمدوا عليه). */
+export function startHostBeat(code: string): () => void {
+  if (!db) return () => {};
+  const d = db;
+  const tick = () => { void updateDoc(doc(d, 'rooms', code, 'state', 'current'), { ts: serverTimestamp() }).catch(() => {}); };
+  tick();
+  const t = window.setInterval(tick, HOST_BEAT_MS);
+  return () => window.clearInterval(t);
+}
+
+/** الضيف: يراقب لقطة الحالة. لو ts ماتغيرش HOST_STALE_MS (بساعة الجهاز المحلية، فمفيش مشكلة فرق ساعات) يبلّغ إن المضيف وقع. */
+export function watchHostStale(code: string, cb: (stale: boolean) => void): () => void {
+  if (!db) return () => {};
+  let last = Date.now(); let stale = false;
+  const set = (v: boolean) => { if (v !== stale) { stale = v; cb(v); } };
+  const un = onSnapshot(doc(db, 'rooms', code, 'state', 'current'), (s) => {
+    if (s.metadata.hasPendingWrites) return;
+    last = Date.now(); set(false);
+  }, () => {});
+  const t = window.setInterval(() => { if (Date.now() - last > HOST_STALE_MS) set(true); }, 3000);
+  return () => { un(); window.clearInterval(t); };
+}
+
+/** يستلم المضيفية (الـ Rules بترفض لو نبض المضيف الأصلي لسه حي). Transaction عشان واحد بس ياخدها. */
+export async function claimHost(code: string, uid: string): Promise<boolean> {
+  const d = need();
+  try {
+    return await runTransaction(d, async (tx) => {
+      const ref = doc(d, 'rooms', code);
+      const s = await tx.get(ref);
+      if (!s.exists()) return false;
+      if (s.data().hostId === uid) return true;
+      const st = await tx.get(doc(d, 'rooms', code, 'state', 'current'));
+      if (!st.exists()) return false;
+      tx.update(ref, { hostId: uid });
+      return true;
+    });
+  } catch { return false; }
+}
+
+export async function getStateJson(code: string): Promise<string | null> {
+  if (!db) return null;
+  try { const s = await getDoc(doc(db, 'rooms', code, 'state', 'current')); const v = s.data(); return v && typeof v.json === 'string' ? v.json : null; } catch { return null; }
+}
+
+/** مضيف جديد: يمسح الأكشنات القديمة اللي اتبعتت والمضيف السابق واقع. */
+export async function clearActions(code: string) {
+  if (!db) return;
+  const d = db;
+  try { const s = await getDocs(collection(d, 'rooms', code, 'actions')); await Promise.all(s.docs.map((x) => deleteDoc(x.ref))); } catch { /* ignore */ }
+}
+
+/** أي لاعب: نبضة حضور كل 10 ثواني. */
+export function startPresence(code: string, uid: string): () => void {
+  if (!db) return () => {};
+  const d = db;
+  const tick = () => { void setDoc(doc(d, 'rooms', code, 'presence', uid), { ts: serverTimestamp() }).catch(() => {}); };
+  tick();
+  const t = window.setInterval(tick, GUEST_BEAT_MS);
+  return () => window.clearInterval(t);
+}
+
+/** المضيف: آخر مرة وصلت فيها نبضة كل لاعب (بساعة الجهاز المحلي). isAbsent(uid) = مفيش نبضة جديدة من GUEST_ABSENT_MS. */
+export function watchPresence(code: string, cb: (isAbsent: (uid: string) => boolean) => void): () => void {
+  if (!db) return () => {};
+  const seenAt = new Map<string, number>(); const lastTs = new Map<string, number>();
+  const started = Date.now();
+  const isAbsent = (uid: string) => Date.now() - (seenAt.get(uid) ?? started) > GUEST_ABSENT_MS;
+  cb(isAbsent);
+  return onSnapshot(collection(db, 'rooms', code, 'presence'), (s) => {
+    s.docs.forEach((x) => {
+      const v = x.data().ts; const ms = v && typeof v.toMillis === 'function' ? v.toMillis() : 0;
+      if (ms !== lastTs.get(x.id)) { lastTs.set(x.id, ms); seenAt.set(x.id, Date.now()); }
+    });
+    cb(isAbsent);
   }, () => {});
 }
