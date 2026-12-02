@@ -4,6 +4,7 @@ import { FlagBadge } from '../art/Flags';
 import { Board, boardSize, tileWidthFor } from '../ui/Board';
 import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog, TradeDialog, TradeOfferDialog , BankDialog } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
+import { CardReel } from '../ui/CardReel';
 import { VoiceToggleButton } from '../ui/VoiceControl';
 import { SettingsScreen } from './Settings';
 import { PlacePhoto } from '../ui/PlacePhoto';
@@ -210,6 +211,11 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
 
   const banner = s.banner ? s.players[s.banner.idx] : null;
   const jailMin = s.popup?.type === 'jail' && jailHidden;
+  const [reelId, setReelId] = useState<number | null>(null);
+  useEffect(() => {
+    const c = s.card;
+    setReelId(c && c.card.deck !== 'legend' ? c.id : null);
+  }, [s.card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const modalOpen = (!!s.popup && !jailMin) || !!s.auction || !!s.card || s.showDice || s.phase === 'over';
 
   const hideBar = modalOpen || tradeOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit || bank.open;
@@ -297,7 +303,9 @@ function MatchView({ engine, onExit, onRestart }: { engine: Engine; onExit: () =
         <button onClick={() => setJailHidden(false)} className="absolute bottom-3 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#d6334a] px-5 py-2 text-[15px] font-black text-white shadow-[0_4px_0_#8a1424] ring-2 ring-white" dir="rtl">⛓️ رجوع لقرار السجن</button>
       )}
       {s.auction && <AuctionDialog engine={engine} />}
-      {s.card && <CardDialog engine={engine} />}
+      {s.card && (reelId === s.card.id
+        ? <CardReel card={s.card.card as import('../game/data').CardDef} onDone={() => setReelId(null)} />
+        : <CardDialog engine={engine} />)}
       {inspect !== null && (!s.popup || jailMin) && !s.auction && !s.card && s.phase !== 'over' && <InspectDialog engine={engine} tile={inspect} onClose={() => setInspect(null)} onBank={(t) => setBank({ open: true, tile: t })} />}
       {bank.open && s.phase !== 'over' && <BankDialog engine={engine} focus={bank.tile} onClose={() => setBank({ open: false, tile: null })} />}
       {s.phase === 'over' && <ResultsDialog engine={engine} onExit={onExit} onRestart={onRestart} />}
