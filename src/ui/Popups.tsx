@@ -7,7 +7,7 @@ import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, Time
 import { CARD_CATS, GROUPS, LEGEND_COLORS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum, legendArtUrl } from '../game/data';
 import { PlacePhoto } from './PlacePhoto';
 import type { Engine } from '../game/engine';
-import { readCardAloud, stopCardReading } from '../game/cardVoice';
+import { readCardAloud, stopCardReading, hasArabicVoice, isCardReading } from '../game/cardVoice';
 import { sfx } from '../game/sfx';
 
 const splitMoney = (n: number) => {
@@ -422,6 +422,9 @@ export function CardDialog({ engine }: { engine: Engine }) {
     let readDone = false;
     let minDone = !legend;
     const maybeHeard = () => { if (live && readDone && minDone) setHeard(true); };
+    /* مفيش صوت عربي على الجهاز: القراءة صامتة، فالزر يتفتح بعد 3 ثواني بدل ما الشاشة تبان معلّقة */
+    let silentTimer = 0;
+    if (!hasArabicVoice()) silentTimer = window.setTimeout(() => { if (!isCardReading()) { readDone = true; maybeHeard(); } }, 3000);
     const start = () => { void readCardAloud(card.title, card.text, { legend }).then(() => { readDone = true; maybeHeard(); }); };
     /* الأسطوري: عرض ملحمي أطول — موسيقى خلفية من أول لحظة، مؤثر الاشتعال بياخد لحظته،
        تقديمة الراوي + قراءة أعمق، وحد أدنى للعرض 5.2 ثانية — القراءة مبتتقطعش أبدًا */
@@ -434,6 +437,7 @@ export function CardDialog({ engine }: { engine: Engine }) {
       live = false;
       if (timer) clearTimeout(timer);
       if (minTimer) clearTimeout(minTimer);
+      if (silentTimer) clearTimeout(silentTimer);
       if (legend) sfx.legendBedStop();
       stopCardReading();
     };

@@ -128,6 +128,22 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
   return <Match settings={matchSettings} remote={remote} onExit={() => { forgetRoom(); onExit(); }} onRestart={onRestart} onGameOver={(w) => { forgetRoom(); onGameOver(w); }} />;
 }
 
+/** تلميح لف الموبايل: بيظهر ٥ ثواني أول ما الماتش يبدأ والموبايل واقف بالطول */
+function RotateHint() {
+  const [on, setOn] = useState(true);
+  useEffect(() => { const t = window.setTimeout(() => setOn(false), 5000); return () => clearTimeout(t); }, []);
+  if (!on) return null;
+  return (
+    <button
+      onClick={() => setOn(false)}
+      className="absolute left-1/2 top-2 z-[90] -translate-x-1/2 rounded-full px-4 py-1.5 text-[13px] font-black text-white shadow-lg ring-1 ring-white/30"
+      style={{ background: 'rgba(20,10,50,.88)' }}
+    >
+      📱↔️ لف الموبايل بالعرض عشان اللعب يبقى أوسع
+    </button>
+  );
+}
+
 function useViewport() {
   /* visualViewport أدق على الموبايل: بيحسب المساحة الظاهرة فعلًا بعد شريط المتصفح،
      وده اللي بيمنع النوافذ تتقص من فوق على الموبايل */
@@ -248,6 +264,7 @@ export default function App() {
   return (
     <StageCtx.Provider value={stage}>
       <div ref={stageRef} style={style} className="overflow-hidden">
+        {rotate && <RotateHint key={matchKey} />}
         <div key={screen} className="h-full w-full a-fade">
           {screen === 'menu' && (
             <MainMenu

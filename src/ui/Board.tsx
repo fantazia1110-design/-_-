@@ -391,7 +391,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
   const rank = engine.ranking();
   const tg = s.targeting;
   return (
-    <div className="flex min-h-0 flex-col gap-[7px]">
+    <div className={`flex min-h-0 flex-col ${rank.length >= 4 ? 'gap-[3px]' : 'gap-[7px]'}`}>
       {rank.map((idx, r) => {
         const p = s.players[idx];
         const active = s.turn === idx && s.phase !== 'over';
@@ -405,7 +405,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
         return (
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
             title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
-            className={`relative rounded-2xl px-2.5 py-[5px] text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
+            className={`relative rounded-2xl px-2.5 ${rank.length >= 4 ? 'py-[1px]' : 'py-[5px]'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
             style={{ background: targetable ? '#fff' : active || focused ? '#fff' : 'rgba(255,255,255,.72)', border: `3px solid ${targetable ? '#F5A300' : focused ? c.color : active ? c.color : 'transparent'}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)', animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
             <div className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-2">
@@ -420,7 +420,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 }}
               >{r + 1}</span>
 
-              <Avatar id={p.id} size={40} mood={mood} still={mood === 'idle'} />
+              <Avatar id={p.id} size={rank.length >= 4 ? 34 : 40} mood={mood} still={mood === 'idle'} />
 
               <div className="flex min-w-0 items-center gap-1">
                 <span title={p.name} className="min-w-0 truncate text-[20px] font-black leading-[1.2] text-[#1b1147]">{p.name}</span>
@@ -574,7 +574,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
 
       {/* centre HUD */}
       <div className="absolute flex gap-5 p-5" style={{ left: tx, top: TY, width: BW - 2 * tx, height: BH - 2 * TY }}>
-        <div className="flex w-[470px] flex-col gap-4">
+        <div className={`flex min-h-0 w-[470px] flex-col ${engine.s.players.length >= 4 ? 'gap-2' : 'gap-4'}`}>
           <TurnCard engine={engine} />
           <Standings engine={engine} focus={focus} onFocus={(i) => {
             const tg = engine.s.targeting;

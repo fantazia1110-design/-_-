@@ -80,13 +80,13 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
           </div>
           <span className="absolute -top-3 right-3 rounded-full bg-[#FFC928] px-4 py-1 font-display text-xl font-extrabold text-[#3a2200] shadow-[0_4px_0_#b27400] a-wobble">2027</span>
         </div>
-        <div className="flex w-full max-w-[460px] flex-col items-center gap-3 text-center landscape:w-[44%]">
+        <div className={`flex w-full max-w-[460px] flex-col items-center text-center landscape:w-[44%] ${short ? 'gap-1.5' : 'gap-3'}`}>
           <h1 className={`font-display font-extrabold leading-none text-[#FFD23F] drop-shadow-[0_4px_0_#7a1fb3] ${short ? 'text-[42px]' : 'text-[56px] sm:text-[72px]'}`}>بنك الحظ</h1>
-          <p className="text-base font-extrabold text-white/85 sm:text-lg">اختار دولتك… اشتري مدينة، زايد، ابنِ، وبقى مليونير العرب! 🌍</p>
+          <p className={`font-extrabold text-white/85 ${short ? 'text-[12.5px] leading-tight' : 'text-base sm:text-lg'}`}>اختار دولتك… اشتري مدينة، زايد، ابنِ، وبقى مليونير العرب! 🌍</p>
           <div className="flex items-end justify-center gap-1 sm:gap-3">
             {CHARS.map((c, i) => (
               <div key={c.id} className="flex flex-col items-center">
-                <Character id={c.id} mood={MOODS[(tick + i * 2) % MOODS.length]} size={short ? 52 : 74} />
+                <Character id={c.id} mood={MOODS[(tick + i * 2) % MOODS.length]} size={short ? 42 : 74} />
                 <span className="mt-1 rounded-full px-2 text-xs font-black" style={{ background: c.color }}>{c.name}</span>
               </div>
             ))}
@@ -113,8 +113,11 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
           <div className="flex w-full max-w-[340px] gap-3">
             <Button variant="white" size="md" onClick={() => setHow(true)} className="flex-1">📖 طريقة اللعب</Button>
             <Button variant="dark" size="md" onClick={onGallery} className="flex-1">🧩 العناصر</Button>
+            {onSettings && short && (
+              <button onClick={() => { sfx.click(); onSettings(); }} aria-label="الإعدادات" title="الإعدادات" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/12 text-[20px] ring-1 ring-white/25">⚙️</button>
+            )}
           </div>
-          {onSettings && (
+          {onSettings && !short && (
             <button
               onClick={() => { sfx.click(); onSettings(); }}
               className="flex items-center gap-1.5 rounded-full bg-white/12 px-4 py-1.5 text-[13px] font-black text-white/90 ring-1 ring-white/25 transition-colors hover:bg-white/20"
@@ -362,7 +365,9 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
             <Toggle on={loans} onChange={setLoans} label="القروض بضمان عقار" hint="قرض لحد 50% من قيمة الرهن بفايدة 10% كل لفة" />
             <Toggle on={ally} onChange={setAlly} label="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" />
           </Card>
-          <Button variant="gold" size="xl" glow shine onClick={start} className="w-full">🎲 ابدأ المباراة</Button>
+          <div className="sticky bottom-0 z-20 -mx-4 px-4 pb-2 pt-3" style={{ background: 'linear-gradient(to top, rgba(14,8,40,.96) 55%, rgba(14,8,40,0))' }}>
+            <Button variant="gold" size="xl" glow shine onClick={start} className="w-full">🎲 ابدأ المباراة</Button>
+          </div>
           <p className="text-center text-xs font-bold text-white/60">
             {isLocal
               ? `${localChars.length} لاعبين على نفس الجهاز — الدور بيتبدّل تلقائيًا · اللعب بالعرض أفضل 📱↔️`

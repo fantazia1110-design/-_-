@@ -17,6 +17,7 @@ function voiceMuted(): boolean {
   return false;
 }
 
+export function hasArabicVoice(): boolean { try { return !!pickArabicVoice(); } catch { return false; } }
 function pickArabicVoice(): SpeechSynthesisVoice | null {
   try {
     const vs = window.speechSynthesis.getVoices();
