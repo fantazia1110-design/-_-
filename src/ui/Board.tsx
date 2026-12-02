@@ -183,11 +183,15 @@ function Buildings({ level, color, dim }: { level: number; color: string; dim?: 
 
 function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; onClick: () => void; tx: number; focus: number | null }) {
   const s = engine.s;
+  /* استهداف خانة لكارت أسطوري: الخانات المؤهلة تنبض بالذهبي */
+  const targeted = engine.legendTileEligible(t.i);
   /* تركيز لاعب: بلاده تنور بحلقة قوية، والباقي يتطفى */
   const ownerIdx = t.kind === 'prop' ? s.props[t.i].owner : null;
   const mine = focus !== null && ownerIdx === focus;
   const dimmed = focus !== null && !mine;
-  const focusStyle: CSSProperties = dimmed
+  const focusStyle: CSSProperties = targeted
+    ? { boxShadow: '0 0 0 3px #F5A300, 0 0 26px 8px #F5A30099', zIndex: 12, animation: 'target-pulse 1s ease-in-out infinite', cursor: 'pointer' }
+    : dimmed
     ? { opacity: 0.32, filter: 'saturate(.4) brightness(.94)', boxShadow: 'inset 0 0 0 1px #fff8', transition: 'opacity .3s, filter .3s' }
     : mine && focus !== null
       ? { boxShadow: `0 0 0 3px ${s.players[focus].color}, 0 0 30px 9px ${s.players[focus].color}AA`, zIndex: 12 }
@@ -391,7 +395,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
       {rank.map((idx, r) => {
         const p = s.players[idx];
         const active = s.turn === idx && s.phase !== 'over';
-        const targetable = !!tg && idx !== tg.who && !p.bankrupt;
+        const targetable = !!tg && tg.kind === 'opponent' && idx !== tg.who && !p.bankrupt;
         const owned = engine.ownedTiles(idx);
         const assets = engine.assets(idx);
         const c = charOf(p.id);
@@ -540,7 +544,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
           <TurnCard engine={engine} />
           <Standings engine={engine} focus={focus} onFocus={(i) => {
             const tg = engine.s.targeting;
-            if (tg && engine.s.players[tg.who]?.human && i !== tg.who && !engine.s.players[i].bankrupt) { engine.pickTarget(i); return; }
+            if (tg && tg.kind === 'opponent' && engine.s.players[tg.who]?.human && i !== tg.who && !engine.s.players[i].bankrupt) { engine.pickTarget(i); return; }
             setFocus((f) => (f === i ? null : i));
           }} />
         </div>
@@ -601,13 +605,17 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
         </div>
       </div>
 
-      {engine.board.map((t) => <TileView key={t.i} t={t} engine={engine} tx={tx} focus={focus} onClick={() => onTile(t.i)} />)}
+      {engine.board.map((t) => <TileView key={t.i} t={t} engine={engine} tx={tx} focus={focus} onClick={() => {
+        const tg = engine.s.targeting;
+        if (tg?.kind === 'tile' && engine.s.players[tg.who]?.human) { engine.pickTile(t.i); return; }
+        onTile(t.i);
+      }} />)}
       {s.targeting && s.players[s.targeting.who]?.human && (
         <div
           dir="rtl"
           className="absolute left-1/2 top-2 z-40 -translate-x-1/2 rounded-full px-4 py-1 text-[15px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.4)] ring-2 ring-white"
           style={{ background: 'linear-gradient(180deg,#f7b733,#e8890c)', animation: 'target-pulse 1s ease-in-out infinite' }}
-        >🎯 اختار منافسًا لكارت «{LEGEND_CARDS.find((c) => c.id === s.targeting!.cardId)?.title ?? 'الأسطوري'}»</div>
+        >🎯 {s.targeting!.kind === 'tile' ? `اختار خانة على اللوحة — «${LEGEND_CARDS.find((c) => c.id === s.targeting!.cardId)?.title ?? 'الأسطوري'}»` : `اختار منافسًا لكارت «${LEGEND_CARDS.find((c) => c.id === s.targeting!.cardId)?.title ?? 'الأسطوري'}»`}</div>
       )}
       {focus !== null && !s.targeting && (
         <button

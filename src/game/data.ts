@@ -361,4 +361,4 @@ export const LEGEND_ART: ReadonlySet<string> = new Set(['L1','L2','L3','L4','L5'
 export const legendArtUrl = (id: string, base: (p: string) => string): string | null =>
   LEGEND_ART.has(id) ? base(`images/cards/${id}.webp`) : null;
 
-export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L10', 'L11', 'L14', 'L20']);
+export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L14', 'L18', 'L20']);

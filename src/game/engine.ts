@@ -109,6 +109,7 @@ export type RemoteAction =
   | { type: 'jailPay' } | { type: 'jailCard' } | { type: 'jailRoll' }
   | { type: 'closeCard' }
   | { type: 'pickTarget'; target: number }
+  | { type: 'pickTile'; tile: number }
   | { type: 'manage'; op: 'mortgage' | 'unmortgage' | 'sellBuilding'; tile: number }
   | { type: 'manage'; op: 'takeLoan' | 'repayLoan' | 'payoffDebt'; tile?: number; amount?: number };
 /** عرض تداول: `from` بيدّي give (+giveCash) ويستلم want (+wantCash) من `to` */
@@ -132,8 +133,8 @@ export interface State {
   trade: TradeThread | null;
   auction: AuctionState | null;
   card: { card: CardDef | LegendDef; id: number } | null;
-  /** كارت أسطوري بيستنى صاحبه يختار منافسًا مستهدفًا (الواجهة تنوّر المؤهلين) — عابر، لا يُحفظ */
-  targeting: { id: number; cardId: string; who: number } | null;
+  /** كارت أسطوري بيستنى صاحبه يختار هدفًا: منافس (القائمة) أو خانة على اللوحة — عابر، لا يُحفظ */
+  targeting: { id: number; cardId: string; who: number; kind: 'opponent' | 'tile'; victim?: number } | null;
   /** كومة الكروت الأسطورية المخلوطة (بدون إرجاع) + آخر كارت اتسحب لمنع التكرار المتتالي */
   legendBag: string[];
   legendLast: string | null;
@@ -244,6 +245,7 @@ export class Engine {
     buy?: (c: BuyChoice) => void;
     card?: () => void;
     target?: (t: number | null) => void;
+    tile?: (t: number | null) => void;
     build?: (b: boolean) => void;
     jail?: (c: JailChoice) => void;
     trade?: (accept: boolean) => void;
@@ -450,6 +452,11 @@ export class Engine {
         const tg = this.s.targeting;
         if (!tg || tg.who !== seat) return false;
         return this.resolveTarget(seat, a.target);
+      }
+      case 'pickTile': {
+        const tg = this.s.targeting;
+        if (!tg || tg.who !== seat) return false;
+        return this.resolveTileTarget(seat, a.tile);
       }
       case 'manage': {
         if (a.op === 'mortgage' || a.op === 'unmortgage' || a.op === 'sellBuilding') {
@@ -904,7 +911,7 @@ export class Engine {
       await this.wait(1400);
       return this.botLegendTarget(idx, card);
     }
-    this.s.targeting = { id: ++this.uid, cardId: card.id, who: idx };
+    this.s.targeting = { id: ++this.uid, cardId: card.id, who: idx, kind: 'opponent' };
     this.emit();
     const picked = await new Promise<number | null>((res) => {
       this.res.target = res;
@@ -930,6 +937,53 @@ export class Engine {
     if (!tg) return false;
     if (!this.P(tg.who).human) return false;
     return this.resolveTarget(tg.who, target);
+  }
+  /** هل الخانة مؤهلة كهدف للكارت المنتظر؟ (للإضاءة في الواجهة) */
+  legendTileEligible(i: number): boolean {
+    const tg = this.s.targeting;
+    if (!tg || tg.kind !== 'tile') return false;
+    const card = LEGEND_CARDS.find((c) => c.id === tg.cardId);
+    if (!card) return false;
+    if (card.fx.t === 'forceMove') return tg.victim === undefined || i !== this.P(tg.victim).pos;
+    return false;
+  }
+  /** اختيار خانة هدف (بعد اختيار المنافس لو محتاج) — البوت يحسم، واللاعب يضغط على اللوحة */
+  private async pickLegendTile(idx: number, card: LegendDef, victim?: number): Promise<number | null> {
+    const botPick = (): number | null => {
+      if (card.fx.t === 'forceMove') return this.board.find((t) => t.kind === 'jail')?.i ?? null;
+      return null;
+    };
+    const p = this.P(idx);
+    if (!p.human) {
+      await this.wait(1400);
+      return botPick();
+    }
+    this.s.targeting = { id: ++this.uid, cardId: card.id, who: idx, kind: 'tile', victim };
+    this.emit();
+    const picked = await new Promise<number | null>((res) => {
+      this.res.tile = res;
+      this.setT(() => { if (this.res.tile) { this.res.tile = undefined; res(botPick()); } }, 30_000);
+    });
+    this.s.targeting = null;
+    this.res.tile = undefined;
+    this.emit();
+    return picked;
+  }
+  private resolveTileTarget(who: number, tile: number): boolean {
+    const tg = this.s.targeting;
+    if (!tg || tg.who !== who || tg.kind !== 'tile' || !this.res.tile) return false;
+    if (!this.legendTileEligible(tile)) return false;
+    const res = this.res.tile;
+    this.res.tile = undefined;
+    res(tile);
+    return true;
+  }
+  /** واجهة اللاعب المحلي: ضغطة على خانة أثناء وضع استهداف الخانات */
+  pickTile(tile: number): boolean {
+    const tg = this.s.targeting;
+    if (!tg || tg.kind !== 'tile') return false;
+    if (!this.P(tg.who).human) return false;
+    return this.resolveTileTarget(tg.who, tile);
   }
   private legendCancel(idx: number, card: LegendDef, why: string) {
     this.toast(`${card.title}: ${why} — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: `تعذر التنفيذ: ${why}`, who: this.P(idx).name });
@@ -1802,6 +1856,9 @@ export class Engine {
       case 'seizeRents': return { text: `هتختار منافسًا إيجارات عقاراته تروح ليك ${card.fx.rounds === 1 ? 'جولة كاملة' : `${card.fx.rounds} جولات`}`, kind: 'good' };
       case 'courtFine': return { text: `هتختار منافسًا تغرمّه المحكمة ${card.fx.pct}% من كاشه للبنك`, kind: 'good' };
       case 'estateFire': return { text: `هتختار منافسًا يدفع صيانة ${card.fx.startPctPerLevel}% من رأس ماله عن كل مستوى تطوير عنده`, kind: 'good' };
+      case 'blackPaper': return { text: `هتختار منافسًا يُطالب بتسوية ${card.fx.startPct}% من رأس ماله ليك — يسدد خلال 3 جولات وإلا يفلس`, kind: 'good' };
+      case 'duel': return { text: `هتختار منافسًا لتحدي نرد: الفائز ياخد ${card.fx.startPct}% من رأس مال الخاسر`, kind: 'warn' };
+      case 'forceMove': return { text: 'هتختار منافسًا ثم خانة على اللوحة ينتقل إليها قسرًا — وقواعد الخانة تتطبق طبيعي', kind: 'good' };
       default: return { text: card.text, kind: 'info' };
     }
   }
@@ -1956,6 +2013,72 @@ export class Engine {
         voice.playAny(p.id, ['reward', 'good-luck']);
         this.toast(`حريق العقارات! ${o.name} دفع صيانة ${fmt(v)} عن ${levels} مستوى تطوير 🔥`, 'good', { icon: card.icon, title: card.title, reason: `${card.fx.startPctPerLevel}% من رأس مال ${o.name} عن كل مستوى (${levels} مستوى)`, amount: v, sign: '-', who: o.name });
         await this.wait(1600);
+        break;
+      }
+      case 'blackPaper': {
+        const t = await this.pickLegendTarget(idx, card);
+        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس مؤهل'); break; }
+        const o = this.P(t);
+        if (o.court) { this.legendCancel(idx, card, `${o.name} تحت المحكمة بالفعل`); break; }
+        const v = roundTo(Math.max(0, this.net(t)) * card.fx.startPct / 100, this.step);
+        if (v <= 0) { this.legendCancel(idx, card, 'قيمة المطالبة صفر'); break; }
+        o.court = { creditor: idx, amount: v, left: 3 };
+        this.persist();
+        this.mood(t, 'sad'); this.mood(idx, 'cheer');
+        voice.playAny(p.id, ['reward', 'good-luck']);
+        this.toast(`الورقة السوداء! على ${o.name} تسوية ${fmt(v)} لـ ${p.name} خلال 3 جولات وإلا الإفلاس 📜`, 'good', { icon: card.icon, title: card.title, reason: `مطالبة ${card.fx.startPct}% من رأس مال ${o.name} — يقدر يبيع عقارًا للبنك بإرادته`, amount: v, sign: '-', who: o.name });
+        await this.wait(1600);
+        break;
+      }
+      case 'duel': {
+        const t = await this.pickLegendTarget(idx, card);
+        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس مؤهل'); break; }
+        let winner = -1; let guard = 0;
+        while (winner < 0 && guard++ < 6) {
+          const duelRoll = async (whoIdx: number): Promise<number> => {
+            const a = 1 + Math.floor(Math.random() * 6);
+            const b = 1 + Math.floor(Math.random() * 6);
+            this.s.dice = [a, b]; this.s.rollId++; this.s.showDice = true;
+            sfx.dice();
+            this.emit();
+            await this.wait(1600);
+            this.s.showDice = false;
+            this.emit();
+            this.toast(`⚔️ ${this.P(whoIdx).name} رمى ${a + b}`, 'info');
+            await this.wait(900);
+            return a + b;
+          };
+          const sa = await duelRoll(idx);
+          const sb = await duelRoll(t);
+          if (sa === sb) { this.toast(`تعادل ${sa} — إعادة! 🎲`, 'warn'); await this.wait(900); }
+          else winner = sa > sb ? idx : t;
+        }
+        if (winner < 0) { this.legendCancel(idx, card, 'تعادلات متتالية — لا غالب'); break; }
+        const loser = winner === idx ? t : idx;
+        const v = roundTo(Math.max(0, this.net(loser)) * card.fx.startPct / 100, this.step);
+        if (v <= 0) { this.legendCancel(idx, card, 'قيمة الجائزة صفر'); break; }
+        this.transfer(loser, winner, v);
+        this.book('كارت أسطوري', loser, winner, v, `${card.title} (الفائز ياخد ${card.fx.startPct}% من رأس مال الخاسر)`);
+        this.mood(winner, 'cheer'); this.mood(loser, 'sad');
+        voice.playAny(this.P(winner).id, ['reward', 'good-luck']);
+        this.toast(`تحدي الملوك! ${this.P(winner).name} كسب واخد ${fmt(v)} من ${this.P(loser).name} ⚔️`, winner === idx ? 'good' : 'bad', { icon: card.icon, title: card.title, reason: `${card.fx.startPct}% من رأس مال ${this.P(loser).name} للفائز`, amount: v, sign: winner === idx ? '+' : '-', who: this.P(winner).name });
+        await this.wait(1600);
+        break;
+      }
+      case 'forceMove': {
+        const t = await this.pickLegendTarget(idx, card);
+        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس مؤهل'); break; }
+        const tile = await this.pickLegendTile(idx, card, t);
+        if (tile === null || !this.board[tile]) { this.legendCancel(idx, card, 'مفيش خانة مؤهلة'); break; }
+        const o = this.P(t);
+        const dest = this.board[tile];
+        this.mood(idx, 'cheer');
+        voice.playAny(p.id, ['reward', 'good-luck']);
+        this.toast(`${p.name} نقل ${o.name} قسرًا إلى ${dest.name} 🧲`, 'good', { icon: card.icon, title: card.title, reason: `${o.name} → ${dest.name} (قواعد الخانة تتطبق طبيعي)`, who: p.name });
+        await this.wait(1200);
+        const steps = (tile - o.pos + N) % N;
+        if (steps > 0) await this.moveBy(t, steps);
+        await this.resolveTile(t, depth + 1);
         break;
       }
       default:
