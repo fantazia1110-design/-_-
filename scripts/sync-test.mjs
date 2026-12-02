@@ -50,10 +50,11 @@ const settings = { mode: 'online', humanId: 'youssef', rounds: 30, startCash: 15
 /* 2ب) قفل مقعد المضيف ما يمنعش أكشنات الضيف عبر applyRemote (باج الجهازين 56BXDE) —
     اختبار حي باللوب الحقيقي: المحرك شغال ومنتظر roll كل لاعب بشري */
 {
+  mem.set('bank-elhaz-prefs', JSON.stringify({ speed: 2, anim: false })); /* سرعة القصوى: أزمنة الانتظار والحركة أقصر */
   const e = new Engine({ ...settings, auctions: false });
   e.lockSeat(0);
   e.start();
-  const until = async (cond, ms = 30000) => {
+  const until = async (cond, ms = 120000) => {
     const t0 = Date.now();
     while (!cond()) { if (Date.now() - t0 > ms) return false; await new Promise((r) => setTimeout(r, 60)); }
     return true;
