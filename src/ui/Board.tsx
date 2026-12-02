@@ -482,7 +482,7 @@ function TurnCard({ engine }: { engine: Engine }) {
   const s = engine.s;
   const p = s.players[s.turn];
   const c = charOf(p.id);
-  const mine = p.human && s.phase === 'awaitRoll';
+  const mine = engine.isLocalTurn && s.phase === 'awaitRoll';
   const held = (p.held ?? []).map((id) => LEGEND_CARDS.find((l) => l.id === id)!).filter(Boolean);
   const [handOpen, setHandOpen] = useState(false);
   const status =
@@ -508,7 +508,7 @@ function TurnCard({ engine }: { engine: Engine }) {
           <div className="flex items-center gap-2" dir="ltr">
             {s.dice ? <><MiniDie value={s.dice[0]} size={52} /><MiniDie value={s.dice[1]} size={52} /></> : <><span className="grid h-[52px] w-[52px] place-items-center rounded-xl bg-white/15 text-[26px] font-black">?</span><span className="grid h-[52px] w-[52px] place-items-center rounded-xl bg-white/15 text-[26px] font-black">?</span></>}
           </div>
-          <div className="text-[22px] font-black text-[#ffe27a]">{s.dice ? `= ${total}` : 'ارمي!'}</div>
+          <div className="text-[22px] font-black text-[#ffe27a]">{s.dice ? `= ${total}` : mine ? 'ارمي!' : '…'}</div>
         </div>
       </div>
       <div className="relative mt-3">

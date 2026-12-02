@@ -603,7 +603,7 @@ export function CornerArt({ kind, className = '' }: { kind: CornerKind; classNam
           <path d="M44 94 L50 86 L56 94Z" fill="#1fa855" stroke="#fff" strokeWidth={1.4} strokeLinejoin="round" />
         </g>
       )}
-      {kind === 'club' && (
+      {(kind as string) === 'club' && (
         <g>
           <rect width={100} height={100} fill="#6BD16A" />
           <circle cx={14} cy={10} r={20} fill="#4CC24E" /><circle cx={92} cy={86} r={26} fill="#4CC24E" />

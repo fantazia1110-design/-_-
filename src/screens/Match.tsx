@@ -5,7 +5,7 @@ import type { State as EngineState } from '../game/engine';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Board, boardSize, tileWidthFor } from '../ui/Board';
-import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog, TradeDialog, TradeOfferDialog , BankDialog } from '../ui/Popups';
+import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog, TradeDialog, TradeOfferDialog , BankDialog, LegendFlames } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
 import { CardReel } from '../ui/CardReel';
 import { VoiceToggleButton } from '../ui/VoiceControl';
@@ -125,6 +125,29 @@ function drawerAsset(relPath: string): string {
   try { return new URL(clean, document.baseURI).href; } catch { return `/${clean}`; }
 }
 
+
+/* مشعل نار متحرك للزينة */
+function Torch() {
+  return (
+    <svg viewBox="0 0 40 90" className="h-[74px] w-[34px] shrink-0" aria-hidden>
+      <defs>
+        <radialGradient id="tg-glow" cx="50%" cy="38%" r="50%"><stop offset="0" stopColor="#ffb347" stopOpacity=".85" /><stop offset="1" stopColor="#ff6a00" stopOpacity="0" /></radialGradient>
+        <linearGradient id="tg-stick" x1="0" x2="1"><stop offset="0" stopColor="#6b3d14" /><stop offset="1" stopColor="#a8651f" /></linearGradient>
+      </defs>
+      <circle cx="20" cy="26" r="22" fill="url(#tg-glow)" style={{ animation: 'flame-flick2 1.1s ease-in-out infinite', transformOrigin: '20px 40px' }} />
+      <path d="M17 88 L15 46 L25 46 L23 88Z" fill="url(#tg-stick)" stroke="#2a1a3a" strokeWidth="1.4" />
+      <path d="M11 44 L14 36 L26 36 L29 44Z" fill="#3a3a48" stroke="#1a1428" strokeWidth="1.4" />
+      <g style={{ animation: 'flame-flick .7s ease-in-out infinite', transformOrigin: '20px 38px' }}>
+        <path d="M20 4 C26 14 33 20 29 30 C27 36 23 38 20 38 C16 38 12 35 11 30 C9 22 16 16 20 4Z" fill="#ff6a00" />
+        <path d="M20 12 C24 19 28 23 26 30 C25 34 22 36 20 36 C17 36 14 33 14 30 C13 24 18 20 20 12Z" fill="#ffb21e" />
+      </g>
+      <g style={{ animation: 'flame-flick2 .55s ease-in-out infinite', transformOrigin: '20px 38px' }}>
+        <path d="M20 22 C23 27 25 29 24 33 C23 36 21 37 20 37 C18 37 16 35 16 33 C16 29 19 27 20 22Z" fill="#fff3a8" />
+      </g>
+    </svg>
+  );
+}
+
 function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTile: (i: number) => void; onClose: () => void; onTrade: () => void }) {
   const s = engine.s;
   const me = engine.human;
@@ -138,7 +161,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
   const tabs: { id: 'me' | 'props' | 'log' | 'cards'; label: string; badge?: number }[] = [
     { id: 'me', label: 'لاعبك' },
     { id: 'props', label: 'عقاراتي', badge: mine.length },
-    { id: 'cards', label: 'الكروت الأسطورية ⚡' },
+    { id: 'cards', label: 'الكروت الأسطورية' },
     { id: 'log', label: 'الأحداث' },
   ];
 
@@ -218,18 +241,18 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
 
         {tab === 'cards' && (
           <div className="overflow-hidden rounded-[24px] border-[3px] border-[#E9C25B] bg-[#0c0a14] shadow-[0_8px_0_rgba(10,5,50,.5)]">
-            <div className="relative flex items-center justify-center px-3 py-2" style={{ background: 'linear-gradient(135deg,#3a2a08,#8a6200 45%,#E9C25B)' }}>
-              <span className="absolute inset-0 opacity-25" style={{ background: 'repeating-linear-gradient(135deg,#fff 0 6px,transparent 6px 14px)' }} />
-              <span className="relative font-display text-[22px] font-extrabold text-[#1a1428]">الكروت الأسطورية ⚡</span>
-            </div>
-            <div className="px-2.5 pt-2 text-[10.5px] font-bold leading-snug text-[#e8ddf5]/80">
-              الكروت الأسطورية بتظهر بنسبة 6% بدل أي كارت عادي — كل كارت بأثر ضخم يقلب الماتش.
+            <div className="flex items-end justify-between gap-2 px-3 pt-2">
+              <Torch />
+              <div className="pb-1 text-center text-[14px] font-extrabold leading-snug text-white" dir="rtl">
+                الكروت الأسطورية بتظهر بنسبة 6% بدل أي كارت عادي، وكل كارت بأثر ضخم يقلب الماتش.
+              </div>
+              <Torch />
             </div>
             <div className="grid grid-cols-3 gap-2 p-2.5">
               {LEGEND_CARDS.map((c) => {
                 const art = legendArtUrl(c.id, drawerAsset);
                 return (
-                  <button key={c.id} onClick={() => setOpenCard(c.id)} aria-label={c.title} className="overflow-hidden rounded-xl bg-black text-start ring-1 transition active:scale-95" style={{ boxShadow: `inset 0 0 0 1px ${(LEGEND_COLORS[c.id] ?? '#E9C25B')}66` }}>
+                  <button key={c.id} onClick={() => setOpenCard(c.id)} aria-label={c.title} className="relative overflow-hidden rounded-xl bg-black text-start ring-1 transition active:scale-95" style={{ boxShadow: `inset 0 0 0 1px ${(LEGEND_COLORS[c.id] ?? '#E9C25B')}66` }}>
                     {art ? (
                       <img src={art} alt={c.title} className="h-auto w-full select-none" draggable={false} loading="lazy" />
                     ) : (
@@ -239,6 +262,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
                         <span className="text-[10px] font-bold leading-snug text-[#e8ddf5]/90">{c.text}</span>
                       </div>
                     )}
+                    <LegendFlames color={LEGEND_COLORS[c.id] ?? '#ff8a00'} small />
                   </button>
                 );
               })}
@@ -267,7 +291,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
         return (
           <div className="a-fade absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/90 p-3" onClick={() => setOpenCard(null)}>
             {art ? (
-              <img src={art} alt={lc.title} className="min-h-0 w-auto max-w-full flex-1 select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} />
+              <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={art} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} /></div>
             ) : (
               <div className="flex flex-col items-center gap-2 rounded-2xl p-5 text-center" style={{ background: 'linear-gradient(165deg,#1a1428,#0c0a14)', boxShadow: `0 0 0 2px ${col}` }}>
                 <span className="text-[56px] leading-none">{lc.icon}</span>

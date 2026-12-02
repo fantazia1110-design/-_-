@@ -527,7 +527,8 @@ export class Engine {
    */
   /** قفل مقعد (أونلاين): «أنا» = مقعدي بس، والأكشنات المحلية لدوري بس */
   private seatLock?: number;
-  lockSeat(seat: number) { this.seatLock = seat; }
+  private deviceSeat?: number;
+  lockSeat(seat: number) { this.seatLock = seat; this.deviceSeat = seat; }
   get human() {
     if (this.seatLock !== undefined) return this.s.players[this.seatLock] ?? this.s.players[0];
     const cur = this.s.players[this.s.turn];
@@ -535,6 +536,12 @@ export class Engine {
     return this.s.players.find((p) => p.human) ?? this.s.players[0];
   }
   private myLockedTurn(): boolean { return this.seatLock === undefined || this.s.turn === this.seatLock; }
+  /** الدور الحالي بتاع اللاعب الموجود على الجهاز ده (مش بوت ولا لاعب تاني) */
+  get isLocalTurn(): boolean {
+    const cur = this.s.players[this.s.turn];
+    if (!cur || !cur.human) return false;
+    return this.deviceSeat === undefined || this.deviceSeat === cur.idx;
+  }
   get humans() { return this.s.players.filter((p) => p.human); }
   get mode(): GameMode { return this.settings.mode ?? 'bots'; }
   /** نمط النهاية مفتوح: المباراة شغالة حتى الإفلاس */
@@ -1563,7 +1570,7 @@ export class Engine {
   }
 
   private async rollDice(): Promise<[number, number]> {
-    voice.play(this.P(this.s.turn).id, 'dice-roll');
+    if (this.isLocalTurn) voice.play(this.P(this.s.turn).id, 'dice-roll');
     const a = 1 + Math.floor(Math.random() * 6);
     const b = 1 + Math.floor(Math.random() * 6);
     this.s.dice = [a, b];

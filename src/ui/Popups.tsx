@@ -334,6 +334,24 @@ function cardAsset(relPath: string): string {
   try { return new URL(clean, document.baseURI).href; } catch { return `/${clean}`; }
 }
 
+
+/** نار متحركة فوق الكارت الأسطوري: ألسنة لهب بتتراقص + جمرات طايرة + نبض وهج */
+export function LegendFlames({ color = '#ff8a00', small = false }: { color?: string; small?: boolean }) {
+  const tongues = [8, 22, 36, 50, 64, 78, 92];
+  const embers = Array.from({ length: small ? 6 : 12 }, (_, i) => i);
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[18px]" style={{ zIndex: 5 }}>
+      <div className="absolute inset-x-0 top-0 h-[42%]" style={{ background: `radial-gradient(ellipse at 50% 0%, ${color}66, #ff5a0033 40%, transparent 70%)`, mixBlendMode: 'screen', animation: 'legend-pulse 1.3s ease-in-out infinite' }} />
+      {tongues.map((x, i) => (
+        <span key={x} className="absolute" style={{ left: `${x}%`, top: small ? '-4%' : '-3%', width: small ? '15%' : '13%', height: small ? "24%" : "20%", transform: 'translate(-50%,0)', transformOrigin: '50% 0%', borderRadius: '50% 50% 50% 50% / 20% 20% 80% 80%', background: 'linear-gradient(180deg,#fff3a8 0%,#ffb21e 35%,#ff5a00 75%,transparent)', filter: 'blur(2.2px)', mixBlendMode: 'screen', animation: `tongue-dance ${0.55 + (i % 4) * 0.12}s ${i * 0.09}s ease-in-out infinite` }} />
+      ))}
+      {embers.map((i) => (
+        <span key={i} className="absolute rounded-full" style={{ left: `${6 + ((i * 37) % 88)}%`, top: `${14 + ((i * 23) % 40)}%`, width: small ? 3 : 4, height: small ? 3 : 4, background: i % 3 ? '#ffd24a' : '#fff3b0', boxShadow: '0 0 6px 2px #ff8a00', ['--dx' as any]: `${(i % 2 ? 1 : -1) * (6 + (i % 5) * 3)}px`, animation: `ember-rise ${1.4 + (i % 5) * 0.3}s ${(i * 0.23) % 1.6}s ease-out infinite` }} />
+      ))}
+    </div>
+  );
+}
+
 /** هالة نار حية حوالين الكارت: حزام لهب مشوّه بضوضاء + ألسنة بتتموّج + جمرات طايرة */
 /** كارت تفاعلي: ميلان مع الماوس/اللمس + لمعة بتعدي + وهج نار بيشتعل فوق الميدالية */
 function TiltCard({ children, lgc }: { children: ReactNode; lgc: string }) {
@@ -350,6 +368,7 @@ function TiltCard({ children, lgc }: { children: ReactNode; lgc: string }) {
   return (
     <div ref={ref} onPointerMove={move} onPointerLeave={() => setTf('perspective(900px)')} className="relative" style={{ transform: tf, transition: 'transform .3s ease-out', transformStyle: 'preserve-3d' }}>
       {children}
+      <LegendFlames color={lgc} />
       {/* وهج النار بيشتعل ورا الميدالية */}
       <div className="pointer-events-none absolute left-1/2 top-[31%] h-[44%] w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(ellipse at 50% 62%, ${lgc}66, #ff8a0050 46%, transparent 72%)`, mixBlendMode: 'screen', animation: 'flame-flick 1.6s ease-in-out infinite' }} />
       {/* لمعة قطرية بتعدي كل شوية */}
