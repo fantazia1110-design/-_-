@@ -386,6 +386,13 @@ export class Engine {
    * يرجع true لو الأكشن اتنفّذ.
    */
   applyRemote(seat: number, a: RemoteAction): boolean {
+    // المضيف مقفول على مقعده، فواجهة الأكشنات (roll/chooseBuy/...) بترفض أي دور مش بتاعه.
+    // بنفتح القفل على مقعد صاحب الأكشن طول التنفيذ بس، وبعدها نرجّعه.
+    const prevLock = this.seatLock;
+    this.seatLock = seat;
+    try { return this.applyRemoteChecked(seat, a); } finally { this.seatLock = prevLock; }
+  }
+  private applyRemoteChecked(seat: number, a: RemoteAction): boolean {
     const p = this.s.players[seat];
     if (!p || p.bankrupt || this.s.phase === 'over') return false;
     const myTurn = this.s.turn === seat;

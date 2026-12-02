@@ -47,6 +47,34 @@ const settings = { mode: 'online', humanId: 'youssef', rounds: 30, startCash: 15
   e.stop();
 }
 
+/* 2ب) قفل مقعد المضيف ما يمنعش أكشنات الضيف عبر applyRemote (باج الجهازين 56BXDE) —
+    اختبار حي باللوب الحقيقي: المحرك شغال ومنتظر roll كل لاعب بشري */
+{
+  const e = new Engine({ ...settings, auctions: false });
+  e.lockSeat(0);
+  e.start();
+  const until = async (cond, ms = 30000) => {
+    const t0 = Date.now();
+    while (!cond()) { if (Date.now() - t0 > ms) return false; await new Promise((r) => setTimeout(r, 60)); }
+    return true;
+  };
+  /* سواق: يقفل أي حوار يظهر للمضيف عشان الدور يعدي للضيف */
+  const driveHost = () => {
+    if (e.s.turn !== 0) return;
+    if (e.s.popup?.type === 'buy') e.applyRemote(0, { type: 'declineBuy' });
+    else if (e.s.popup?.type === 'build') e.applyRemote(0, { type: 'declineBuild' });
+    else if (e.s.popup?.type === 'jail') e.applyRemote(0, { type: 'jailRoll' });
+    else if (e.s.card) e.applyRemote(0, { type: 'closeCard' });
+  };
+  ok(await until(() => e.s.phase === 'awaitRoll' && e.s.turn === 0), 'وصل دور المضيف awaitRoll');
+  ok(e.applyRemote(0, { type: 'roll' }) === true, 'roll المضيف اتقبل');
+  ok(await until(() => { driveHost(); return e.s.phase === 'awaitRoll' && e.s.turn === 1; }), 'وصل دور الضيف awaitRoll');
+  const rid = e.s.rollId;
+  ok(e.applyRemote(1, { type: 'roll' }) === true, 'roll الضيف اتقبل رغم قفل المضيف');
+  ok(await until(() => e.s.rollId !== rid || e.s.phase !== 'awaitRoll'), 'اللعبة تحركت فعلًا بعد roll الضيف');
+  e.stop();
+}
+
 /* 3) RemoteEngine: بعت بدل تنفيذ + human = مقعدي + تطبيق اللقطة */
 {
   const sent = [];
