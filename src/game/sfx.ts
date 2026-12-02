@@ -211,7 +211,6 @@ function musicStartFn() {
   if (!musicGain) { musicGain = a.createGain(); musicGain.gain.setValueAtTime(0.0001, a.currentTime); musicGain.connect(outNode(a)); }
   musicNext = a.currentTime + 0.06;
   musicTimer = setInterval(musicSchedule, 110);
-  (window as unknown as { __musicBeat?: () => number }).__musicBeat = () => musicBeat; // E2E-HOOK (يُشال قبل النشر)
 }
 function musicStopFn() {
   if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
