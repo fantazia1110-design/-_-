@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const B=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-gpu']});
+const pg=await B.newPage(); await pg.setViewport({width:844,height:390,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await pg.goto('http://127.0.0.1:4174/',{waitUntil:'networkidle0'});
+const click=(re)=>pg.evaluate((s)=>{const el=[...document.querySelectorAll('button')].find(e=>new RegExp(s).test(e.textContent)&&!e.disabled);if(!el)return false;el.click();return true},re);
+await sleep(800);await click('ابدأ اللعب');await sleep(600);await click('ضد الكمبيوتر');await sleep(800);await click('ابدأ بـ');await sleep(1200);await click('ابدأ المباراة');await sleep(3000);
+const st=()=>pg.evaluate(()=>({paused:window.__eng.paused,tm:window.__eng.tm.size,ph:window.__eng.s.phase,pauseBtn:!![...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')==='إيقاف مؤقت'),overlay:!!document.querySelector('.pause-ui')}));
+console.log('before',await st());
+console.log('open trade',await click('تداول'));await sleep(700);
+console.log('trade open',await st());
+await pg.screenshot({path:'/tmp/winpause-trade.png'});
+const left=await pg.evaluate(()=>[...window.__eng.tm.values()].map(t=>Math.round(t.left)).join(','));await sleep(1500);
+console.log('timers frozen',left===await pg.evaluate(()=>[...window.__eng.tm.values()].map(t=>Math.round(t.left)).join(',')),left);
+console.log('close',await click('إلغاء'));await sleep(700);
+console.log('after close',await st());
+await B.close();
