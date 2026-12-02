@@ -43,6 +43,8 @@ export interface Settings {
   loans?: boolean;
   /** التحالفات بين اللاعبين — الافتراضي مقفول */
   alliances?: boolean;
+  /** تصاعد الإيجار: نسبة زيادة تراكمية كل جولة (مثلا 11 = الإيجار ×1.11 كل جولة) — الافتراضي 0 */
+  rentGrowthPct?: number;
 }
 export interface Player {
   idx: number;
@@ -383,6 +385,7 @@ export class Engine {
         courtGrace: this.settings.courtGrace, endMode: this.settings.endMode,
         events: this.settings.events, rentTax: this.settings.rentTax,
         loans: this.settings.loans, alliances: this.settings.alliances,
+        rentGrowthPct: this.settings.rentGrowthPct,
       },
       players: this.s.players.map((p) => ({ ...p })),
       props,
@@ -719,6 +722,8 @@ export class Engine {
     this.persist(); this.emit();
     return true;
   }
+  /** مضاعف تصاعد الإيجار الحالي: (1 + نسبة)^(الجولة-1) */
+  rentGrowth() { const p = this.settings.rentGrowthPct ?? 0; return p > 0 ? Math.pow(1 + p / 100, Math.max(0, this.s.round - 1)) : 1; }
   rentOf(tile: number) {
     const t = this.board[tile]; const st = this.s.props[tile];
     if (st.mortgaged) return 0;
@@ -726,6 +731,7 @@ export class Engine {
     if (st.level === 0 && st.owner !== null && this.ownsGroup(st.owner, t)) r *= 2;
     const mk = t.group ? this.s.marks[t.group] : undefined;
     if (mk && mk.left > 0) r *= mk.mult;
+    r *= this.rentGrowth();
     return roundTo(r, this.step);
   }
   /** الإيجار عند مستوى معيّن (للعرض في البطاقات) */

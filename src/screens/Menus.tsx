@@ -189,14 +189,14 @@ export function Setup({ mode, country, onBack, onStart }: {
     if (isLocal) {
       onStart({
         mode: 'local', humanId: localChars[0], rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
-        events: evts, rentTax: rtax, loans, alliances: ally,
+        events: evts, rentTax: rtax, loans, alliances: ally, rentGrowthPct: 11,
         countryId: country.id,
         seats: localChars.map((id, i) => ({ id, kind: 'human' as const, label: names[i]?.trim() || `لاعب ${i + 1}` })),
       });
     } else {
       onStart({
         mode: 'bots', humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
-        events: evts, rentTax: rtax, loans, alliances: ally,
+        events: evts, rentTax: rtax, loans, alliances: ally, rentGrowthPct: 11,
         countryId: country.id,
         botLevel: level, seats: botSeats(sel, botCount, level, allIds).map((st) => st.kind === 'human' ? { ...st, label: myName.trim() || 'أنت' } : st),
       });
@@ -352,6 +352,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                 <Seg value={rounds} set={setRounds} opts={[[20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />
               </div>
             )}
+            <p className="text-[11px] font-bold text-white/60">📈 الإيجار بيزيد 11% كل جولة — الدق على آخر الماتش</p>
             <div>
               <div className="mb-2 text-sm font-black">الرصيد الابتدائي</div>
               <Seg value={cash} set={setCash} opts={cashOpts} />

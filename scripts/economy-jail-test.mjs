@@ -125,6 +125,16 @@ ok(m0 - p0.money === Math.round(e.board[b].price * 0.5), 'تكلفة المست�
 e.s.props[a].level = e.s.props[b].level = e.s.props[c].level = 5;
 ok(!e.canBuild(0, a), 'مفيش بعد مستوى 5');
 ok(e.rentAt(a, 5) === Math.round(e.board[a].rent * 55 / e.step) * e.step, 'إيجار المشروع ×55');
+{ // تصاعد الإيجار: ×1.11 تراكمي كل جولة
+  const eg = mk(); eg.settings.rentGrowthPct = 11;
+  const t = sky[0].i; eg.s.props[t] = { owner: 0, level: 0, debt: null };
+  const r1 = eg.rentOf(t);
+  eg.s.round = 2;
+  ok(eg.rentOf(t) === Math.round(r1 * 1.11 / eg.step) * eg.step, 'تصاعد الإيجار جولة 2 ×1.11');
+  eg.s.round = 11;
+  ok(Math.abs(eg.rentOf(t) / r1 - Math.pow(1.11, 10)) < 0.05, 'تصاعد الإيجار جولة 11 ≈ ×2.84');
+  eg.s.props[t].level = 0; eg.s.round = 1;
+}
 ok(!e.mortgage(a), 'مفيش رهن مع بناء');
 const m1 = p0.money; ok(e.sellBuilding(a) && p0.money - m1 === Math.round(e.board[a].price * 0.5 * 0.5 / e.step) * e.step && e.s.props[a].level === 4, 'بيع مبنى 50%');
 ok(p0.money - m1 === 0 || e.buildingSaleValue(a) > 0, 'buildingSaleValue موجب');

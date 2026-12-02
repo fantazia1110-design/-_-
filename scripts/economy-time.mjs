@@ -26,6 +26,8 @@ for (let g = 0; g < GAMES; g++) {
   e.wait = async (ms) => { waitMs += (typeof ms==='number'?ms:0); }; e.later = (f) => setTimeout(f, 5); e.toast = () => {};
   if (process.env.SAL) e.economy.salary = Math.round(15*M*Number(process.env.SAL));
   if (process.env.RENT) for (const t of e.board) if (t.kind==='prop') t.rent = Math.round(t.rent*Number(process.env.RENT)/1000)*1000;
+  if (process.env.GROWTH) e.settings.rentGrowthPct = Number(process.env.GROWTH);
+  if (process.env.EXP) { const k = Number(process.env.EXP)/100; e.rentGrowth = () => Math.pow(1+k, Math.max(0, e.s.round-1)); }
   const seenBankr = new Set(); let waitMs = 0; let turns0=0;
   const p = e.run();
   const t0 = Date.now();

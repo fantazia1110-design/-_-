@@ -54,6 +54,7 @@ export interface SavedSettings {
   rentTax?: boolean;
   loans?: boolean;
   alliances?: boolean;
+  rentGrowthPct?: number;
 }
 
 /** قيد في دفتر المعاملات: كل عملية فلوس أو ملكية مع البنك أو بين اللاعبين */
