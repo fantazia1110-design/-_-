@@ -1,4 +1,4 @@
-import { doc, runTransaction, onSnapshot, deleteDoc, serverTimestamp, getDoc } from 'firebase/firestore';
+import { doc, collection, addDoc, setDoc, runTransaction, onSnapshot, deleteDoc, serverTimestamp, getDoc, query, orderBy, type DocumentChange } from 'firebase/firestore';
 import { db } from './firebase';
 import type { PlayerProfile } from './types';
 
@@ -93,3 +93,53 @@ export function watchRoom(code: string, cb: (r: OnlineRoomDoc | null) => void): 
 
 export const roomExists = async (code: string) => (await getDoc(doc(need(), 'rooms', code))).exists();
 export const deleteRoom = (code: string) => deleteDoc(doc(need(), 'rooms', code));
+
+/* ------------------- مزامنة المباراة: المضيف هو المرجع (انظر ONLINE-SYNC.md) ------------------- */
+export type RemoteActionType = 'roll' | 'buy' | 'install' | 'auction' | 'build' | 'jailPay' | 'jailCard' | 'jailRoll';
+export interface RemoteAction { type: RemoteActionType; seat: number; tile?: number; }
+export interface StoredAction extends RemoteAction { id: string; uid: string; }
+
+const MIN_PUSH_GAP_MS = 250;
+const lastPush = new Map<string, number>();
+const pending = new Map<string, { json: string; version: number }>();
+
+/** المضيف فقط: يكتب لقطة الحالة (نص JSON واحد) بحد أدنى 250ms بين كل كتابتين. يدمج التغييرات السريعة. */
+export function pushState(code: string, stateJson: string, version: number) {
+  const d = need();
+  const flush = async () => {
+    const q = pending.get(code); if (!q) return;
+    pending.delete(code); lastPush.set(code, Date.now());
+    await setDoc(doc(d, 'rooms', code, 'state', 'current'), { json: q.json, version: q.version, ts: serverTimestamp() });
+  };
+  const wait = Math.max(0, MIN_PUSH_GAP_MS - (Date.now() - (lastPush.get(code) ?? 0)));
+  const had = pending.has(code);
+  pending.set(code, { json: stateJson, version });
+  if (!had) window.setTimeout(() => { void flush(); }, wait);
+}
+
+export function watchState(code: string, cb: (stateJson: string, version: number) => void): () => void {
+  if (!db) return () => {};
+  return onSnapshot(doc(db, 'rooms', code, 'state', 'current'), (s) => {
+    const v = s.data(); if (v && typeof v.json === 'string') cb(v.json, v.version ?? 0);
+  }, () => {});
+}
+
+/** أي لاعب: يبعت أكشن للمضيف. */
+export async function sendAction(code: string, uid: string, a: RemoteAction) {
+  const d = need();
+  await addDoc(collection(d, 'rooms', code, 'actions'), { ...a, uid, ts: serverTimestamp() });
+}
+
+/** المضيف فقط: يستقبل الأكشنز بالترتيب، وكل أكشن بيتمسح بعد تسليمه. */
+export function watchActions(code: string, cb: (a: StoredAction) => void): () => void {
+  if (!db) return () => {};
+  const d = db;
+  return onSnapshot(query(collection(d, 'rooms', code, 'actions'), orderBy('ts')), (s) => {
+    s.docChanges().forEach((c: DocumentChange) => {
+      if (c.type !== 'added') return;
+      const v = c.doc.data();
+      cb({ id: c.doc.id, uid: v.uid, type: v.type, seat: v.seat, tile: v.tile });
+      void deleteDoc(c.doc.ref);
+    });
+  }, () => {});
+}

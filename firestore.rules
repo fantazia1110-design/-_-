@@ -60,6 +60,18 @@ service cloud.firestore {
         && request.resource.data.code == resource.data.code
         && request.resource.data.status in ['lobby', 'playing', 'finished'];
       allow delete: if signedIn() && resource.data.hostId == request.auth.uid;
+
+      // لقطة الحالة: المضيف فقط يكتب، الكل يقرأ
+      match /state/{docId} {
+        allow read: if signedIn();
+        allow write: if signedIn() && get(/databases/$(database)/documents/rooms/$(code)).data.hostId == request.auth.uid;
+      }
+      // أكشنز اللاعبين: أي مسجّل يبعت باسمه، والمضيف فقط يقرأ ويمسح
+      match /actions/{aid} {
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.type in ['roll','buy','install','auction','build','jailPay','jailCard','jailRoll'];
+        allow read, delete: if signedIn() && get(/databases/$(database)/documents/rooms/$(code)).data.hostId == request.auth.uid;
+      }
     }
   }
 }
