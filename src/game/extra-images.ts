@@ -14,6 +14,8 @@ const FILES: Record<string, string> = {
   'بدر': 'cairo_badr',
   'مدينتي': 'cairo_madinaty',
   'الهانوفيل': 'alex_hannoville',
+  'الدخيلة': 'alex_dekheila',
+  'وادي القمر': 'alex_wadielqamar',
 };
 
 export function extraThumbUrl(name: string): string | null {
