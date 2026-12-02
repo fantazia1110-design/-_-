@@ -8,7 +8,7 @@ import { CARDS, CARD_CATS } from '../game/data';
 import type { CardDef } from '../game/data';
 import { useStage } from './kit';
 
-const CW = 100, GAP = 14, N = 16, TARGET = N - 1;
+const CW = 100, GAP = 14, N = 17, TARGET = 8;
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -37,8 +37,8 @@ export function CardReel({ card, onDone }: { card: CardDef; onDone: () => void }
   const strip = useMemo(() => {
     const pool = shuffle(CARDS.filter((c) => c.deck === card.deck && c.id !== card.id));
     const arr: CardDef[] = [];
-    for (let i = 0; i < N - 1; i++) arr.push(pool[i % pool.length]);
-    arr.push(card); // الأخير هو المسحوب — بيقف في النص
+    for (let i = 0; i < N; i++) arr.push(pool[i % pool.length]);
+    arr[TARGET] = card; // المسحوب في نص الشريط — كروت على يمينه وشماله
     return arr;
   }, [card]);
   const [go, setGo] = useState(false);
@@ -72,7 +72,10 @@ export function CardReel({ card, onDone }: { card: CardDef; onDone: () => void }
         }}
       >
         {strip.map((c, i) => (
-          <div key={`${c.id}-${i}`} style={i === TARGET && land ? { animation: 'reel-land-pop .5s cubic-bezier(.18,.9,.3,1.25) both' } : undefined}>
+          <div key={`${c.id}-${i}`} style={{
+            ...(i === TARGET && land ? { animation: 'reel-land-pop .5s cubic-bezier(.18,.9,.3,1.25) both' } : {}),
+            ...(i !== TARGET && land ? { opacity: 0.45, transition: 'opacity .4s ease' } : {}),
+          }}>
             <Mini c={c} glow={i === TARGET && land} />
           </div>
         ))}
