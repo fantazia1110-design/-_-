@@ -5,7 +5,6 @@ import { BankLogo, CityIllustration, PropertyArt } from '../art/Landmarks';
 import { Avatar, Button, Card, Chip, Coin, Confetti, Currency, Dialog, Die, IconButton, PlayerBadge, ProgressBar, PropertyCard, Stat, TimerBar, Toast0, Toggle, useStage } from '../ui/kit';
 import { CHARS, TILES } from '../game/data';
 import { nice } from '../game/countries';
-import { CountrySelect } from '../ui/CountrySelect';
 import { FlagBadge } from '../art/Flags';
 import type { Country } from '../game/countries';
 import type { CharId, Mood } from '../game/data';
@@ -140,7 +139,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
 }
 
 /* ------------------------------ setup ------------------------------ */
-export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
+export function Setup({ mode, country, onBack, onStart }: {
   mode: GameMode; country: Country; onBack: () => void; onStart: (s: Settings) => void; onChangeCountry?: (c: Country) => void;
 }) {
   const isLocal = mode === 'local';
@@ -227,14 +226,6 @@ export function Setup({ mode, country, onBack, onStart, onChangeCountry }: {
             <div className="min-w-0">
               <h2 className="font-display text-[32px] font-extrabold leading-none text-[#FFD23F]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
               <p className="text-[12px] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته — الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر — اختار شخصيتك ومستوى المنافس'}</p>
-              <div className="mt-1.5 w-full max-w-[270px]">
-                <CountrySelect
-                  value={country.id}
-                  onChange={(c) => onChangeCountry?.(c)}
-                  ariaLabel="تغيير الدولة"
-                  compact
-                />
-              </div>
             </div>
           </div>
 
