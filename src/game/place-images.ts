@@ -13,7 +13,6 @@ import manifest from './place-images.manifest.json';
 import manifestGiza from './place-images.giza.json';
 import manifestCairo from './place-images.cairo.json';
 import manifestAlex from './place-images.alex.json';
-import manifestSaeed from './place-images.saeed.json';
 
 export interface PlaceImage {
   /** رقم الخانة على اللوحة (tile.i) */
@@ -70,7 +69,7 @@ export interface PlaceImageManifest {
 
 /** المانيفست الكامل — مصدر الحقيقة الوحيد لأسماء الملفات وربطها بالخانات */
 export const PLACE_MANIFEST = manifest as PlaceImageManifest;
-const REGION_MANIFESTS = [manifestGiza, manifestCairo, manifestAlex, manifestSaeed] as PlaceImageManifest[];
+const REGION_MANIFESTS = [manifestGiza, manifestCairo, manifestAlex] as PlaceImageManifest[];
 
 /** صور مصر — 20 صورة فقط (لا بدائل للسويس/سوهاج/برج القاهرة) */
 export const EGYPT_IMAGES: PlaceImage[] = PLACE_MANIFEST.images;

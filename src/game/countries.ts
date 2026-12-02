@@ -51,7 +51,6 @@ export const ADMIN_UNITS: Record<string, [string, string]> = {
   giza: ['منطقة', 'مناطق'],
   cairo: ['منطقة', 'مناطق'],
   alex: ['منطقة', 'مناطق'],
-  saeed: ['منطقة', 'مناطق'],
 };
 
 export const adminUnitOf = (id: string): { one: string; many: string } => {
@@ -210,23 +209,6 @@ const RAW: RawCountry[] = [
       brown: [p('العصافرة', 'region'), p('باكوس', 'region'), p('فلمنج', 'region')],
     },
     extra: [p('الهانوفيل', 'region'), p('الدخيلة', 'region'), p('وادي القمر', 'region')],
-  },
-  {
-    id: 'saeed', nameAr: 'طور الصعيد', nameEn: 'Upper Egypt Mode', flag: '🌅',
-    currency: ['EGP', 'ج.م', 'الجنيه المصري'],
-    start: 15_000_000,
-    groups: ['الأقصر وأسوان', 'كبار الصعيد', 'نجع حمادي وقوص', 'إدفو وكوم أمبو', 'طهطا وجرجا', 'إسنا وأرمنت', 'المعالم', 'قفط ودشنا'],
-    places: {
-      sky: [p('الأقصر', 'city'), p('أسوان', 'city'), p('قنا', 'city')],
-      red: [p('سوهاج', 'city'), p('أسيوط', 'city'), p('المنيا', 'city'), p('بني سويف', 'city')],
-      orange: [p('نجع حمادي', 'city'), p('قوص', 'city')],
-      teal: [p('إدفو', 'city'), p('كوم أمبو', 'city'), p('الأقصر الجديدة', 'city')],
-      green: [p('طهطا', 'city'), p('جرجا', 'city'), p('أخميم', 'city')],
-      pink: [p('إسنا', 'city'), p('أرمنت', 'city'), p('دراو', 'city')],
-      gold: [L('معبد الكرنك', 'أعظم معابد الدنيا'), L('وادي الملوك', 'مقابر ملوك الفراعنة')],
-      brown: [p('قفط', 'city'), p('دشنا', 'city'), p('البلينا', 'city')],
-    },
-    extra: [p('أسوان الجديدة', 'city'), p('سوهاج الجديدة', 'city'), p('الكوثر', 'city')],
   },
   {
     id: 'sa', nameAr: 'السعودية', nameEn: 'Saudi Arabia', flag: '🇸🇦',
@@ -650,7 +632,7 @@ function buildCountry(raw: RawCountry): Country {
 }
 
 /** مصر (الطور الأساسي) + أطوار الأقاليم الأربعة — باقي الدول جاهزة في RAW وتتفعّل بإضافة معرّفها هنا */
-export const ENABLED_COUNTRY_IDS: string[] = ['eg', 'giza', 'cairo', 'alex', 'saeed'];
+export const ENABLED_COUNTRY_IDS: string[] = ['eg', 'giza', 'cairo', 'alex'];
 export const COUNTRIES: Country[] = RAW.filter((r) => ENABLED_COUNTRY_IDS.includes(r.id)).map(buildCountry);
 export const DEFAULT_COUNTRY_ID = 'eg';
 
