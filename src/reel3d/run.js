@@ -18,14 +18,13 @@ export async function playReveal({ canvas, cardId, mode, width, height, onEnd, o
     const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
     const dpr = Math.min(window.devicePixelRatio || 1, lowEnd ? 1 : 1.5);
     await loadFonts();
-    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); // فرصة رسم لشاشة التحميل قبل التجهيز التقيل
     const m = await MODS[mode]();
     await m.init({ winner, pool, stage: { canvas, width, height, dpr, lowEnd } });
     st = m.stage();
-    try { if (st.renderer.compileAsync) await st.renderer.compileAsync(st.scene, st.camera); } catch (e) {} // كومبايل الشيدرات في شاشة التحميل
+    try { if (st.renderer.compileAsync) await st.renderer.compileAsync(st.scene, st.camera); } catch (e) {} // كومبايل الشيدرات قبل أول فريم (اللوحة ظاهرة تحت، مفيش شاشة تجهيز)
     try { m.frame(0); } catch (e) {} // تسخين: أول رسمة قبل بدء التوقيت عشان الكشف ميتخطاش
     const SPEED = 1.15;
-    const tEnd = m.T_REVEAL + 1.4;
+    const tEnd = m.T_REVEAL + 4.0; // ثبات أطول: الكارت يفضل مقروء ~4.5ث قبل ما يختفي
     let t0 = performance.now(), frames = 0, slow = 0, last = t0, adapted = lowEnd, fpsAcc = 0, fpsN = 0;
     const tick = () => {
       if (dead) return;

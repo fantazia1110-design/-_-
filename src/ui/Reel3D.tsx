@@ -19,17 +19,10 @@ export function Reel3D({ card, onDone }: { card: CardDef; onDone: () => void }) 
     return () => { alive = false; stop.current?.(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card.id]);
+  /* مفيش شاشة تجهيز خالص: اللوحة تفضل ظاهرة لحد أول فريم، وبعدين الكشف يظهر بتلاشي سريع */
   return (
-    <div className="absolute inset-0 z-[35] bg-black" onClick={() => stop.current?.()}>
+    <div className={`absolute inset-0 z-[35] transition-opacity duration-300 ${live ? 'bg-black opacity-100' : 'pointer-events-none bg-transparent opacity-0'}`} onClick={() => stop.current?.()}>
       <canvas ref={ref} className="h-full w-full" />
-      {!live && (
-        <div className="absolute inset-0 grid place-items-center">
-          <div className="flex flex-col items-center gap-3 animate-pulse">
-            <div className="text-4xl">🃏</div>
-            <div className="text-sm font-bold text-amber-200/90">بنجهّز الكشف…</div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -559,8 +559,10 @@ export class Engine {
   private money(v: number) { return Math.max(this.step, roundTo(v * this.scale, this.step)); }
 
   private deferredToasts: [string, ToastItem['kind'], NoticeCard | undefined][] = [];
+  /* الإشعارات متتأجل طول ما النرد بينزل أو كارت مكشوف — مفيش توست يتداخل مع العرض */
+  private flushDeferredToasts() { const dq = this.deferredToasts; this.deferredToasts = []; dq.forEach(([t, k, c]) => this.toast(t, k, c)); }
   toast(text: string, kind: ToastItem['kind'] = 'info', card?: NoticeCard) {
-    if (this.s.showDice) { this.deferredToasts.push([text, kind, card]); return; }
+    if (this.s.showDice || this.s.card) { this.deferredToasts.push([text, kind, card]); return; }
     const id = this.uid++;
     const item: ToastItem = { id, text, kind, card };
     this.s.toasts = [...this.s.toasts.slice(-2), item];
@@ -1596,8 +1598,7 @@ export class Engine {
     this.emit();
     await this.wait(2500);
     this.s.showDice = false;
-    const dq = this.deferredToasts; this.deferredToasts = [];
-    dq.forEach(([t, k, c]) => this.toast(t, k, c));
+    this.flushDeferredToasts();
     if (a === b) this.mood(this.s.turn, 'wow', 1800);
     this.emit();
     return [a, b];
@@ -1900,6 +1901,7 @@ export class Engine {
     this.s.card = null;
     stopCardReading();
     this.emit();
+    this.flushDeferredToasts(); // الإشعارات المؤجلة تظهر بعد ما الكشف يقفل
     if (this.appliedCards.has(cardId)) return;
     this.appliedCards.add(cardId);
     if (card.deck === 'legend') {

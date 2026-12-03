@@ -1,15 +1,15 @@
 import { THREE, CARDS, byId, RAR, createStage, makeCard, sprite, planeSprite, Particles, softTex, hexRGB, rng, clamp, lerp, sstep, eOut3, eOut4, eBack, eIO3, eElastic } from './common.js';
 import { makeBackdrop } from './backdrop.js';
-export const DUR = 7.5;
+export const DUR = 9.5;
 const TL = 1.0, TLN = 2.0, TI = 3.3;
 let S, bd, stack = [], top, aura, beam, rays, ring, ring2, flashSpr, P, trail, shadow;
 const COL = [[.23, .58, 1], [.66, .36, 1], [1, .76, .2]];
 export async function init(o) {
   stack = [];
-  S = createStage({ ...o.stage, bloom: [.3, .4, .95] }); S.camera.position.set(0, .1, 6.4);
+  S = createStage({ ...o.stage, bloom: [.3, .3, 1.0] }); S.camera.position.set(0, .1, 6.4);
   bd = makeBackdrop(S.scene, S.camera, { glow: 0x1f3d8a });
   for (let i = 0; i < 7; i++) { const m = makeCard(o.pool[i % o.pool.length]); S.scene.add(m); stack.push(m); }
-  top = makeCard(o.winner); S.scene.add(top);
+  top = makeCard(o.winner, { texScale: 1.5 }); S.scene.add(top);
   aura = sprite('soft', 0xffffff, 3); S.scene.add(aura);
   beam = planeSprite('soft', 0xffffff, 1.0, 9); S.scene.add(beam);
   rays = planeSprite('rays', 0xffc94a, 8, 8); rays.position.set(0, .15, -.2); S.scene.add(rays);
@@ -37,7 +37,7 @@ export function frame(t) {
     z = lerp(.35, .7, eIO3(u)); rx = lerp(-1.0, 0, eOut3(u)); ry = lerp(Math.PI * 3, 0, eOut4(u)); sc = lerp(1, 1.22, eOut3(u));
     x = Math.sin(u * Math.PI * 2) * .22 * (1 - u);
   }
-  if (t >= TI) { const f = t - TI; sc = 1.22 * (1 + .06 * Math.exp(-f * 5) * Math.cos(f * 18)); y = .05 + Math.sin(f * 1.5) * .03 * sstep(.4, 1.2, f); z = .7; ry = Math.sin(f * 1.0) * .07 * sstep(.3, 1.5, f); rx = Math.sin(f * 1.2) * .03; x = 0; }
+  if (t >= TI) { const f = t - TI; sc = 1.22 * (1 + .06 * Math.exp(-f * 5) * Math.cos(f * 18)); y = .05 + Math.sin(f * 1.5) * .03 * sstep(.4, 1.2, f); z = .7; ry = Math.sin(f * 1.0) * .04 * sstep(.3, 1.5, f); rx = Math.sin(f * 1.2) * .018; x = 0; }
   top.position.set(x, y, z); top.rotation.set(rx, ry, t >= TLN && t < TI ? Math.sin(u * 6.283) * .08 : 0); top.scale.setScalar(sc);
   top.userData.setDim(1);
   top.userData.sheen.uniforms.uSheen.value = t < TI + .3 ? -1 : -.4 + (t - TI - .3) * .5;
@@ -58,7 +58,7 @@ export function frame(t) {
   S.bloom.strength = lerp(.34, .16, rr);
   P.update(t); bd.dust.update(t); bd.tick(t);
   const sh = t >= TI ? Math.exp(-(t - TI) * 7) : 0;
-  S.camera.position.set(Math.sin(t * .5) * .1 + Math.sin(t * 90) * .02 * sh, .1 + Math.cos(t * .4) * .05 + Math.cos(t * 77) * .016 * sh, 6.6 - intro * .3 - eOut3(clamp((t - TLN) / 1.6)) * .5 - eOut3(clamp((t - TI) / 1.5)) * .3);
+  S.camera.position.set(Math.sin(t * .5) * .1 + Math.sin(t * 90) * .02 * sh, .1 + Math.cos(t * .4) * .05 + Math.cos(t * 77) * .016 * sh, 6.6 - intro * .3 - eOut3(clamp((t - TLN) / 1.6)) * .5 - eOut3(clamp((t - TI) / 1.5)) * .7);
   S.camera.lookAt(0, -.15 + eOut3(clamp((t - TLN) / 1.5)) * .2, 0);
   S.fx.uBlur.value = 0;
   S.render(t);

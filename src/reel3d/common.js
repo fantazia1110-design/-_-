@@ -56,8 +56,8 @@ const GW = 768, GH = 1088;
 
 function goldGrad(c, x0, y0, x1, y1) { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#fff3b8'); g.addColorStop(.25, '#e8b64a'); g.addColorStop(.5, '#8a5a12'); g.addColorStop(.72, '#f5d27a'); g.addColorStop(1, '#a8741c'); return g; }
 
-export function makeFrontCanvas(card) {
-  const cv = document.createElement('canvas'); cv.width = GW * TEXS; cv.height = GH * TEXS; const c = cv.getContext('2d'); c.scale(TEXS, TEXS);
+export function makeFrontCanvas(card, scale = TEXS) {
+  const cv = document.createElement('canvas'); cv.width = Math.round(GW * scale); cv.height = Math.round(GH * scale); const c = cv.getContext('2d'); c.scale(scale, scale);
   const R = RAR[card.r];
   c.clearRect(0, 0, GW, GH);
   rrect(c, 0, 0, GW, GH, 44); c.save(); c.clip();
@@ -100,11 +100,11 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   c.font = '900 62px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const tg = c.createLinearGradient(0, py + 20, 0, py + 84); tg.addColorStop(0, '#fffbe0'); tg.addColorStop(.55, '#ffd76a'); tg.addColorStop(1, '#d99a2a'); c.fillStyle = tg; c.shadowColor = '#000'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillText(card.title, GW / 2, py + 56); c.restore();
   // description
-  c.save(); c.font = '600 33px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#d9e2ff'; c.textBaseline = 'middle';
-  const lines = wrap(c, card.text, 560); lines.slice(0, 3).forEach((l, i) => c.fillText(l, GW / 2, 862 + i * 44)); c.restore();
+  c.save(); c.font = '600 36px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#d9e2ff'; c.textBaseline = 'middle';
+  const lines = wrap(c, card.text, 580); lines.slice(0, 3).forEach((l, i) => c.fillText(l, GW / 2, 858 + i * 46)); c.restore();
   // value badge
   c.save(); c.font = '900 40px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; const vw = c.measureText(card.val).width + 80;
-  rrect(c, GW / 2 - vw / 2, 972, vw, 62, 31); g = c.createLinearGradient(0, 972, 0, 1034); g.addColorStop(0, R.a); g.addColorStop(1, R.b); c.fillStyle = g; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff6'; c.stroke(); c.fillStyle = '#fff'; c.shadowColor = '#0008'; c.shadowBlur = 6; c.fillText(card.val, GW / 2, 1004); c.restore();
+  rrect(c, GW / 2 - vw / 2, 986, vw, 62, 31); g = c.createLinearGradient(0, 986, 0, 1048); g.addColorStop(0, R.a); g.addColorStop(1, R.b); c.fillStyle = g; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff6'; c.stroke(); c.fillStyle = '#fff'; c.shadowColor = '#0008'; c.shadowBlur = 6; c.fillText(card.val, GW / 2, 1018); c.restore();
   // rarity gems top corners
   for (const sx of [1, -1]) { c.save(); c.translate(GW / 2 + sx * 250, 92); c.rotate(Math.PI / 4); const gg = c.createLinearGradient(-16, -16, 16, 16); gg.addColorStop(0, '#fff'); gg.addColorStop(.4, R.a); gg.addColorStop(1, R.b); c.fillStyle = gg; c.fillRect(-16, -16, 32, 32); c.strokeStyle = goldGrad(c, -20, -20, 20, 20); c.lineWidth = 4; c.strokeRect(-16, -16, 32, 32); c.restore(); }
   // vignette
@@ -167,7 +167,9 @@ export function makeCard(card, opts = {}) {
     _edgeMat = new THREE.MeshStandardMaterial({ color: 0xd9a63a, metalness: 1, roughness: .3, envMapIntensity: .8 });
     _backTex = tex(makeBackCanvas());
   }
-  const ft = (_ftc[card.id] ||= tex(makeFrontCanvas(card)));
+  /* وش الكارت الفائز دايمًا بدقة كاملة (scale 1.5) حتى في وضع الأداء — التخفيض على كروت الشريط بس */
+  const ts = opts.texScale ?? TEXS;
+  const ft = (_ftc[`${card.id}@${ts}`] ||= tex(makeFrontCanvas(card, ts)));
   const front = new THREE.MeshPhysicalMaterial({ map: ft, color: 0x141414, roughness: .5, metalness: 0, clearcoat: .2, clearcoatRoughness: .3, envMapIntensity: .18, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: .88 });
   const body = new THREE.Mesh(_geo, [front, _edgeMat]); g.add(body);
   const backMat = new THREE.MeshPhysicalMaterial({ map: _backTex, color: 0x141414, roughness: .5, metalness: 0, clearcoat: 1, clearcoatRoughness: .12, envMapIntensity: .4, emissive: 0xffffff, emissiveMap: _backTex, emissiveIntensity: .8 });
@@ -234,7 +236,7 @@ export class Particles {
 export const hexRGB = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
 
 const FX = {
-  uniforms: { tDiffuse: { value: null }, uBlur: { value: 0 }, uCA: { value: .0015 }, uVig: { value: .55 }, uTime: { value: 0 }, uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, .9, .6) }, uGrade: { value: 1 } },
+  uniforms: { tDiffuse: { value: null }, uBlur: { value: 0 }, uCA: { value: .0007 }, uVig: { value: .55 }, uTime: { value: 0 }, uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, .9, .6) }, uGrade: { value: 1 } },
   vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
   fragmentShader: `uniform sampler2D tDiffuse; uniform float uBlur,uCA,uVig,uTime,uFlash,uGrade; uniform vec3 uFlashCol; varying vec2 vUv;
   float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }

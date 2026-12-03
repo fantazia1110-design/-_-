@@ -441,7 +441,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
             </span>
           </div>
         )}
-        {!s.showDice && <Toasts items={s.toasts} compact={h < 500} />}
+        {!s.showDice && !s.card && <Toasts items={s.toasts} compact={h < 500} />}
       </div>
       {s.showDice && <DiceOverlay engine={engine} />}
       {s.popup?.type === 'buy' && (iAct ? <BuyDialog engine={engine} /> : <WaitTurn what="قرار شراء" name={turnName} />)}
