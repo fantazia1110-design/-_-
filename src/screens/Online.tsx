@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Character } from '../art/Characters';
 import { Avatar, Button, Card, Chip, Dialog, IconButton } from '../ui/kit';
+import { AutoFitText } from '../ui/AutoFit';
 import { CHARS } from '../game/data';
 import type { CharId } from '../game/data';
 import { BOT_LEVELS, isValidRoomCode, normalizeRoomCode } from '../game/modes';
@@ -212,7 +213,7 @@ export function OnlineRoom({
                 <div key={p.id} className="flex items-center gap-2 rounded-2xl bg-white/10 px-2 py-1.5 ring-1 ring-white/15">
                   <Avatar id={p.charId} size={34} />
                   <div className="min-w-0 flex-1 leading-tight">
-                    <div className="truncate text-[14px] font-black text-white">{p.name}{p.id === youId ? ' (أنت)' : ''}</div>
+                    <AutoFitText text={`${p.name}${p.id === youId ? ' (أنت)' : ''}`} max={14} min={10} className="font-black text-white" />
                     <div className="text-[10.5px] font-bold text-white/60">{p.isBot ? 'كمبيوتر' : p.isHost ? 'صاحب الغرفة' : 'لاعب'}</div>
                   </div>
                   <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-black ${p.isBot || p.ready ? 'bg-[var(--c-green2)] text-white' : 'bg-white/20 text-white/80'}`}>

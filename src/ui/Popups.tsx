@@ -5,6 +5,7 @@ import { Character, Dallal } from '../art/Characters';
 import { dallalForCountry } from '../game/prefs';
 import { CornerArt, Eagle, SpecialArt } from '../art/Landmarks';
 import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, TimerBar, useStage } from './kit';
+import { AutoFitText } from './AutoFit';
 import { LegendFlames } from './FireCanvas';
 export { LegendFlames };
 import { CARD_CATS, GROUPS, LEGEND_COLORS, RARITY_META, rarityOf, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum } from '../game/data';
@@ -312,7 +313,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                   <div key={p.idx} className={`flex items-center gap-1.5 rounded-xl px-1.5 py-1 transition ${top ? 'bg-[#FFF0B0] ring-2 ring-[var(--c-gold-deep2)]' : 'bg-white ring-1 ring-[var(--c-lav)]'} ${out ? 'opacity-45 grayscale' : ''}`}>
                     <Avatar id={p.id} size={short ? 22 : 30} />
                     <div className="min-w-0 leading-tight">
-                      <div className={`truncate font-black ${short ? 'text-[11px]' : 'text-[13px]'}`}>{p.name}{p.idx === engine.human.idx ? (p.label && p.label !== 'أنت' ? ` (${p.label})` : ' (أنت)') : ''}</div>
+                      <AutoFitText text={`${p.name}${p.idx === engine.human.idx ? (p.label && p.label !== 'أنت' ? ` (${p.label})` : ' (أنت)') : ''}`} max={short ? 11 : 13} min={8.5} className="font-black" />
                       {!short && <div className="truncate text-[11px] font-bold text-[var(--c-violet)]">{top ? `أعلى مزايدة` : out ? 'انسحب' : 'بيزايد'}</div>}
                     </div>
                   </div>
@@ -736,7 +737,7 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
         <div className="relative flex w-[330px] flex-col items-center justify-center gap-1 text-center" style={{ background: `radial-gradient(circle at 50% 40%, ${wc.color}88, transparent 70%)` }}>
           <div className="text-[42px] a-float">👑</div>
           <Character id={win.id} mood="win" size={170} />
-          <div className="font-display text-[44px] font-extrabold leading-none text-[var(--c-gold)]">{win.name}</div>
+          <AutoFitText text={win.name} max={44} min={22} weight={800} className="font-display font-extrabold leading-none text-[var(--c-gold)]" />
           <div className="text-[18px] font-black">{youWon ? 'مبروك! إنت بنك الحظ 🎉' : 'الفائز بالمباراة'}</div>
           <Currency value={engine.net(win.idx)} big className="text-[var(--c-gold-soft)]" />
         </div>

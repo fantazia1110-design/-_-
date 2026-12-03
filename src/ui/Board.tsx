@@ -5,6 +5,7 @@ import { BankBuilding, BankLogo, CityIllustration, CornerArt, PropertyArt, Speci
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
+import { AutoFitText } from './AutoFit';
 import { VoiceControl } from './VoiceControl';
 import { GROUPS, LEGEND_CARDS, LEVEL_NAMES, charOf, fmt, fmtShort } from '../game/data';
 import { placeImageUrl } from '../game/place-images';
@@ -350,9 +351,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
         <PropertyArt tile={t.i} className="z-0 h-[30px] w-[30px] shrink-0" />
       )}
       {owner && (
-        <span dir="rtl" className="z-10 max-w-full truncate text-[10.5px] font-black text-white" style={{ background: owner.color, borderRadius: 6, padding: '0 5px', lineHeight: 1.25 }}>
-          {owner.name}
-        </span>
+        <AutoFitText text={owner.name} max={10.5} min={7} className="z-10 max-w-full text-center font-black text-white" style={{ background: owner.color, borderRadius: 6, padding: '0 5px', lineHeight: 1.25 }} />
       )}
       <span dir="rtl" className="z-10 max-w-full -mt-0.5 whitespace-nowrap rounded-md px-1.5 font-extrabold leading-[1.25]" style={{ background: g.color, color: 'var(--c-white)', boxShadow: `0 2px 0 rgba(0,0,0,.22), 0 0 9px ${g.color}66`, marginBottom: t.side === 'top' ? 9 : 0, marginTop: t.side === 'bottom' ? 9 : 0, fontSize: Math.min(priceFont(price), fitFont(price, usable, 9, 12)) }}>{price}</span>
     </button>
@@ -474,7 +473,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
               <Avatar id={p.id} size={rank.length >= 4 ? 34 : 40} mood={mood} still={mood === 'idle'} />
 
               <div className="flex min-w-0 items-center gap-1">
-                <span title={p.name} className="min-w-0 truncate text-[20px] font-black leading-[1.2] text-[var(--c-ink)]">{p.name}</span>
+                <AutoFitText text={p.name} max={20} min={12} className="min-w-0 flex-1 font-black leading-[1.2] text-[var(--c-ink)]" />
                 {r === 0 && !p.bankrupt && <span title="المتصدّر" className="shrink-0 text-[13px] leading-none">👑</span>}
                 {p.inJail && <span title="محبوس في السجن" className="shrink-0 text-[12px] leading-none">⛓️</span>}
                 {(p.jailFree ?? 0) > 0 && <span title="كارت خروج من السجن" className="shrink-0 text-[12px] leading-none">🗝️</span>}
@@ -550,7 +549,7 @@ function TurnCard({ engine }: { engine: Engine }) {
         </div>
         <div className="min-w-0 flex-1 leading-tight">
           <div className="text-[15px] font-bold text-white/75">الدور على</div>
-          <div title={p.name} className="truncate font-display text-[38px] font-extrabold leading-none">{p.name}</div>
+          <AutoFitText text={p.name} max={38} min={18} weight={800} className="font-display font-extrabold leading-none" />
           <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[var(--c-gold-soft)]"><Coin size={19} />{fmt(p.money)}</div>
         </div>
         <div className="flex flex-col items-center gap-1">
