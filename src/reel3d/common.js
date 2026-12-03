@@ -92,7 +92,7 @@ export function makeCard(card, opts = {}) {
   /* وش الكارت الفائز دايمًا بدقة كاملة (scale 1.5) حتى في وضع الأداء — التخفيض على كروت الشريط بس */
   const ts = opts.texScale ?? texScale();
   const ft = (_ftc[`${card.id}@${ts}`] ||= tex(makeFrontCanvas(card, ts)));
-  const front = new THREE.MeshPhysicalMaterial({ map: ft, color: 0x000000, roughness: .55, metalness: 0, clearcoat: 0, envMapIntensity: .12, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: .85, toneMapped: false });
+  const front = new THREE.MeshPhysicalMaterial({ map: ft, color: 0x000000, roughness: .55, metalness: 0, clearcoat: 0, envMapIntensity: .12, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 1.0, toneMapped: false });
   const body = new THREE.Mesh(_geo, [front, _edgeMat]); g.add(body);
   const backMat = new THREE.MeshPhysicalMaterial({ map: _backTex, color: 0x141414, roughness: .5, metalness: 0, clearcoat: 1, clearcoatRoughness: .12, envMapIntensity: .4, emissive: 0xffffff, emissiveMap: _backTex, emissiveIntensity: .8 });
   const back = new THREE.Mesh(new THREE.ShapeGeometry(roundedShape, 10), backMat);
@@ -102,8 +102,8 @@ export function makeCard(card, opts = {}) {
   const sh = new THREE.Mesh(new THREE.ShapeGeometry(roundedShape, 10), sheenMat); const su = sh.geometry.attributes.uv, sp = sh.geometry.attributes.position; for (let i = 0; i < su.count; i++) su.setXY(i, (sp.getX(i) / CW) + .5, (sp.getY(i) / CH) + .5);
   sh.position.z = CD / 2 + .0105; g.add(sh);
   g.userData = { front, back: backMat, sheen: sheenMat, card, body };
-  g.userData.setDim = (d) => { front.emissiveIntensity = .85 * d + (g.userData.glow || 0); backMat.emissiveIntensity = .8 * d; g.userData.dim = d; };
-  g.userData.setGlow = (v) => { g.userData.glow = v; front.emissiveIntensity = .85 * (g.userData.dim ?? 1) + v; };
+  g.userData.setDim = (d) => { front.emissiveIntensity = 1.0 * d + (g.userData.glow || 0); backMat.emissiveIntensity = .8 * d; g.userData.dim = d; };
+  g.userData.setGlow = (v) => { g.userData.glow = v; front.emissiveIntensity = 1.0 * (g.userData.dim ?? 1) + v; };
   return g;
 }
 
@@ -179,7 +179,7 @@ export function createStage({ canvas, width, height, dpr = 1, exposure = 1.0, lo
   VIEW.W = width * dpr; VIEW.H = height * dpr;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowEnd, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(dpr); renderer.setSize(width, height, false);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = exposure;
+  renderer.toneMapping = THREE.NoToneMapping; // الألوان تطلع زي ما اترسمت بالظبط — مفيش غسيل
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
   const asp = width / height;

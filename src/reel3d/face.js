@@ -3,10 +3,10 @@
    الكروت ثلاثية الأبعاد، وبيترسم منه صورة الكارت في الديالوج بدقة الجهاز.
    ========================================================================= */
 export const RAR = {
-  blue:   { name: 'نادر',   a: '#2e8bff', b: '#0a2a66', c: '#7fc0ff', hex: 0x3a96ff },
-  epic:   { name: 'ملحمي',  a: '#a455ff', b: '#2c0f63', c: '#d6a8ff', hex: 0xa85cff },
-  red:    { name: 'عادي',   a: '#ff4d6a', b: '#5a0f22', c: '#ff9fb0', hex: 0xff4d6a },
-  gold:   { name: 'أسطوري', a: '#ffc233', b: '#6a3a05', c: '#fff0a8', hex: 0xffc233 },
+  blue:   { name: 'نادر',   a: '#3d9bff', b: '#0d3a9e', c: '#8fd0ff', hex: 0x3d9bff },
+  epic:   { name: 'ملحمي',  a: '#b44dff', b: '#4a0fa8', c: '#e0b0ff', hex: 0xb44dff },
+  red:    { name: 'عادي',   a: '#ff2d55', b: '#8f0e2e', c: '#ff9fb0', hex: 0xff2d55 },
+  gold:   { name: 'أسطوري', a: '#ffca3a', b: '#9a5205', c: '#fff0a8', hex: 0xffca3a },
 };
 
 
@@ -25,7 +25,7 @@ export function makeFrontCanvas(card, scale = TEXS) {
   c.clearRect(0, 0, GW, GH);
   rrect(c, 0, 0, GW, GH, 44); c.save(); c.clip();
   // base
-  let g = c.createLinearGradient(0, 0, 0, GH); g.addColorStop(0, '#0b1226'); g.addColorStop(.45, R.b); g.addColorStop(1, '#050812'); c.fillStyle = g; c.fillRect(0, 0, GW, GH);
+  let g = c.createLinearGradient(0, 0, 0, GH); g.addColorStop(0, '#0a1128'); g.addColorStop(.45, R.b); g.addColorStop(1, '#03060f'); c.fillStyle = g; c.fillRect(0, 0, GW, GH);
   // rarity glow behind art
   g = c.createRadialGradient(GW / 2, 430, 20, GW / 2, 430, 520); g.addColorStop(0, R.a + 'dd'); g.addColorStop(.35, R.a + '55'); g.addColorStop(1, '#00000000'); c.fillStyle = g; c.fillRect(0, 0, GW, GH);
   // lattice
@@ -53,7 +53,7 @@ export function makeFrontCanvas(card, scale = TEXS) {
 c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc, GW / 2 - 180, 446 - 180 - 12); c.shadowColor = R.a; c.shadowBlur = 40; c.shadowOffsetY = 0; c.globalAlpha = .35; c.drawImage(oc, GW / 2 - 180, 446 - 180 - 12); c.restore();
   // deck chip
   c.save(); const chipT = card.deck === 'stamp' ? 'محكمة' : card.deck === 'legend' ? 'أسطوري' : 'إشعار'; c.font = '900 30px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const cw = c.measureText(chipT).width + 70; rrect(c, GW / 2 - cw / 2, 62, cw, 52, 26); c.fillStyle = '#05091acc'; c.fill(); c.strokeStyle = goldGrad(c, 0, 0, GW, 0); c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffe9a8'; c.fillText(chipT, GW / 2, 90); c.restore();
+  const cw = c.measureText(chipT).width + 70; rrect(c, GW / 2 - cw / 2, 62, cw, 52, 26); c.fillStyle = '#05091acc'; c.fill(); c.strokeStyle = goldGrad(c, 0, 0, GW, 0); c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffdf80'; c.fillText(chipT, GW / 2, 90); c.restore();
   // plaque
   c.save(); const py = 700; c.shadowColor = '#000b'; c.shadowBlur = 24; c.shadowOffsetY = 10;
   c.beginPath(); c.moveTo(60, py); c.lineTo(GW - 60, py); c.lineTo(GW - 30, py + 52); c.lineTo(GW - 60, py + 104); c.lineTo(60, py + 104); c.lineTo(30, py + 52); c.closePath();
@@ -61,9 +61,9 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   c.lineWidth = 5; c.strokeStyle = goldGrad(c, 0, py, GW, py + 104); c.stroke();
   c.globalAlpha = .18; c.fillStyle = '#fff'; c.fillRect(60, py + 4, GW - 120, 36); c.globalAlpha = 1;
   c.font = '900 62px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const tg = c.createLinearGradient(0, py + 20, 0, py + 84); tg.addColorStop(0, '#fffbe0'); tg.addColorStop(.55, '#ffd76a'); tg.addColorStop(1, '#d99a2a'); c.fillStyle = tg; c.shadowColor = '#000'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillText(card.title, GW / 2, py + 56); c.restore();
+  const tg = c.createLinearGradient(0, py + 20, 0, py + 84); tg.addColorStop(0, '#fffef0'); tg.addColorStop(.55, '#ffdd55'); tg.addColorStop(1, '#e8a412'); c.fillStyle = tg; c.shadowColor = '#000'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillText(card.title, GW / 2, py + 56); c.restore();
   // description
-  c.save(); c.font = '600 36px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#d9e2ff'; c.textBaseline = 'middle';
+  c.save(); c.font = '700 38px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.shadowColor = '#000d'; c.shadowBlur = 6; c.shadowOffsetY = 2;
   const lines = wrap(c, card.text, 580); lines.slice(0, 3).forEach((l, i) => c.fillText(l, GW / 2, 858 + i * 46)); c.restore();
   // value badge (اختياري: اللي مالوش قيمة متعرضش شارة)
   if (card.val) {
@@ -75,7 +75,7 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   // vignette
   g = c.createRadialGradient(GW / 2, GH / 2, 300, GW / 2, GH / 2, 800); g.addColorStop(0, '#00000000'); g.addColorStop(1, '#000000aa'); c.fillStyle = g; c.fillRect(0, 0, GW, GH);
   // top gloss
-  c.save(); c.globalCompositeOperation = 'screen'; g = c.createLinearGradient(0, 0, GW, GH * .55); g.addColorStop(0, '#ffffff30'); g.addColorStop(.5, '#ffffff08'); g.addColorStop(1, '#00000000'); c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.lineTo(GW, 0); c.lineTo(0, GH * .6); c.fill(); c.restore();
+  c.save(); c.globalCompositeOperation = 'screen'; g = c.createLinearGradient(0, 0, GW, GH * .55); g.addColorStop(0, '#ffffff12'); g.addColorStop(.5, '#ffffff04'); g.addColorStop(1, '#00000000'); c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.lineTo(GW, 0); c.lineTo(0, GH * .6); c.fill(); c.restore();
   // grain
   const r = rng(card.id.length * 977 + card.icon.codePointAt(0)); c.save(); c.globalAlpha = .05; for (let i = 0; i < 5000; i++) { c.fillStyle = r() > .5 ? '#fff' : '#000'; c.fillRect(r() * GW, r() * GH, 2, 2); } c.restore();
   c.restore();
