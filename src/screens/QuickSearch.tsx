@@ -34,7 +34,7 @@ function Fighter({ name, charId, level, you, hidden }: { name: string; charId?: 
   );
 }
 
-export function QuickSearch({ room, myUid, onCancel }: { room: OnlineRoomDoc; myUid: string; onCancel: () => void }) {
+export function QuickSearch({ room, myUid, onCancel, onEnter }: { room: OnlineRoomDoc; myUid: string; onCancel: () => void; onEnter: () => void }) {
   const [sec, setSec] = useState(0);
   const [tip, setTip] = useState(0);
   useEffect(() => { const t = window.setInterval(() => setSec((x) => x + 1), 1000); return () => window.clearInterval(t); }, []);
@@ -51,6 +51,8 @@ export function QuickSearch({ room, myUid, onCancel }: { room: OnlineRoomDoc; my
     return () => window.clearInterval(t);
   }, [found]);
 
+  useEffect(() => { if (found && count === 0) { const t = window.setTimeout(onEnter, 700); return () => window.clearTimeout(t); } }, [found, count]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className="bg-app scroll-y fixed inset-0 z-[80] overflow-x-hidden" dir="rtl">
       <style>{`
@@ -65,7 +67,7 @@ export function QuickSearch({ room, myUid, onCancel }: { room: OnlineRoomDoc; my
       <div className="mx-auto flex min-h-full w-full max-w-[520px] flex-col items-center gap-6 px-5 py-8">
         <div className="text-center">
           <h2 className="font-display text-[28px] font-extrabold leading-none text-[var(--c-gold)]">{found ? 'لقينا لاعب!' : 'بندوّر لك على لاعب'}</h2>
-          <p className="mt-2 text-[12.5px] font-bold text-white/70">{found ? 'المباراة هتبدأ حالًا' : 'من غير كود. أول لاعب يدخل بنبدأ معاه'}</p>
+          <p className="mt-2 text-[12.5px] font-bold text-white/70">{found ? 'ندخل اللوبي نختار الشخصية واللون ونتشاور' : 'من غير كود. أول لاعب يدخل بنبدأ معاه'}</p>
         </div>
 
         {/* الرادار */}
