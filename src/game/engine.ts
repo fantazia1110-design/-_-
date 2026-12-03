@@ -1403,6 +1403,23 @@ export class Engine {
     this.emit();
   }
 
+
+  /* تحذير قبل الإفلاس: رصيد اللاعب البشري قليل → يقوله يرهن إيه (مرة كل 3 جولات) */
+  private lastLowCashRound = -9;
+  private lowCashWarning(p: Player) {
+    if (!p.human || p.bankrupt) return;
+    if (p.money >= this.settings.startCash * 0.2 || this.s.round - this.lastLowCashRound < 3) return;
+    this.lastLowCashRound = this.s.round;
+    const cand = this.ownedTiles(p.idx).filter((k) => {
+      const st = this.s.props[k]; const t = this.board[k];
+      if (!st || st.mortgaged || st.level > 0 || st.debt) return false;
+      return !(t.group && this.groupTiles(t.group).some((g) => (this.s.props[g.i]?.level ?? 0) > 0));
+    }).sort((a, b) => this.board[a].price - this.board[b].price);
+    const tip = cand.length
+      ? `ارهن «${this.board[cand[0]].name}» وخد ${fmt(this.mortgageValue(cand[0]))} (اضغط على العقار على اللوحة واختار رهن)`
+      : 'مفيش عقار تقدر ترهنه دلوقتي: بيع مبنى أو اتفق على صفقة تداول';
+    this.toast(`⚠️ رصيدك قليل (${fmt(p.money)}) وقريب من الإفلاس`, 'warn', { icon: '⚠️', title: 'تحذير إفلاس', reason: tip });
+  }
   private async playTurn(idx: number) {
     const p = this.P(idx);
     this.s.turn = idx;
@@ -1416,6 +1433,7 @@ export class Engine {
     if (!this.courtCheck(idx)) return;
     voice.play(p.id, 'turn-start');
     this.later(() => { this.s.banner = null; this.emit(); }, 1500);
+    this.lowCashWarning(p);
     await this.wait(700);
     if (p.skip > 0) {
       p.skip--;
