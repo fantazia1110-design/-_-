@@ -1,3 +1,4 @@
+import { isMine } from '../game/seat';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import { Character, Dallal } from '../art/Characters';
@@ -37,7 +38,7 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
           <div className="text-xs font-bold text-[var(--c-gold-soft)]">سيولة {fmt(p.money)}</div>
         </div>
       </div>
-      <div className="absolute left-1/2 top-[22%] -translate-x-1/2 rounded-full bg-black/35 px-5 py-1.5 text-lg font-black a-pop" dir="rtl">{p.human ? 'دورك!' : `${p.name} بيرمي النرد…`}</div>
+      <div className="absolute left-1/2 top-[22%] -translate-x-1/2 rounded-full bg-black/35 px-5 py-1.5 text-lg font-black a-pop" dir="rtl">{isMine(engine, p) ? 'دورك!' : `${p.name} بيرمي النرد…`}</div>
 
       <div className="absolute inset-0 flex items-center justify-center" style={{ gap: size * 0.5 }}>
         {[a, b].map((v, i) => (
@@ -205,7 +206,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
   // في اللعب المحلي أكتر من لاعب بشري بيزايدوا من نفس الشاشة — بنختار مين بيزايد الآن
   const [who, setWho] = useState(() => engine.human.idx);
   const activeSeat = s.players[who];
-  const me = activeSeat && activeSeat.human ? activeSeat : engine.human;
+  const me = engine.mode !== 'online' && activeSeat && activeSeat.human ? activeSeat : engine.human;
   const [input, setInput] = useState('');
   const sold = a.status === 'sold';
   const over = a.status !== 'live';
@@ -269,7 +270,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
 
             {!over ? (
               <>
-                {humans.length > 1 && (
+                {humans.length > 1 && engine.mode !== 'online' && (
                   <div className="flex items-center gap-1.5 rounded-xl bg-[#efe6ff] px-2 py-1">
                     <span className="text-[11.5px] font-black text-[var(--c-violet)]">بيزايد دلوقتي:</span>
                     {humans.map((h) => (
@@ -595,7 +596,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
   /* ألوان النافذة من كارت المكان نفسه */
   const accent = g?.dark ?? 'var(--c-panel)';
   const color = g?.color ?? 'var(--c-violet2)';
-  const canBuild = !!prop && !!owner && owner.human && engine.canBuild(owner.idx, tile) && engine.canManage;
+  const canBuild = !!prop && !!owner && isMine(engine, owner) && engine.canBuild(owner.idx, tile) && engine.canManage;
   const cost = buildCost(t);
   const cornerKind = t.kind === 'start' || t.kind === 'club' || t.kind === 'monorail' || t.kind === 'jail';
   return (
@@ -671,13 +672,13 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
                 ))}
               </div>
               <div className="text-[11.5px] font-bold text-[var(--c-violet)]">لو جمعت كل عقارات «{engine.groupName(t.group!)}» الإيجار الأساسي بيتضاعف ×2.</div>
-              {owner && owner.human && prop.mortgaged && (
+              {owner && isMine(engine, owner) && prop.mortgaged && (
                 <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} disabled={owner.money < engine.unmortgageCost(tile)} className="w-full !py-2">💵 فك الرهن بـ {fmt(engine.unmortgageCost(tile))}</Button>
               )}
-              {owner && owner.human && !prop.mortgaged && prop.level === 0 && engine.canManage && (t.group ? engine.groupTiles(t.group).every((g) => (s.props[g.i]?.level ?? 0) === 0) : true) && (
+              {owner && isMine(engine, owner) && !prop.mortgaged && prop.level === 0 && engine.canManage && (t.group ? engine.groupTiles(t.group).every((g) => (s.props[g.i]?.level ?? 0) === 0) : true) && (
                 <Button variant="dark" onClick={() => { if (onBank) { onClose(); onBank(tile); } else if (engine.mortgage(tile)) onClose(); }} className="w-full !py-2">🏦 ارهن العقار في البنك بـ {fmt(engine.mortgageValue(tile))}</Button>
               )}
-              {owner && owner.human && engine.canManage && engine.canSellBuilding(owner.idx, tile) && (
+              {owner && isMine(engine, owner) && engine.canManage && engine.canSellBuilding(owner.idx, tile) && (
                 <Button variant="dark" onClick={() => { if (engine.sellBuilding(tile)) onClose(); }} className="w-full !py-2">🏚️ بيع {LEVEL_NAMES[prop.level]} للبنك بـ {fmt(engine.buildingSaleValue(tile))}</Button>
               )}
               {canBuild ? (
@@ -703,7 +704,7 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
   const rank = s.ranking.length ? s.ranking : engine.ranking();
   const win = s.players[rank[0]];
   const wc = charOf(win.id);
-  const youWon = win.human;
+  const youWon = isMine(engine, win);
   return (
     <Dialog dw={900} dh={440} z={55} dim={0.86}>
       <Confetti count={90} />

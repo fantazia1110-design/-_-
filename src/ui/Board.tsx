@@ -1,3 +1,4 @@
+import { isMine } from '../game/seat';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { BankBuilding, BankLogo, CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
@@ -433,7 +434,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 {(p.frozen ?? 0) > 0 && <span title="مجمّد: ممنوع شراء وبناء وتداول لحد نهاية الجولة" className="shrink-0 text-[12px] leading-none">🧊</span>}
                 {(p.immune ?? 0) > 0 && <span title="حصانة ملكية: لا إيجارات ولا ضرائب عليه الجولة دي" className="shrink-0 text-[12px] leading-none">🛡️</span>}
                 {(p.rentFreeze ?? 0) > 0 && <span title="تجميد إيجار: محدش يحصل إيجار منه الجولة دي" className="shrink-0 text-[12px] leading-none">🧾</span>}
-                {(p.held ?? []).length > 0 && <span title={`في جيبه ${(p.held ?? []).length} كارت أسطوري`} className="shrink-0 text-[12px] leading-none">🃏</span>}
+                {(p.held ?? []).length > 0 && isMine(engine, p) && <span title={`في جيبه ${(p.held ?? []).length} كارت أسطوري`} className="shrink-0 text-[12px] leading-none">🃏</span>}
                 {p.seizeTo && <span title={`إيجاراته مصادَرة لـ ${s.players[p.seizeTo.to]?.name} الجولة دي`} className="shrink-0 text-[12px] leading-none">🏴</span>}
                 {p.court && <span title={`تحت المحكمة: دين ${fmt(p.court.amount)} · فاضل ${p.court.left} جولة`} className="shrink-0 text-[12px] leading-none">⚖️</span>}
               </div>
@@ -520,7 +521,7 @@ function TurnCard({ engine }: { engine: Engine }) {
           <div className="w-full rounded-2xl bg-black/25 py-2.5 text-center text-[22px] font-extrabold text-white/90">{status}</div>
         )}
         {/* جيب الكروت الأسطورية المحفوظة — يلعبها في دوره */}
-        {p.human && held.length > 0 && s.phase !== 'over' && (
+        {isMine(engine, p) && held.length > 0 && s.phase !== 'over' && (
           <div className="relative mt-2">
             <button onClick={() => setHandOpen((o) => !o)}
               className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[#3b2a86] to-[#2a1b66] py-1.5 text-[15px] font-black text-[var(--c-gold)] ring-2 ring-[#ffd23f66]"
@@ -580,7 +581,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
           <TurnCard engine={engine} />
           <Standings engine={engine} focus={focus} onFocus={(i) => {
             const tg = engine.s.targeting;
-            if (tg && tg.kind === 'opponent' && engine.s.players[tg.who]?.human && i !== tg.who && !engine.s.players[i].bankrupt) { engine.pickTarget(i); return; }
+            if (tg && tg.kind === 'opponent' && isMine(engine, engine.s.players[tg.who]) && i !== tg.who && !engine.s.players[i].bankrupt) { engine.pickTarget(i); return; }
             setFocus((f) => (f === i ? null : i));
           }} />
         </div>
@@ -643,10 +644,10 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
 
       {engine.board.map((t) => <TileView key={t.i} t={t} engine={engine} tx={tx} focus={focus} onClick={() => {
         const tg = engine.s.targeting;
-        if (tg?.kind === 'tile' && engine.s.players[tg.who]?.human) { engine.pickTile(t.i); return; }
+        if (tg?.kind === 'tile' && isMine(engine, engine.s.players[tg.who])) { engine.pickTile(t.i); return; }
         onTile(t.i);
       }} />)}
-      {s.targeting && s.players[s.targeting.who]?.human && (
+      {s.targeting && isMine(engine, s.players[s.targeting.who]) && (
         <div
           dir="rtl"
           className="absolute left-1/2 top-2 z-40 -translate-x-1/2 rounded-full px-4 py-1 text-[15px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.4)] ring-2 ring-white"
