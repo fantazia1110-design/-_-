@@ -366,7 +366,9 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
   const [searching, setSearching] = useState(false);
   const [max, setMax] = useState(4);
   const [cfg, setCfg] = useState<RoomCfg>(() => defaultCfg());
-  useEffect(() => { if (p.name && !myName) setMyName(p.name); }, [p.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nameEdited = useRef(false);
+  // الاسم يتبع حساب الدخول لحد ما اللاعب يعدّله بنفسه (الملف بيتحمّل بعد أول رسم)
+  useEffect(() => { if (p.name && !nameEdited.current) setMyName(p.name); }, [p.name]);
   const named = { ...p, name: myName.trim().slice(0, 16) || p.name };
 
   useEffect(() => { if (!code) return; return rooms.watchRoom(code, (r) => { setRoom(r); if (!r) { setCode(''); forgetRoom(); } }); }, [code]);
@@ -416,7 +418,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
       <OIcon name="edit" size={26} />
       <div className="min-w-0 flex-1">
         <div className="mb-2 text-sm font-black">اسمك في اللعبة</div>
-        <input value={myName} onChange={(e) => setMyName(e.target.value.slice(0, 16))} placeholder="أنت" maxLength={16} aria-label="اسمك في اللعبة"
+        <input value={myName} onChange={(e) => { nameEdited.current = true; setMyName(e.target.value.slice(0, 16)); }} placeholder="أنت" maxLength={16} aria-label="اسمك في اللعبة"
           className="w-full rounded-xl bg-white/90 px-2.5 py-1.5 text-[14px] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]" />
         <p className="mt-2 text-[11px] font-bold text-white/60">الشخصية واللون والإعدادات بتتحدد جوه الغرفة مع اللاعبين.</p>
       </div>
