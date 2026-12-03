@@ -23,7 +23,7 @@ function ModeCard({
   return (
     <button
       onClick={() => { sfx.click(); onPick(mode); }}
-      className="a-pop group relative flex w-full flex-col items-center gap-2 overflow-hidden rounded-[30px] border-[4px] border-white/25 p-4 text-center text-white shadow-[0_10px_0_rgba(30,10,90,.55),0_18px_30px_rgba(0,0,0,.35)] transition-transform duration-200 hover:-translate-y-1.5 hover:border-white/50 active:translate-y-0"
+      className="a-pop group relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-[30px] border-[4px] border-white/25 p-4 text-center text-white shadow-[0_10px_0_rgba(30,10,90,.55),0_18px_30px_rgba(0,0,0,.35)] transition-transform duration-200 hover:-translate-y-1.5 hover:border-white/50 active:translate-y-0"
       style={{ background: `linear-gradient(165deg, ${tint[0]}, ${tint[1]})`, animationDelay: `${delay}ms` }}
     >
       {/* لمعان علوي */}
@@ -57,7 +57,7 @@ function ModeCard({
         ))}
       </ul>
 
-      <div className="mt-1 flex items-end justify-center gap-0.5">
+      <div className="mt-auto flex items-end justify-center gap-0.5 pt-1">
         {characters.map((c, i) => (
           <span key={c} style={{ transform: `rotate(${i % 2 ? 4 : -4}deg)` }}>
             <Character id={c} mood={i % 2 ? 'cheer' : 'idle'} size={44} />
@@ -98,7 +98,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           </div>
         </div>
 
-        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <ModeCard
             mode="online"
             title="الغرف"

@@ -85,11 +85,12 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
         <div className={`flex w-full max-w-[460px] flex-col items-center text-center landscape:w-[44%] ${short ? 'gap-2.5' : 'gap-3.5'}`}>
           <h1 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_4px_0_#7a1fb3] ${short ? 'text-[42px]' : 'text-[56px] sm:text-[72px]'}`}>بنك الحظ</h1>
           <p className={`font-extrabold text-white/85 ${short ? 'text-[12.5px] leading-tight' : 'text-base sm:text-lg'}`}>العب مع أصحابك واسترجع الذكريات</p>
-          <div className="flex items-end justify-center gap-1 sm:gap-3">
-            {CHARS.map((c, i) => (
+          {/* الواجهة: 4 شخصيات بس في كل مرة — بتتبدل بالدور كل شوية وسط الـ20 */}
+          <div className="flex items-end justify-center gap-3 sm:gap-5">
+            {Array.from({ length: 4 }, (_, k) => CHARS[(Math.floor(tick / 4) * 4 + k) % CHARS.length]).map((c, i) => (
               <div key={c.id} className="flex flex-col items-center">
-                <Character id={c.id} mood={MOODS[(tick + i * 2) % MOODS.length]} size={short ? 42 : 74} />
-                <span className="mt-1 rounded-full px-2 text-xs font-black" style={{ background: c.color }}>{c.name}</span>
+                <Character id={c.id} mood={MOODS[(tick + i * 2) % MOODS.length]} size={short ? 48 : 84} />
+                <span className="mt-1 whitespace-nowrap rounded-full px-2 text-xs font-black" style={{ background: c.color }}>{c.name}</span>
               </div>
             ))}
           </div>
