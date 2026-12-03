@@ -5,7 +5,7 @@ const B=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless
 const pg=await B.newPage(); await pg.setViewport({width:VW,height:VH,deviceScaleFactor:DSF});
 pg.on('pageerror',e=>console.log('[PAGEERR]',e.message.slice(0,300)));
 if(LOW) await pg.evaluateOnNewDocument(()=>{Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>4});Object.defineProperty(navigator,'deviceMemory',{get:()=>2});});
-await pg.goto('http://127.0.0.1:4174/',{waitUntil:'networkidle0'});
+await pg.goto('http://127.0.0.1:4175/',{waitUntil:'networkidle0'});
 await pg.evaluate((s)=>{localStorage.setItem('reel_noslow','1');localStorage.setItem('reel_shots','1');localStorage.setItem('reel_speed',s);},process.env.SPD||'0.5');
 const clickRe=(re)=>pg.evaluate((s)=>{const el=[...document.querySelectorAll('button')].find(e=>new RegExp(s).test(e.textContent)&&!e.disabled);if(!el)return false;el.click();return true},re);
 await sleep(700);await clickRe('ابدأ اللعب');await sleep(400);await clickRe('ضد الكمبيوتر');await sleep(400);await clickRe('ابدأ بـ');await sleep(400);await clickRe('ابدأ المباراة');await sleep(2500);
