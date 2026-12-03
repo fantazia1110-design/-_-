@@ -1,0 +1,111 @@
+import { useEffect, useState } from 'react';
+import { Button } from '../ui/kit';
+import { Character } from '../art/Characters';
+import { CHARS } from '../game/data';
+import type { CharId } from '../game/data';
+import type { OnlineRoomDoc } from '../online/rooms';
+import { countryOf } from '../game/countries';
+
+/** صفحة «بندوّر على لاعب»: رادار متحرك، كارتك قصاد خانة الخصم، عدّاد، نصايح، إلغاء، وكشف الخصم قبل ما المباراة تبدأ. */
+const TIPS = [
+  'اشتري الأحياء اللي بتكمّل مجموعة الألوان: الإيجار بيتضاعف.',
+  'خلّي معاك سيولة كفاية قبل ما تدخل المزاد.',
+  'الكروت الأسطورية بتتحفظ في جيبك وتلعبها في الوقت المناسب.',
+  'الرهن بيوقف الإيجار على العقار، فاستخدمه في الضيق بس.',
+  'المنافس شايف لوحة بنفس القواعد لكن كروته وقراراته بتاعته هو.',
+  'لو الشخصية اللي اخترتها واخداها خصمك، هتلاقي لاعب تاني.',
+];
+const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+const charName = (id: string) => CHARS.find((c) => c.id === id)?.name ?? '';
+
+function Fighter({ name, charId, level, you, hidden }: { name: string; charId?: string; level?: number; you?: boolean; hidden?: boolean }) {
+  const c = CHARS.find((x) => x.id === charId);
+  return (
+    <div className="flex w-[148px] flex-col items-center gap-2 rounded-3xl px-3 pb-4 pt-5 text-white sm:w-[170px]"
+      style={{ background: hidden ? 'rgba(255,255,255,.07)' : `linear-gradient(160deg, ${c?.color}, ${c?.dark})`, boxShadow: hidden ? '0 0 0 2px rgba(255,255,255,.18) inset' : `0 0 0 4px #fff, 0 8px 0 ${c?.dark}`, animation: hidden ? 'qs-breathe 2s ease-in-out infinite' : 'qs-pop .5s cubic-bezier(.2,1.4,.4,1) both' }}>
+      <div className="grid h-[104px] place-items-center">
+        {hidden
+          ? <span className="font-display text-[64px] font-extrabold leading-none text-white/35" style={{ animation: 'qs-blink 1.4s ease-in-out infinite' }}>؟</span>
+          : <Character id={charId as CharId} mood={you ? 'idle' : 'cheer'} size={104} />}
+      </div>
+      <div className="max-w-full truncate font-display text-[20px] font-extrabold leading-none">{hidden ? 'بندوّر...' : name}</div>
+      <div className="rounded-full bg-black/25 px-3 py-0.5 text-[11.5px] font-black">{hidden ? 'لاعب مجهول' : `${you ? 'أنت' : 'الخصم'} · ${charName(charId!)} · مستوى ${level ?? 1}`}</div>
+    </div>
+  );
+}
+
+export function QuickSearch({ room, myUid, onCancel }: { room: OnlineRoomDoc; myUid: string; onCancel: () => void }) {
+  const [sec, setSec] = useState(0);
+  const [tip, setTip] = useState(0);
+  useEffect(() => { const t = window.setInterval(() => setSec((x) => x + 1), 1000); return () => window.clearInterval(t); }, []);
+  useEffect(() => { const t = window.setInterval(() => setTip((x) => (x + 1) % TIPS.length), 5500); return () => window.clearInterval(t); }, []);
+  const me = room.players.find((p) => p.uid === myUid) ?? room.players[0];
+  const opp = room.players.find((p) => p.uid !== myUid);
+  const found = !!opp && room.players.length >= room.maxPlayers;
+  const cfg = room.cfg;
+  // لما الخصم يتلاقي نعدّ 3 تنازلي قبل ما المباراة تبدأ (المضيف بيبدأها بعد المهلة دي)
+  const [count, setCount] = useState(3);
+  useEffect(() => {
+    if (!found) { setCount(3); return; }
+    const t = window.setInterval(() => setCount((x) => Math.max(0, x - 1)), 1000);
+    return () => window.clearInterval(t);
+  }, [found]);
+
+  return (
+    <div className="bg-app scroll-y fixed inset-0 z-[80] overflow-x-hidden" dir="rtl">
+      <style>{`
+        @keyframes qs-ring { 0% { transform: scale(.25); opacity: .75 } 100% { transform: scale(1); opacity: 0 } }
+        @keyframes qs-sweep { to { transform: rotate(360deg) } }
+        @keyframes qs-breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(1.03) } }
+        @keyframes qs-blink { 0%,100% { opacity: .25 } 50% { opacity: .7 } }
+        @keyframes qs-pop { 0% { transform: scale(.6) translateY(20px); opacity: 0 } 100% { transform: none; opacity: 1 } }
+        @keyframes qs-tip { 0% { opacity: 0; transform: translateY(6px) } 12%,88% { opacity: 1; transform: none } 100% { opacity: 0 } }
+        @keyframes qs-found { 0% { transform: scale(.5); opacity: 0 } 60% { transform: scale(1.12) } 100% { transform: scale(1); opacity: 1 } }
+      `}</style>
+      <div className="mx-auto flex min-h-full w-full max-w-[520px] flex-col items-center gap-6 px-5 py-8">
+        <div className="text-center">
+          <h2 className="font-display text-[28px] font-extrabold leading-none text-[var(--c-gold)]">{found ? 'لقينا لاعب!' : 'بندوّر لك على لاعب'}</h2>
+          <p className="mt-2 text-[12.5px] font-bold text-white/70">{found ? 'المباراة هتبدأ حالًا' : 'من غير كود. أول لاعب يدخل بنبدأ معاه'}</p>
+        </div>
+
+        {/* الرادار */}
+        <div className="relative grid h-[190px] w-[190px] place-items-center">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="absolute inset-0 rounded-full" style={{ border: `2px solid ${found ? '#3acb6b' : '#FFD23F'}`, animation: found ? undefined : `qs-ring 3s ease-out ${i}s infinite`, opacity: found ? 0.35 : undefined }} />
+          ))}
+          {!found && <span className="absolute inset-3 rounded-full" style={{ background: 'conic-gradient(from 0deg, rgba(255,210,63,.45), rgba(255,210,63,0) 35%)', animation: 'qs-sweep 2.2s linear infinite' }} />}
+          <span className="absolute inset-10 rounded-full bg-black/30 ring-2 ring-white/20" />
+          <div className="relative text-center">
+            {found
+              ? <div className="font-display text-[72px] font-extrabold leading-none text-[#3acb6b]" style={{ animation: 'qs-found .5s both' }}>{count > 0 ? count : '▶'}</div>
+              : <><div className="font-display text-[38px] font-extrabold leading-none tabular-nums text-white" dir="ltr">{mmss(sec)}</div><div className="mt-1 text-[10.5px] font-black text-white/60">وقت البحث</div></>}
+          </div>
+        </div>
+
+        {/* كارتك قصاد الخصم */}
+        <div className="flex items-center justify-center gap-2">
+          <Fighter name={me.name} charId={me.charId} level={me.level} you />
+          <div className="font-display text-[34px] font-extrabold text-[var(--c-gold)] drop-shadow-[0_3px_0_#7a1fb3]">VS</div>
+          {found && opp ? <Fighter name={opp.name} charId={opp.charId} level={opp.level} /> : <Fighter name="" hidden />}
+        </div>
+
+        {cfg && (
+          <div className="flex flex-wrap justify-center gap-2 text-[11.5px] font-black text-white/80">
+            {[countryOf(cfg.countryId).nameAr, `${cfg.rounds} جولة`, `${room.maxPlayers} لاعبين`, 'تقسيط ومزادات'].map((t) => <span key={t} className="rounded-full bg-white/12 px-3 py-1 ring-1 ring-white/15">{t}</span>)}
+          </div>
+        )}
+
+        {!found && (
+          <>
+            <div key={tip} className="min-h-[56px] w-full rounded-2xl bg-white/10 px-4 py-3 text-center ring-1 ring-white/15" style={{ animation: 'qs-tip 5.5s ease both' }}>
+              <div className="text-[10.5px] font-black text-[var(--c-gold)]">نصيحة</div>
+              <p className="mt-0.5 text-[13px] font-bold leading-snug text-white">{TIPS[tip]}</p>
+            </div>
+            {sec >= 45 && <p className="text-center text-[12px] font-bold text-white/65">لسه مفيش حد متاح دلوقتي. سيب الصفحة مفتوحة وهنبدأ أول ما حد يدخل، أو ألغي وجرب بعدين.</p>}
+            <Button variant="primary" size="lg" className="w-full" onClick={onCancel}>إلغاء البحث</Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

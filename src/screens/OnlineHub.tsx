@@ -12,6 +12,7 @@ import { countryOf, nice } from '../game/countries';
 import { useOnline, providerEnabled, PRIZES, DAILY_CYCLE, TASKS, xpForLevel, taskStateFor, taskProgress, social, rooms } from '../online';
 import type { OnlineRoomDoc, RoomCfg } from '../online/rooms';
 import { Character } from '../art/Characters';
+import { QuickSearch } from './QuickSearch';
 import { sfx } from '../game/sfx';
 import { OIcon, IconCoin } from '../art/OnlineIcons';
 import type { OnlineIconName } from '../art/OnlineIcons';
@@ -349,10 +350,10 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
     const t = window.setInterval(() => { void rooms.touchRoom(code); }, rooms.LOBBY_BEAT_MS);
     return () => window.clearInterval(t);
   }, [code, isHost, room?.status]);
-  // بحث سريع: لما الغرفة العامة تتملى وكله جاهز، المضيف يبدأ لوحده بعد ثانيتين
+  // بحث سريع: لما الغرفة العامة تتملى وكله جاهز، المضيف يبدأ لوحده بعد الكشف
   useEffect(() => {
     if (!room || !isHost || !room.public || room.status !== 'lobby' || room.players.length < room.maxPlayers || !room.players.every((x) => x.ready || x.isBot)) return;
-    const t = window.setTimeout(() => { void rooms.startRoom(room.code, p.uid); }, 2000);
+    const t = window.setTimeout(() => { void rooms.startRoom(room.code, p.uid); }, 3500);
     return () => window.clearTimeout(t);
   }, [room, isHost, p.uid]);
   // لو اتنين دوّروا مع بعض وفتحوا غرفتين، واحد منهم ينتقل للتاني
@@ -434,7 +435,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
     </>
   );
 
-  const lobby = !!room && (
+  const lobby = !!room && (room.public && room.status === 'lobby' ? <QuickSearch room={room} myUid={p.uid} onCancel={cancelQuick} /> : (
     <>
       <div className="flex items-center gap-2">
         <h3 className="font-display min-w-0 flex-1 text-[20px] font-extrabold leading-none text-[var(--c-gold)]">غرفة <b className="tracking-widest">{room.code}</b></h3>
@@ -478,7 +479,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
         </>
       )}
     </>
-  );
+  ));
 
   return (
     <>
