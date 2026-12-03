@@ -21,15 +21,15 @@ function Fighter({ name, charId, level, you, hidden, color }: { name: string; ch
   const c = CHARS.find((x) => x.id === charId);
   const col = color ?? c?.color ?? '#888'; const dark = `color-mix(in srgb, ${col} 62%, black)`;
   return (
-    <div className="flex w-[148px] flex-col items-center gap-2 rounded-3xl px-3 pb-4 pt-5 text-white sm:w-[170px]"
+    <div className="flex w-[148px] flex-col items-center gap-2 rounded-3xl px-3 pb-4 pt-4 text-white sm:w-[170px]"
       style={{ background: hidden ? 'rgba(255,255,255,.07)' : `linear-gradient(160deg, ${col}, ${dark})`, boxShadow: hidden ? '0 0 0 2px rgba(255,255,255,.18) inset' : `0 0 0 4px #fff, 0 8px 0 ${dark}`, animation: hidden ? 'qs-breathe 2s ease-in-out infinite' : 'qs-pop .5s cubic-bezier(.2,1.4,.4,1) both' }}>
-      <div className="grid h-[104px] place-items-center">
+      <div className="grid h-[122px] place-items-center">
         {hidden
           ? <span className="font-display text-[64px] font-extrabold leading-none text-white/35" style={{ animation: 'qs-blink 1.4s ease-in-out infinite' }}>؟</span>
-          : <Character id={charId as CharId} mood={you ? 'idle' : 'cheer'} size={104} />}
+          : <Character id={charId as CharId} mood={you ? 'idle' : 'cheer'} size={100} />}
       </div>
       <div className="max-w-full truncate font-display text-[20px] font-extrabold leading-none">{hidden ? 'بندوّر...' : name}</div>
-      <div className="rounded-full bg-black/25 px-3 py-0.5 text-[11.5px] font-black">{hidden ? 'لاعب مجهول' : `${you ? 'أنت' : 'الخصم'} · مستوى ${level ?? 1}`}</div>
+      <div className="whitespace-nowrap rounded-full bg-black/25 px-2.5 py-0.5 text-[11px] font-black">{hidden ? 'لاعب مجهول' : `${you ? 'أنت' : 'الخصم'} · مستوى ${level ?? 1}`}</div>
     </div>
   );
 }
