@@ -20,7 +20,7 @@ const MOOD_AR: Record<Mood, string> = { idle: 'هادي', cheer: 'احتفال',
 /* ------------------------------ how to play ------------------------------ */
 function HowTo({ onClose }: { onClose: () => void }) {
   const rules: [string, string][] = [
-    ['🌍', 'اختار دولتك العربية، وكل لوحة بتبقى محافظات ومدن الدولة دي بعملتها.'],
+    ['🌍', 'ابدأ بمصر: كل لوحة محافظاتها ومدنها الحقيقية — وباقي الدول العربية جاية تباعًا.'],
     ['🎲', 'ارمي النرد وتحرّك على اللوحة. الدبل بيديك رمية تانية.'],
     ['🏠', 'لو وقفت على عقار فاضي: اشتريه كاش أو بالتقسيط، أو سيبه للمزاد.'],
     ['🔨', 'في المزاد الدلال بيبدأ من نص السعر، واللي يزوّد أكتر ياخد العقار.'],
@@ -82,7 +82,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
         </div>
         <div className={`flex w-full max-w-[460px] flex-col items-center text-center landscape:w-[44%] ${short ? 'gap-1.5' : 'gap-3'}`}>
           <h1 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_4px_0_#7a1fb3] ${short ? 'text-[42px]' : 'text-[56px] sm:text-[72px]'}`}>بنك الحظ</h1>
-          <p className={`font-extrabold text-white/85 ${short ? 'text-[12.5px] leading-tight' : 'text-base sm:text-lg'}`}>اختار دولتك… اشتري مدينة، زايد، ابنِ، وبقى مليونير العرب! 🌍</p>
+          <p className={`font-extrabold text-white/85 ${short ? 'text-[12.5px] leading-tight' : 'text-base sm:text-lg'}`}>ابدأ بمصر ومحافظاتها… اشتري مدينة، زايد، ابنِ — وباقي الدول العربية في الطريق! 🌍</p>
           <div className="flex items-end justify-center gap-1 sm:gap-3">
             {CHARS.map((c, i) => (
               <div key={c.id} className="flex flex-col items-center">
@@ -118,7 +118,6 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
           )}
           <div className="flex w-full max-w-[340px] gap-3">
             <Button variant="white" size="md" onClick={() => setHow(true)} className="flex-1">📖 طريقة اللعب</Button>
-            <Button variant="dark" size="md" onClick={onGallery} className="flex-1">🧩 العناصر</Button>
             {onSettings && short && (
               <button onClick={() => { sfx.click(); onSettings(); }} aria-label="الإعدادات" title="الإعدادات" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/12 text-[20px] ring-1 ring-white/25">⚙️</button>
             )}
