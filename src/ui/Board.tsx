@@ -7,7 +7,9 @@ import { FlagBadge } from '../art/Flags';
 import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
 import { AutoFitText } from './AutoFit';
 import { VoiceControl } from './VoiceControl';
-import { GROUPS, LEGEND_CARDS, LEVEL_NAMES, charOf, fmt, fmtShort } from '../game/data';
+import { GROUPS, LEGEND_CARDS, LEVEL_NAMES, RARITY_META, charOf, fmt, fmtShort, rarityOf } from '../game/data';
+import { cardFaceUrl } from '../reel3d/face';
+import { byId } from '../reel3d/cards';
 import { placeImageUrl } from '../game/place-images';
 import { PlacePhoto } from './PlacePhoto';
 import type { Tile } from '../game/data';
@@ -584,25 +586,23 @@ function HeldCardsPanel({ engine }: { engine: Engine }) {
         {held.length > 0 && <span className="rounded-full bg-[#ffd23f33] px-2 py-px text-[11px] font-black text-[var(--c-gold-soft)] ring-1 ring-[#ffd23f66]">{held.length}</span>}
         {!canPlay && held.length > 0 && <span className="mr-auto text-[10.5px] font-bold text-white/60">تلعبها في دورك قبل رمي النرد</span>}
       </div>
-      <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-2 pb-2">
+      <div className="flex min-h-0 flex-1 items-center gap-2.5 overflow-x-auto px-2.5 pb-1.5 pt-1">
         {held.length === 0 && (
-          <div className="grid h-full place-items-center rounded-xl bg-white/6 px-2 text-center text-[11.5px] font-bold leading-relaxed text-white/55">مفيش كروت محفوظة دلوقتي. الكروت اللي بتكسبها من الخانات بتتخزن هنا وتلعبها وقت ما تحب في دورك.</div>
+          <div className="grid h-full w-full place-items-center rounded-xl bg-white/6 px-2 text-center text-[11.5px] font-bold leading-relaxed text-white/55">مفيش كروت محفوظة دلوقتي. الكروت اللي بتكسبها من الخانات بتتخزن هنا وتلعبها وقت ما تحب في دورك.</div>
         )}
-        {held.map((l) => (
-          <div key={l.id} className="flex items-center gap-2 rounded-xl bg-white/10 px-2 py-1.5 ring-1 ring-white/15">
-            <span className="text-[20px]">{l.icon}</span>
-            <div className="min-w-0 flex-1 leading-tight">
-              <div className="truncate text-[13px] font-black text-[var(--c-gold)]">{l.title}</div>
-              <div className="text-[10px] font-bold text-white/70">{l.text}</div>
+        {held.map((l) => {
+          const face = cardFaceUrl(byId(l.id) ?? { id: l.id, deck: 'legend', icon: l.icon, title: l.title, text: l.text, val: '', r: 'gold' }, 2, RARITY_META[rarityOf(l.id)].color);
+          return (
+            <div key={l.id} className="flex h-full shrink-0 flex-col items-center justify-center gap-1" title={`${l.title}: ${l.text}`}>
+              <img src={face} alt={l.title} className="h-[70px] w-auto rounded-[6px] shadow-[0_3px_8px_rgba(0,0,0,.55)] ring-1 ring-white/25" />
+              <button disabled={!canPlay} onClick={() => engine.playHeld(l.id)}
+                className="btn-3d rounded-lg bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] px-2.5 py-px text-[11px] font-black text-[var(--c-brown)]"
+                style={canPlay ? undefined : { opacity: .45, filter: 'grayscale(.5)' }}>
+                العب ▶
+              </button>
             </div>
-            <button disabled={!canPlay} onClick={() => engine.playHeld(l.id)}
-              className="btn-3d shrink-0 rounded-xl bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] px-3 py-1 text-[13px] font-black text-[var(--c-brown)]"
-              style={canPlay ? undefined : { opacity: .45, filter: 'grayscale(.5)' }}
-              title={canPlay ? 'العب الكارت' : 'استنى دورك'}>
-              العب ▶
-            </button>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
