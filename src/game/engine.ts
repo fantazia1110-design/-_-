@@ -1337,7 +1337,7 @@ export class Engine {
     const alive = this.s.players.filter((p) => !p.bankrupt);
     const groups = Array.from(new Set(this.board.filter((t) => t.kind === 'prop' && t.group).map((t) => t.group!)));
     const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-    const kind = pick(['boom', 'crash', 'liquidity', 'project', 'tax'] as const);
+    const kind = pick(['boom', 'crash', 'project', 'tax'] as const);
     const gname = (g: GroupId) => this.groupName(g);
     if (kind === 'boom' || kind === 'crash') {
       const g = pick(groups);
@@ -1346,14 +1346,6 @@ export class Engine {
       this.s.rentTaxRate = boom ? 8 : 2;
       this.showEvent(boom ? '📈' : '📉', boom ? 'طفرة عقارية' : 'انهيار في السوق',
         `«${gname(g)}»: الإيجارات ${boom ? '×1.4' : '×0.7'} لمدة 3 جولات · ضريبة الإيجار بقت ${this.s.rentTaxRate}%`, boom ? 'good' : 'bad');
-    } else if (kind === 'liquidity') {
-      const min = this.money(500_000);
-      for (const p of alive) {
-        const amt = Math.max(min, roundTo(Math.max(0, p.money) * 0.03, this.step));
-        this.charge(p.idx, amt);
-      }
-      this.s.rentTaxRate = 6;
-      this.showEvent('💧', 'أزمة سيولة', `كل لاعب بيدفع 3% من كاشه (أدنى ${fmt(min)}) · ضريبة الإيجار بقت 6%`, 'bad');
     } else if (kind === 'project') {
       const g = pick(groups);
       const bonus = this.money(250_000);
