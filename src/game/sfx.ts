@@ -205,6 +205,7 @@ function musicSchedule() {
 }
 
 function musicStartFn() {
+  return; // مفيش موسيقى خلفية خالص — صوت الراوي بس (طلب حسام)
   if (!musicOn || musicTimer) return;
   const a = ac();
   if (!a) return;
@@ -243,6 +244,7 @@ const BED_CHORDS: number[][] = [
 ];
 
 function legendBedStartFn() {
+  return; // مفيش موسيقى خلفية خالص — صوت الراوي بس (طلب حسام)
   const a = ac();
   if (!a || bedTimer) return;
   bedGain = a.createGain();

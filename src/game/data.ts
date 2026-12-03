@@ -408,9 +408,6 @@ export const LEGEND_COLORS: Record<string, string> = {
 };
 
 /** الكروت المفعّلة حاليًا في كومة السحب (الفورية أولًا؛ المستهدفة والمحتفظ بها تتفعّل مع واجهتها) */
-/** وشوش الكروت الأسطورية المتولّدة (WebP 440×660) — المعرفات المتاحة فقط */
-export const LEGEND_ART: ReadonlySet<string> = new Set(['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12','L13','L14','L15','L16','L17','L18','L19','L20']);
-export const legendArtUrl = (id: string, base: (p: string) => string): string | null =>
-  LEGEND_ART.has(id) ? base(`images/cards/${id}c.webp`) : null;
+/* التصميم القديم للكروت الأسطورية (webp المسطّح) اتحذف — الكروت كلها بتترسم بالتصميم ثلاثي الأبعاد */
 
 export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17', 'L18', 'L19', 'L20']);

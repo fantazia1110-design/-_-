@@ -16,7 +16,7 @@ function xoff(t) {
 export async function init(o) {
   if (o.stage.lowEnd) { N = 26; WIN = 19; }
   cards = []; glows = []; order.length = 0;
-  S = createStage({ ...o.stage, bloom: [.3, .3, 1.0] }); S.camera.position.set(...cam0);
+  S = createStage({ ...o.stage }); S.camera.position.set(...cam0);
   bd = makeBackdrop(S.scene, S.camera, { glow: 0x264a9a });
   const r = rng(11);
   const pool = ['red', 'red', 'blue', 'blue', 'epic', 'blue', 'red', 'epic', 'gold'];
@@ -70,13 +70,14 @@ export function frame(t) {
     m.position.set(d, y, z); m.scale.setScalar(sc); m.rotation.set(rotX, rotY, rotZ);
     const dimBase = i === WIN ? 1 : lerp(.55 + .45 * near, .12, eIO3(rev));
     m.userData.setDim(dimBase);
-    glows[i].position.set(d, y, z - .3); glows[i].material.opacity = (i === WIN ? lerp(.45, .2, rev) : lerp(.55, .0, rev)) * (.5 + .5 * near) * intro;
+    glows[i].position.set(d, y, z - .3); glows[i].material.opacity = (i === WIN ? lerp(.45, .12, rev) : lerp(.55, .0, rev)) * (.5 + .5 * near) * intro;
     glows[i].scale.setScalar(i === WIN ? lerp(2.3, 3.6, eOut3(rev)) : 2.3);
     m.visible = ad < 3.2; glows[i].visible = m.visible;
     if (ad < .55 && lastIdx < 0) lastIdx = i;
   }
   // winner sheen & glow
-  const wu = wcard.userData; wu.sheen.uniforms.uSheen.value = t < T1 + .3 ? -1 : -.4 + (t - T1 - .3) * .55;
+  const wu = wcard.userData; wu.sheen.uniforms.uSheen.value = t < T1 + .3 ? -1 : Math.min(-.4 + (t - T1 - .3) * .95, 2);
+  wu.sheen.uniforms.uFade.value = 1 - sstep(T1 + 1.35, T1 + 2.0, t);
   wu.setGlow(.1 * Math.sin(clamp((t - T1) / 1.2) * Math.PI) * (t < T1 + 1.2 ? 1 : 0));
   // marker pulse on crossing
   const frac = ((X / PITCH) % 1 + 1) % 1; const tick = Math.exp(-Math.min(frac, 1 - frac) * 18) * (t < T1 ? 1 : 0);
@@ -86,7 +87,7 @@ export function frame(t) {
   markerTop.visible = markerBot.visible = marker.visible = true;
   // rays, ring, flash
   const rr = clamp((t - T1 - .1) / 1.2);
-  rays.position.set(0, .05, .1); rays.rotation.z = t * .12; rays.material.opacity = eOut3(rr) * .3; rays.scale.setScalar(lerp(.5, 1.0, eOut3(rr)));
+  rays.position.set(0, .05, .1); rays.rotation.z = t * .12; rays.material.opacity = eOut3(rr) * .18; rays.scale.setScalar(lerp(.5, 1.0, eOut3(rr)));
   const rs = clamp((t - T1 - .25) / .9); ring.scale.setScalar(.5 + eOut4(rs) * 8.5); ring.material.opacity = (1 - rs) * (rs > 0 ? 1 : 0) * .8;
   const rs2 = clamp((t - T1 - .45) / 1.1); ring2.scale.setScalar(.5 + eOut4(rs2) * 11); ring2.material.opacity = (1 - rs2) * (rs2 > 0 ? 1 : 0) * .2;
   const fl = Math.exp(-Math.max(0, t - T1 - .3) * 5) * (t > T1 + .3 ? 1 : 0); flashSpr.material.opacity = fl * .15; flashSpr.scale.setScalar(5 + fl * 3);
