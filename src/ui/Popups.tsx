@@ -378,13 +378,15 @@ function TiltCard({ children, lgc, txt, rarity }: { children: ReactNode; lgc: st
         <>
           {/* اسم الندرة فوق كلمة «أسطوري» المطبوعة في وش الكارت */}
           <div className="pointer-events-none absolute left-1/2 z-[9] grid -translate-x-1/2 place-items-center rounded-full text-[11px] font-black text-white" style={{ top: '5%', height: '5.6%', width: '40%', background: `linear-gradient(180deg, #14102a, #0b0818)`, boxShadow: `0 0 0 1.5px ${rm.color}, 0 0 8px ${rm.color}88`, color: rm.color }}>{rm.name}</div>
-          {/* شارة الندرة */}
-          <div className="pointer-events-none absolute -right-2 -top-2 z-10 grid h-[34px] w-[34px] place-items-center rounded-full text-[18px]" style={{ background: rarity === 'legendary' ? 'transparent' : `radial-gradient(circle at 35% 30%, #fff, ${rm.color} 55%, #000 130%)`, boxShadow: rarity === 'legendary' ? '0 0 12px #8E5BD6CC, 0 2px 8px #4A22C499' : `0 0 14px ${rm.color}, 0 3px 6px rgba(0,0,0,.5)` }}>{rarity === 'legendary' ? <img src={`${import.meta.env.BASE_URL}images/cards/crown-128.png`} alt="" className="h-[30px] w-[30px] object-contain" /> : rm.badge}</div>
         </>
       )}
-      <LegendFlames color={lgc} />
+      <LegendFlames color={lgc} hueDeg={rm ? rm.hue - 35 : 0} />
       {/* وهج النار بيشتعل ورا الميدالية */}
-      <div className="pointer-events-none absolute left-1/2 top-[31%] h-[44%] w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(ellipse at 50% 62%, ${lgc}66, #ff8a0050 46%, transparent 72%)`, mixBlendMode: 'screen', animation: 'flame-pulse 1.6s ease-in-out infinite' }} />
+      <div className="pointer-events-none absolute left-1/2 top-[31%] h-[44%] w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(ellipse at 50% 62%, ${lgc}66, ${lgc}50 46%, transparent 72%)`, mixBlendMode: 'screen', animation: 'flame-pulse 1.6s ease-in-out infinite' }} />
+      {/* تلوين موحّد: الكارت كله (أرت + نار) بلون الندرة */}
+      {rm && (
+        <div className="pointer-events-none absolute inset-0 rounded-[15px]" style={{ background: rm.color, mixBlendMode: 'hue' }} />
+      )}
       {/* لمعة قطرية بتعدي كل شوية */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px]">
         <div style={{ position: 'absolute', inset: '-40%', background: 'linear-gradient(105deg, transparent 42%, rgba(255,255,255,.30) 50%, transparent 58%)', animation: 'shine 3.8s ease-in-out infinite' }} />
@@ -434,7 +436,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
   const chance = card.deck === 'chance';
   /* وش الكارت نفسه بتاع التصميم ثلاثي الأبعاد، مرسوم بدقة عالية — التصميم القديم المسطح اتحذف نهائيًا */
   const faceSrc = cardFaceUrl(byId(card.id) ?? { id: card.id, deck: card.deck, icon: card.icon, title: card.title, text: card.text, val: '', r: 'gold' });
-  const lgc = legend ? (LEGEND_COLORS[card.id] ?? 'var(--c-gold-deep)') : null;
+  const lgc = legend ? RARITY_META[rarityOf(card.id)].color : null;
   const cat = !legend ? CARD_CATS[(card as import('../game/data').CardDef).cat] : null;
   /* القراءة الصوتية الإجبارية: الكارت يتقرا كاملًا بصوت قبل ما الزر يتفعّل */
   const [heard, setHeard] = useState(false);

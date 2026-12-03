@@ -120,7 +120,7 @@ function loop() {
 }
 const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
 
-export function LegendFlames({ small = false, text }: { color?: string; small?: boolean; text?: string }) {
+export function LegendFlames({ hueDeg = 0, small = false, text }: { color?: string; hueDeg?: number; small?: boolean; text?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current!; const ctx = cv.getContext('2d')!;
@@ -137,7 +137,7 @@ export function LegendFlames({ small = false, text }: { color?: string; small?: 
       </div>
     )}
     <div aria-hidden className="pointer-events-none absolute" style={{ zIndex: 5, inset: '3.2% 3.4% 3.2% 3.4%', borderRadius: small ? 9 : 14, overflow: 'hidden' }}>
-      <canvas ref={ref} width={small ? 210 : GW} height={small ? 315 : GH} className="h-full w-full" style={{ mixBlendMode: 'screen' }} />
+      <canvas ref={ref} width={small ? 210 : GW} height={small ? 315 : GH} className="h-full w-full" style={hueDeg ? { mixBlendMode: 'screen', filter: `hue-rotate(${hueDeg}deg)` } : { mixBlendMode: 'screen' }} />
     </div>
   </>);
 }
