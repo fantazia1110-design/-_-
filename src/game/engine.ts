@@ -2340,8 +2340,8 @@ export class Engine {
     const fx = card.fx;
     const amt = e.amount ? fmt(e.amount) : '';
     switch (fx.t) {
-      case 'gain': return { kind: e.kind, big: `+${amt}`, bigLabel: 'تدخل رصيدك', who: 'المستفيد: إنت', steps: ['المبلغ بيتضاف فورًا', 'بيتسجّل في دفتر الحساب'] };
-      case 'pay': return { kind: e.kind, big: `-${amt}`, bigLabel: 'يخرج من رصيدك', who: 'المتأثر: إنت', steps: ['المبلغ بيتخصم فورًا', 'بيتسجّل في دفتر الحساب'] };
+      case 'gain': return { kind: e.kind, big: `+${amt}`, bigLabel: 'تدخل رصيدك', who: 'المستفيد: إنت', steps: ['المبلغ بيتضاف فورًا'] };
+      case 'pay': return { kind: e.kind, big: `-${amt}`, bigLabel: 'يخرج من رصيدك', who: 'المتأثر: إنت', steps: ['المبلغ بيتخصم فورًا'] };
       case 'move': return { kind: e.kind, big: fx.v > 0 ? `+${fx.v}` : `${fx.v}`, bigLabel: fx.v > 0 ? 'خانات لقدام' : 'خانات لورا', who: 'المتأثر: إنت', steps: ['الطوكن بيتحرك الخانات دي', 'بتنفّذ الخانة اللي توصلها'] };
       case 'goto': return { kind: e.kind, big: '🏁', bigLabel: fx.v === 0 ? 'ارجع البداية' : 'انتقال', who: 'المتأثر: إنت', steps: [fx.v === 0 ? 'بتروح للبداية' : `بتروح على ${this.board[fx.v]?.name ?? 'الخانة'}`, fx.v === 0 ? 'وتقبض مرتبك' : 'وتنفّذ قواعد الخانة'] };
       case 'collectAll': return { kind: e.kind, big: `+${amt}`, bigLabel: 'من كل لاعب', who: 'المتأثر: كل المنافسين', steps: ['كل منافس يدفع لك المبلغ', 'بيتجمّع كله في رصيدك'] };
