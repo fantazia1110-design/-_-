@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { loadFonts } from './common.js';
 import { LIVE } from './cards.js';
+import { sfx } from '../game/sfx';
 
 const MODS = { strip: () => import('./strip.js'), deck: () => import('./deck.js') };
 export const modeOf = (cat) => (cat === 'money' || cat === 'bills' || cat === 'move' ? 'strip' : 'deck');
@@ -8,7 +9,8 @@ export const modeOf = (cat) => (cat === 'money' || cat === 'bills' || cat === 'm
 /* يشغّل كشف الكارت ثلاثي الأبعاد. onEnd بتتنادى مرة واحدة (انتهى / تخطّي / فشل). */
 export async function playReveal({ canvas, cardId, mode, width, height, onEnd, onFirstFrame }) {
   let dead = false, raf = 0, st = null;
-  const end = (ok) => { if (dead) return; dead = true; cancelAnimationFrame(raf); try { st && st.dispose && st.dispose(); } catch (e) {} onEnd(ok); };
+  let unTilt = () => {};
+  const end = (ok) => { if (dead) return; dead = true; unTilt(); cancelAnimationFrame(raf); try { st && st.dispose && st.dispose(); } catch (e) {} onEnd(ok); };
   try {
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
     if (!gl) throw new Error('nogl');
@@ -19,6 +21,19 @@ export async function playReveal({ canvas, cardId, mode, width, height, onEnd, o
     const dpr = Math.min(window.devicePixelRatio || 1, lowEnd ? 1 : 1.5);
     await loadFonts();
     const m = await MODS[mode]();
+    /* ميلان الكارت مع اللمس/السحب بعد الكشف + وشوشة خفيفة (مقيّدة بزمن) */
+    let lastSw = 0;
+    const onTilt = (e) => {
+      const r = canvas.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / r.width - .5) * 2, ny = ((e.clientY - r.top) / r.height - .5) * 2;
+      if (m.setTilt) m.setTilt(nx, ny);
+      const now = performance.now();
+      if (now - lastSw > 320 && (Math.abs(nx) > .12 || Math.abs(ny) > .12)) { lastSw = now; try { sfx.swipe(); } catch (e2) {} }
+    };
+    const offTilt = () => { if (m.setTilt) m.setTilt(0, 0); };
+    canvas.addEventListener('pointermove', onTilt);
+    canvas.addEventListener('pointerleave', offTilt);
+    unTilt = () => { canvas.removeEventListener('pointermove', onTilt); canvas.removeEventListener('pointerleave', offTilt); };
     await m.init({ winner, pool, stage: { canvas, width, height, dpr, lowEnd } });
     st = m.stage();
     try { if (st.renderer.compileAsync) await st.renderer.compileAsync(st.scene, st.camera); } catch (e) {} // كومبايل الشيدرات قبل أول فريم (اللوحة ظاهرة تحت، مفيش شاشة تجهيز)

@@ -54,17 +54,25 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   // deck chip
   c.save(); const chipT = card.deck === 'stamp' ? 'محكمة' : card.deck === 'legend' ? 'أسطوري' : 'إشعار'; c.font = '900 30px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const cw = c.measureText(chipT).width + 70; rrect(c, GW / 2 - cw / 2, 62, cw, 52, 26); c.fillStyle = '#05091acc'; c.fill(); c.strokeStyle = goldGrad(c, 0, 0, GW, 0); c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffdf80'; c.fillText(chipT, GW / 2, 90); c.restore();
-  // plaque
-  c.save(); const py = 700; c.shadowColor = '#000b'; c.shadowBlur = 24; c.shadowOffsetY = 10;
+  // plaque (اترفع شوية عشان نسيب مساحة للوصف فوق شريط الديالوج)
+  c.save(); const py = 676; c.shadowColor = '#000b'; c.shadowBlur = 24; c.shadowOffsetY = 10;
   c.beginPath(); c.moveTo(60, py); c.lineTo(GW - 60, py); c.lineTo(GW - 30, py + 52); c.lineTo(GW - 60, py + 104); c.lineTo(60, py + 104); c.lineTo(30, py + 52); c.closePath();
   g = c.createLinearGradient(0, py, 0, py + 104); g.addColorStop(0, '#1b2444'); g.addColorStop(1, '#070b18'); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent';
   c.lineWidth = 5; c.strokeStyle = goldGrad(c, 0, py, GW, py + 104); c.stroke();
   c.globalAlpha = .18; c.fillStyle = '#fff'; c.fillRect(60, py + 4, GW - 120, 36); c.globalAlpha = 1;
-  c.font = '900 62px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  /* العنوان بيصغّر نفسه لو عدّى عرض اللوحة — ممنوع يتقص من الجناب */
+  let tf = 62; c.direction = 'rtl';
+  do { c.font = `900 ${tf}px Cairo`; if (c.measureText(card.title).width <= 560 || tf <= 40) break; tf -= 3; } while (true);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
   const tg = c.createLinearGradient(0, py + 20, 0, py + 84); tg.addColorStop(0, '#fffef0'); tg.addColorStop(.55, '#ffdd55'); tg.addColorStop(1, '#e8a412'); c.fillStyle = tg; c.shadowColor = '#000'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillText(card.title, GW / 2, py + 56); c.restore();
-  // description
-  c.save(); c.font = '700 38px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.shadowColor = '#000d'; c.shadowBlur = 6; c.shadowOffsetY = 2;
-  const lines = wrap(c, card.text, 580); lines.slice(0, 3).forEach((l, i) => c.fillText(l, GW / 2, 858 + i * 46)); c.restore();
+  /* الوصف: منطقة آمنة فوق شريط الديالوج (y 790..905) — الخط بيصغّر لحد ما النص كله يدخل، ومفيش قصّ أسطر أبدًا */
+  c.save(); c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.shadowColor = '#000d'; c.shadowBlur = 6; c.shadowOffsetY = 2;
+  const ZT = 790, ZB = 905;
+  let df = 37, lines = [];
+  for (const f of [37, 34, 31, 28, 25, 22, 19]) { df = f; c.font = `700 ${f}px Cairo`; lines = wrap(c, card.text, 580); if (lines.length * Math.round(f * 1.25) <= ZB - ZT) break; }
+  const lh = Math.round(df * 1.25);
+  const y0 = ZT + (ZB - ZT - lines.length * lh) / 2 + lh / 2;
+  lines.forEach((l, i) => c.fillText(l, GW / 2, y0 + i * lh)); c.restore();
   // value badge (اختياري: اللي مالوش قيمة متعرضش شارة)
   if (card.val) {
   c.save(); c.font = '900 40px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; const vw = c.measureText(card.val).width + 80;

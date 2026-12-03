@@ -336,6 +336,28 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
 
 /** هالة نار حية حوالين الكارت: حزام لهب مشوّه بضوضاء + ألسنة بتتموّج + جمرات طايرة */
 /** كارت تفاعلي: ميلان مع الماوس/اللمس + لمعة بتعدي + وهج نار بيشتعل فوق الميدالية */
+/* ميلان تفاعلي للكروت العادية: الكارت يميل مع اللمس/السحب + وشوشة خفيفة */
+function TiltBox({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tf, setTf] = useState('perspective(900px)');
+  const lastTick = useRef(0);
+  const move = (e: React.PointerEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    setTf(`perspective(900px) rotateY(${(px * 14).toFixed(2)}deg) rotateX(${(-py * 14).toFixed(2)}deg)`);
+    const now = performance.now();
+    if (now - lastTick.current > 280) { lastTick.current = now; sfx.swipe(); }
+  };
+  return (
+    <div ref={ref} onPointerMove={move} onPointerLeave={() => setTf('perspective(900px)')} className={className} style={{ transform: tf, transition: 'transform .25s ease-out', transformStyle: 'preserve-3d' }}>
+      {children}
+    </div>
+  );
+}
+
 function TiltCard({ children, lgc, txt }: { children: ReactNode; lgc: string; txt?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [tf, setTf] = useState('perspective(900px)');
@@ -429,6 +451,14 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.card!.id]);
+  /* صوت لحظة ظهور شريط النتيجة: مبتهج للكسب، هابط للخسارة، محايد للمعلومة */
+  useEffect(() => {
+    const kind = legend ? engine.legendEffect(card as import('../game/data').LegendDef, s.turn).kind : engine.cardPanel(card as import('../game/data').CardDef, s.turn).kind;
+    if (kind === 'good') sfx.stripGood();
+    else if (kind === 'bad' || kind === 'warn') sfx.stripBad();
+    else sfx.stripInfo();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.card!.id]);
   if (legend) {
     const ef = engine.legendEffect(card as import('../game/data').LegendDef, s.turn);
     const pn = engine.legendPanel(card as import('../game/data').LegendDef, s.turn);
@@ -480,7 +510,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
             </div>
             <div style={{ animation: 'legend-rise .5s 1.05s cubic-bezier(.2,.9,.3,1.2) both' }}>
               {p.human && !spectator ? (
-                <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="w-full" disabled={!heard} style={heard ? {} : { opacity: .55, filter: 'grayscale(.4)' }}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
+                <Button variant="gold" size="lg" onClick={() => { sfx.click(); engine.closeCard(); }} glow className="w-full" disabled={!heard} style={heard ? {} : { opacity: .55, filter: 'grayscale(.4)' }}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
               ) : (
                 <div className="rounded-full bg-black/40 px-4 py-1.5 text-center text-[15px] font-extrabold text-white">{p.name} بيسمع الكارت…</div>
               )}
@@ -504,19 +534,19 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           const col = { good: 'var(--c-green)', bad: 'var(--c-red)', warn: '#a86a00', info: 'var(--c-panel)' }[pn.kind];
           const money = pn.bigUnit != null;
           return (
-            <div className="relative w-[240px] select-none">
+            <TiltBox className="relative w-[240px] select-none">
               <img key={s.card!.id} src={faceSrc} alt={card.title} className="w-full rounded-[15px]" style={{ boxShadow: `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 24px rgba(0,0,0,.55)`, animation: 'flip-in .5s cubic-bezier(.2,.9,.3,1.1) both' }} draggable={false} />
-              <div className="absolute inset-x-[10px] bottom-[10px] flex items-center justify-between gap-2 rounded-xl px-3 py-1.5" style={{ background: `linear-gradient(135deg, ${col}, var(--c-dark3))`, border: '1.5px solid rgba(255,255,255,.35)', boxShadow: '0 4px 12px rgba(0,0,0,.45)' }}>
-                <span className="text-[12.5px] font-black leading-[1.4] text-white">{pn.who}</span>
+              <div className="absolute inset-x-[8px] bottom-[8px] flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5" style={{ background: `linear-gradient(135deg, ${col}, var(--c-dark3))`, border: '1.5px solid rgba(255,255,255,.35)', boxShadow: '0 4px 12px rgba(0,0,0,.45)' }}>
+                <span className="min-w-0 flex-1 text-right text-[11.5px] font-black leading-[1.35] text-white">{pn.who}</span>
                 {money ? (
-                  <span className="font-display text-[19px] font-extrabold leading-none tabular-nums" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}<span className="mx-1 text-[12px] font-black">{pn.bigUnit}</span></span>
+                  <span className="shrink-0 font-display text-[18px] font-extrabold leading-none tabular-nums" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}<span className="mx-1 text-[11.5px] font-black">{pn.bigUnit}</span></span>
                 ) : null}
               </div>
-            </div>
+            </TiltBox>
           );
         })()}
         {p.human && !spectator ? (
-          <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="!px-14" disabled={!heard} style={heard ? undefined : { opacity: .55, filter: 'grayscale(.4)' } as any}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
+          <Button variant="gold" size="lg" onClick={() => { sfx.click(); engine.closeCard(); }} glow className="!px-14" disabled={!heard} style={heard ? undefined : { opacity: .55, filter: 'grayscale(.4)' } as any}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
         ) : (
           <div className="rounded-full bg-black/40 px-4 py-1.5 text-[15px] font-extrabold text-white">{p.name} سحب البطاقة…</div>
         )}

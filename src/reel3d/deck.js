@@ -3,6 +3,9 @@ import { makeBackdrop } from './backdrop.js';
 export const DUR = 9.5;
 const TL = 1.0, TLN = 2.0, TI = 3.3;
 let S, bd, stack = [], top, aura, beam, rays, ring, ring2, flashSpr, P, trail, shadow;
+/* ميلان الكارت مع لمس/سحب المستخدم بعد الكشف */
+const tiltT = { x: 0, y: 0 }, tiltC = { x: 0, y: 0 };
+export function setTilt(x, y) { tiltT.x = x; tiltT.y = y; }
 const COL = [[.23, .58, 1], [.66, .36, 1], [1, .76, .2]];
 export async function init(o) {
   stack = [];
@@ -37,7 +40,9 @@ export function frame(t) {
     z = lerp(.35, .7, eIO3(u)); rx = lerp(-1.0, 0, eOut3(u)); ry = lerp(Math.PI * 3, 0, eOut4(u)); sc = lerp(1, 1.22, eOut3(u));
     x = Math.sin(u * Math.PI * 2) * .22 * (1 - u);
   }
-  if (t >= TI) { const f = t - TI; sc = 1.22 * (1 + .06 * Math.exp(-f * 5) * Math.cos(f * 18)); y = .05 + Math.sin(f * 1.5) * .03 * sstep(.4, 1.2, f); z = .7; ry = Math.sin(f * 1.0) * .04 * sstep(.3, 1.5, f); rx = Math.sin(f * 1.2) * .018; x = 0; }
+  if (t >= TI) { const f = t - TI; sc = 1.22 * (1 + .06 * Math.exp(-f * 5) * Math.cos(f * 18)); y = .05 + Math.sin(f * 1.5) * .03 * sstep(.4, 1.2, f); z = .7; ry = Math.sin(f * 1.0) * .04 * sstep(.3, 1.5, f); rx = Math.sin(f * 1.2) * .018; x = 0;
+    tiltC.x += (tiltT.x - tiltC.x) * .12; tiltC.y += (tiltT.y - tiltC.y) * .12;
+    ry += tiltC.x * .55; rx += -tiltC.y * .4; }
   top.position.set(x, y, z); top.rotation.set(rx, ry, t >= TLN && t < TI ? Math.sin(u * 6.283) * .08 : 0); top.scale.setScalar(sc);
   top.userData.setDim(1);
   top.userData.sheen.uniforms.uSheen.value = t < TI + .3 ? -1 : Math.min(-.4 + (t - TI - .3) * .9, 2);
