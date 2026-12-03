@@ -525,44 +525,6 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
   );
 }
 
-/* ============================ NOTICE CARD ============================ */
-/** يحوّل إشعار المحرك لكارت وهمي يترسم بنفس رسّام وش الكروت ويترضى بنفس الكشف 3D */
-export function noticeAsCard(n: { nc: import('../game/engine').NoticeCard; kind: 'info' | 'good' | 'bad' | 'warn'; id: number }) {
-  return {
-    id: `notice-${n.id}`,
-    deck: (n.nc.icon === '⚖️' ? 'stamp' : 'chance') as 'stamp' | 'chance',
-    cat: (n.kind === 'good' || n.kind === 'info' ? 'family' : 'money') as import('../game/data').CardCat,
-    icon: n.nc.icon,
-    title: n.nc.title,
-    text: n.nc.reason,
-    val: '',
-    r: ({ good: 'blue', info: 'blue', bad: 'red', warn: 'epic' } as const)[n.kind],
-  };
-}
-
-export function NoticeDialog({ engine, n }: { engine: Engine; n: NonNullable<import('../game/engine').State['notice']> }) {
-  const c = noticeAsCard(n);
-  const faceSrc = cardFaceUrl(c as any);
-  const tone = { good: 'var(--c-green)', bad: 'var(--c-red)', warn: '#a86a00', info: 'var(--c-panel)' }[n.kind];
-  const amt = n.nc.amount !== undefined ? fmt(n.nc.amount).split(' ') : null;
-  return (
-    <Dialog dw={460} dh={480} z={42}>
-      <div className="relative flex h-full w-full flex-col items-center justify-center gap-3" dir="rtl">
-        <div className="relative w-[240px] select-none">
-          <img src={faceSrc} alt={n.nc.title} className="w-full rounded-[15px]" style={{ boxShadow: `0 0 0 2px ${tone}44, 0 0 26px 6px ${tone}55, 0 10px 24px rgba(0,0,0,.55)`, animation: 'flip-in .5s cubic-bezier(.2,.9,.3,1.1) both' }} draggable={false} />
-          <div className="absolute inset-x-[10px] bottom-[10px] flex items-center justify-between gap-2 rounded-xl px-3 py-1.5" style={{ background: `linear-gradient(135deg, ${tone}, var(--c-dark3))`, border: '1.5px solid rgba(255,255,255,.35)', boxShadow: '0 4px 12px rgba(0,0,0,.45)' }}>
-            <span className="text-[12.5px] font-black leading-[1.4] text-white">{n.nc.who ?? 'إشعار'}</span>
-            {amt ? (
-              <span className="font-display text-[19px] font-extrabold leading-none tabular-nums" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{n.nc.sign === '-' ? '-' : n.nc.sign === '+' ? '+' : ''}{amt[0]}<span className="mx-1 text-[12px] font-black">{amt.slice(1).join(' ')}</span></span>
-            ) : null}
-          </div>
-        </div>
-        <Button variant="gold" size="lg" onClick={() => engine.closeNotice()} glow className="!px-14">تمام ✔</Button>
-      </div>
-    </Dialog>
-  );
-}
-
 /* ============================ INSPECT ============================ */
 const SPECIAL_TEXT: Record<string, string> = {
   start: 'كل ما تعدّي من هنا بتقبض المرتب، ولو وقفت بالظبط على البداية تاخد بونص إضافي. وبتتحصل أقساط عقاراتك هنا كمان.',

@@ -146,8 +146,6 @@ export interface State {
   trade: TradeThread | null;
   auction: AuctionState | null;
   card: { card: CardDef | LegendDef; id: number } | null;
-  /** إشعار مهم بيترضى ككارت كبير بكشف 3D زي كروت الحظ بالظبط — عابر، لا يُحفظ */
-  notice: { nc: NoticeCard; kind: ToastItem['kind']; id: number } | null;
   /** كارت أسطوري بيستنى صاحبه يختار هدفًا: منافس (القائمة) أو خانة على اللوحة — عابر، لا يُحفظ */
   targeting: { id: number; cardId: string; who: number; kind: 'opponent' | 'tile'; victim?: number } | null;
   /** كومة الكروت الأسطورية المخلوطة (بدون إرجاع) + آخر كارت اتسحب لمنع التكرار المتتالي */
@@ -259,7 +257,6 @@ export class Engine {
     roll?: () => void;
     buy?: (c: BuyChoice) => void;
     card?: () => void;
-    notice?: () => void;
     target?: (t: number | null) => void;
     tile?: (t: number | null) => void;
     build?: (b: boolean) => void;
@@ -325,7 +322,6 @@ export class Engine {
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
       dice: null, rollId: 0, showDice: false, paused: false, popup: null, trade: null, auction: null, card: null,
-      notice: null,
       toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, groupCele: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4, alliances: [], legendBag: [], legendLast: null, targeting: null,
     };
     if (resume) this.restore(resume);
@@ -565,16 +561,7 @@ export class Engine {
   private deferredToasts: [string, ToastItem['kind'], NoticeCard | undefined][] = [];
   /* الإشعارات متتأجل طول ما النرد بينزل أو كارت مكشوف — مفيش توست يتداخل مع العرض */
   private flushDeferredToasts() { const dq = this.deferredToasts; this.deferredToasts = []; dq.forEach(([t, k, c]) => this.toast(t, k, c)); }
-  /* طابور الإشعارات الكبيرة: أي إشعار ليه كارت بيترضى ككارت 3D كامل واحد ورا التاني، مش كنص صغير على اللوحة */
-  private noticeQ: { nc: NoticeCard; kind: ToastItem['kind'] }[] = [];
-  private pumping = false;
   toast(text: string, kind: ToastItem['kind'] = 'info', card?: NoticeCard) {
-    if (card) {
-      this.s.log = [{ id: this.uid++, text, kind, card }, ...this.s.log].slice(0, 40);
-      this.noticeQ.push({ nc: card, kind });
-      void this.pumpNotices();
-      return;
-    }
     if (this.s.showDice || this.s.card) { this.deferredToasts.push([text, kind, card]); return; }
     const id = this.uid++;
     const item: ToastItem = { id, text, kind, card };
@@ -583,26 +570,6 @@ export class Engine {
     this.later(() => { this.s.toasts = this.s.toasts.filter((t) => t.id !== id); this.emit(); }, card ? 4200 : 3400);
     this.emit();
   }
-  private async pumpNotices() {
-    if (this.pumping) return;
-    this.pumping = true;
-    try {
-      while (this.noticeQ.length) {
-        if (this.s.showDice || this.s.card || this.s.notice || this.s.phase === 'over') { await this.wait(400); continue; }
-        const n = this.noticeQ.shift()!;
-        this.s.notice = { nc: n.nc, kind: n.kind, id: this.uid++ };
-        sfx.reveal('money');
-        this.emit();
-        /* المحلي: اللاعب يقفل الكارت بنفسه بزرار تمام. الضيف الأونلاين: المضيف هو اللي بيقدّم واللقطة بتقفل عنده */
-        if (typeof (this as unknown as { applySnapshot?: unknown }).applySnapshot !== 'function') await new Promise<void>((res) => { this.res.notice = res; });
-        else await this.wait(3500);
-        this.s.notice = null;
-        this.emit();
-        await this.wait(350);
-      }
-    } finally { this.pumping = false; }
-  }
-  closeNotice() { const r = this.res.notice; if (r) { this.res.notice = undefined; r(); } }
   mood(idx: number, m: Mood, ms = 2600) {
     this.s.mood[idx] = m;
     this.clearT(this.moodTimers[idx]);
