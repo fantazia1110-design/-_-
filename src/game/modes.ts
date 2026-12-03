@@ -42,16 +42,16 @@ export interface BotAI {
 
 export const BOT_AI: Record<BotLevel, BotAI> = {
   easy: {
-    cashBuffer: 3_500_000, buyChance: 0.55, installChance: 0.2,
-    buildChance: 0.35, buildReserve: 6_000_000, auctionFactor: 0.8, groupBoost: 0.05,
+    cashBuffer: 4_500_000, buyChance: 0.45, installChance: 0.15,
+    buildChance: 0.25, buildReserve: 7_500_000, auctionFactor: 0.7, groupBoost: 0.03,
   },
   medium: {
     cashBuffer: 1_500_000, buyChance: 0.88, installChance: 0.6,
     buildChance: 0.65, buildReserve: 4_000_000, auctionFactor: 1.0, groupBoost: 0.12,
   },
   hard: {
-    cashBuffer: 800_000, buyChance: 0.97, installChance: 0.78,
-    buildChance: 0.88, buildReserve: 2_500_000, auctionFactor: 1.15, groupBoost: 0.2,
+    cashBuffer: 300_000, buyChance: 1.0, installChance: 0.9,
+    buildChance: 0.97, buildReserve: 1_200_000, auctionFactor: 1.3, groupBoost: 0.35,
   },
 };
 

@@ -612,6 +612,10 @@ export class Engine {
       return sum + t.price + st.level * buildCost(t) - (st.debt ? st.debt.left * st.debt.amount : 0);
     }, 0);
   }
+  /** صافي الثروة أقل من نسبة من المتصدر (بين اللاعبين غير المفلسين) */
+  private netRatio(idx: number) { const live = this.s.players.filter((o) => !o.bankrupt); const top = Math.max(...live.map((o) => this.net(o.idx))); return top > 0 ? this.net(idx) / top : 1; }
+  isTrailing(idx: number) { return this.s.round >= 4 && this.netRatio(idx) < 0.7; }
+  isWeakest(idx: number) { const live = this.s.players.filter((o) => !o.bankrupt); if (live.length < 3 || this.s.round < 4) return false; const low = live.reduce((a, b) => (this.net(a.idx) <= this.net(b.idx) ? a : b)); return low.idx === idx && this.netRatio(idx) < 0.6; }
   net(idx: number) { return this.P(idx).money + this.assets(idx) - (this.P(idx).loan?.owed ?? 0); }
   /** عقارات نفس المجموعة على لوحة الدولة الحالية */
   groupTiles(g: NonNullable<Tile['group']>) { return this.board.filter((t) => t.kind === 'prop' && t.group === g); }
@@ -1623,9 +1627,11 @@ export class Engine {
         p.loan.owed = next;
       }
     }
-    this.gain(idx, this.economy.salary);
-    this.book('راتب', null, idx, this.economy.salary, 'عدّى البداية');
-    this.toast(`${p.name} عدّى البداية واستلم ${fmt(this.economy.salary)} 🏁`, 'good', { icon: '🏁', title: 'الراتب', reason: 'عدّى على خانة البداية', amount: this.economy.salary, sign: '+', who: p.name });
+    /* تعويض المتأخر: اللي صافي ثروته أقل من 70% من المتصدر بياخد راتب +25% */
+    const salary = this.isTrailing(idx) ? roundTo(this.economy.salary * 1.25, this.step) : this.economy.salary;
+    this.gain(idx, salary);
+    this.book('راتب', null, idx, salary, this.isTrailing(idx) ? 'عدّى البداية (تعويض المتأخر +25%)' : 'عدّى البداية');
+    if (p.human) this.toast(`${p.name} عدّى البداية واستلم ${fmt(salary)} 🏁`, 'good', { icon: '🏁', title: 'الراتب', reason: 'عدّى على خانة البداية', amount: this.economy.salary, sign: '+', who: p.name });
     this.ownedTiles(idx).forEach((k) => {
       const st = this.s.props[k]; const t = this.board[k];
       if (!st.debt) return;
@@ -1635,7 +1641,7 @@ export class Engine {
         st.debt.left--;
         this.book('قسط', idx, null, st.debt.amount, t.name);
         if (st.debt.left <= 0) { st.debt = null; this.toast(`${p.name} سدد آخر قسط على ${t.name} ✅`, 'good'); }
-        else this.toast(`قسط ${t.name}: ${fmt(st.debt.amount)} (باقي ${st.debt.left})`, 'warn');
+        else if (p.human) this.toast(`قسط ${t.name}: ${fmt(st.debt.amount)} (باقي ${st.debt.left})`, 'warn');
       } else {
         this.toast(`${p.name} ما قدرش يسدد قسط ${t.name} والبنك سحب العقار!`, 'bad');
         this.s.props[k] = { owner: null, level: 0, debt: null };
@@ -1782,7 +1788,10 @@ export class Engine {
         await this.wait(1200);
         return;
       }
-      const rent = this.rentOf(t.i);
+      /* تخفيف الإيجار عن الأضعف: لو أضعف لاعب وصافي ثروته أقل من 60% من المتصدر، إيجاره -25% */
+      const baseRent = this.rentOf(t.i);
+      const relief = this.isWeakest(idx);
+      const rent = relief ? roundTo(baseRent * 0.75, this.step) : baseRent;
       /* مصادرة الأرباح: لو المالك تحت مصادرة، الإيجار (والضريبة عليه) يروحوا لصاحب الكارت بدله */
       const seized = owner.seizeTo && owner.seizeTo.left > 0 && !this.P(owner.seizeTo.to).bankrupt;
       const receiver = seized ? this.P(owner.seizeTo!.to) : owner;
@@ -2474,7 +2483,7 @@ export class Engine {
           const inc = roundTo(Math.max(this.money(100_000), t.price * rnd(0.02, 0.08)), this.step);
           const nb = a.bidder === null ? a.start : a.bid + inc;
           if (nb <= cap) this.placeBid(p.idx, nb);
-          else { a.withdrawn[p.idx] = true; this.toast(`${p.name} انسحب من المزاد`, 'info'); }
+          else { a.withdrawn[p.idx] = true; }
         });
         const active = players.filter((p) => !a.withdrawn[p.idx]);
         const sole = a.bidder !== null && active.length === 1 && active[0].idx === a.bidder;
