@@ -13,6 +13,8 @@ export interface SeatConfig {
   level?: BotLevel;
   /** وسم اختياري يظهر بجانب اللاعب (مثال: "لاعب 2") */
   label?: string;
+  /** لون اللاعب (hex). مش موجود = لون الشخصية الأصلي */
+  color?: string;
 }
 
 export const MODE_NAME: Record<GameMode, string> = {
