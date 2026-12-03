@@ -17,7 +17,9 @@ export type VoiceEvent =
   /* أحداث أُضيفت مع نظام التعليق الشامل */
   | 'tax' | 'reward' | 'build' | 'insufficient' | 'owned-other'
   /* أحداث أُضيفت في مرحلة «النظام التفاعلي» (نصوص جاهزة، ملفات لم تُولّد بعد) */
-  | 'card-draw' | 'salary' | 'doubles' | 'installment' | 'sell-to-bank';
+  | 'card-draw' | 'salary' | 'doubles' | 'installment' | 'sell-to-bank'
+  /* حظ حلو + وحش في حدث واحد (قرار حسام) */
+  | 'luck';
 
 export const VOICE_EVENTS: VoiceEvent[] = [
   'turn-start', 'dice-roll', 'good-luck', 'bad-luck', 'buy', 'refuse',
@@ -54,6 +56,7 @@ export const VOICE_EVENT_AR: Record<VoiceEvent, string> = {
   doubles: 'دبل النرد — دور إضافي',
   installment: 'سداد قسط العقار',
   'sell-to-bank': 'بيع عقار للبنك لسداد دين',
+  luck: 'حظ (حلو أو وحش)',
 };
 
 /* ------------------------------ راجل المزاد ------------------------------ */

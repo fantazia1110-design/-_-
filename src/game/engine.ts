@@ -1444,6 +1444,7 @@ export class Engine {
         const [a, b] = await this.rollDice();
         if (a === b) {
           doubles++;
+          if (doubles < 3) voice.play(p.id, 'doubles');
           if (doubles >= 3) {
             this.toast('3 مرات دبل ورا بعض! رايح السجن 🚔', 'bad');
             this.s.moving = idx;

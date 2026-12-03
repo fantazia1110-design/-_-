@@ -38,6 +38,9 @@ export { VOICE_EVENTS, VOICE_EVENT_AR, AUCTION_EVENTS, AUCTION_EVENT_AR, STAGE1 
 
 /** الأحداث التي تقطع أي تسجيل شغّال */
 
+const SILENT_EVENTS = new Set<string>(['dice-roll', 'installment', 'salary', 'refuse', 'owned-other', 'collect-rent']);
+const ALWAYS_SPEAK = new Set<string>(['victory', 'bankruptcy']);
+
 /** منع تكرار نفس الملف لنفس الشخصية خلال هذه المدة */
 const REPEAT_COOLDOWN_MS = 5000;
 /** نافذة كتم تكرار نفس الطلب (إعادة رسم React / حدث مكرر) */
@@ -317,6 +320,13 @@ class VoiceManager {
     /* مطلوب من المستخدم: بدون صوت بداية الدور ولا خروج السجن ولا الرفض */
     if (event === 'turn-start' || event === 'jail-out' || event === 'refuse') return false;
 
+    /* قرار حسام: أحداث اتلغت (رمي النرد، القسط، الراتب، رفض الشراء، عقار حد تاني، تحصيل الإيجار — اللي بيدفع بس هو اللي بيتكلم) */
+    if (SILENT_EVENTS.has(event)) return false;
+    /* الشخصية بتتكلم حوالي مرة من كل 3 (ماعدا الفوز والإفلاس) */
+    if (!this.gateBypass && !ALWAYS_SPEAK.has(event) && Math.random() >= 1 / 3) return false;
+    /* حظ حلو وحظ وحش اتدمجوا في حدث واحد "luck" لو ملفاته موجودة */
+    if ((event === 'good-luck' || event === 'bad-luck') && this.index && hasChar(this.index, charId, 'luck')) event = 'luck';
+
     /* ---- بداية الدور: عيّنة الشخصية نفسها فقط (ولا شيء غيرها) ---- */
     if (event === 'turn-start') {
       if (this.samplesState === 'idle') void this.loadTurnSamples();
@@ -349,8 +359,11 @@ class VoiceManager {
   }
 
   /** يحاول عدة أحداث بالترتيب (توافق خلفي: حدث جديد ← حدث قديم) */
+  private gateBypass = false;
   playAny(charId: CharId, events: VoiceEvent[]): boolean {
-    for (const e of events) if (this.play(charId, e)) return true;
+    if (events.length && !ALWAYS_SPEAK.has(events[0]) && !SILENT_EVENTS.has(events[0]) && Math.random() >= 1 / 3) return false;
+    this.gateBypass = true;
+    try { for (const e of events) if (this.play(charId, e)) return true; } finally { this.gateBypass = false; }
     return false;
   }
 
