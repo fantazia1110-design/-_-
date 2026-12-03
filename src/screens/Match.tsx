@@ -1,3 +1,4 @@
+import { isMine } from '../game/seat';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { RemoteEngine, diffSfx } from '../game/remote';
 import type { RemoteAction } from '../game/engine';
@@ -359,7 +360,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
     const mine = engine.ownedTiles(engine.human.idx).length;
     return (
       <div dir="rtl" className={`flex items-center gap-1.5 ${hideBar ? 'pointer-events-none invisible' : ''}`}>
-        <button disabled={!engine.canManage || tradeOpen} onClick={() => setTradeOpen(true)} title="تداول مع لاعب (قبل رمي النرد)"
+        <button disabled={!engine.canManage || tradeOpen || (!!remote && !remote.host)} onClick={() => setTradeOpen(true)} title="تداول مع لاعب (قبل رمي النرد)"
           className={`${base} !border-[#4a22c4] !bg-gradient-to-b !from-[#8a63ff] !to-[var(--c-violet2)] !text-white !shadow-[0_2px_0_#3b1ca0]`}>
           <svg {...ic}><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" /></svg>تداول
         </button>
@@ -418,7 +419,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
           <div key={s.banner!.id} className="a-slide-down flex items-center gap-2.5 rounded-2xl px-4 py-1.5 text-white shadow-xl ring-[3px] ring-white/80" style={{ background: `linear-gradient(135deg, ${banner.color}, #3a1aa0)` }}>
             <Avatar id={banner.id} size={34} ring="var(--c-white)" />
             <span className="font-display text-[22px] font-extrabold leading-tight">
-              {banner.human ? (banner.label && banner.label !== 'أنت' && banner.label !== banner.name ? `${banner.label}: ` : 'دورك يا ') : 'دور '}{banner.name}!
+              {isMine(engine, banner) ? (banner.label && banner.label !== 'أنت' && banner.label !== banner.name ? `${banner.label}: ` : 'دورك يا ') : 'دور '}{banner.name}!
             </span>
           </div>
         )}
@@ -426,8 +427,8 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       </div>
       {s.showDice && <DiceOverlay engine={engine} />}
       {s.popup?.type === 'buy' && (iAct ? <BuyDialog engine={engine} /> : <WaitTurn what="قرار شراء" name={turnName} />)}
-      {s.popup?.type === 'trade' && <TradeOfferDialog engine={engine} />}
-      {(tradeOpen || s.trade) && !s.popup && <TradeDialog engine={engine} onClose={() => setTradeOpen(false)} />}
+      {s.popup?.type === 'trade' && (!remote || remote.host) && <TradeOfferDialog engine={engine} />}
+      {(tradeOpen || s.trade) && !s.popup && (!remote || remote.host) && <TradeDialog engine={engine} onClose={() => setTradeOpen(false)} />}
       {s.popup?.type === 'build' && (iAct ? <BuildDialog engine={engine} /> : <WaitTurn what="قرار بناء" name={turnName} />)}
       {s.popup?.type === 'jail' && !jailHidden && (iAct ? <JailDialog engine={engine} onManage={() => setJailHidden(true)} /> : <WaitTurn what="محبوس" name={turnName} />)}
       {jailMin && (
