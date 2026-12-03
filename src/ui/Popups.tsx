@@ -438,7 +438,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
     let silentTimer = 0;
     /* بعد 3 ثواني الأصوات اتحمّلت: لو لسه مفيش صوت عربي القراءة صامتة فعليًا */
     silentTimer = window.setTimeout(() => { if (!hasArabicVoice()) { readDone = true; maybeHeard(); } }, 3000);
-    const start = () => { void readCardAloud(card.title, card.text, { legend }).then(() => { readDone = true; maybeHeard(); }); };
+    const start = () => { void readCardAloud(card.title, card.text, { legend, id: card.id }).then(() => { readDone = true; maybeHeard(); }); };
     /* الأسطوري: عرض ملحمي أطول — موسيقى خلفية من أول لحظة، مؤثر الاشتعال بياخد لحظته،
        تقديمة الراوي + قراءة أعمق، وحد أدنى للعرض 5.2 ثانية — القراءة مبتتقطعش أبدًا */
     if (legend) {

@@ -54,9 +54,50 @@ const LEGEND_INTROS = [
 /** يبدأ قراءة الكارت ويرجّع Promise بيكمّل لما القراءة تخلص تمامًا.
  *  راوي واحد موحد: نفس الصوت لكل الكروت، العادي بحماس عالي،
  *  والأسطوري بتقديمة خاصة وبأداء أعمق وأفخم. */
-export function readCardAloud(title: string, text: string, opts?: { legend?: boolean }): Promise<void> {
+let lastSrc: 'file' | 'tts' | 'timer' | null = null;
+/** مصدر آخر قراءة: ملف مسجل ولا صوت المتصفح ولا مؤقت صامت */
+export const cardVoiceSource = () => lastSrc;
+
+/* تشغيل الملف المسجل للكارت (صوت الراوي النهائي). بينرفض لو الملف مش موجود أو التشغيل اتمنع */
+function playCardFile(id: string): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    try {
+      const a = new Audio(`audio/cards/${id}.mp3`);
+      let settled = false;
+      const ok = () => { if (!settled) { settled = true; cardReadingActive = false; resolve(); } };
+      const bad = () => { if (!settled) { settled = true; cardReadingActive = false; try { a.pause(); } catch { /* تجاهل */ } reject(new Error('noaudio')); } };
+      a.onended = ok;
+      a.onerror = bad;
+      /* حارس أقصى: لو الملف علق */
+      const guard = setTimeout(bad, 30000);
+      const okG = () => { clearTimeout(guard); ok(); };
+      a.onended = okG;
+      activeCancel = () => { clearTimeout(guard); cardReadingActive = false; try { a.pause(); a.src = ''; } catch { /* تجاهل */ } if (!settled) { settled = true; resolve(); } };
+      cardReadingActive = true;
+      const pr = a.play();
+      if (pr && pr.catch) pr.catch(bad);
+    } catch (e) { reject(e); }
+  });
+}
+
+export function readCardAloud(title: string, text: string, opts?: { legend?: boolean; id?: string }): Promise<void> {
   stopCardReading();
   speechStarted = false;
+  const legend = !!opts?.legend;
+  const full = `${title}. ${text}`;
+
+  /* الأولوية للملف المسجل بصوت الراوي النهائي — نفس الصوت لكل الكروت */
+  if (opts?.id && typeof window !== 'undefined' && !voiceMuted()) {
+    lastSrc = null;
+    return playCardFile(opts.id).then(() => { lastSrc = 'file'; }).catch(() => {
+      lastSrc = null;
+      return readCardAloudTts(title, text, opts);
+    });
+  }
+  return readCardAloudTts(title, text, opts);
+}
+
+function readCardAloudTts(title: string, text: string, opts?: { legend?: boolean; id?: string }): Promise<void> {
   const legend = !!opts?.legend;
   const full = `${title}. ${text}`;
   let doneFn: () => void = () => undefined;
@@ -68,6 +109,7 @@ export function readCardAloud(title: string, text: string, opts?: { legend?: boo
     !voiceMuted();
 
   if (!canSpeak) {
+    lastSrc = 'timer';
     const t = setTimeout(doneFn, fallbackMs(full) + (legend ? 3000 : 0));
     activeCancel = () => { clearTimeout(t); doneFn(); };
     activeDone = done;
@@ -90,6 +132,7 @@ export function readCardAloud(title: string, text: string, opts?: { legend?: boo
     const finish = () => { if (!ended) { ended = true; cardReadingActive = false; doneFn(); } };
     window.speechSynthesis.cancel(); // يوقف أي قراءة سابقة فورًا
     cardReadingActive = true;
+    lastSrc = 'tts';
     if (legend) {
       /* الأسطوري: تقديمة ملحمية ← وقفة قصيرة ← قراءة الكارت بصوت أعمق */
       const intro = mk(LEGEND_INTROS[Math.floor(Math.random() * LEGEND_INTROS.length)], 0.98, 0.82);

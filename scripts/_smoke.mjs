@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const B=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const pg=await B.newPage(); await pg.setViewport({width:844,height:390});
+let errs=0;
+pg.on('pageerror',e=>{errs++;console.log('[PAGEERR]',e.message.slice(0,300));});
+pg.on('console',m=>{const t=m.text();if(/error|Error/.test(t)&&!/AudioContext/.test(t)){errs++;console.log('[CON]',t.slice(0,200));}});
+await pg.goto('http://127.0.0.1:4174/',{waitUntil:'networkidle0'});
+const clickRe=(re)=>pg.evaluate((s)=>{const el=[...document.querySelectorAll('button')].find(e=>new RegExp(s).test(e.textContent)&&!e.disabled);if(!el)return false;el.click();return true},re);
+await sleep(700);await clickRe('ابدأ اللعب');await sleep(400);await clickRe('ضد الكمبيوتر');await sleep(400);await clickRe('ابدأ بـ');await sleep(400);await clickRe('ابدأ المباراة');await sleep(3000);
+console.log('محكمة tiles:',await pg.evaluate(()=>(document.body.innerText.match(/المحكمة/g)||[]).length),'| roll btn:',await clickRe('ارمي النرد'),'| errors:',errs);
+await sleep(6000);console.log('after roll errors:',errs);
+await B.close();
