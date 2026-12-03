@@ -460,10 +460,10 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
               <h2 className="font-display text-[34px] font-extrabold leading-tight text-white" style={{ textShadow: `0 0 24px ${lgc}88` }}>{card.icon} {card.title}</h2>
             </div>
             <div className="flex items-stretch gap-3 rounded-2xl px-3 py-2" style={{ background: `linear-gradient(160deg, ${col[0]}, var(--c-white))`, border: `2px solid ${col[1]}`, color: 'var(--c-ink)', boxShadow: `0 6px 18px ${col[1]}44, inset 0 0 0 1px var(--c-white)`, animation: 'legend-rise .5s .8s cubic-bezier(.2,.9,.3,1.2) both' }}>
-              <div className="flex w-[104px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, var(--c-dark3))`, color: 'var(--c-white)' }}>
+              <div className="flex w-[104px] shrink-0 flex-col items-center justify-center gap-[4px] rounded-xl px-1 py-1.5 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, var(--c-dark3))`, color: 'var(--c-white)' }}>
                 <div className="font-display text-[34px] font-extrabold leading-none" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}</div>
-                {pn.bigUnit ? <div className="mt-0.5 text-[14px] font-black leading-none" style={{ color: '#fff3b0' }}>{pn.bigUnit}</div> : null}
-                <div className="mt-1 text-[11px] font-black leading-tight text-white/90">{pn.bigLabel}</div>
+                {pn.bigUnit ? <div className="text-[14px] font-black leading-[1.3]" style={{ color: '#fff3b0' }}>{pn.bigUnit}</div> : null}
+                <div className="text-[11px] font-black leading-[1.4] text-white/90">{pn.bigLabel}</div>
                 {ef.amount ? <div className="mt-1 rounded-full bg-black/35 px-2 text-[12px] font-black tabular-nums text-[#fff3b0]">{ef.sign}{fmt(ef.amount)}</div> : null}
               </div>
               <div className="min-w-0 flex-1 text-right leading-tight">
@@ -499,33 +499,22 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
         {!legend && (card as import('../game/data').CardDef).cat === 'money' && Array.from({ length: 6 }, (_, i) => (
           <span key={`c${i}`} className="pointer-events-none absolute h-[7px] w-[7px] rounded-full" style={{ left: `${30 + i * 8}%`, top: '48%', background: '#ffd23e', boxShadow: '0 0 6px 2px #ffb30088', ['--cx' as any]: `${(i % 2 ? -1 : 1) * (6 + i * 6)}px`, animation: `coin-pop 1.2s ${0.35 + i * 0.09}s ease-out both` }} />
         ))}
-        <img key={s.card!.id} src={faceSrc} alt={card.title} className="w-[212px] select-none rounded-[15px]" style={{ boxShadow: `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 24px rgba(0,0,0,.55)`, animation: 'flip-in .5s cubic-bezier(.2,.9,.3,1.1) both' }} draggable={false} />
-        <div className="flex w-[340px] flex-col items-center gap-1 text-center">
-            {(() => {
-              const pn = engine.cardPanel(card as import('../game/data').CardDef, s.turn);
-              const col = { good: ['#e5fbe9', 'var(--c-green)'], bad: ['#ffe3e6', 'var(--c-red)'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', 'var(--c-panel)'] }[pn.kind];
-              return (
-                <div className="mt-1 flex w-full items-stretch gap-2 rounded-2xl px-2 py-1.5" style={{ background: `linear-gradient(160deg, ${col[0]}, var(--c-white))`, border: `2px solid ${col[1]}`, color: 'var(--c-ink)', boxShadow: `0 4px 14px ${col[1]}44` }}>
-                  <div className="flex w-[100px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, var(--c-dark3))`, color: 'var(--c-white)' }}>
-                    <div className="font-display text-[22px] font-extrabold leading-none tabular-nums" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}</div>
-                    {pn.bigUnit ? <div className="mt-0.5 text-[12.5px] font-black leading-none" style={{ color: '#fff3b0' }}>{pn.bigUnit}</div> : null}
-                    <div className="mt-0.5 text-[10.5px] font-black leading-tight text-white/90">{pn.bigLabel}</div>
-                  </div>
-                  <div className="min-w-0 flex-1 text-right leading-tight">
-                    <div className="mb-0.5 inline-block rounded-full px-2 text-[11px] font-black" style={{ background: `${col[1]}22`, color: col[1] }}>{pn.who}</div>
-                    <ol className="flex flex-col gap-[2px]">
-                      {(pn.steps ?? []).map((st, i) => (
-                        <li key={i} className="flex items-start gap-1.5 text-[12px] font-extrabold">
-                          <span className="mt-[1px] grid h-[15px] w-[15px] shrink-0 place-items-center rounded-full text-[9.5px] font-black text-white" style={{ background: col[1] }}>{i + 1}</span>
-                          <span>{st}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                </div>
-              );
-            })()}
-        </div>
+        {(() => {
+          const pn = engine.cardPanel(card as import('../game/data').CardDef, s.turn);
+          const col = { good: 'var(--c-green)', bad: 'var(--c-red)', warn: '#a86a00', info: 'var(--c-panel)' }[pn.kind];
+          const money = pn.bigUnit != null;
+          return (
+            <div className="relative w-[240px] select-none">
+              <img key={s.card!.id} src={faceSrc} alt={card.title} className="w-full rounded-[15px]" style={{ boxShadow: `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 24px rgba(0,0,0,.55)`, animation: 'flip-in .5s cubic-bezier(.2,.9,.3,1.1) both' }} draggable={false} />
+              <div className="absolute inset-x-[10px] bottom-[10px] flex items-center justify-between gap-2 rounded-xl px-3 py-1.5" style={{ background: `linear-gradient(135deg, ${col}, var(--c-dark3))`, border: '1.5px solid rgba(255,255,255,.35)', boxShadow: '0 4px 12px rgba(0,0,0,.45)' }}>
+                <span className="text-[12.5px] font-black leading-[1.4] text-white">{pn.who}</span>
+                {money ? (
+                  <span className="font-display text-[19px] font-extrabold leading-none tabular-nums" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}<span className="mx-1 text-[12px] font-black">{pn.bigUnit}</span></span>
+                ) : null}
+              </div>
+            </div>
+          );
+        })()}
         {p.human && !spectator ? (
           <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="!px-14" disabled={!heard} style={heard ? undefined : { opacity: .55, filter: 'grayscale(.4)' } as any}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
         ) : (
