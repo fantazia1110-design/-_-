@@ -671,7 +671,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
                   );
                 })}
               </div>
-              <div className="self-start rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1" style={{ background: '#fff1cf', color: '#8a5a00', borderColor: '#e6b93f55' }}>اجمع كل «{engine.groupName(t.group!)}» والإيجار الأساسي ×2</div>
+              <div className="self-start rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white" style={{ background: accent }}>اجمع كل «{engine.groupName(t.group!)}» والإيجار الأساسي ×2</div>
               {owner && owner.human && prop.mortgaged && (
                 <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} disabled={owner.money < engine.unmortgageCost(tile)} className="w-full !py-2">💵 فك الرهن بـ {fmt(engine.unmortgageCost(tile))}</Button>
               )}
