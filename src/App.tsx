@@ -37,6 +37,7 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
   const [seatInfo, setSeatInfo] = useState<{ seat: number; host: boolean } | null>(null);
   const [snap, setSnap] = useState<EngineState | null>(null);
   const verRef = useRef(0);
+  const [gone, setGone] = useState(false);
 
   const hostIdRef = useRef('');
   const playersRef = useRef<rooms.RoomPlayer[]>([]);
@@ -59,16 +60,25 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
   /* مضيف (أصلي، جديد، أو راجع): جهّز المحرك من آخر لقطة لو موجودة، وامسح الأكشنات القديمة، وابدأ النبض */
   useEffect(() => {
     if (!seatInfo?.host) { setResume(undefined); return; }
-    let live = true; let stopBeat = () => {}; let stopPresence = () => {};
+    let live = true; let goneTimer = 0; let stopBeat = () => {}; let stopPresence = () => {};
     void (async () => {
       const json = await rooms.getStateJson(code);
       if (json) await rooms.clearActions(code);
       if (!live) return;
       setResume(json ? stateToResume(json, settings) : null);
+      setGone(false);
+      goneTimer = window.setInterval(() => {
+        const others = playersRef.current.filter((pl) => !pl.isBot && pl.uid !== uid);
+        setGone(others.length > 0 && others.every((pl) => absentRef.current(pl.uid)));
+      }, 4000);
       stopBeat = rooms.startHostBeat(code);
-      stopPresence = rooms.watchPresence(code, (f) => { absentRef.current = f; });
+      stopPresence = rooms.watchPresence(code, (f) => {
+        absentRef.current = f;
+        const others = playersRef.current.filter((pl) => !pl.isBot && pl.uid !== uid);
+        setGone(others.length > 0 && others.every((pl) => f(pl.uid)));
+      });
     })();
-    return () => { live = false; stopBeat(); stopPresence(); };
+    return () => { live = false; window.clearInterval(goneTimer); stopBeat(); stopPresence(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, isHost]);
 
@@ -79,6 +89,7 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const stopWatch = rooms.watchHostStale(code, (stale) => {
       if (timer) { clearTimeout(timer); timer = undefined; }
+      setGone(stale);
       if (!stale) return;
       const dead = hostIdRef.current;
       timer = setTimeout(() => { void rooms.claimHost(code, uid, dead); }, 1500 * Math.max(1, mySeat));
@@ -123,6 +134,7 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
     pushState: (st) => rooms.pushState(code, JSON.stringify(st), ++verRef.current),
     watchActions: (cb) => rooms.watchActions(code, (sa) => cb(sa.seat, sa as import('./game/engine').RemoteAction)),
     state: snap,
+    opponentGone: gone,
     isAbsent: (seat) => { const pl = playersRef.current[seat]; return !!pl && !pl.isBot && pl.uid !== uid && absentRef.current(pl.uid); },
   };
   return <Match settings={matchSettings} remote={remote} onExit={() => { forgetRoom(); onExit(); }} onRestart={onRestart} onGameOver={(w) => { forgetRoom(); onGameOver(w); }} />;

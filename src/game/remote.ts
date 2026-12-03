@@ -23,7 +23,15 @@ export class RemoteEngine extends Engine {
   start() { /* لا شيء — الحالة بتيجي من المضيف */ }
   stop() { /* بلا مؤقتات محلية */ }
   /** استبدال الحالة بلقطة المضيف */
-  applySnapshot(snap: State) { this.s = snap; this.emit(); }
+  applySnapshot(snap: State) {
+    // وقفة المضيف (إعدادات/خروج) ما تعلّقش الضيف: الضيف ملوش زر استئناف
+    this.s = snap.paused ? { ...snap, paused: false } : snap; this.emit();
+  }
+  /** دوري أنا بس (مش أي بشري) */
+  get isLocalTurn(): boolean {
+    const cur = this.s.players[this.s.turn];
+    return !!cur && !!cur.human && cur.idx === this.link.seat;
+  }
   /** «أنا» على هذا الجهاز = مقعدي، مش أول بشري */
   get human() { return this.s.players[this.link.seat] ?? this.s.players[0]; }
   private send(a: RemoteAction) { this.link.push(a); }
