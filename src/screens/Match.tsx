@@ -49,7 +49,7 @@ export function Match({ settings, onExit, onRestart, onGameOver, remote }: { set
   const overFired = useRef(false);
   const [engine, setEngine] = useState<Engine | null>(null);
   useEffect(() => {
-    const e = remote && !remote.host ? new RemoteEngine(settings, remote) : new Engine(settings); (window as any).__eng = e; import('../game/data').then((d)=>{(window as any).__cards=d.CARDS; (window as any).__legends=d.LEGEND_CARDS}); // E2E-HOOK
+    const e = remote && !remote.host ? new RemoteEngine(settings, remote) : new Engine(settings);
     setEngine(e);
     e.start();
     return () => e.stop();
