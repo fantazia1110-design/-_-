@@ -2335,21 +2335,24 @@ export class Engine {
     }
   }
   /** لوحة تفاصيل الكارت العادي — نفس أسلوب لوحة الأسطوري بشكل مدمج */
-  cardPanel(card: CardDef, idx: number): { kind: 'good' | 'bad' | 'warn' | 'info'; big: string; bigLabel: string; who: string; steps: string[] } {
+  cardPanel(card: CardDef, idx: number): { kind: 'good' | 'bad' | 'warn' | 'info'; big: string; bigUnit?: string; bigLabel: string; who: string; steps: string[] } {
     const e = this.cardEffect(card, idx);
     const fx = card.fx;
-    const amt = e.amount ? fmt(e.amount) : '';
+    const amtFull = e.amount ? fmt(e.amount) : '';
+    const amtParts = amtFull.split(' ');
+    const amt = amtParts[0] ?? '';
+    const unit = amtParts.slice(1).join(' ') || undefined;
     switch (fx.t) {
-      case 'gain': return { kind: e.kind, big: `+${amt}`, bigLabel: 'تدخل رصيدك', who: 'المستفيد: إنت', steps: ['المبلغ بيتضاف فورًا'] };
-      case 'pay': return { kind: e.kind, big: `-${amt}`, bigLabel: 'يخرج من رصيدك', who: 'المتأثر: إنت', steps: ['المبلغ بيتخصم فورًا'] };
+      case 'gain': return { kind: e.kind, big: `+${amt}`, bigUnit: unit, bigLabel: 'تدخل رصيدك', who: 'المستفيد: إنت', steps: [] };
+      case 'pay': return { kind: e.kind, big: `-${amt}`, bigUnit: unit, bigLabel: 'يخرج من رصيدك', who: 'الخاسر: إنت', steps: [] };
       case 'move': return { kind: e.kind, big: fx.v > 0 ? `+${fx.v}` : `${fx.v}`, bigLabel: fx.v > 0 ? 'خانات لقدام' : 'خانات لورا', who: 'المتأثر: إنت', steps: ['الطوكن بيتحرك الخانات دي', 'بتنفّذ الخانة اللي توصلها'] };
       case 'goto': return { kind: e.kind, big: '🏁', bigLabel: fx.v === 0 ? 'ارجع البداية' : 'انتقال', who: 'المتأثر: إنت', steps: [fx.v === 0 ? 'بتروح للبداية' : `بتروح على ${this.board[fx.v]?.name ?? 'الخانة'}`, fx.v === 0 ? 'وتقبض مرتبك' : 'وتنفّذ قواعد الخانة'] };
-      case 'collectAll': return { kind: e.kind, big: `+${amt}`, bigLabel: 'من كل لاعب', who: 'المتأثر: كل المنافسين', steps: ['كل منافس يدفع لك المبلغ', 'بيتجمّع كله في رصيدك'] };
-      case 'payAll': return { kind: e.kind, big: `-${amt}`, bigLabel: 'لكل لاعب', who: 'المتأثر: إنت', steps: ['بتدفع لكل منافس المبلغ', 'بيتخصم من رصيدك'] };
+      case 'collectAll': return { kind: e.kind, big: `+${amt}`, bigUnit: unit, bigLabel: 'من كل لاعب', who: 'المتأثر: كل المنافسين', steps: ['كل منافس يدفع لك المبلغ', 'بيتجمّع كله في رصيدك'] };
+      case 'payAll': return { kind: e.kind, big: `-${amt}`, bigUnit: unit, bigLabel: 'لكل لاعب', who: 'الخاسر: إنت', steps: ['بتدفع لكل منافس المبلغ', 'بيتخصم من رصيدك'] };
       case 'skip': return { kind: e.kind, big: '⏭️', bigLabel: 'فوّت دور', who: 'المتأثر: إنت', steps: ['دورك الجاي بيتخطى', 'بترجع تلعب بعده طبيعي'] };
       case 'jail': return { kind: e.kind, big: '⛓️', bigLabel: 'سجن جولة', who: 'المتأثر: إنت', steps: ['بتروح السجن فورًا', 'بتفوّت دورك الجاي'] };
       case 'jailfree': return { kind: e.kind, big: '🗝️', bigLabel: 'كارت خروج', who: 'المستفيد: إنت', steps: ['بتحتفظ بالكارت', 'بتستخدمه لو اتحبست'] };
-      case 'propTax': return { kind: e.kind, big: e.amount ? `-${amt}` : '0', bigLabel: 'ضريبة عقارات', who: 'المتأثر: إنت', steps: [e.text, 'بتتخصم من رصيدك'] };
+      case 'propTax': return { kind: e.kind, big: e.amount ? `-${amt}` : '0', bigUnit: e.amount ? unit : undefined, bigLabel: 'ضريبة عقارات', who: 'المتأثر: إنت', steps: [e.text, 'بتتخصم من رصيدك'] };
       default: return { kind: e.kind, big: card.icon, bigLabel: card.title, who: '', steps: [e.text] };
     }
   }

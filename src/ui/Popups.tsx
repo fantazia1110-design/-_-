@@ -462,13 +462,14 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
             <div className="flex items-stretch gap-3 rounded-2xl px-3 py-2" style={{ background: `linear-gradient(160deg, ${col[0]}, var(--c-white))`, border: `2px solid ${col[1]}`, color: 'var(--c-ink)', boxShadow: `0 6px 18px ${col[1]}44, inset 0 0 0 1px var(--c-white)`, animation: 'legend-rise .5s .8s cubic-bezier(.2,.9,.3,1.2) both' }}>
               <div className="flex w-[104px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, var(--c-dark3))`, color: 'var(--c-white)' }}>
                 <div className="font-display text-[34px] font-extrabold leading-none" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}</div>
+                {pn.bigUnit ? <div className="mt-0.5 text-[14px] font-black leading-none" style={{ color: '#fff3b0' }}>{pn.bigUnit}</div> : null}
                 <div className="mt-1 text-[11px] font-black leading-tight text-white/90">{pn.bigLabel}</div>
                 {ef.amount ? <div className="mt-1 rounded-full bg-black/35 px-2 text-[12px] font-black tabular-nums text-[#fff3b0]">{ef.sign}{fmt(ef.amount)}</div> : null}
               </div>
               <div className="min-w-0 flex-1 text-right leading-tight">
                 <div className="mb-1 inline-block rounded-full px-2 py-[1px] text-[11.5px] font-black" style={{ background: `${col[1]}22`, color: col[1] }}>{pn.who}</div>
                 <ol className="flex flex-col gap-[3px]">
-                  {pn.steps.map((st, i) => (
+                  {(pn.steps ?? []).map((st, i) => (
                     <li key={i} className="flex items-start gap-1.5 text-[12.5px] font-extrabold">
                       <span className="mt-[1px] grid h-[16px] w-[16px] shrink-0 place-items-center rounded-full text-[10px] font-black text-white" style={{ background: col[1] }}>{i + 1}</span>
                       <span>{st}</span>
@@ -507,12 +508,13 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
                 <div className="mt-1 flex w-full items-stretch gap-2 rounded-2xl px-2 py-1.5" style={{ background: `linear-gradient(160deg, ${col[0]}, var(--c-white))`, border: `2px solid ${col[1]}`, color: 'var(--c-ink)', boxShadow: `0 4px 14px ${col[1]}44` }}>
                   <div className="flex w-[100px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, var(--c-dark3))`, color: 'var(--c-white)' }}>
                     <div className="font-display text-[22px] font-extrabold leading-none tabular-nums" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}</div>
+                    {pn.bigUnit ? <div className="mt-0.5 text-[12.5px] font-black leading-none" style={{ color: '#fff3b0' }}>{pn.bigUnit}</div> : null}
                     <div className="mt-0.5 text-[10.5px] font-black leading-tight text-white/90">{pn.bigLabel}</div>
                   </div>
                   <div className="min-w-0 flex-1 text-right leading-tight">
                     <div className="mb-0.5 inline-block rounded-full px-2 text-[11px] font-black" style={{ background: `${col[1]}22`, color: col[1] }}>{pn.who}</div>
                     <ol className="flex flex-col gap-[2px]">
-                      {pn.steps.map((st, i) => (
+                      {(pn.steps ?? []).map((st, i) => (
                         <li key={i} className="flex items-start gap-1.5 text-[12px] font-extrabold">
                           <span className="mt-[1px] grid h-[15px] w-[15px] shrink-0 place-items-center rounded-full text-[9.5px] font-black text-white" style={{ background: col[1] }}>{i + 1}</span>
                           <span>{st}</span>
