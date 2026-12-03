@@ -678,6 +678,7 @@ export class Engine {
     this.gain(idx, amount);
     this.book('قرض', null, idx, amount, 'قرض بضمان عقار (فايدة 10% كل لفة)');
     this.toast(`${p.name} اقترض ${fmt(amount)} من البنك بضمان عقاراته 🤝 (فايدة 10% كل لفة)`, 'warn', { icon: '🤝', title: 'قرض بضمان عقار', reason: 'فايدة 10% بتتحسب كل لفة لحد السداد', amount, sign: '+', who: p.name });
+    voice.play(p.id, 'loan');
     this.persist();
     this.emit();
     return true;
@@ -743,6 +744,7 @@ export class Engine {
     this.gain(ownerIdx, v);
     this.book('بيع مبنى', null, ownerIdx, v, t.name);
     this.toast(`${this.P(ownerIdx).name} باع مبنى في ${t.name} للبنك بـ ${fmt(v)} 🏚️`, 'warn', { icon: '🏚️', title: 'بيع مبنى للبنك', reason: `مبنى في ${t.name}`, amount: v, sign: '+', who: this.P(st.owner).name });
+    voice.play(this.P(ownerIdx).id, 'sell-to-bank');
     this.persist(); this.emit();
     return true;
   }
@@ -844,6 +846,7 @@ export class Engine {
     }
     const grace = p.court.left;
     this.toast(`⚖️ ${p.name} تحت المحكمة: عليه ${fmt(p.court.amount)}${creditor !== null ? ` ل${this.P(creditor).name}` : ' للبنك'} ومعاه ${grace === 1 ? 'جولة واحدة' : `${grace} جولات`} يسدد وإلا هيفلس`, 'bad', { icon: '⚖️', title: 'محكمة', reason: `دين ${fmt(p.court.amount)} · المهلة ${grace} جولة`, amount: p.court.amount, sign: '-', who: p.name });
+    voice.play(p.id, 'court');
     this.mood(idx, 'sad');
     this.persist(); this.emit();
   }
@@ -2013,6 +2016,7 @@ export class Engine {
     this.s.card = { card, id: this.uid++ };
     this.s.phase = 'card';
     if (legendId) sfx.legend(); else sfx.reveal((card as CardDef).cat);
+    voice.play(p.id, 'card-draw');
     this.emit();
     if (p.human) await new Promise<void>((res) => { this.res.card = res; });
     else {
@@ -2169,6 +2173,7 @@ export class Engine {
         else this.s.pacts.push({ a, b, left: card.fx.rounds });
         this.mood(victim, 'cheer');
         this.toast(`سوق التحالفات 🤝: اتفاق بين ${p.name} و${v.name} — الإيجار بينهم متنصّف جولتين`, 'good', { icon: card.icon, title: card.title, reason: `إيجار مخفّض 50% بين ${p.name} و${v.name} لمدة جولتين`, who: p.name });
+        voice.play(p.id, 'alliance');
         break;
       }
       case 'breakAlliance': {
@@ -2937,6 +2942,7 @@ export class Engine {
     st.mortgaged = true;
     this.book('رهن', null, st.owner, value, t.name);
     this.toast(`${p.name} رهن ${t.name} للبنك واستلم ${fmt(value)} 🏦`, 'warn', { icon: '🏦', title: 'رهن عقار', reason: `${t.name} اترهن للبنك`, amount: value, sign: '+', who: p.name });
+    voice.play(p.id, 'mortgage');
     this.persist();
     this.emit();
     return true;

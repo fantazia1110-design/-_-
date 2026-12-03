@@ -19,7 +19,9 @@ export type VoiceEvent =
   /* أحداث أُضيفت في مرحلة «النظام التفاعلي» (نصوص جاهزة، ملفات لم تُولّد بعد) */
   | 'card-draw' | 'salary' | 'doubles' | 'installment' | 'sell-to-bank'
   /* حظ حلو + وحش في حدث واحد (قرار حسام) */
-  | 'luck';
+  | 'luck'
+  /* عمليات البنك والاتفاقات — ملفاتها وصلت في دفعة الأصوات الكاملة */
+  | 'mortgage' | 'loan' | 'court' | 'alliance';
 
 export const VOICE_EVENTS: VoiceEvent[] = [
   'turn-start', 'dice-roll', 'good-luck', 'bad-luck', 'buy', 'refuse',
@@ -28,6 +30,8 @@ export const VOICE_EVENTS: VoiceEvent[] = [
   'tax', 'reward', 'build', 'insufficient', 'owned-other',
   /* الأحداث الخمسة الجديدة — بلا ملفات صوتية حتى الآن، والكود يجرّب البديل */
   'card-draw', 'salary', 'doubles', 'installment', 'sell-to-bank',
+  /* عمليات البنك والاتفاقات */
+  'mortgage', 'loan', 'court', 'alliance',
 ];
 
 export const VOICE_EVENT_AR: Record<VoiceEvent, string> = {
@@ -56,6 +60,10 @@ export const VOICE_EVENT_AR: Record<VoiceEvent, string> = {
   doubles: 'دبل النرد — دور إضافي',
   installment: 'سداد قسط العقار',
   'sell-to-bank': 'بيع عقار للبنك لسداد دين',
+  mortgage: 'رهن عقار',
+  loan: 'قرض من البنك',
+  court: 'محكمة',
+  alliance: 'اتفاق تحالف',
   luck: 'حظ (حلو أو وحش)',
 };
 
@@ -91,7 +99,8 @@ export function priorityOfChar(event: VoiceEvent): number {
   if (event === 'pay-rent' || event === 'collect-rent' || event === 'buy'
     || event === 'auction-enter' || event === 'auction-win' || event === 'auction-lose'
     || event === 'insufficient' || event === 'owned-other'
-    || event === 'sell-to-bank' || event === 'installment') return PRIORITY.high;
+    || event === 'sell-to-bank' || event === 'installment'
+    || event === 'mortgage' || event === 'loan' || event === 'court' || event === 'alliance') return PRIORITY.high;
   return PRIORITY.normal;
 }
 
@@ -198,7 +207,8 @@ export function hasChar(index: VoiceIndex, charId: string, event: VoiceEvent): b
 }
 
 export function hasAuction(index: VoiceIndex, event: AuctionEvent, region?: string): boolean {
-  return variantsOf(region ? index.auctionRegions[region] : undefined, event).length > 0
+  const folder = auctionFolderFor(region);
+  return variantsOf(folder ? index.auctionRegions[folder] : undefined, event).length > 0
     || variantsOf(index.auction, event).length > 0;
 }
 
@@ -245,9 +255,22 @@ export function resolveChar(index: VoiceIndex, charId: CharId | string, event: V
   return variantsOf(index.clips[charId], event).map((f) => charPath(charId, f));
 }
 
+/** فولدر صوت الدلال لكل بلد (countryId → فولدر حقيقي تحت auctioneer): الصعيد=saeed · الساحل=bahary · القاهرة=cairo · الباقي=alex */
+export function auctionFolderFor(region?: string): string | undefined {
+  if (!region) return undefined;
+  switch (region) {
+    case 'cairo': return 'cairo';
+    case 'alex': return 'bahary';
+    case 'giza':
+    case 'saeed': return 'saeed';
+    default: return 'alex';
+  }
+}
+
 /** المسار الكامل لملف راجل المزاد (null لو غير موجود) */
 export function resolveAuction(index: VoiceIndex, event: AuctionEvent, region?: string): string[] {
-  const regional = region ? variantsOf(index.auctionRegions[region], event).map((f) => auctionRegionPath(region, f)) : [];
+  const folder = auctionFolderFor(region);
+  const regional = folder ? variantsOf(index.auctionRegions[folder], event).map((f) => auctionRegionPath(folder, f)) : [];
   return regional.length ? regional : variantsOf(index.auction, event).map((f) => auctionPath(f));
 }
 
