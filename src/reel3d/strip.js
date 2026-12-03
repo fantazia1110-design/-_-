@@ -1,6 +1,6 @@
 import { THREE, CARDS, byId, RAR, createStage, makeCard, sprite, planeSprite, Particles, softTex, hexRGB, rng, clamp, lerp, sstep, eOut3, eOut4, eBack, eIO3, eElastic } from './common.js';
 import { makeBackdrop } from './backdrop.js';
-export const DUR = 8;
+export const DUR = 11;
 const PITCH = 1.1, T0 = .6, T1 = 5.6;
 let WIN = 33, N = 44;
 let S, bd, cards = [], glows = [], marker, markerTop, markerBot, P, rays, ring, ring2, flashSpr, wcard, cam0 = [0, 0, 6.3];
@@ -16,7 +16,7 @@ function xoff(t) {
 export async function init(o) {
   if (o.stage.lowEnd) { N = 26; WIN = 19; }
   cards = []; glows = []; order.length = 0;
-  S = createStage({ ...o.stage, bloom: [.3, .4, .95] }); S.camera.position.set(...cam0);
+  S = createStage({ ...o.stage, bloom: [.3, .3, 1.0] }); S.camera.position.set(...cam0);
   bd = makeBackdrop(S.scene, S.camera, { glow: 0x264a9a });
   const r = rng(11);
   const pool = ['red', 'red', 'blue', 'blue', 'epic', 'blue', 'red', 'epic', 'gold'];
@@ -25,7 +25,7 @@ export async function init(o) {
     if (i === WIN) c = o.winner;
     else { const cand = o.pool; c = cand[Math.floor(r() * cand.length)]; if (i === WIN - 1 || i === WIN + 1) c = cand[1 % cand.length]; if (i === WIN - 4) c = cand[2 % cand.length]; }
     order.push(c);
-    const m = makeCard(c); S.scene.add(m); cards.push(m);
+    const m = makeCard(c, i === WIN ? { texScale: 1.5 } : undefined); S.scene.add(m); cards.push(m);
     const gl = sprite('soft', RAR[c.r].hex, 2.3); gl.position.z = -.25; S.scene.add(gl); glows.push(gl);
   }
   // marker
@@ -63,7 +63,7 @@ export function frame(t) {
     if (i === WIN) {
       const k = eOut4(rev); sc = lerp(sc, 1.3, k); z = lerp(z, .9, k); rotY = lerp(rotY, 0, k); y = .06 * k;
       const pop = clamp((t - T1 - .12) / .5); sc *= 1 + .1 * Math.sin(pop * Math.PI) * (1 - pop);
-      if (t > T1 + 1.2) { const h = t - T1 - 1.2; y += Math.sin(h * 1.6) * .035; rotY += Math.sin(h * 1.1) * .06; rotX = Math.sin(h * 1.3) * .035; rotZ = Math.sin(h * .9) * .012; }
+      if (t > T1 + 1.2) { const h = t - T1 - 1.2; y += Math.sin(h * 1.6) * .03; rotY += Math.sin(h * 1.1) * .035; rotX = Math.sin(h * 1.3) * .02; rotZ = Math.sin(h * .9) * .008; }
     } else {
       const k = eIO3(rev); sc *= lerp(1, .88, k); z -= k * .6; y -= k * .0;
     }
@@ -97,7 +97,7 @@ export function frame(t) {
   // camera
   const push = eOut3(clamp((t - T1 + .1) / 1.6)); const sh = Math.exp(-Math.max(0, t - T1 - .3) * 7) * (t > T1 + .3 ? 1 : 0);
   const introCam = 1 - eOut3(clamp(t / 1.3));
-  S.camera.position.set(Math.sin(t * .5) * .12 + Math.sin(t * 90) * .018 * sh, Math.cos(t * .4) * .06 + Math.cos(t * 77) * .014 * sh, cam0[2] + introCam * 2.2 - push * .5);
+  S.camera.position.set(Math.sin(t * .5) * .12 + Math.sin(t * 90) * .018 * sh, Math.cos(t * .4) * .06 + Math.cos(t * 77) * .014 * sh, cam0[2] + introCam * 2.2 - push * 1.1);
   S.camera.lookAt(0, 0, 0);
   S.fx.uBlur.value = clamp(Math.abs(vel) * (1 / 60) * (480 / 1080) / 2, 0, .06);
   S.render(t);

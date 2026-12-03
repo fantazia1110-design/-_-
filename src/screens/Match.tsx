@@ -49,7 +49,7 @@ export function Match({ settings, onExit, onRestart, onGameOver, remote }: { set
   const overFired = useRef(false);
   const [engine, setEngine] = useState<Engine | null>(null);
   useEffect(() => {
-    const e = remote && !remote.host ? new RemoteEngine(settings, remote) : new Engine(settings); (window as any).__eng = e; import('../game/data').then((d)=>{(window as any).__cards=d.CARDS; (window as any).__legends=d.LEGEND_CARDS}); // E2E-HOOK
+    const e = remote && !remote.host ? new RemoteEngine(settings, remote) : new Engine(settings); (window as any).__eng = e; import('../game/data').then((d)=>{(window as any).__cards=d.CARDS; (window as any).__legends=d.LEGEND_CARDS}); import('../game/cardVoice').then((v)=>{(window as any).__cvs=v.cardVoiceSource}); // E2E-HOOK
     setEngine(e);
     e.start();
     return () => e.stop();
@@ -441,7 +441,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
             </span>
           </div>
         )}
-        {!s.showDice && <Toasts items={s.toasts} compact={h < 500} />}
+        {!s.showDice && !s.card && <Toasts items={s.toasts} compact={h < 500} />}
       </div>
       {s.showDice && <DiceOverlay engine={engine} />}
       {s.popup?.type === 'buy' && (iAct ? <BuyDialog engine={engine} /> : <WaitTurn what="قرار شراء" name={turnName} />)}
