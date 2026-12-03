@@ -80,9 +80,9 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
           </div>
           <span className="absolute -top-3 right-3 rounded-full bg-[var(--c-gold2)] px-4 py-1 font-display text-xl font-extrabold text-[var(--c-brown)] shadow-[0_4px_0_#b27400] a-wobble">2027</span>
         </div>
-        <div className={`flex w-full max-w-[460px] flex-col items-center text-center landscape:w-[44%] ${short ? 'gap-1.5' : 'gap-3'}`}>
+        <div className={`flex w-full max-w-[460px] flex-col items-center text-center landscape:w-[44%] ${short ? 'gap-2.5' : 'gap-3.5'}`}>
           <h1 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_4px_0_#7a1fb3] ${short ? 'text-[42px]' : 'text-[56px] sm:text-[72px]'}`}>بنك الحظ</h1>
-          <p className={`font-extrabold text-white/85 ${short ? 'text-[12.5px] leading-tight' : 'text-base sm:text-lg'}`}>ابدأ بمصر ومحافظاتها… اشتري مدينة، زايد، ابنِ — وباقي الدول العربية في الطريق! 🌍</p>
+          <p className={`font-extrabold text-white/85 ${short ? 'text-[12.5px] leading-tight' : 'text-base sm:text-lg'}`}>العب مع أصحابك واسترجع الذكريات</p>
           <div className="flex items-end justify-center gap-1 sm:gap-3">
             {CHARS.map((c, i) => (
               <div key={c.id} className="flex flex-col items-center">
@@ -107,29 +107,12 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
             </div>
           )}
           <Button variant="gold" size={short ? 'lg' : 'xl'} glow shine onClick={() => { sfx.click(); onPlay(); }} className="w-full max-w-[340px]">◀ ابدأ اللعب</Button>
-          {onOnline && (
-            <Button variant="primary" size={short ? 'md' : 'lg'} glow onClick={() => { sfx.click(); onOnline(); }} className="w-full max-w-[340px]"><span className="flex items-center justify-center gap-2"><OIcon name="online" size={30} />الغرف — العب مع أصحابك</span></Button>
-          )}
-          {(onProfile || onFriends) && (
-            <div className="flex w-full max-w-[340px] gap-3">
-              {onProfile && <Button variant="white" size="md" onClick={() => { sfx.click(); onProfile(); }} className="flex-1"><span className="flex items-center justify-center gap-1.5"><OIcon name="profile" size={26} />حسابي</span></Button>}
-              {onFriends && <Button variant="white" size="md" onClick={() => { sfx.click(); onFriends(); }} className="flex-1"><span className="flex items-center justify-center gap-1.5"><OIcon name="friends" size={26} />أصحابي</span></Button>}
-            </div>
-          )}
-          <div className="flex w-full max-w-[340px] gap-3">
-            <Button variant="white" size="md" onClick={() => setHow(true)} className="flex-1">📖 طريقة اللعب</Button>
-            {onSettings && short && (
-              <button onClick={() => { sfx.click(); onSettings(); }} aria-label="الإعدادات" title="الإعدادات" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/12 text-[20px] ring-1 ring-white/25">⚙️</button>
-            )}
+          <div className="grid w-full max-w-[340px] grid-cols-2 gap-3.5 pt-1.5">
+            {onProfile && <Button variant="gold" size="md" onClick={() => { sfx.click(); onProfile(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[15px]"><span className="flex items-center justify-center gap-1.5"><OIcon name="profile" size={24} />حسابي</span></Button>}
+            {onFriends && <Button variant="gold" size="md" onClick={() => { sfx.click(); onFriends(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[15px]"><span className="flex items-center justify-center gap-1.5"><OIcon name="friends" size={24} />أصحابي</span></Button>}
+            <Button variant="gold" size="md" onClick={() => setHow(true)} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[15px]"><span className="flex items-center justify-center gap-1.5"><span className="text-[20px] leading-none">📖</span>طريقة اللعب</span></Button>
+            {onSettings && <Button variant="gold" size="md" onClick={() => { sfx.click(); onSettings(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[15px]"><span className="flex items-center justify-center gap-1.5"><span className="text-[20px] leading-none">⚙️</span>الإعدادات</span></Button>}
           </div>
-          {onSettings && !short && (
-            <button
-              onClick={() => { sfx.click(); onSettings(); }}
-              className="flex items-center gap-1.5 rounded-full bg-white/12 px-4 py-1.5 text-[13px] font-black text-white/90 ring-1 ring-white/25 transition-colors hover:bg-white/20"
-            >
-              ⚙️ الإعدادات
-            </button>
-          )}
         </div>
       </div>
       {how && <HowTo onClose={() => setHow(false)} />}
