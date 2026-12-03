@@ -16,20 +16,20 @@ const TIPS = [
   'لو الشخصية اللي اخترتها واخداها خصمك، هتلاقي لاعب تاني.',
 ];
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-const charName = (id: string) => CHARS.find((c) => c.id === id)?.name ?? '';
 
-function Fighter({ name, charId, level, you, hidden }: { name: string; charId?: string; level?: number; you?: boolean; hidden?: boolean }) {
+function Fighter({ name, charId, level, you, hidden, color }: { name: string; charId?: string; level?: number; you?: boolean; hidden?: boolean; color?: string }) {
   const c = CHARS.find((x) => x.id === charId);
+  const col = color ?? c?.color ?? '#888'; const dark = `color-mix(in srgb, ${col} 62%, black)`;
   return (
     <div className="flex w-[148px] flex-col items-center gap-2 rounded-3xl px-3 pb-4 pt-5 text-white sm:w-[170px]"
-      style={{ background: hidden ? 'rgba(255,255,255,.07)' : `linear-gradient(160deg, ${c?.color}, ${c?.dark})`, boxShadow: hidden ? '0 0 0 2px rgba(255,255,255,.18) inset' : `0 0 0 4px #fff, 0 8px 0 ${c?.dark}`, animation: hidden ? 'qs-breathe 2s ease-in-out infinite' : 'qs-pop .5s cubic-bezier(.2,1.4,.4,1) both' }}>
+      style={{ background: hidden ? 'rgba(255,255,255,.07)' : `linear-gradient(160deg, ${col}, ${dark})`, boxShadow: hidden ? '0 0 0 2px rgba(255,255,255,.18) inset' : `0 0 0 4px #fff, 0 8px 0 ${dark}`, animation: hidden ? 'qs-breathe 2s ease-in-out infinite' : 'qs-pop .5s cubic-bezier(.2,1.4,.4,1) both' }}>
       <div className="grid h-[104px] place-items-center">
         {hidden
           ? <span className="font-display text-[64px] font-extrabold leading-none text-white/35" style={{ animation: 'qs-blink 1.4s ease-in-out infinite' }}>؟</span>
           : <Character id={charId as CharId} mood={you ? 'idle' : 'cheer'} size={104} />}
       </div>
       <div className="max-w-full truncate font-display text-[20px] font-extrabold leading-none">{hidden ? 'بندوّر...' : name}</div>
-      <div className="rounded-full bg-black/25 px-3 py-0.5 text-[11.5px] font-black">{hidden ? 'لاعب مجهول' : `${you ? 'أنت' : 'الخصم'} · ${charName(charId!)} · مستوى ${level ?? 1}`}</div>
+      <div className="rounded-full bg-black/25 px-3 py-0.5 text-[11.5px] font-black">{hidden ? 'لاعب مجهول' : `${you ? 'أنت' : 'الخصم'} · مستوى ${level ?? 1}`}</div>
     </div>
   );
 }
@@ -86,9 +86,9 @@ export function QuickSearch({ room, myUid, onCancel, onEnter }: { room: OnlineRo
 
         {/* كارتك قصاد الخصم */}
         <div className="flex items-center justify-center gap-2">
-          <Fighter name={me.name} charId={me.charId} level={me.level} you />
+          <Fighter name={me.name} charId={me.charId} level={me.level} color={me.color} you />
           <div className="font-display text-[34px] font-extrabold text-[var(--c-gold)] drop-shadow-[0_3px_0_#7a1fb3]">VS</div>
-          {found && opp ? <Fighter name={opp.name} charId={opp.charId} level={opp.level} /> : <Fighter name="" hidden />}
+          {found && opp ? <Fighter name={opp.name} charId={opp.charId} level={opp.level} color={opp.color} /> : <Fighter name="" hidden />}
         </div>
 
         {cfg && (
