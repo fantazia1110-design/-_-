@@ -19,6 +19,7 @@ export async function playReveal({ canvas, cardId, mode, width, height, onEnd, o
     const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
     const dpr = Math.min(window.devicePixelRatio || 1, lowEnd ? 1 : 1.5);
     mark('gl'); await loadFonts(); mark('fonts');
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); // فرصة رسم لشاشة التحميل قبل التجهيز التقيل
     const m = await MODS[mode](); mark('mod');
     await m.init({ winner, pool, stage: { canvas, width, height, dpr, lowEnd } });
     mark('init'); st = m.stage();

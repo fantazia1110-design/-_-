@@ -490,19 +490,42 @@ function Envelope() {
     </g>
   );
 }
+function Scales({ x = 0, y = 0, s = 1 }: { x?: number; y?: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M0 -26 L0 22" stroke="#B58300" strokeWidth={4.5} strokeLinecap="round" />
+      <path d="M-24 -18 L24 -18" stroke="#B58300" strokeWidth={4.5} strokeLinecap="round" />
+      <circle cx={0} cy={-26} r={4} fill="#FFD25A" stroke={INK} strokeWidth={1.2} />
+      <path d="M-30 24 L30 24" stroke="#B58300" strokeWidth={5.5} strokeLinecap="round" />
+      {[[-24, -1], [24, 1]].map(([px, ph], i) => (
+        <g key={i} transform={`translate(${px} ${-18})`}>
+          <path d={`M0 0 L-9 ${18 + (ph as number) * 0} M0 0 L9 18`} stroke="#B58300" strokeWidth={1.8} />
+          <path d={`M-11 18 Q0 ${26 + (i === 0 ? -2 : 3)} 11 18 Z`} fill="#FFD25A" stroke={INK} strokeWidth={1.4} />
+        </g>
+      ))}
+    </g>
+  );
+}
+function Gavel() {
+  return (
+    <g className="a-float-sm">
+      <g transform="translate(60 44) rotate(-24)">
+        <rect x={-20} y={-12} width={40} height={17} rx={5} fill="#7B4A22" stroke={INK} strokeWidth={1.5} />
+        <rect x={-24} y={-9} width={7} height={11} rx={2.5} fill="#A9652E" stroke={INK} strokeWidth={1.3} />
+        <rect x={17} y={-9} width={7} height={11} rx={2.5} fill="#A9652E" stroke={INK} strokeWidth={1.3} />
+        <rect x={-3} y={4} width={7} height={30} rx={3} fill="#A9652E" stroke={INK} strokeWidth={1.4} transform="rotate(24 0 4)" />
+      </g>
+    </g>
+  );
+}
 function Stamp() {
   return (
     <g>
       <rect x={20} y={74} width={80} height={10} rx={3} fill="#FFFDF4" stroke={INK} strokeWidth={1.4} />
-      <path d="M30 79 L90 79" stroke="#c9b8e8" strokeWidth={2} strokeDasharray="6 4" />
-      <g className="a-float-sm">
-        <rect x={40} y={52} width={40} height={14} rx={3} fill="#7B4A22" stroke={INK} strokeWidth={1.5} />
-        <rect x={52} y={26} width={16} height={26} rx={6} fill="#A9652E" stroke={INK} strokeWidth={1.5} />
-        <ellipse cx={60} cy={26} rx={10} ry={5} fill="#C98B4A" stroke={INK} strokeWidth={1.4} />
-        <rect x={34} y={64} width={52} height={10} rx={3} fill="#4B2A12" stroke={INK} strokeWidth={1.5} />
-        <path d="M56 32 L56 48" stroke="#fff" strokeWidth={2} opacity={0.4} strokeLinecap="round" />
-      </g>
-      <Eagle x={92} y={52} s={0.9} />
+      <path d="M30 79 L90 79" stroke="#e8c9c9" strokeWidth={2} strokeDasharray="6 4" />
+      <Gavel />
+      <ellipse cx={60} cy={76} rx={17} ry={4.5} fill="#4B2A12" stroke={INK} strokeWidth={1.4} />
+      <Scales x={93} y={50} s={0.85} />
     </g>
   );
 }
@@ -557,7 +580,7 @@ export function SpecialArt({ kind, className = '' }: { kind: SpecialKind; classN
         {kind === 'mixed' && (
           <g>
             <g transform="translate(-6 4) scale(.9)"><Envelope /></g>
-            <Eagle x={96} y={74} s={0.9} />
+            <Scales x={96} y={70} s={0.8} />
           </g>
         )}
         {kind === 'disaster' && <Disaster />}

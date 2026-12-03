@@ -18,8 +18,8 @@ export const CARDS_OLD = [
   { id: 'c6', deck: 'chance', icon: '🚀', title: 'اتقدّم 4 خطوات', text: 'مواصلة سريعة: اتقدم 4 خانات.', val: '+4 خانات', r: 'blue' },
   { id: 'c7', deck: 'chance', icon: '🏁', title: 'ارجع البداية', text: 'روح للبداية واقبض مرتبك.', val: 'البداية', r: 'epic' },
   { id: 'c8', deck: 'chance', icon: '🎂', title: 'عيد ميلادك', text: 'كل لاعب يديك 300 ألف هدية!', val: '+300 ألف', r: 'epic' },
-  { id: 's1', deck: 'stamp', icon: '🦅', title: 'رد ضرايب', text: 'ختم النسر: استرديت ضرايب 1 مليون.', val: '+1 مليون', r: 'epic' },
-  { id: 's3', deck: 'stamp', icon: '🏅', title: 'مكافأة حكومية', text: 'ختم النسر: مكافأة استثمار 2.5 مليون.', val: '+2.5 مليون', r: 'gold' },
+  { id: 's1', deck: 'stamp', icon: '🦅', title: 'رد ضرايب', text: 'المحكمة: استرديت ضرايب 1 مليون.', val: '+1 مليون', r: 'epic' },
+  { id: 's3', deck: 'stamp', icon: '🏅', title: 'مكافأة حكومية', text: 'المحكمة: مكافأة استثمار 2.5 مليون.', val: '+2.5 مليون', r: 'gold' },
   { id: 's6', deck: 'stamp', icon: '🚝', title: 'تذكرة مونوريل', text: 'اركب المونوريل: روح لمحطة المونوريل.', val: 'مونوريل', r: 'blue' },
   { id: 's8', deck: 'stamp', icon: '🤝', title: 'مناقصة ناجحة', text: 'كل لاعب يدفعلك 250 ألف.', val: '+250 ألف', r: 'epic' },
 ];
@@ -89,7 +89,7 @@ export function makeFrontCanvas(card) {
   c.save(); const oc = document.createElement('canvas'); oc.width = oc.height = 360; const o = oc.getContext('2d'); o.font = '230px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(card.icon, 180, 192); o.globalCompositeOperation = 'source-atop'; const og = o.createLinearGradient(0, 40, 0, 330); og.addColorStop(0, 'rgba(255,230,170,0.10)'); og.addColorStop(1, 'rgba(10,15,40,0.45)'); o.fillStyle = og; o.fillRect(0, 0, 360, 360);
 c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc, GW / 2 - 180, 446 - 180 - 12); c.shadowColor = R.a; c.shadowBlur = 40; c.shadowOffsetY = 0; c.globalAlpha = .35; c.drawImage(oc, GW / 2 - 180, 446 - 180 - 12); c.restore();
   // deck chip
-  c.save(); const chipT = card.deck === 'stamp' ? 'ختم النسر' : 'إشعار'; c.font = '900 30px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.save(); const chipT = card.deck === 'stamp' ? 'محكمة' : 'إشعار'; c.font = '900 30px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const cw = c.measureText(chipT).width + 70; rrect(c, GW / 2 - cw / 2, 62, cw, 52, 26); c.fillStyle = '#05091acc'; c.fill(); c.strokeStyle = goldGrad(c, 0, 0, GW, 0); c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffe9a8'; c.fillText(chipT, GW / 2, 90); c.restore();
   // plaque
   c.save(); const py = 700; c.shadowColor = '#000b'; c.shadowBlur = 24; c.shadowOffsetY = 10;

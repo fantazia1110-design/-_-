@@ -531,7 +531,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
             {legend
               ? <span className="relative text-[64px] leading-none" style={{ filter: `drop-shadow(0 0 10px ${lgc})` }}>{card.icon}</span>
               : <SpecialArt kind={chance ? 'chance' : 'stamp'} className="relative h-[78px] w-[78px]" />}
-            <span className="absolute right-3 top-2 rounded-full px-3 py-0.5 text-[13px] font-black" style={{ background: legend ? lgc! : 'var(--c-white)', color: legend ? 'var(--c-dark3)' : cat!.deep }}>{legend ? 'كارت أسطوري ⚡' : chance ? 'إشعار' : 'ختم النسر'}</span>
+            <span className="absolute right-3 top-2 rounded-full px-3 py-0.5 text-[13px] font-black" style={{ background: legend ? lgc! : 'var(--c-white)', color: legend ? 'var(--c-dark3)' : cat!.deep }}>{legend ? 'كارت أسطوري ⚡' : chance ? 'إشعار' : 'محكمة'}</span>
             {!legend && <span className="absolute left-3 bottom-2 rounded-full px-2.5 py-0.5 text-[11px] font-black text-white" style={{ background: `${cat!.deep}cc`, boxShadow: `inset 0 0 0 1px ${cat!.bright}66` }}>{cat!.name}</span>}
             {!chance && !legend && <svg className="absolute left-3 top-2" width={34} height={34} viewBox="-14 -14 28 28"><Eagle /></svg>}
           </div>
@@ -578,10 +578,10 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
 const SPECIAL_TEXT: Record<string, string> = {
   start: 'كل ما تعدّي من هنا بتقبض المرتب، ولو وقفت بالظبط على البداية تاخد بونص إضافي. وبتتحصل أقساط عقاراتك هنا كمان.',
   chance: 'اسحب بطاقة إشعار: ممكن تكسب فلوس، تدفع فاتورة، أو تتحرك فجأة على اللوحة.',
-  stamp: 'ختم النسر: قرارات رسمية ممكن تفيدك بمكافأة أو تكلفك رسوم وضرايب.',
-  mixed: 'ممكن تطلعلك بطاقة إشعار أو ختم النسر — الحظ هو اللي يحدد!',
+  stamp: 'المحكمة: قرارات رسمية ممكن تفيدك بمكافأة أو تكلفك رسوم وغرامات.',
+  mixed: 'ممكن تطلعلك بطاقة إشعار أو محكمة — الحظ هو اللي يحدد!',
   disaster: 'كارثة على الطريق! بتدفع 6% من كاشك.',
-  jail: 'السجن: لو وقفت على البلاطة بتتحبس جولة (بتفوّت دورك الجاي) وبتقبض إيجار وتبني عادي. وفيه حبس كامل بييجي من 3 دبل ورا بعض أو كارت «اذهب إلى السجن حالًا»، وبتخرج منه بدفع الكفالة أو كارت خروج أو دبل. وانت محبوس بتخرج بـ: دفع الكفالة، أو كارت خروج (من ختم النسر)، أو رمي دبل. بعد 3 محاولات فاشلة بتدفع الكفالة غصب عنك. وانت محبوس بتقبض إيجار وتبني وتزايد عادي.',
+  jail: 'السجن: لو وقفت على البلاطة بتتحبس جولة (بتفوّت دورك الجاي) وبتقبض إيجار وتبني عادي. وفيه حبس كامل بييجي من 3 دبل ورا بعض أو كارت «اذهب إلى السجن حالًا»، وبتخرج منه بدفع الكفالة أو كارت خروج أو دبل. وانت محبوس بتخرج بـ: دفع الكفالة، أو كارت خروج (من المحكمة)، أو رمي دبل. بعد 3 محاولات فاشلة بتدفع الكفالة غصب عنك. وانت محبوس بتقبض إيجار وتبني وتزايد عادي.',
   monorail: 'ركبت المترو! بتتقدم من 3 لـ 8 خانات مجاناً وتنفّذ الخانة اللي توصلها.',
   club: 'زور البنك واقبض مكافأة صغيرة. راحة حلوة بين الجولات!',
 };
