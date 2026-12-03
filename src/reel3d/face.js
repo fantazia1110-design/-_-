@@ -100,6 +100,8 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   c.lineWidth = 2; c.strokeStyle = frame ? shade(frame, .45) + 'b3' : R.c + '99'; rrect(c, 40, 40, GW - 80, GH - 80, 20); c.stroke();
   // corner studs
   for (const [x, y] of [[44, 44], [GW - 44, 44], [44, GH - 44], [GW - 44, GH - 44]]) { const gg = c.createRadialGradient(x - 4, y - 4, 1, x, y, 14); gg.addColorStop(0, frame ? shade(frame, .8) : '#fff'); gg.addColorStop(.5, frame ? shade(frame, .15) : '#f0c050'); gg.addColorStop(1, frame ? shade(frame, -.5) : '#6a4408'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); }
+  /* تلوين موحّد: الكارت كله (أرت + إطار) بياخد هيو الندرة — نفس شكل الديالوج، لون واحد بس */
+  if (frame) { c.save(); c.globalCompositeOperation = 'hue'; c.fillStyle = frame; c.fillRect(0, 0, GW, GH); c.restore(); }
   return cv;
 }
 

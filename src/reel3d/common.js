@@ -7,6 +7,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 export { THREE };
 
 import { LIVE, byId } from './cards.js';
+import { RARITY_META, rarityOf } from '../game/data';
 import { RAR, rng, rrect, wrap, setTexScale, texScale, goldGrad, makeFrontCanvas } from './face.js';
 export { RAR, rng, makeFrontCanvas, setTexScale };
 export { byId };
@@ -69,7 +70,7 @@ export function makeBackCanvas() {
 function tex(cv) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; }
 const roundedShape = (() => { const s = new THREE.Shape(); const w = CW / 2, h = CH / 2, r = 0.065; s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h); return s; })();
 
-let _backTex, _edgeMat, _geo; const _ftc = {};
+let _backTex, _edgeMat, _geo, _edgeRar; const _ftc = {};
 const sheenVert = `varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv=uv; vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`;
 const sheenFrag = `uniform float uSheen; uniform float uHolo; uniform float uFade; uniform vec3 uTint; uniform sampler2D uMask; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
  vec3 hue(float h){ return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.); }
@@ -87,13 +88,17 @@ export function makeCard(card, opts = {}) {
     const uv = _geo.attributes.uv, pos = _geo.attributes.position;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) / CW) + .5, (pos.getY(i) / CH) + .5);
     _edgeMat = new THREE.MeshStandardMaterial({ color: 0xd9a63a, metalness: 1, roughness: .3, envMapIntensity: .8 });
+    _edgeRar = {};
     _backTex = tex(makeBackCanvas());
   }
   /* وش الكارت الفائز دايمًا بدقة كاملة (scale 1.5) حتى في وضع الأداء — التخفيض على كروت الشريط بس */
   const ts = opts.texScale ?? texScale();
-  const ft = (_ftc[`${card.id}@${ts}`] ||= tex(makeFrontCanvas(card, ts)));
+  /* إطار الكارت ثلاثي الأبعاد بلون الندرة (نفس لون الديالوج) — الكروت العادية تفضل دهبي */
+  const rcol = card.deck === 'legend' ? RARITY_META[rarityOf(card.id)].color : null;
+  const ft = (_ftc[`${card.id}@${ts}`] ||= tex(makeFrontCanvas(card, ts, rcol)));
   const front = new THREE.MeshPhysicalMaterial({ map: ft, color: 0x000000, roughness: .7, metalness: 0, clearcoat: 0, envMapIntensity: 0, specularIntensity: 0, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 1.0, toneMapped: false }); /* وش الكارت: صفر انعكاس بيئة — الانعكاس كان بيرمي حجاب رمادي بيبهت الألوان الغامقة */
-  const body = new THREE.Mesh(_geo, [front, _edgeMat]); g.add(body);
+  const edgeMat = rcol ? ((_edgeRar[rcol] ||= new THREE.MeshStandardMaterial({ color: new THREE.Color(rcol), metalness: 1, roughness: .3, envMapIntensity: .8 }))) : _edgeMat;
+  const body = new THREE.Mesh(_geo, [front, edgeMat]); g.add(body);
   const backMat = new THREE.MeshPhysicalMaterial({ map: _backTex, color: 0x141414, roughness: .5, metalness: 0, clearcoat: 1, clearcoatRoughness: .12, envMapIntensity: .4, emissive: 0xffffff, emissiveMap: _backTex, emissiveIntensity: .8 });
   const back = new THREE.Mesh(new THREE.ShapeGeometry(roundedShape, 10), backMat);
   const bg = back.geometry; const bu = bg.attributes.uv, bp = bg.attributes.position; for (let i = 0; i < bu.count; i++) bu.setXY(i, 1 - ((bp.getX(i) / CW) + .5), (bp.getY(i) / CH) + .5);
