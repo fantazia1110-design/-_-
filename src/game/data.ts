@@ -1,4 +1,5 @@
-export type CharId = 'youssef' | 'layla' | 'karim' | 'mona';
+export type CharId = 'youssef' | 'layla' | 'karim' | 'mona'
+  | 'nabawia' | 'sayed' | 'fouad' | 'nadia' | 'omar' | 'sherine' | 'hamada' | 'tarek' | 'gaber' | 'omali' | 'hala' | 'hesham' | 'tamer' | 'nour' | 'abdo' | 'suaad';
 export type Mood = 'idle' | 'cheer' | 'sad' | 'wow' | 'win' | 'lose';
 
 export interface CharDef {
@@ -16,6 +17,22 @@ export const CHARS: CharDef[] = [
   { id: 'layla', name: 'ليلى', en: 'Layla', color: '#22B455', dark: '#13803A', light: '#C9F4D6', bio: 'هادية وذكية وعينها على المعادي' },
   { id: 'karim', name: 'كريم', en: 'Karim', color: '#EF3E4A', dark: '#B31E2A', light: '#FFD0D4', bio: 'جريء وبيحب المخاطرة والمزادات' },
   { id: 'mona', name: 'منى', en: 'Mona', color: '#3B82F6', dark: '#1D4FB8', light: '#CFE2FF', bio: 'حاسبة كل قرش وبتبني بسرعة' },
+  { id: 'nabawia', name: 'الحاجة نبوية', en: 'Haga Nabawia', color: '#8E5BD6', dark: '#5F34A3', light: '#E6D6FA', bio: 'ست كبيرة طيبة، بتحسبها بالقرش وبتحب العقارات القديمة' },
+  { id: 'sayed', name: 'عم سيد', en: 'Am Sayed', color: '#7A8B3A', dark: '#52601F', light: '#E4EBC4', bio: 'راجل غلبان وصبور، قليل الكلام وبيكسب بالصبر' },
+  { id: 'fouad', name: 'فؤاد باشا', en: 'Fouad Basha', color: '#B8860B', dark: '#7E5A00', light: '#F6E7B0', bio: 'باشا غني من الزمن الجميل، بيشتري الغالي بس' },
+  { id: 'nadia', name: 'مدام نادية', en: 'Madam Nadia', color: '#D6336C', dark: '#9E1D4B', light: '#FBD3E1', bio: 'ست أرستقراطية بتحب الفخامة والمزادات' },
+  { id: 'omar', name: 'عمر', en: 'Omar', color: '#0EA5E9', dark: '#0A6F9E', light: '#C9ECFB', bio: 'طالب جامعة متحمس، بيتعلم اللعبة بسرعة' },
+  { id: 'sherine', name: 'شيرين', en: 'Sherine', color: '#F472B6', dark: '#C2377F', light: '#FCD5E8', bio: 'بنت عصرية ذكية، بتحب المجازفة الحلوة' },
+  { id: 'hamada', name: 'حمادة', en: 'Hamada', color: '#F97316', dark: '#B54A05', light: '#FEDDBF', bio: 'صايع جدع، بيلعب بالفهلوة والكلام' },
+  { id: 'tarek', name: 'دكتور طارق', en: 'Dr. Tarek', color: '#14B8A6', dark: '#0B7D71', light: '#C6F2EC', bio: 'محترم هادي، قراراته محسوبة بالمنطق' },
+  { id: 'gaber', name: 'الأسطى جابر', en: 'Osta Gaber', color: '#2563EB', dark: '#173F9E', light: '#CBDCFC', bio: 'صنايعي شاطر، بيبني بإيده وبيحب التعمير' },
+  { id: 'omali', name: 'أم علي', en: 'Umm Ali', color: '#DC2626', dark: '#951616', light: '#FBCFCF', bio: 'ست غلبانة وجدعة، عينها على الإيجارات الصغيرة' },
+  { id: 'hala', name: 'م. هالة', en: 'Eng. Hala', color: '#4F46E5', dark: '#2F2A9E', light: '#D5D2FA', bio: 'مهندسة سيدة أعمال، بتخطط لبعيد' },
+  { id: 'hesham', name: 'كابتن هشام', en: 'Captain Hesham', color: '#475569', dark: '#2B3544', light: '#D6DCE5', bio: 'طيار متقاعد، منضبط وبيحب المخاطرة المحسوبة' },
+  { id: 'tamer', name: 'تامر', en: 'Tamer', color: '#A855F7', dark: '#7324B8', light: '#EBD3FC', bio: 'ابن ناس مدلّع، بيصرف من غير حساب' },
+  { id: 'nour', name: 'نور', en: 'Nour', color: '#EC4899', dark: '#A8226B', light: '#FBD0E6', bio: 'بنت صغيرة شقية، بتفاجئ الكل بحركاتها' },
+  { id: 'abdo', name: 'الشيخ عبده', en: 'Sheikh Abdo', color: '#65A30D', dark: '#437000', light: '#DDF0B5', bio: 'شيخ حكيم، قليل الكلام وبركته كتيرة' },
+  { id: 'suaad', name: 'أبلة سعاد', en: 'Abla Souad', color: '#CA8A04', dark: '#8A5C00', light: '#F8E8AA', bio: 'مدرّسة صارمة، بتحاسب على كل مليم' },
 ];
 export const charOf = (id: CharId) => CHARS.find((c) => c.id === id)!;
 

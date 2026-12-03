@@ -3,7 +3,7 @@ import { charOf } from '../game/data';
 import type { CharId, Mood } from '../game/data';
 
 const INK = '#2a1a3a';
-const SKIN: Record<CharId, { s: string; d: string }> = {
+const SKIN: Partial<Record<CharId, { s: string; d: string }>> = {
   youssef: { s: '#D9A066', d: '#BC834D' },
   layla: { s: '#EBBB8E', d: '#CF9A6E' },
   karim: { s: '#B87A4B', d: '#9A6038' },
@@ -101,7 +101,7 @@ export function CharacterClassic({
   id, mood = 'idle', size = 96, crop = 'bust', className = '', still = false,
 }: { id: CharId; mood?: Mood; size?: number; crop?: 'bust' | 'face'; className?: string; still?: boolean }) {
   const def = charOf(id);
-  const sk = SKIN[id];
+  const sk = SKIN[id] ?? { s: '#D9A066', d: '#BC834D' };
   const vb = crop === 'face' ? '16 12 88 88' : '0 0 120 140';
   const h = crop === 'face' ? size : size * (140 / 120);
   let back: ReactNode = null;
@@ -545,13 +545,30 @@ export function DallalClassic({ bang = false, size = 220, className = '', varian
 
 /* ---------------- 3D cast (صور الشخصيات ثلاثية الأبعاد) ---------------- */
 const CHAR3D: Record<CharId, string> = {
+  nabawia: 'images/chars/nabawia.webp',
+  sayed: 'images/chars/sayed.webp',
+  fouad: 'images/chars/fouad.webp',
+  nadia: 'images/chars/nadia.webp',
+  omar: 'images/chars/omar.webp',
+  sherine: 'images/chars/sherine.webp',
+  hamada: 'images/chars/hamada.webp',
+  tarek: 'images/chars/tarek.webp',
+  gaber: 'images/chars/gaber.webp',
+  omali: 'images/chars/omali.webp',
+  hala: 'images/chars/hala.webp',
+  hesham: 'images/chars/hesham.webp',
+  tamer: 'images/chars/tamer.webp',
+  nour: 'images/chars/nour.webp',
+  abdo: 'images/chars/abdo.webp',
+  suaad: 'images/chars/suaad.webp',
+
   youssef: 'images/chars/youssef.webp',
   layla: 'images/chars/layla.webp',
   karim: 'images/chars/karim.webp',
   mona: 'images/chars/mona.webp',
 };
 /** تعبيرات الوش 3D لكل شخصية — win ترث cheer و lose ترث sad، والافتراضي صورة idle */
-const CHAR3D_MOOD: Record<CharId, Partial<Record<Mood, string>>> = {
+const CHAR3D_MOOD: Partial<Record<CharId, Partial<Record<Mood, string>>>> = {
   youssef: { cheer: 'images/chars/youssef_cheer.webp', sad: 'images/chars/youssef_sad.webp', wow: 'images/chars/youssef_wow.webp' },
   layla: { cheer: 'images/chars/layla_cheer.webp', sad: 'images/chars/layla_sad.webp', wow: 'images/chars/layla_wow.webp' },
   karim: { cheer: 'images/chars/karim_cheer.webp', sad: 'images/chars/karim_sad.webp', wow: 'images/chars/karim_wow.webp' },
@@ -561,7 +578,7 @@ const CHAR3D_MOOD: Record<CharId, Partial<Record<Mood, string>>> = {
 const MOODS_LIVE = false;
 const char3dSrc = (id: CharId, mood: Mood): string => {
   const m = mood === 'win' ? 'cheer' : mood === 'lose' ? 'sad' : mood;
-  return MOODS_LIVE ? (CHAR3D_MOOD[id][m] ?? CHAR3D[id]) : CHAR3D[id];
+  return MOODS_LIVE ? (CHAR3D_MOOD[id]?.[m] ?? CHAR3D[id]) : CHAR3D[id];
 };
 const DALLAL3D: Record<DallalVariant, string> = {
   saeedi: 'images/chars/dallal_saeedi.webp',
