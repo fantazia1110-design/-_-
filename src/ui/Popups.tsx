@@ -573,6 +573,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
   const prop = t.kind === 'prop' ? s.props[tile] : null;
   const owner = prop && prop.owner !== null ? s.players[prop.owner] : null;
   const g = t.group ? GROUPS[t.group] : null;
+  const gName = t.group ? engine.groupName(t.group) : null;
   /* ألوان النافذة من كارت المكان نفسه */
   const accent = g?.dark ?? 'var(--c-panel)';
   const color = g?.color ?? 'var(--c-violet2)';
@@ -580,7 +581,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
   const cost = buildCost(t);
   const cornerKind = t.kind === 'start' || t.kind === 'club' || t.kind === 'monorail' || t.kind === 'jail';
   return (
-    <Dialog dw={660} dh={392} z={38}>
+    <Dialog dw={660} dh={368} z={38}>
       <div
         dir="rtl"
         className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] bg-[var(--c-cream)] text-[var(--c-ink)]"
@@ -594,7 +595,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
           <span className="pointer-events-none absolute inset-x-0 top-0 h-[45%] bg-white/20" aria-hidden />
           <span className="relative grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-white/25 text-[11px] ring-1 ring-white/40" aria-hidden>🏙️</span>
           <span className="relative truncate text-[13px] font-black text-white drop-shadow-[0_1px_0_rgba(0,0,0,.28)]">
-            {g?.name ?? t.name}
+            {gName ?? t.name}
           </span>
           {g && (
             <span className="relative shrink-0 rounded-full bg-white/25 px-2 py-px text-[10px] font-black text-white ring-1 ring-white/30">{t.tag}</span>
@@ -608,11 +609,11 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
 
         {/* اللوحة اليمنى: الصورة كاملة بلون المجموعة */}
         <div
-          className="flex w-[250px] shrink-0 flex-col items-center justify-center gap-1.5 px-3 pt-[46px]"
+          className="flex w-[250px] shrink-0 flex-col items-center justify-center gap-1.5 px-3 pt-[44px]"
           style={{ background: `linear-gradient(180deg, ${color}59, var(--c-cream) 78%)` }}
         >
           <span
-            className="grid h-[186px] w-[186px] place-items-center rounded-[26px]"
+            className="grid h-[182px] w-[182px] place-items-center rounded-[26px] shadow-md ring-4 ring-white/90"
             style={{ background: `radial-gradient(circle at 50% 58%, #ffffffaa, ${color}1a 62%, transparent 76%)` }}
           >
             {t.kind === 'prop'
@@ -623,15 +624,17 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
           </span>
           <h2 className="text-center font-display text-[29px] font-extrabold leading-none" style={{ color: accent }}>{t.name}</h2>
           <span className="rounded-full bg-white/80 px-2 py-px text-[11px] font-black" style={{ color: accent }}>
-            {g ? `${g.name}` : 'خانة خاصة'}
+            {gName ?? 'خانة خاصة'}
           </span>
         </div>
 
         {/* المحتوى */}
-        <div className="flex flex-1 flex-col justify-center gap-2 p-4 pt-[52px]">
+        <div className="flex flex-1 flex-col justify-center gap-1.5 p-4 pt-[48px]">
           {prop ? (
             <>
-              <p className="text-[13.5px] font-bold leading-snug text-[#4a3f86]">{t.desc}</p>
+              <div className="rounded-2xl bg-white/85 px-3 py-1.5 ring-1" style={{ boxShadow: `inset 0 0 0 1.5px ${color}33` }}>
+                <p className="text-[13px] font-bold leading-snug" style={{ color: accent }}>{t.desc}</p>
+              </div>
               <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 ring-1" style={{ borderColor: `${color}55`, boxShadow: `inset 0 0 0 1.5px ${color}44` }}>
                 {owner ? (
                   <>
@@ -641,17 +644,34 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
                       <div className="text-[16px] font-black">{owner.name} · {LEVEL_NAMES[prop.level]}</div>
                     </div>
                   </>
-                ) : <div className="text-[15.5px] font-black text-[var(--c-green)]">متاحة للشراء بـ {fmt(t.price)}</div>}
+                ) : (
+                  <div className="flex flex-1 items-center justify-center gap-2 rounded-xl py-1.5 text-[16px] font-black text-white shadow-[0_2px_0_rgba(0,0,0,.18)]" style={{ background: 'linear-gradient(160deg,#33b368,#1d8a49)' }}>
+                    <span aria-hidden>🪙</span> متاحة للشراء بـ {fmt(t.price)}
+                  </div>
+                )}
                 {prop.debt && <span className="mr-auto rounded-lg px-2 py-px text-[11px] font-black text-white" style={{ background: '#B06A00' }}>أقساط باقية: {prop.debt.left}</span>}
               </div>
-              <div className="grid grid-cols-3 gap-1">
-                {LEVEL_NAMES.map((n, i) => (
-                  <div key={n} className="rounded-xl" style={owner && prop.level === i ? { boxShadow: `0 0 0 2.5px ${color}` } : undefined}>
-                    <Stat label={n} value={fmt(Math.round((t.rent * RENT_MULT[i]) / engine.step) * engine.step)} tone={i ? 'good' : 'neutral'} />
-                  </div>
-                ))}
+              <div className="grid grid-cols-3 gap-1.5">
+                {LEVEL_NAMES.map((n, i) => {
+                  const cur = owner && prop.level === i;
+                  return (
+                    <div
+                      key={n}
+                      className="flex flex-col items-center rounded-xl px-2 py-1.5 text-center"
+                      style={{
+                        background: accent,
+                        boxShadow: cur ? '0 0 0 2.5px #ffffff, 0 4px 10px rgba(0,0,0,.35)' : 'inset 0 0 0 1px rgba(255,255,255,.18)',
+                      }}
+                    >
+                      <span className="text-[11px] font-bold text-white/80">{n}</span>
+                      <span className="text-[15px] font-black leading-tight text-white">
+                        {fmt(Math.round((t.rent * RENT_MULT[i]) / engine.step) * engine.step)}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
-              <div className="text-[11.5px] font-bold text-[var(--c-violet)]">لو جمعت كل عقارات «{engine.groupName(t.group!)}» الإيجار الأساسي بيتضاعف ×2.</div>
+              <div className="self-start rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white" style={{ background: accent }}>اجمع كل «{engine.groupName(t.group!)}» والإيجار الأساسي ×2</div>
               {owner && owner.human && prop.mortgaged && (
                 <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} disabled={owner.money < engine.unmortgageCost(tile)} className="w-full !py-2">💵 فك الرهن بـ {fmt(engine.unmortgageCost(tile))}</Button>
               )}
@@ -979,6 +999,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
           {mine.map((k) => {
             const t = engine.board[k]; const st = s.props[k];
             const g = t.group ? GROUPS[t.group] : null;
+  const gName = t.group ? engine.groupName(t.group) : null;
             const groupClear = t.group ? engine.groupTiles(t.group).every((x) => (s.props[x.i]?.level ?? 0) === 0) : true;
             return (
               <div key={k} id={`bank-row-${k}`} className="flex items-center gap-2 rounded-2xl bg-white p-2 shadow-[inset_0_0_0_1.5px_var(--c-lav)]" style={focus === k ? { boxShadow: `inset 0 0 0 2.5px ${g?.color ?? 'var(--c-violet2)'}` } : undefined}>
