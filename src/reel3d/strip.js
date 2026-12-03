@@ -4,6 +4,9 @@ export const DUR = 11;
 const PITCH = 1.1, T0 = .6, T1 = 5.6;
 let WIN = 33, N = 44;
 let S, bd, cards = [], glows = [], marker, markerTop, markerBot, P, rays, ring, ring2, flashSpr, wcard, cam0 = [0, 0, 6.3];
+/* ميلان الكارت الفائز مع لمس/سحب المستخدم بعد الكشف */
+const tiltT = { x: 0, y: 0 }, tiltC = { x: 0, y: 0 };
+export function setTilt(x, y) { tiltT.x = x; tiltT.y = y; }
 const order = [];
 function xoff(t) {
   const D = WIN * PITCH + .32;
@@ -63,7 +66,9 @@ export function frame(t) {
     if (i === WIN) {
       const k = eOut4(rev); sc = lerp(sc, 1.3, k); z = lerp(z, .9, k); rotY = lerp(rotY, 0, k); y = .06 * k;
       const pop = clamp((t - T1 - .12) / .5); sc *= 1 + .1 * Math.sin(pop * Math.PI) * (1 - pop);
-      if (t > T1 + 1.2) { const h = t - T1 - 1.2; y += Math.sin(h * 1.6) * .03; rotY += Math.sin(h * 1.1) * .035; rotX = Math.sin(h * 1.3) * .02; rotZ = Math.sin(h * .9) * .008; }
+      if (t > T1 + 1.2) { const h = t - T1 - 1.2; y += Math.sin(h * 1.6) * .03; rotY += Math.sin(h * 1.1) * .035; rotX = Math.sin(h * 1.3) * .02; rotZ = Math.sin(h * .9) * .008;
+        tiltC.x += (tiltT.x - tiltC.x) * .12; tiltC.y += (tiltT.y - tiltC.y) * .12;
+        rotY += tiltC.x * .55; rotX += -tiltC.y * .4; }
     } else {
       const k = eIO3(rev); sc *= lerp(1, .88, k); z -= k * .6; y -= k * .0;
     }
