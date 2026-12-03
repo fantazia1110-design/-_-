@@ -387,7 +387,20 @@ export type LegendFx =
   | { t: 'tradePact'; rounds: number }   // سوق التحالفات: إيجار مخفّض 50% بين الطرفين بموافقتهما
   | { t: 'meteor'; rentPct: number; buildPct: number; rounds: number } // نيزك الفراعنة: تخفيض جماعي مؤقت
   | { t: 'breakAlliance'; salaryMultPerMember: number } // خيانة الحلفاء: فض تحالف قائم وربع مرتب من كل عضو
-  | { t: 'goldenDice' };                 // النرد الذهبي: دور إضافي فوري واحد بلا تسلسل (محتفظ به)
+  | { t: 'goldenDice' }                  // النرد الذهبي: دور إضافي فوري واحد بلا تسلسل (محتفظ به)
+  /* دفعة 1 من خطة الـ 50 كارت (cards50.ts): دفاعات مسلّحة + كروت ثروة ومخاطرة */
+  | { t: 'armShield' }                   // درع المرايا: يتسلّح ويلغي أول أثر عدائي عليه
+  | { t: 'armCobra' }                    // انتقام الكوبرا: يتسلّح ويعكس أول أثر عدائي على المهاجم
+  | { t: 'armFate' }                     // القدر المقلوب: يتسلّح ويقلب أول خصم فلوس على المهاجم
+  | { t: 'armRentHalf' }                 // حرز الحماية: يتسلّح وينصّف أول إيجار يدفعه
+  | { t: 'armBlack' }                    // الدرع الأسود: إلغاء + غرامة 5% من كاش المهاجم للبنك
+  | { t: 'armGold' }                     // الرد الذهبي: يعكس الغرامة بقيمة مضاعفة على المهاجم
+  | { t: 'goldenSacrifice' }             // التضحية الذهبية: 10% من الكاش مقابل دور إضافي وتنصيف أول إيجار
+  | { t: 'doubleDraw' }                  // الكارت المزدوج: تأثيران إيجابيان عشوائيان
+  | { t: 'royalGamble' }                 // القمار الملكي: نرد ≥7 ياخد 15% من كاش الأغنى وإلا يخسر 8% من كاشه
+  | { t: 'devilDeal'; rounds: number }   // صفقة الشيطان: +3 مرتبات الآن وخصم 4% من الكاش كل جولة
+  | { t: 'assetBonus' }                  // منجم الذهب: ربع مرتب عن كل عقار (بحد أقصى مرتبين)
+  | { t: 'revenueBoost'; pct: number; rounds: number }; // تاج الأرباح: إيجاراتك +% لعدد جولات
 
 export interface LegendDef { id: string; deck: 'legend'; group: LegendGroup; title: string; text: string; icon: string; fx: LegendFx; holdable?: boolean }
 
@@ -431,6 +444,20 @@ export const LEGEND_CARDS: LegendDef[] = [
   { id: 'L26', deck: 'legend', group: 'shield', icon: '🤝', title: 'سوق التحالفات', text: 'اتفاق تجاري بموافقة الطرفين: إيجار مخفّض 50% بينكما جولتين.', fx: { t: 'tradePact', rounds: 2 }, holdable: true },
   { id: 'L27', deck: 'legend', group: 'chaos', icon: '🌠', title: 'نيزك الفراعنة', text: 'حدث جماعي جولة كاملة: الإيجارات وتكاليف البناء -25% للجميع.', fx: { t: 'meteor', rentPct: -25, buildPct: -25, rounds: 1 }, holdable: true },
   { id: 'L28', deck: 'legend', group: 'attack', icon: '🗡️', title: 'خيانة الحلفاء', text: 'انهِ تحالفًا قائمًا تختاره وخد ربع مرتب من كل عضو فيه.', fx: { t: 'breakAlliance', salaryMultPerMember: 0.25 }, holdable: true },
+  /* دفعة 1: الدروع والثروة (c01-c20 من cards50) */
+  { id: 'c01', deck: 'legend', group: 'shield', icon: '🛡️', title: 'درع المرايا', text: 'اتسلّح: أول كارت عدائي يتوجّه ليك يتلاشى تمامًا، والدرع يتكسر.', fx: { t: 'armShield' }, holdable: true },
+  { id: 'c02', deck: 'legend', group: 'shield', icon: '🐍', title: 'انتقام الكوبرا', text: 'اتسلّح: أول كارت عدائي ضدك يرتد على مهاجمه بنفس الأثر.', fx: { t: 'armCobra' }, holdable: true },
+  { id: 'c03', deck: 'legend', group: 'shield', icon: '🃏', title: 'القدر المقلوب', text: 'اتسلّح: أول كارت فلوس ضدك ينقلب — المهاجم هو اللي يدفع بدلك.', fx: { t: 'armFate' }, holdable: true },
+  { id: 'c05', deck: 'legend', group: 'shield', icon: '🔮', title: 'حرز الحماية', text: 'اتسلّح: أول إيجار تدفعه بعدها يتنصّف تلقائيًا.', fx: { t: 'armRentHalf' }, holdable: true },
+  { id: 'c07', deck: 'legend', group: 'shield', icon: '⬛', title: 'الدرع الأسود', text: 'اتسلّح: تلغي أول هجوم عليك والمهاجم يدفع 5% من كاشه غرامة للبنك.', fx: { t: 'armBlack' }, holdable: true },
+  { id: 'c08', deck: 'legend', group: 'shield', icon: '✨', title: 'الرد الذهبي', text: 'اتسلّح: أول غرامة فلوس ضدك ترتد على المهاجم بقيمة مضاعفة.', fx: { t: 'armGold' }, holdable: true },
+  { id: 'c11', deck: 'legend', group: 'chaos', icon: '⚱️', title: 'التضحية الذهبية', text: 'ادفع 10% من كاشك: دور إضافي فوري وأول إيجار تدفعه يتنصّف.', fx: { t: 'goldenSacrifice' }, holdable: true },
+  { id: 'c12', deck: 'legend', group: 'wealth', icon: '🎴', title: 'الكارت المزدوج', text: 'تأثيران إيجابيان عشوائيان في نفس اللحظة (مكافأة، أرباح، حصانة أو حرز).', fx: { t: 'doubleDraw' }, holdable: true },
+  { id: 'c14', deck: 'legend', group: 'chaos', icon: '🎰', title: 'القمار الملكي', text: 'ارمِ النرد: 7 أو أكتر تاخد 15% من كاش أغنى منافس، وإلا تخسر 8% من كاشك.', fx: { t: 'royalGamble' }, holdable: true },
+  { id: 'c15', deck: 'legend', group: 'chaos', icon: '😈', title: 'صفقة الشيطان', text: 'خد 3 مرتبات دلوقتي، وادفع 4% من كاشك للبنك في بداية كل جولة من الـ 3 الجايين.', fx: { t: 'devilDeal', rounds: 3 }, holdable: true },
+  { id: 'c17', deck: 'legend', group: 'wealth', icon: '⛏️', title: 'منجم الذهب', text: 'مكافأة فورية: ربع مرتب عن كل عقار تملكه (بحد أقصى مرتبين).', fx: { t: 'assetBonus' }, holdable: true },
+  { id: 'c19', deck: 'legend', group: 'wealth', icon: '👑', title: 'تاج الأرباح', text: 'إيجارات عقاراتك +15% لمدة جولتين كاملتين.', fx: { t: 'revenueBoost', pct: 15, rounds: 2 }, holdable: true },
+  { id: 'c20', deck: 'legend', group: 'attack', icon: '⚖️', title: 'ضريبة الملوك', text: 'المحكمة تغرّم منافسًا تختاره 12% من كاشه لصالح البنك.', fx: { t: 'courtFine', pct: 12 }, holdable: true },
 ];
 
 /** درجات الندرة: تؤثر على الشكل والصوت فقط (مفيش تغيير في القواعد) */
@@ -443,6 +470,8 @@ export const LEGEND_RARITY: Record<string, Rarity> = {
   L21: 'rare', L22: 'rare', L26: 'epic',
   L23: 'legendary', L25: 'legendary', L27: 'legendary',
   L24: 'dark', L28: 'dark',
+  c01: 'epic', c02: 'epic', c03: 'rare', c05: 'rare', c07: 'dark', c08: 'epic',
+  c11: 'epic', c12: 'rare', c14: 'epic', c15: 'dark', c17: 'rare', c19: 'rare', c20: 'legendary',
 };
 export const RARITY_META: Record<Rarity, { name: string; badge: string; color: string; hue: number }> = {
   rare: { name: 'نادر', badge: '⭐', color: '#4aa8ff', hue: 200 },
@@ -458,9 +487,11 @@ export const LEGEND_COLORS: Record<string, string> = {
   L6: '#67e8f9', L7: '#fb7185', L8: '#cbd5e1', L9: '#fbbf24', L10: '#818cf8',
   L11: '#34d399', L12: '#e8a87c', L13: '#2dd4bf', L14: '#f97316', L15: '#38bdf8',
   L16: '#a3e635', L17: '#f472b6', L18: '#e879f9', L19: '#fde047', L20: '#c084fc',
+  c01: '#7dd3fc', c02: '#4ade80', c03: '#c4b5fd', c05: '#f0abfc', c07: '#64748b', c08: '#fbbf24',
+  c11: '#f59e0b', c12: '#34d399', c14: '#fb7185', c15: '#ef4444', c17: '#facc15', c19: '#fde68a', c20: '#93c5fd',
 };
 
 /** الكروت المفعّلة حاليًا في كومة السحب (الفورية أولًا؛ المستهدفة والمحتفظ بها تتفعّل مع واجهتها) */
 /* التصميم القديم للكروت الأسطورية (webp المسطّح) اتحذف — الكروت كلها بتترسم بالتصميم ثلاثي الأبعاد */
 
-export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17', 'L18', 'L19', 'L20', 'L21', 'L22', 'L23', 'L24', 'L25', 'L26', 'L27', 'L28']);
+export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17', 'L18', 'L19', 'L20', 'L21', 'L22', 'L23', 'L24', 'L25', 'L26', 'L27', 'L28', 'c01', 'c02', 'c03', 'c05', 'c07', 'c08', 'c11', 'c12', 'c14', 'c15', 'c17', 'c19', 'c20']);
