@@ -387,10 +387,6 @@ function TiltCard({ children, lgc, txt, rarity }: { children: ReactNode; lgc: st
       {rm && (
         <div className="pointer-events-none absolute inset-0 rounded-[15px]" style={{ background: rm.color, mixBlendMode: 'hue' }} />
       )}
-      {/* إطار الندرة: حلقة صلبة بلون الندرة بتغطي الإطار الدهبي المطبوع في الأرت (حتى الحواف الفاتحة اللي الـ hue مش بيلوّنها) */}
-      {rm && (
-        <div className="pointer-events-none absolute inset-0 z-[6] rounded-[15px]" style={{ boxShadow: `inset 0 0 0 10px ${rm.color}, inset 0 0 0 12px rgba(255,255,255,.30), inset 0 0 26px 6px ${rm.color}66` }} />
-      )}
       {/* لمعة قطرية بتعدي كل شوية */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px]">
         <div style={{ position: 'absolute', inset: '-40%', background: 'linear-gradient(105deg, transparent 42%, rgba(255,255,255,.30) 50%, transparent 58%)', animation: 'shine 3.8s ease-in-out infinite' }} />
@@ -439,7 +435,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
   const legend = card.deck === 'legend';
   const chance = card.deck === 'chance';
   /* وش الكارت نفسه بتاع التصميم ثلاثي الأبعاد، مرسوم بدقة عالية — التصميم القديم المسطح اتحذف نهائيًا */
-  const faceSrc = cardFaceUrl(byId(card.id) ?? { id: card.id, deck: card.deck, icon: card.icon, title: card.title, text: card.text, val: '', r: 'gold' });
+  const faceSrc = cardFaceUrl(byId(card.id) ?? { id: card.id, deck: card.deck, icon: card.icon, title: card.title, text: card.text, val: '', r: 'gold' }, 2, legend ? RARITY_META[rarityOf(card.id)].color : null);
   const lgc = legend ? RARITY_META[rarityOf(card.id)].color : null;
   const cat = !legend ? CARD_CATS[(card as import('../game/data').CardDef).cat] : null;
   /* القراءة الصوتية الإجبارية: الكارت يتقرا كاملًا بصوت قبل ما الزر يتفعّل */

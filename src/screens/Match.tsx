@@ -253,14 +253,13 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
             </div>
             <div className="grid grid-cols-3 gap-2 p-2.5">
               {LEGEND_CARDS.map((c) => {
-                const face = cardFaceUrl(byId(c.id) ?? { id: c.id, deck: 'legend', icon: c.icon, title: c.title, text: c.text, val: '', r: 'gold' });
                 const rmc = RARITY_META[rarityOf(c.id)].color;
+                const face = cardFaceUrl(byId(c.id) ?? { id: c.id, deck: 'legend', icon: c.icon, title: c.title, text: c.text, val: '', r: 'gold' }, 2, rmc);
                 return (
                   <button key={c.id} onClick={() => setOpenCard(c.id)} aria-label={c.title} className="relative overflow-hidden rounded-xl bg-black text-start ring-1 transition active:scale-95" style={{ boxShadow: `inset 0 0 0 1px ${rmc}66` }}>
                     <img src={face} alt={c.title} className="h-auto w-full select-none" draggable={false} loading="lazy" />
                     <LegendFlames color={rmc} hueDeg={RARITY_META[rarityOf(c.id)].hue - 35} small />
                     <div className="pointer-events-none absolute inset-0" style={{ background: rmc, mixBlendMode: 'hue' }} />
-                    <div className="pointer-events-none absolute inset-0 z-[6] rounded-[4px]" style={{ boxShadow: `inset 0 0 0 4px ${rmc}, inset 0 0 0 5px rgba(255,255,255,.30)` }} />
                   </button>
                 );
               })}
@@ -284,11 +283,11 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
       {openCard && (() => {
         const lc = LEGEND_CARDS.find((x) => x.id === openCard);
         if (!lc) return null;
-        const face = cardFaceUrl(byId(lc.id) ?? { id: lc.id, deck: 'legend', icon: lc.icon, title: lc.title, text: lc.text, val: '', r: 'gold' });
         const col = RARITY_META[rarityOf(lc.id)].color;
+        const face = cardFaceUrl(byId(lc.id) ?? { id: lc.id, deck: 'legend', icon: lc.icon, title: lc.title, text: lc.text, val: '', r: 'gold' }, 2, col);
         return (
           <div className="a-fade absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/90 p-3" onClick={() => setOpenCard(null)}>
-            <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={face} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} hueDeg={RARITY_META[rarityOf(lc.id)].hue - 35} /><div className="pointer-events-none absolute inset-0 rounded-2xl" style={{ background: col, mixBlendMode: 'hue' }} /><div className="pointer-events-none absolute inset-0 z-[6] rounded-2xl" style={{ boxShadow: `inset 0 0 0 8px ${col}, inset 0 0 0 10px rgba(255,255,255,.30), inset 0 0 22px 5px ${col}66` }} /></div>
+            <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={face} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} hueDeg={RARITY_META[rarityOf(lc.id)].hue - 35} /><div className="pointer-events-none absolute inset-0 rounded-2xl" style={{ background: col, mixBlendMode: 'hue' }} /></div>
             <div className="max-w-full text-center text-[14px] font-bold leading-snug text-white" dir="rtl"><span className="font-display text-[18px] font-extrabold" style={{ color: col }}>{lc.title}</span> — {lc.text}</div>
             <button className="rounded-full bg-white px-5 py-1 text-[13px] font-black text-[var(--c-panel2)]">رجوع ✕</button>
           </div>

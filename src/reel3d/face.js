@@ -19,7 +19,12 @@ let TEXS = 1; export const setTexScale = (v) => { TEXS = v; }; export const texS
 
 export function goldGrad(c, x0, y0, x1, y1) { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#fff3b8'); g.addColorStop(.25, '#e8b64a'); g.addColorStop(.5, '#8a5a12'); g.addColorStop(.72, '#f5d27a'); g.addColorStop(1, '#a8741c'); return g; }
 
-export function makeFrontCanvas(card, scale = TEXS) {
+/* تفتيح/تغميق لون هيكس بنسبة: موجب ناحية الأبيض، سالب ناحية الأسود */
+function shade(hex, p) { const n = parseInt(hex.slice(1), 16); const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; const t = p < 0 ? 0 : 255, q = Math.abs(p); const f = (v) => Math.round(v + (t - v) * q); return `#${((1 << 24) | (f(r) << 16) | (f(g) << 8) | f(b)).toString(16).slice(1)}`; }
+/* تدرج معدني بلون الندرة (نفس فكرة التدرج الدهبي بس بلون الندرة) */
+function rarityGrad(c, F, x0, y0, x1, y1) { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, shade(F, .72)); g.addColorStop(.25, shade(F, .12)); g.addColorStop(.5, shade(F, -.52)); g.addColorStop(.72, shade(F, .38)); g.addColorStop(1, shade(F, -.22)); return g; }
+
+export function makeFrontCanvas(card, scale = TEXS, frame = null) {
   const cv = document.createElement('canvas'); cv.width = Math.round(GW * scale); cv.height = Math.round(GH * scale); const c = cv.getContext('2d'); c.scale(scale, scale);
   const R = RAR[card.r] || RAR.gold;
   c.clearRect(0, 0, GW, GH);
@@ -87,20 +92,21 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   // grain
   const r = rng(card.id.length * 977 + card.icon.codePointAt(0)); c.save(); c.globalAlpha = .05; for (let i = 0; i < 5000; i++) { c.fillStyle = r() > .5 ? '#fff' : '#000'; c.fillRect(r() * GW, r() * GH, 2, 2); } c.restore();
   c.restore();
-  // frame (on top, unclipped edges)
-  c.lineWidth = 26; c.strokeStyle = goldGrad(c, 0, 0, GW, GH); rrect(c, 13, 13, GW - 26, GH - 26, 36); c.stroke();
-  c.lineWidth = 3; c.strokeStyle = '#fff7c9aa'; rrect(c, 4, 4, GW - 8, GH - 8, 42); c.stroke();
-  c.lineWidth = 3; c.strokeStyle = '#3a2204cc'; rrect(c, 28, 28, GW - 56, GH - 56, 26); c.stroke();
-  c.lineWidth = 2; c.strokeStyle = R.c + '99'; rrect(c, 40, 40, GW - 80, GH - 80, 20); c.stroke();
+  // frame (on top, unclipped edges) — لو فيه لون ندرة، الإطار كله يترسم بيه من غير أي دهبي
+  const FG = frame ? (x0, y0, x1, y1) => rarityGrad(c, frame, x0, y0, x1, y1) : (x0, y0, x1, y1) => goldGrad(c, x0, y0, x1, y1);
+  c.lineWidth = 26; c.strokeStyle = FG(0, 0, GW, GH); rrect(c, 13, 13, GW - 26, GH - 26, 36); c.stroke();
+  c.lineWidth = 3; c.strokeStyle = frame ? 'rgba(255,255,255,.7)' : '#fff7c9aa'; rrect(c, 4, 4, GW - 8, GH - 8, 42); c.stroke();
+  c.lineWidth = 3; c.strokeStyle = frame ? shade(frame, -.62) + 'e6' : '#3a2204cc'; rrect(c, 28, 28, GW - 56, GH - 56, 26); c.stroke();
+  c.lineWidth = 2; c.strokeStyle = frame ? shade(frame, .45) + 'b3' : R.c + '99'; rrect(c, 40, 40, GW - 80, GH - 80, 20); c.stroke();
   // corner studs
-  for (const [x, y] of [[44, 44], [GW - 44, 44], [44, GH - 44], [GW - 44, GH - 44]]) { const gg = c.createRadialGradient(x - 4, y - 4, 1, x, y, 14); gg.addColorStop(0, '#fff'); gg.addColorStop(.5, '#f0c050'); gg.addColorStop(1, '#6a4408'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); }
+  for (const [x, y] of [[44, 44], [GW - 44, 44], [44, GH - 44], [GW - 44, GH - 44]]) { const gg = c.createRadialGradient(x - 4, y - 4, 1, x, y, 14); gg.addColorStop(0, frame ? shade(frame, .8) : '#fff'); gg.addColorStop(.5, frame ? shade(frame, .15) : '#f0c050'); gg.addColorStop(1, frame ? shade(frame, -.5) : '#6a4408'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); }
   return cv;
 }
 
 /* وش الكارت كرابط صورة جاهز للعرض في الديالوج — دقة عالية ثابتة + كاش */
 const _urlCache = {};
-export function cardFaceUrl(card, scale = 2) {
-  const key = `${card.id}@${scale}`;
-  if (!_urlCache[key]) _urlCache[key] = makeFrontCanvas(card, scale).toDataURL('image/png');
+export function cardFaceUrl(card, scale = 2, frame = null) {
+  const key = `${card.id}@${scale}@${frame || ''}`;
+  if (!_urlCache[key]) _urlCache[key] = makeFrontCanvas(card, scale, frame).toDataURL('image/png');
   return _urlCache[key];
 }
