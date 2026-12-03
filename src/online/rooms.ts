@@ -1,8 +1,9 @@
 import { doc, collection, where, addDoc, setDoc, runTransaction, onSnapshot, deleteDoc, serverTimestamp, getDoc, getDocs, updateDoc, query, orderBy, type DocumentChange } from 'firebase/firestore';
 import { db } from './firebase';
 import type { PlayerProfile } from './types';
+import { freeColor, charColor, sameColor } from '../game/palette';
 
-export interface RoomPlayer { uid: string; name: string; photoURL: string; charId: string; ready: boolean; isBot?: boolean; level: number; }
+export interface RoomPlayer { uid: string; name: string; photoURL: string; charId: string; ready: boolean; isBot?: boolean; level: number; /** لون اللاعب (hex) — فريد جوه الغرفة */ color?: string; }
 /** إعدادات المباراة اللي صاحب الغرفة بيختارها: الطور (الدولة/المنطقة)، الجولات، الرصيد، التقسيط، المزادات، شكل النهاية. */
 export interface RoomCfg { countryId: string; rounds: number; endMode: 'timed' | 'open'; startCash: number; installments: boolean; auctions: boolean; }
 export interface OnlineRoomDoc {
@@ -14,8 +15,9 @@ export interface OnlineRoomDoc {
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const genCode = () => Array.from({ length: 6 }, () => CHARS[Math.floor(Math.random() * CHARS.length)]).join('');
 const need = () => { if (!db) throw new Error('offline'); return db; };
-const asPlayer = (p: PlayerProfile, charId: string, ready = false): RoomPlayer => ({
-  uid: p.uid, name: p.name, photoURL: p.photoURL, charId, ready, level: p.level,
+/** لون ابتدائي: لون الشخصية لو فاضي، وإلا أول لون فاضي. الشخصية ممكن تتكرر بس اللون لأ. */
+const asPlayer = (p: PlayerProfile, charId: string, ready = false, taken: (string | undefined)[] = []): RoomPlayer => ({
+  uid: p.uid, name: p.name, photoURL: p.photoURL, charId, ready, level: p.level, color: freeColor(taken, charColor(charId)),
 });
 
 export interface CreateOpts { public?: boolean; maxPlayers?: number; cfg?: RoomCfg; }
@@ -49,8 +51,7 @@ export async function joinRoom(me: PlayerProfile, code: string, charId: string, 
     if (r.players.some((p) => p.uid === me.uid)) return;
     if (r.status !== 'lobby') throw new Error('started');
     if (r.players.length >= r.maxPlayers) throw new Error('full');
-    if (r.players.some((p) => p.charId === charId)) throw new Error('char-taken');
-    tx.update(ref, { players: [...r.players, asPlayer(me, charId, ready)] });
+    tx.update(ref, { players: [...r.players, asPlayer(me, charId, ready, r.players.map((x) => x.color))] });
   });
 }
 
@@ -68,9 +69,22 @@ async function mutate(code: string, fn: (r: OnlineRoomDoc) => Partial<OnlineRoom
 export const setReady = (code: string, uid: string, ready: boolean) =>
   mutate(code, (r) => ({ players: r.players.map((p) => (p.uid === uid ? { ...p, ready } : p)) }));
 
-/** تغيير الشخصية جوه الغرفة — مرفوض لو حد تاني واخدها (مفيش تكرار ولا اختيار تلقائي). */
+/** تغيير الشخصية جوه الغرفة. الشخصية ممكن تتكرر، بس لونها لازم يختلف: لو لوني بقى زي لون حد تاني بنختار أول لون فاضي. */
 export const setRoomChar = (code: string, uid: string, charId: string) =>
-  mutate(code, (r) => (r.players.some((p) => p.uid !== uid && p.charId === charId) ? null : { players: r.players.map((p) => (p.uid === uid ? { ...p, charId } : p)) }));
+  mutate(code, (r) => {
+    const others = r.players.filter((p) => p.uid !== uid).map((p) => p.color);
+    return { players: r.players.map((p) => {
+      if (p.uid !== uid) return p;
+      const keep = p.color && !others.some((o) => sameColor(o, p.color));
+      const dupe = r.players.some((o) => o.uid !== uid && o.charId === charId);
+      // شخصية واخداها حد تاني: لونها الأصلي غالبًا واخده، فنضمن لون مختلف
+      return { ...p, charId, color: keep && !dupe ? p.color : freeColor(others, dupe ? undefined : charColor(charId)) };
+    }) };
+  });
+
+/** تغيير لون اللاعب: مرفوض لو لون حد تاني. */
+export const setRoomColor = (code: string, uid: string, color: string) =>
+  mutate(code, (r) => (r.players.some((p) => p.uid !== uid && sameColor(p.color, color)) ? null : { players: r.players.map((p) => (p.uid === uid ? { ...p, color } : p)) }));
 
 /** صاحب الغرفة يغيّر الإعدادات وهي لسه في اللوبي. تغيير الإعدادات بيرجّع الكل «مش جاهز» عشان محدش يتفاجئ. */
 export const updateRoomSettings = (code: string, hostUid: string, patch: { maxPlayers?: number; cfg?: RoomCfg; public?: boolean }) =>
@@ -111,7 +125,7 @@ export async function quickMatch(me: PlayerProfile, charId: string, mk: CreateOp
   const d = need();
   const s = await getDocs(query(collection(d, 'rooms'), where('public', '==', true), where('status', '==', 'lobby')));
   const cands = s.docs.map((x) => x.data() as OnlineRoomDoc)
-    .filter((r) => isOpen(r) && r.hostId !== me.uid && !r.players.some((p) => p.charId === charId || p.uid === me.uid))
+    .filter((r) => isOpen(r) && r.hostId !== me.uid && !r.players.some((p) => p.uid === me.uid))
     .sort((a, b) => b.players.length - a.players.length);
   for (const r of cands) {
     try { await joinRoom(me, r.code, charId, true); return { code: r.code, created: false }; } catch { /* اتملت أو اتحجزت الشخصية — الغرفة اللي بعدها */ }
@@ -129,7 +143,7 @@ export async function mergeQuick(me: PlayerProfile, code: string, charId: string
   const mine = s.docs.map((x) => x.data() as OnlineRoomDoc).find((r) => r.code === code);
   if (!mine || mine.players.length !== 1) return null;
   const other = s.docs.map((x) => x.data() as OnlineRoomDoc)
-    .filter((r) => isOpen(r) && r.code < code && r.hostId !== me.uid && !r.players.some((p) => p.charId === charId))
+    .filter((r) => isOpen(r) && r.code < code && r.hostId !== me.uid)
     .sort((a, b) => a.code.localeCompare(b.code))[0];
   if (!other) return null;
   try { await joinRoom(me, other.code, charId, true); } catch { return null; }
@@ -143,7 +157,7 @@ export const startRoom = (code: string, hostUid: string) =>
 export const addBotToRoom = (code: string, hostUid: string, charId: string) =>
   mutate(code, (r) => {
     if (r.hostId !== hostUid || r.players.length >= r.maxPlayers) return null;
-    return { players: [...r.players, { uid: `bot_${Math.random().toString(36).slice(2, 8)}`, name: 'كمبيوتر', photoURL: '', charId, ready: true, isBot: true, level: 1 }] };
+    return { players: [...r.players, { uid: `bot_${Math.random().toString(36).slice(2, 8)}`, name: 'كمبيوتر', photoURL: '', charId, ready: true, isBot: true, level: 1, color: freeColor(r.players.map((x) => x.color), charColor(charId)) }] };
   });
 
 export async function leaveRoom(code: string, uid: string) {
@@ -306,7 +320,7 @@ export async function clearActions(code: string) {
 export function startPresence(code: string, uid: string): () => void {
   if (!db) return () => {};
   const d = db;
-  const tick = () => { void setDoc(doc(d, 'rooms', code, 'presence', uid), { ts: serverTimestamp() }).catch(() => {}); };
+  const tick = () => { void setDoc(doc(d, 'rooms', code, 'presence', uid), { ts: serverTimestamp() }, { merge: true }).catch(() => {}); };
   tick();
   const t = window.setInterval(tick, GUEST_BEAT_MS);
   return () => window.clearInterval(t);
@@ -325,5 +339,25 @@ export function watchPresence(code: string, cb: (isAbsent: (uid: string) => bool
       if (ms !== lastTs.get(x.id)) { lastTs.set(x.id, ms); seenAt.set(x.id, Date.now()); }
     });
     cb(isAbsent);
+  }, () => {});
+}
+
+/* ------------------- محادثة اللوبي (تشاور قبل المباراة) -------------------
+   مخزّنة في مستند الحضور بتاع كل لاعب (rooms/{code}/presence/{uid}.msgs) عشان القواعد الحالية بتسمح لكل لاعب يكتب مستنده بس
+   وكله يقرأ. آخر 30 رسالة لكل لاعب. */
+export interface ChatMsg { uid: string; name: string; t: string; at: number; }
+export async function sendChat(code: string, me: { uid: string; name: string }, text: string) {
+  const d = need();
+  const t = text.trim().slice(0, 200); if (!t) return;
+  const ref = doc(d, 'rooms', code, 'presence', me.uid);
+  const cur = ((await getDoc(ref)).data()?.msgs ?? []) as ChatMsg[];
+  await setDoc(ref, { msgs: [...cur, { uid: me.uid, name: me.name, t, at: Date.now() }].slice(-30) }, { merge: true });
+}
+export function watchChat(code: string, cb: (m: ChatMsg[]) => void): () => void {
+  if (!db) return () => {};
+  return onSnapshot(collection(db, 'rooms', code, 'presence'), (s) => {
+    const all: ChatMsg[] = [];
+    s.docs.forEach((x) => { const m = x.data().msgs; if (Array.isArray(m)) all.push(...(m as ChatMsg[])); });
+    cb(all.sort((a, b) => a.at - b.at).slice(-60));
   }, () => {});
 }

@@ -1,9 +1,8 @@
 import { rememberedRoom, forgetRoom } from '../online/resume';
-import { useEffect, useState } from 'react';
-import { Avatar, Button, Card, Chip, IconButton, ProgressBar, Toggle } from '../ui/kit';
+import { useEffect, useRef, useState } from 'react';
+import { Button, Card, Chip, IconButton, ProgressBar, Toggle } from '../ui/kit';
 import { CountrySelect } from '../ui/CountrySelect';
 import { RegionGroups, regionCount } from '../ui/RegionGroups';
-import { MOODS, MOOD_AR } from '../game/moods';
 import { CHARS } from '../game/data';
 import type { CharId } from '../game/data';
 import type { SeatConfig, BotLevel } from '../game/modes';
@@ -12,6 +11,8 @@ import { countryOf, nice } from '../game/countries';
 import { useOnline, providerEnabled, PRIZES, DAILY_CYCLE, TASKS, xpForLevel, taskStateFor, taskProgress, social, rooms } from '../online';
 import type { OnlineRoomDoc, RoomCfg } from '../online/rooms';
 import { Character } from '../art/Characters';
+import { QuickSearch } from './QuickSearch';
+import { ColorSwatches } from '../ui/ColorSwatches';
 import { sfx } from '../game/sfx';
 import { OIcon, IconCoin } from '../art/OnlineIcons';
 import type { OnlineIconName } from '../art/OnlineIcons';
@@ -263,6 +264,34 @@ function FriendsTab({ o, say }: Props) {
   );
 }
 
+/** محادثة اللوبي: تشاور قبل المباراة (رسائل نص بين اللاعبين في الغرفة). */
+function ChatBox({ code, meUid, meName }: { code: string; meUid: string; meName: string }) {
+  const [msgs, setMsgs] = useState<rooms.ChatMsg[]>([]);
+  const [txt, setTxt] = useState('');
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => rooms.watchChat(code, setMsgs), [code]);
+  useEffect(() => { const e = box.current; if (e) e.scrollTop = e.scrollHeight; }, [msgs.length]);
+  const send = () => { const t = txt.trim(); if (!t) return; setTxt(''); void rooms.sendChat(code, { uid: meUid, name: meName }, t); };
+  return (
+    <Card tone="glass" className="flex flex-col gap-2 p-4">
+      <div className="text-sm font-black">محادثة اللوبي</div>
+      <div ref={box} className="flex h-[150px] flex-col gap-1.5 overflow-y-auto rounded-2xl bg-black/20 p-2.5" aria-live="polite">
+        {msgs.length === 0 && <p className="m-auto text-center text-[12px] font-bold text-white/50">اتشاوروا هنا قبل ما تبدأوا: الشخصيات والإعدادات.</p>}
+        {msgs.map((m, i) => (
+          <div key={`${m.uid}${m.at}${i}`} className={`max-w-[85%] rounded-2xl px-3 py-1.5 text-[13px] font-bold leading-snug ${m.uid === meUid ? 'self-start bg-[var(--c-gold2)] text-[var(--c-brown)]' : 'self-end bg-white/90 text-[var(--c-ink)]'}`}>
+            {m.uid !== meUid && <div className="text-[10.5px] font-black text-[var(--c-violet)]">{m.name}</div>}{m.t}
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <input value={txt} onChange={(e) => setTxt(e.target.value.slice(0, 200))} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="اكتب رسالة..." aria-label="رسالة"
+          className="min-w-0 flex-1 rounded-xl bg-white/90 px-3 py-2 text-[14px] font-bold text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]" />
+        <Button variant="primary" onClick={send}>إرسال</Button>
+      </div>
+    </Card>
+  );
+}
+
 /** اللعب العشوائي (اللعبة بتجمع لاعبين ميعرفوش بعض) لسه متبنيش كطور: الأونلاين دلوقتي غرف بس. الكود جاهز ورا العلم ده. */
 const MATCHMAKING = false; // اللعب العشوائي: rooms.quickMatch / watchOpenRooms جاهزين، لسه مفيش واجهة ليهم
 
@@ -349,12 +378,8 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
     const t = window.setInterval(() => { void rooms.touchRoom(code); }, rooms.LOBBY_BEAT_MS);
     return () => window.clearInterval(t);
   }, [code, isHost, room?.status]);
-  // بحث سريع: لما الغرفة العامة تتملى وكله جاهز، المضيف يبدأ لوحده بعد ثانيتين
-  useEffect(() => {
-    if (!room || !isHost || !room.public || room.status !== 'lobby' || room.players.length < room.maxPlayers || !room.players.every((x) => x.ready || x.isBot)) return;
-    const t = window.setTimeout(() => { void rooms.startRoom(room.code, p.uid); }, 2000);
-    return () => window.clearTimeout(t);
-  }, [room, isHost, p.uid]);
+  const [entered, setEntered] = useState(false);
+  useEffect(() => { if (!room || room.players.length < room.maxPlayers) setEntered(false); }, [room?.players.length, room?.maxPlayers, !room]); // eslint-disable-line react-hooks/exhaustive-deps
   // لو اتنين دوّروا مع بعض وفتحوا غرفتين، واحد منهم ينتقل للتاني
   useEffect(() => {
     if (!searching || !room || !isHost || room.players.length !== 1 || room.status !== 'lobby') return;
@@ -366,7 +391,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
     if (!room || room.status !== 'playing' || started) return;
     setStarted(true);
     // المقاعد = اللي في الغرفة فعلًا بشخصياتهم اللي اختاروها. مفيش تعبئة ولا اختيار تلقائي.
-    const seats: SeatConfig[] = room.players.map((x) => ({ id: x.charId as CharId, kind: x.isBot ? ('bot' as const) : ('human' as const), level: x.isBot ? ('medium' as BotLevel) : undefined, label: x.isBot ? undefined : x.name }));
+    const seats: SeatConfig[] = room.players.map((x) => ({ id: x.charId as CharId, kind: x.isBot ? ('bot' as const) : ('human' as const), level: x.isBot ? ('medium' as BotLevel) : undefined, label: x.isBot ? undefined : x.name, color: x.color }));
     onStart(seats, room.code, cfgOf(room));
   }, [room, started, onStart]);
 
@@ -374,7 +399,6 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
   const err = (e: unknown) => say({ 'not-found': 'مفيش غرفة بالكود ده', full: 'الغرفة مليانة', started: 'المباراة بدأت', 'char-taken': 'الشخصية دي واخدها لاعب تاني. اختار غيرها.' }[(e as Error).message] ?? 'حصلت مشكلة');
   const me = room?.players.find((x) => x.uid === p.uid);
   const canStart = !!room && isHost && room.players.length >= 2 && room.players.every((x) => x.ready || x.isBot);
-  const takenIn = (r: OnlineRoomDoc | null, id: string) => !!r?.players.some((x) => x.uid !== p.uid && x.charId === id);
   const enter = (c: string) => { setStarted(false); setCode(c); };
   const quick = async () => {
     sfx.click(); setBusy(true); setSearching(true);
@@ -384,27 +408,37 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
   };
   const cancelQuick = () => { if (room) void rooms.leaveRoom(room.code, p.uid); forgetRoom(); setCode(''); setRoom(null); setSearching(false); };
   const pickChar = (id: CharId) => {
-    if (takenIn(room, id)) return;
     sfx.click(); setChar(id); if (code) void rooms.setRoomChar(code, p.uid, id);
   };
 
-  const chosen = CHARS.find((c) => c.id === char)!;
-  const charPicker = (
+  const nameCard = (
+    <Card tone="glass" className="flex items-center gap-4 p-4">
+      <OIcon name="edit" size={26} />
+      <div className="min-w-0 flex-1">
+        <div className="mb-2 text-sm font-black">اسمك في اللعبة</div>
+        <input value={myName} onChange={(e) => setMyName(e.target.value.slice(0, 16))} placeholder="أنت" maxLength={16} aria-label="اسمك في اللعبة"
+          className="w-full rounded-xl bg-white/90 px-2.5 py-1.5 text-[14px] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]" />
+        <p className="mt-2 text-[11px] font-bold text-white/60">الشخصية واللون والإعدادات بتتحدد جوه الغرفة مع اللاعبين.</p>
+      </div>
+    </Card>
+  );
+  /** اختيار الشخصية واللون جوه اللوبي. الشخصية ممكن تتكرر، بس اللون لازم يفرق. */
+  const charPicker = !room ? null : (
     <>
       <div className="flex flex-col gap-2">
-        <h3 className="font-display text-[20px] font-extrabold leading-none text-[var(--c-gold)]">اختار شخصيتك</h3>
-        <p className="text-[12px] font-extrabold text-white/70">{room ? 'الشخصية اللي واخدها لاعب تاني مقفولة' : 'كل لاعب بيختار شخصيته. اللي اتاخدت بتتقفل لحظيًا'}</p>
+        <h3 className="font-display text-[20px] font-extrabold leading-none text-[var(--c-gold)]">اختار شخصيتك ولونك</h3>
+        <p className="text-[12px] font-extrabold text-white/70">تقدر تختار نفس شخصية لاعب تاني، بس لونك لازم يختلف عنه</p>
       </div>
       <div className="grid grid-cols-2 gap-4 pt-2">
         {CHARS.map((c) => {
-          const on = c.id === char;
-          const taken = takenIn(room, c.id);
-          const by = room?.players.find((x) => x.uid !== p.uid && x.charId === c.id);
+          const on = c.id === (me?.charId ?? char);
+          const by = room.players.find((x) => x.uid !== p.uid && x.charId === c.id);
+          const col = on ? (me?.color ?? c.color) : c.color;
           return (
-            <button key={c.id} disabled={taken} onClick={() => pickChar(c.id)} className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition disabled:cursor-not-allowed"
-              style={{ background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined, opacity: taken ? 0.4 : 1 }}>
+            <button key={c.id} onClick={() => pickChar(c.id)} className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition"
+              style={{ background: on ? `linear-gradient(160deg, ${col}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined }}>
               {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>}
-              {taken && <span className="absolute -top-3 right-2 max-w-[90%] truncate rounded-full bg-[var(--c-red)] px-2 text-xs font-black text-white">واخدها {by?.name}</span>}
+              {by && <span className="absolute -top-3 left-2 max-w-[60%] truncate rounded-full bg-[var(--c-panel)] px-2 text-[10.5px] font-black text-white ring-1 ring-white/40">مع {by.name}</span>}
               <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
               <span className="font-display text-xl font-extrabold">{c.name}</span>
               <span className="text-[11px] font-bold leading-tight text-white/80">{c.bio}</span>
@@ -412,56 +446,32 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
           );
         })}
       </div>
-      <Card tone="glass" className="flex items-center gap-4 p-4">
-        <Avatar id={char} size={44} mood="win" still={false} />
-        <div className="min-w-0 flex-1">
-          <div className="text-sm font-black">تعبيرات {chosen.name}</div>
-          <div className="mt-2 flex flex-wrap gap-3">
-            {MOODS.filter((m) => m !== 'idle').map((m) => (
-              <span key={m} className="flex flex-col items-center"><Character id={char} mood={m} size={40} crop="face" /><span className="text-[10px] font-bold text-white/70">{MOOD_AR[m]}</span></span>
-            ))}
-          </div>
-        </div>
-      </Card>
-      <Card tone="glass" className="flex items-center gap-4 p-4">
-        <OIcon name="edit" size={26} />
-        <div className="min-w-0 flex-1">
-          <div className="mb-2 text-sm font-black">اسمك في اللعبة</div>
-          <input value={myName} onChange={(e) => setMyName(e.target.value.slice(0, 16))} placeholder="أنت" maxLength={16} aria-label="اسمك في اللعبة" disabled={!!room}
-            className="w-full rounded-xl bg-white/90 px-2.5 py-1.5 text-[14px] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)] disabled:opacity-60" />
-        </div>
+      <Card tone="glass" className="flex flex-col gap-3 p-4">
+        <ColorSwatches label="لون لاعبك (بيظهر على القطعة والملكية)" value={me?.color} taken={room.players.filter((x) => x.uid !== p.uid).map((x) => x.color)}
+          onChange={(hex) => { void rooms.setRoomColor(room.code, p.uid, hex); }} />
       </Card>
     </>
   );
 
-  const lobby = !!room && (
+  const lobby = !!room && (room.public && room.status === 'lobby' && !entered ? <QuickSearch room={room} myUid={p.uid} onCancel={cancelQuick} onEnter={() => setEntered(true)} /> : (
     <>
       <div className="flex items-center gap-2">
         <h3 className="font-display min-w-0 flex-1 text-[20px] font-extrabold leading-none text-[var(--c-gold)]">غرفة <b className="tracking-widest">{room.code}</b></h3>
         <Chip color="var(--c-panel)">{room.players.length}/{room.maxPlayers} لاعبين</Chip>
         <Button size="xs" variant="primary" onClick={() => { void rooms.leaveRoom(room.code, p.uid); forgetRoom(); setCode(''); setRoom(null); }}>خروج</Button>
       </div>
-      {room.public && room.players.length < room.maxPlayers && (
-        <Card tone="glass" className="flex flex-col items-center gap-3 p-5 text-center">
-          <div className="text-[16px] font-black text-[#FFD23F]">بندوّر لك على لاعب...</div>
-          <p className="text-[12px] font-bold text-white/70">أول ما حد يدخل المباراة بتبدأ لوحدها. سيب الصفحة مفتوحة.</p>
-          <Button variant="primary" onClick={cancelQuick}>إلغاء البحث</Button>
-        </Card>
-      )}
       <Card tone="glass" className="flex flex-col gap-2 p-4">
         {room.players.map((x) => (
           <div key={x.uid} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/12">
-            <Face name={x.name} photo={x.photoURL} charId={x.charId} />
+            <span className="rounded-full p-[3px]" style={{ background: x.color ?? '#fff' }}><Face name={x.name} photo={x.photoURL} charId={x.charId} /></span>
             <span className="min-w-0 flex-1 truncate text-[14px] font-black text-white">{x.uid === room.hostId && <span className="ml-1 inline-block align-middle"><OIcon name="crown" size={20} /></span>}{x.name}{x.uid === p.uid ? ' (أنت)' : ''} <span className="text-[11px] font-bold text-white/65">· {CHARS.find((c) => c.id === x.charId)?.name}</span></span>
             <Chip color={x.ready || x.isBot ? 'var(--c-green2)' : '#8a7fbb'}>{x.ready || x.isBot ? 'جاهز' : 'مش جاهز'}</Chip>
           </div>
         ))}
         {isHost && <Button variant="primary" disabled={room.players.length >= room.maxPlayers} onClick={() => void rooms.addBotToRoom(room.code, p.uid, CHARS.map((c) => c.id).find((c) => !room.players.some((x) => x.charId === c)) ?? 'mona')}>أضف كمبيوتر</Button>}
       </Card>
-      {room.public ? (
-        <Card tone="glass" className="p-4 text-center text-[13px] font-bold text-white/75">مباراة سريعة: {countryOf(cfgOf(room).countryId).nameAr} · {cfgOf(room).rounds} جولة · {room.maxPlayers} لاعبين. بتبدأ لوحدها أول ما الغرفة تتملى.</Card>
-      ) : (
-        <>
+      {charPicker}
+      <ChatBox code={room.code} meUid={p.uid} meName={me?.name ?? p.name} />
       <div className="flex flex-col gap-2">
         <h3 className="font-display text-[20px] font-extrabold leading-none text-[var(--c-gold)]">{isHost ? 'إعدادات الغرفة (انت اللي بتحدد)' : 'إعدادات الغرفة (صاحب الغرفة بيحددها)'}</h3>
       </div>
@@ -475,16 +485,14 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
         {isHost && <Button variant="gold" size="xl" glow shine disabled={!canStart} onClick={() => void rooms.startRoom(room.code, p.uid)}>ابدأ المباراة</Button>}
         <p className="text-center text-xs font-bold text-white/60">{isHost ? 'تبدأ المباراة لما كل اللاعبين يبقوا جاهزين' : 'اختار شخصيتك وادوس «أنا جاهز». المباراة بتبدأ لما صاحب الغرفة يبدأ'}</p>
       </div>
-        </>
-      )}
     </>
-  );
+  ));
 
   return (
     <>
-      {charPicker}
       {room ? lobby : (
         <>
+          {nameCard}
           {saved && <Button className="w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button>}
           {quickOnly ? (
             <>
