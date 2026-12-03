@@ -379,6 +379,14 @@ export type LegendFx =
   | { t: 'rentFreeze'; rounds: number }  // تجميد الإيجار: محدش يحصل إيجار من صاحبه جولة (محتفظ به)
   | { t: 'rescue'; salaryMult: number }  // عودة من الإفلاس: دعم = مرتب × المعامل، مرة واحدة في الماتش (محتفظ به)
   | { t: 'forceMove' }                   // انتقال إجباري: نقل منافس لخانة محددة وتطبيق قواعدها
+  | { t: 'revealHand' }                  // عين الصقر: كشف أسماء كروت منافس محفوظة
+  | { t: 'debtGrace'; dueRounds: number } // ختم النجاة: نصف القرض الآن والباقي بلا فوايد لعدد لفات
+  | { t: 'mystery' }                     // الكارت المجهول: أثر عشوائي من 8 (4 إيجابية و4 سلبية)
+  | { t: 'darkPath' }                    // الطريق المظلم: حركة الهدف القادمة معكوسة لرمية واحدة
+  | { t: 'freeBuild'; levels: number }   // مشروع العاصمة: مستوى بناء مجاني على عقار مؤهل تملكه
+  | { t: 'tradePact'; rounds: number }   // سوق التحالفات: إيجار مخفّض 50% بين الطرفين بموافقتهما
+  | { t: 'meteor'; rentPct: number; buildPct: number; rounds: number } // نيزك الفراعنة: تخفيض جماعي مؤقت
+  | { t: 'breakAlliance'; salaryMultPerMember: number } // خيانة الحلفاء: فض تحالف قائم وربع مرتب من كل عضو
   | { t: 'goldenDice' };                 // النرد الذهبي: دور إضافي فوري واحد بلا تسلسل (محتفظ به)
 
 export interface LegendDef { id: string; deck: 'legend'; group: LegendGroup; title: string; text: string; icon: string; fx: LegendFx; holdable?: boolean }
@@ -414,6 +422,15 @@ export const LEGEND_CARDS: LegendDef[] = [
   { id: 'L18', deck: 'legend', group: 'chaos', icon: '🧲', title: 'انتقال إجباري', text: 'انقل منافسًا لخانة تختارها على اللوحة، وقواعد الخانة تتطبق طبيعي.', fx: { t: 'forceMove' } },
   { id: 'L19', deck: 'legend', group: 'chaos', icon: '🎲', title: 'النرد الذهبي', text: 'دور إضافي فوري واحد. ممنوع تلعبه جوه دور إضافي.', fx: { t: 'goldenDice' }, holdable: true },
   { id: 'L20', deck: 'legend', group: 'wealth', icon: '🎩', title: 'قعدة الباشا', text: 'البنك يكرمك بمكافأة استثنائية = 5 مرتبات كاملة.', fx: { t: 'bankBonus', salaryMult: 5 } },
+  /* المجموعة السادسة: كروت 2027 الجديدة — حسام فوّضنا اختيار التعريفات (تيليجرام 55757531): «اختاروا الصح» */
+  { id: 'L21', deck: 'legend', group: 'attack', icon: '🦅', title: 'عين الصقر', text: 'اكشف أسماء الكروت الأسطورية اللي في جيب منافس تختاره.', fx: { t: 'revealHand' }, holdable: true },
+  { id: 'L22', deck: 'legend', group: 'shield', icon: '🕊️', title: 'ختم النجاة', text: 'سدد نصف قرضك دلوقتي، والباقي يتجمّد بلا فوايد لفتين.', fx: { t: 'debtGrace', dueRounds: 2 }, holdable: true },
+  { id: 'L23', deck: 'legend', group: 'chaos', icon: '🎭', title: 'الكارت المجهول', text: 'أثر مخفي عشوائي من 8 (4 في صالحك و4 ضدك) بيتكشف لحظة اللعب.', fx: { t: 'mystery' }, holdable: true },
+  { id: 'L24', deck: 'legend', group: 'chaos', icon: '🌑', title: 'الطريق المظلم', text: 'حركة منافس تختاره الجاية تبقى معكوسة (لورا) لرمية واحدة.', fx: { t: 'darkPath' }, holdable: true },
+  { id: 'L25', deck: 'legend', group: 'estate', icon: '🏗️', title: 'مشروع العاصمة', text: 'مستوى بناء مجاني واحد على عقار مؤهل تملكه.', fx: { t: 'freeBuild', levels: 1 }, holdable: true },
+  { id: 'L26', deck: 'legend', group: 'shield', icon: '🤝', title: 'سوق التحالفات', text: 'اتفاق تجاري بموافقة الطرفين: إيجار مخفّض 50% بينكما جولتين.', fx: { t: 'tradePact', rounds: 2 }, holdable: true },
+  { id: 'L27', deck: 'legend', group: 'chaos', icon: '🌠', title: 'نيزك الفراعنة', text: 'حدث جماعي جولة كاملة: الإيجارات وتكاليف البناء -25% للجميع.', fx: { t: 'meteor', rentPct: -25, buildPct: -25, rounds: 1 }, holdable: true },
+  { id: 'L28', deck: 'legend', group: 'attack', icon: '🗡️', title: 'خيانة الحلفاء', text: 'انهِ تحالفًا قائمًا تختاره وخد ربع مرتب من كل عضو فيه.', fx: { t: 'breakAlliance', salaryMultPerMember: 0.25 }, holdable: true },
 ];
 
 /** درجات الندرة: تؤثر على الشكل والصوت فقط (مفيش تغيير في القواعد) */
@@ -423,6 +440,9 @@ export const LEGEND_RARITY: Record<string, Rarity> = {
   L1: 'epic', L6: 'epic', L7: 'epic', L9: 'epic', L12: 'epic', L13: 'epic', L17: 'epic',
   L4: 'legendary', L10: 'legendary', L18: 'legendary', L20: 'legendary',
   L3: 'dark', L5: 'dark', L8: 'dark', L14: 'dark',
+  L21: 'rare', L22: 'rare', L26: 'epic',
+  L23: 'legendary', L25: 'legendary', L27: 'legendary',
+  L24: 'dark', L28: 'dark',
 };
 export const RARITY_META: Record<Rarity, { name: string; badge: string; color: string; hue: number }> = {
   rare: { name: 'نادر', badge: '⭐', color: '#4aa8ff', hue: 200 },
@@ -443,4 +463,4 @@ export const LEGEND_COLORS: Record<string, string> = {
 /** الكروت المفعّلة حاليًا في كومة السحب (الفورية أولًا؛ المستهدفة والمحتفظ بها تتفعّل مع واجهتها) */
 /* التصميم القديم للكروت الأسطورية (webp المسطّح) اتحذف — الكروت كلها بتترسم بالتصميم ثلاثي الأبعاد */
 
-export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17', 'L18', 'L19', 'L20']);
+export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17', 'L18', 'L19', 'L20', 'L21', 'L22', 'L23', 'L24', 'L25', 'L26', 'L27', 'L28']);

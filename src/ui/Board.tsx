@@ -576,7 +576,7 @@ function TurnCard({ engine }: { engine: Engine }) {
               🃏 كروتي ({held.length}) {handOpen ? '▲' : '▼'}
             </button>
             {handOpen && (
-              <div className="absolute inset-x-0 top-full z-40 mt-1 flex flex-col gap-1.5 rounded-2xl bg-[#17103a] p-2 ring-2 ring-[#ffd23f88]" style={{ animation: 'a-pop .2s ease-out both' }}>
+              <div className="absolute inset-x-0 bottom-full z-40 mb-1 flex flex-col gap-1.5 rounded-2xl bg-[#17103a] p-2 ring-2 ring-[#ffd23f88]" style={{ animation: 'a-pop .2s ease-out both' }}>
                 {held.map((l) => (
                   <div key={l.id} className="flex items-center gap-2 rounded-xl bg-white/8 px-2 py-1.5">
                     <span className="text-[18px]">{l.icon}</span>

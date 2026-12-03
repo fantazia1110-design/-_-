@@ -29,6 +29,10 @@ export interface SavedPlayer {
   court?: { creditor: number | null; amount: number; left: number };
   /** قرض نشط بضمان عقار */
   loan?: { owed: number } | null;
+  /** «الطريق المظلم»: رمية معكوسة قادمة */
+  reverseNext?: boolean;
+  /** «ختم النجاة»: لفات تجميد فايدة القرض */
+  loanGrace?: number;
 }
 
 export interface SavedProp {
@@ -83,6 +87,10 @@ export interface MatchSave {
   ledger?: SavedLedgerEntry[];
   rentTaxRate?: number;
   alliances?: number[][];
+  /** اتفاقات سوق التحالفات النشطة */
+  pacts?: { a: number; b: number; left: number }[];
+  /** جولات نيزك الفراعنة المتبقية */
+  meteor?: number;
 }
 
 const store = (): Storage | null => {
