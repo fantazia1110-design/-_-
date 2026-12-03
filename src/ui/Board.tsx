@@ -586,17 +586,17 @@ function HeldCardsPanel({ engine }: { engine: Engine }) {
         {held.length > 0 && <span className="rounded-full bg-[#ffd23f33] px-2 py-px text-[11px] font-black text-[var(--c-gold-soft)] ring-1 ring-[#ffd23f66]">{held.length}</span>}
         {!canPlay && held.length > 0 && <span className="mr-auto text-[10.5px] font-bold text-white/60">تلعبها في دورك قبل رمي النرد</span>}
       </div>
-      <div className="flex min-h-0 flex-1 items-center gap-2.5 overflow-x-auto px-2.5 pb-1.5 pt-1">
+      <div className="flex min-h-0 flex-1 items-center justify-center gap-3 overflow-x-auto px-2.5 pb-1.5 pt-1">
         {held.length === 0 && (
           <div className="grid h-full w-full place-items-center rounded-xl bg-white/6 px-2 text-center text-[11.5px] font-bold leading-relaxed text-white/55">مفيش كروت محفوظة دلوقتي. الكروت اللي بتكسبها من الخانات بتتخزن هنا وتلعبها وقت ما تحب في دورك.</div>
         )}
         {held.map((l) => {
           const face = cardFaceUrl(byId(l.id) ?? { id: l.id, deck: 'legend', icon: l.icon, title: l.title, text: l.text, val: '', r: 'gold' }, 2, RARITY_META[rarityOf(l.id)].color);
           return (
-            <div key={l.id} className="flex h-full shrink-0 flex-col items-center justify-center gap-1" title={`${l.title}: ${l.text}`}>
-              <img src={face} alt={l.title} className="h-[70px] w-auto rounded-[6px] shadow-[0_3px_8px_rgba(0,0,0,.55)] ring-1 ring-white/25" />
+            <div key={l.id} className="relative h-full min-h-0 shrink-0" style={{ aspectRatio: '768/1088' }} title={`${l.title}: ${l.text}`}>
+              <img src={face} alt={l.title} className="absolute inset-x-0 bottom-[24px] top-0 w-full rounded-[7px] object-cover shadow-[0_3px_10px_rgba(0,0,0,.55)] ring-1 ring-white/25" />
               <button disabled={!canPlay} onClick={() => engine.playHeld(l.id)}
-                className="btn-3d rounded-lg bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] px-2.5 py-px text-[11px] font-black text-[var(--c-brown)]"
+                className="btn-3d absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] px-3 py-0.5 text-[12px] font-black text-[var(--c-brown)]"
                 style={canPlay ? undefined : { opacity: .45, filter: 'grayscale(.5)' }}>
                 العب ▶
               </button>

@@ -734,29 +734,31 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
     <Dialog dw={900} dh={440} z={55} dim={0.86}>
       <Confetti count={90} />
       <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[34px] border-[5px] border-[var(--c-gold2)] text-white shadow-[0_12px_0_rgba(0,0,0,.4)]" style={{ background: 'linear-gradient(160deg,#3a1a8c,#1a0b45 70%)' }}>
-        <div className="relative flex w-[330px] flex-col items-center justify-center gap-1 text-center" style={{ background: `radial-gradient(circle at 50% 40%, ${wc.color}88, transparent 70%)` }}>
-          <div className="text-[42px] a-float">👑</div>
-          <Character id={win.id} mood="win" size={170} />
-          <AutoFitText text={win.name} max={44} min={22} weight={800} className="font-display font-extrabold leading-none text-[var(--c-gold)]" />
-          <div className="text-[18px] font-black">{youWon ? 'مبروك! إنت بنك الحظ 🎉' : 'الفائز بالمباراة'}</div>
-          <Currency value={engine.net(win.idx)} big className="text-[var(--c-gold-soft)]" />
+        <div className="relative flex w-[300px] shrink-0 flex-col items-center justify-center gap-0.5 text-center" style={{ background: `radial-gradient(circle at 50% 40%, ${wc.color}88, transparent 70%)` }}>
+          <div className="text-[32px] a-float">👑</div>
+          <Character id={win.id} mood="win" size={140} />
+          <AutoFitText text={win.name} max={34} min={18} weight={800} className="font-display font-extrabold leading-none text-[var(--c-gold)]" />
+          <div className="text-[15px] font-black">{youWon ? 'مبروك! إنت بنك الحظ 🎉' : 'الفائز بالمباراة'}</div>
+          <Currency value={engine.net(win.idx)} className="text-[18px] text-[var(--c-gold-soft)]" />
         </div>
-        <div className="flex flex-1 flex-col justify-center gap-2 p-5">
-          <h2 className="font-display text-[32px] font-extrabold">ترتيب اللاعبين</h2>
+        <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-4">
+          <h2 className="shrink-0 font-display text-[24px] font-extrabold">ترتيب اللاعبين</h2>
+          <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">
           {rank.map((idx, r) => {
             const p = s.players[idx];
             return (
-              <div key={idx} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-1.5 ring-1 ring-white/15" style={r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px var(--c-gold2)' } : undefined}>
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[18px] font-black text-[var(--c-ink)]">{r + 1}</span>
-                <Avatar id={p.id} size={46} mood={s.mood[idx] ?? 'idle'} still={false} />
-                <div className="flex-1 leading-tight">
-                  <div className="text-[20px] font-black">{p.name}{p.idx === engine.human.idx ? ' (أنت)' : ''} {p.bankrupt && '· أفلس'}</div>
-                  <div className="text-[12px] font-bold text-white/70">كاش {fmt(p.money)} · ممتلكات {fmt(engine.assets(idx))} · {engine.ownedTiles(idx).length} عقار</div>
+              <div key={idx} className="flex shrink-0 items-center gap-2.5 rounded-2xl bg-white/10 px-3 py-1 ring-1 ring-white/15" style={r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px var(--c-gold2)' } : undefined}>
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-[16px] font-black text-[var(--c-ink)]">{r + 1}</span>
+                <Avatar id={p.id} size={36} mood={s.mood[idx] ?? 'idle'} still={false} />
+                <div className="min-w-0 flex-1 leading-tight">
+                  <div className="truncate text-[16px] font-black">{p.name}{p.idx === engine.human.idx ? ' (أنت)' : ''} {p.bankrupt && '· أفلس'}</div>
+                  <div className="text-[11px] font-bold text-white/70">كاش {fmt(p.money)} · ممتلكات {fmt(engine.assets(idx))} · {engine.ownedTiles(idx).length} عقار</div>
                 </div>
-                <span className="flex items-center gap-1 text-[20px] font-black text-[var(--c-gold-soft)]"><Coin size={20} />{fmt(engine.net(idx))}</span>
+                <span className="flex shrink-0 items-center gap-1 text-[16px] font-black text-[var(--c-gold-soft)]"><Coin size={16} />{fmt(engine.net(idx))}</span>
               </div>
             );
           })}
+          </div>
           {(() => {
             /* ملخص المباراة: أغلى عقار إيجارًا + أكتر لاعب عقارات + عدد الجولات */
             let best: { tile: number; owner: number; rent: number } | null = null;
@@ -767,7 +769,7 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
             const most = [...s.players].sort((a, b) => engine.ownedTiles(b.idx).length - engine.ownedTiles(a.idx).length)[0];
             const bust = s.players.filter((p) => p.bankrupt).length;
             return (
-              <div className="flex flex-wrap gap-x-4 gap-y-0.5 rounded-xl bg-black/20 px-3 py-1 text-[12.5px] font-bold text-white/85" dir="rtl">
+              <div className="flex shrink-0 flex-wrap gap-x-4 gap-y-0.5 rounded-xl bg-black/20 px-3 py-1 text-[11px] font-bold text-white/85" dir="rtl">
                 <span>🏁 {s.round} جولة</span>
                 {best && <span>💰 أغلى إيجار: {engine.board[best.tile].name} ({fmt(best.rent)}) · {s.players[best.owner].name}</span>}
                 {most && engine.ownedTiles(most.idx).length > 0 && <span>🏘️ أكتر عقارات: {most.name} ({engine.ownedTiles(most.idx).length})</span>}
@@ -775,9 +777,9 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
               </div>
             );
           })()}
-          <div className="mt-1 flex gap-3">
-            <Button variant="gold" size="md" onClick={onRestart} className="flex-1">🔁 العب تاني</Button>
-            <Button variant="white" size="md" onClick={onExit} className="flex-1">🏠 القائمة</Button>
+          <div className="flex shrink-0 gap-3">
+            <Button variant="gold" size="md" onClick={onRestart} className="flex-1 !py-1.5">🔁 العب تاني</Button>
+            <Button variant="white" size="md" onClick={onExit} className="flex-1 !py-1.5">🏠 القائمة</Button>
           </div>
         </div>
       </div>
@@ -1152,8 +1154,8 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
               const g = t.group ? GROUPS[t.group] : null;
               const groupClear = t.group ? engine.groupTiles(t.group).every((x) => (s.props[x.i]?.level ?? 0) === 0) : true;
               return (
-                <div key={k} id={`bank-row-${k}`} className="flex items-center gap-2 rounded-xl bg-white/92 p-1.5 text-[var(--c-ink)] shadow-[0_2px_4px_rgba(0,0,0,.35)]" style={focus === k ? { boxShadow: `inset 0 0 0 2.5px ${g?.color ?? 'var(--c-violet2)'}` } : undefined}>
-                  <span className="h-8 w-2.5 shrink-0 rounded-full" style={{ background: g?.color ?? 'var(--c-violet2)' }} />
+                <div key={k} id={`bank-row-${k}`} className="flex items-center gap-2 rounded-xl bg-white/92 p-1 text-[var(--c-ink)] shadow-[0_2px_4px_rgba(0,0,0,.35)]" style={focus === k ? { boxShadow: `inset 0 0 0 2.5px ${g?.color ?? 'var(--c-violet2)'}` } : undefined}>
+                  <span className="h-7 w-2 shrink-0 rounded-full" style={{ background: g?.color ?? 'var(--c-violet2)' }} />
                   <div className="min-w-0 leading-tight">
                     <div className="truncate text-[13px] font-black">{t.name}</div>
                     <div className="text-[10.5px] font-bold text-[var(--c-violet)]">{LEVEL_NAMES[st.level]}{st.mortgaged ? ' · 🏦 مرهون' : ''}{st.debt ? ` · 💳 باقي ${st.debt.left}` : ''}</div>
