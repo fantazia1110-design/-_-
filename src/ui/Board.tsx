@@ -401,7 +401,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
         const targetable = !!tg && tg.kind === 'opponent' && idx !== tg.who && !p.bankrupt;
         const owned = engine.ownedTiles(idx);
         const assets = engine.assets(idx);
-        const c = charOf(p.id);
+        const c = { ...charOf(p.id), color: p.color };
         const mood = s.mood[idx] ?? 'idle';
         const role = p.human ? (p.label ?? 'أنت') : (p.label ?? 'كمبيوتر');
         const focused = focus === idx;
@@ -482,7 +482,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
 function TurnCard({ engine }: { engine: Engine }) {
   const s = engine.s;
   const p = s.players[s.turn];
-  const c = charOf(p.id);
+  const c = { ...charOf(p.id), color: p.color };
   const mine = engine.isLocalTurn && s.phase === 'awaitRoll';
   const held = (p.held ?? []).map((id) => LEGEND_CARDS.find((l) => l.id === id)!).filter(Boolean);
   const [handOpen, setHandOpen] = useState(false);

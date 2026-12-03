@@ -1,3 +1,5 @@
+import { ColorSwatches } from '../ui/ColorSwatches';
+import { assignColors } from '../game/palette';
 import { useEffect, useState } from 'react';
 import { OIcon } from '../art/OnlineIcons';
 import { Character, Dallal } from '../art/Characters';
@@ -162,6 +164,8 @@ export function Setup({ mode, country, onBack, onStart }: {
   const [localChars, setLocalChars] = useState<CharId[]>(allIds.slice(0, 2));
   const [names, setNames] = useState<string[]>(['', '']);
   const [myName, setMyName] = useState('');
+  const [myColor, setMyColor] = useState<string | undefined>();
+  const [localColors, setLocalColors] = useState<(string | undefined)[]>([]);
 
   const chosen = CHARS.find((c) => c.id === sel)!;
 
@@ -191,14 +195,14 @@ export function Setup({ mode, country, onBack, onStart }: {
         mode: 'local', humanId: localChars[0], rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
         events: evts, rentTax: rtax, loans, alliances: ally, rentGrowthPct: 11,
         countryId: country.id,
-        seats: localChars.map((id, i) => ({ id, kind: 'human' as const, label: names[i]?.trim() || `لاعب ${i + 1}` })),
+        seats: (() => { const cols = assignColors(localChars.map((id, i) => ({ id, color: localColors[i] }))); return localChars.map((id, i) => ({ id, kind: 'human' as const, label: names[i]?.trim() || `لاعب ${i + 1}`, color: cols[i] })); })(),
       });
     } else {
       onStart({
         mode: 'bots', humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
         events: evts, rentTax: rtax, loans, alliances: ally, rentGrowthPct: 11,
         countryId: country.id,
-        botLevel: level, seats: botSeats(sel, botCount, level, allIds).map((st) => st.kind === 'human' ? { ...st, label: myName.trim() || 'أنت' } : st),
+        botLevel: level, seats: (() => { const base = botSeats(sel, botCount, level, allIds).map((st) => st.kind === 'human' ? { ...st, label: myName.trim() || 'أنت', color: myColor } : st); const cols = assignColors(base); return base.map((st, i) => ({ ...st, color: cols[i] })); })(),
       });
     }
   };
@@ -252,6 +256,9 @@ export function Setup({ mode, country, onBack, onStart }: {
                       className="w-full max-w-[150px] rounded-xl bg-white/90 px-2 py-1 text-center text-[13px] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
                     />
                     <span className="text-[11px] font-bold text-white/85">↻ اضغط لتغيير الشخصية</span>
+                    <span className="mt-1 block w-full rounded-2xl bg-black/20 p-2" onClick={(e) => e.stopPropagation()}>
+                      <ColorSwatches label={`لون لاعب ${i + 1}`} value={localColors[i] ?? c.color} taken={localChars.map((cid, k) => (k === i ? undefined : localColors[k] ?? CHARS.find((x) => x.id === cid)?.color))} onChange={(hex) => setLocalColors((prev) => { const n = [...prev]; n[i] = hex; return n; })} />
+                    </span>
                   </button>
                 );
               })}
@@ -301,6 +308,9 @@ export function Setup({ mode, country, onBack, onStart }: {
                     className="w-full rounded-xl bg-white/90 px-2.5 py-1.5 text-[14px] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
                   />
                 </div>
+              </Card>
+              <Card tone="glass" className="p-4">
+                <ColorSwatches label="لون لاعبك (بيظهر على القطعة والملكية)" value={myColor ?? chosen.color} onChange={setMyColor} taken={allIds.filter((id) => id !== sel).slice(0, botCount).map((id) => CHARS.find((x) => x.id === id)?.color)} />
               </Card>
             </>
           )}
