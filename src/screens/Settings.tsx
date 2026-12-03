@@ -208,12 +208,6 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           <Row icon="🎚️" title="مستوى المؤثرات" tint="#0e8f6b">
             <Level label="مستوى المؤثرات" value={p.sfxVol} disabled={!p.sfxOn} onChange={(v) => up({ sfxVol: v })} />
           </Row>
-          <Row icon="🎶" title="الموسيقى الخلفية" hint="لحن حجاز هادي بيشتغل أثناء اللعب" tint="var(--c-red)">
-            <Switch on={p.musicOn} onChange={(v) => up({ musicOn: v })} label="الموسيقى" />
-          </Row>
-          <Row icon="🎚️" title="مستوى الموسيقى" tint="var(--c-red)">
-            <Level label="مستوى الموسيقى" value={p.musicVol} disabled={!p.musicOn} onChange={(v) => up({ musicVol: v })} />
-          </Row>
           <div className="mt-0.5 flex gap-1.5">
             <Button variant="white" size="sm" className="flex-1" onClick={testVoice}>🔈 تجربة الأصوات</Button>
             <Button variant="white" size="sm" className="flex-1" onClick={() => { sfx.buy(); setNote('اتسمّع مؤثر الشراء'); }}>🎵 تجربة المؤثر</Button>

@@ -6,11 +6,13 @@ import { CornerArt, Eagle, SpecialArt } from '../art/Landmarks';
 import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, TimerBar, useStage } from './kit';
 import { LegendFlames } from './FireCanvas';
 export { LegendFlames };
-import { CARD_CATS, GROUPS, LEGEND_COLORS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum, legendArtUrl } from '../game/data';
+import { CARD_CATS, GROUPS, LEGEND_COLORS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum } from '../game/data';
 import { PlacePhoto } from './PlacePhoto';
 import type { Engine } from '../game/engine';
 import { readCardAloud, stopCardReading, hasArabicVoice } from '../game/cardVoice';
 import { sfx } from '../game/sfx';
+import { cardFaceUrl } from '../reel3d/face';
+import { byId } from '../reel3d/cards';
 
 const splitMoney = (n: number) => {
   const [num, ...rest] = fmt(n).split(' ');
@@ -330,11 +332,6 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
 }
 
 /* ============================ CARD ============================ */
-/** يبني رابطًا نسبيًا لملف داخل public — يعمل مع أي base path */
-function cardAsset(relPath: string): string {
-  const clean = relPath.replace(/^\/+/, '');
-  try { return new URL(clean, document.baseURI).href; } catch { return `/${clean}`; }
-}
 
 
 /** هالة نار حية حوالين الكارت: حزام لهب مشوّه بضوضاء + ألسنة بتتموّج + جمرات طايرة */
@@ -397,16 +394,6 @@ function FireAura() {
   );
 }
 
-/** حركة كشف كل فئة كروت — مفيش كشفين متتاليين بنفس الإحساس */
-const REV_ANIM: Record<string, string> = {
-  money: 'rev-money .8s cubic-bezier(.2,.9,.3,1.1) both',
-  bills: 'rev-bills .75s cubic-bezier(.3,.8,.3,1.1) both',
-  family: 'rev-family .8s ease-out both',
-  home: 'rev-home .7s cubic-bezier(.25,.8,.3,1) both',
-  move: 'rev-move .55s cubic-bezier(.25,.9,.3,1.05) both',
-  health: 'rev-health .9s ease-in-out both',
-};
-
 function SpecNote({ name, heard }: { name: string; heard: boolean }) {
   return (
     <div dir="rtl" className="rounded-2xl bg-white/12 px-4 py-2 text-center text-[15px] font-black text-white/90 ring-1 ring-white/25">
@@ -421,7 +408,8 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
   const p = s.players[s.turn];
   const legend = card.deck === 'legend';
   const chance = card.deck === 'chance';
-  const art = legend ? legendArtUrl(card.id, cardAsset) : null;
+  /* وش الكارت نفسه بتاع التصميم ثلاثي الأبعاد، مرسوم بدقة عالية — التصميم القديم المسطح اتحذف نهائيًا */
+  const faceSrc = cardFaceUrl(byId(card.id) ?? { id: card.id, deck: card.deck, icon: card.icon, title: card.title, text: card.text, val: '', r: 'gold' });
   const lgc = legend ? (LEGEND_COLORS[card.id] ?? 'var(--c-gold-deep)') : null;
   const cat = !legend ? CARD_CATS[(card as import('../game/data').CardDef).cat] : null;
   /* القراءة الصوتية الإجبارية: الكارت يتقرا كاملًا بصوت قبل ما الزر يتفعّل */
@@ -429,34 +417,19 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
   useEffect(() => {
     setHeard(false);
     let live = true;
-    let timer = 0;
-    let minTimer = 0;
     let readDone = false;
-    let minDone = !legend;
-    const maybeHeard = () => { if (live && readDone && minDone) setHeard(true); };
+    const maybeHeard = () => { if (live && readDone) setHeard(true); };
     /* مفيش صوت عربي على الجهاز: القراءة صامتة، فالزر يتفتح بعد 3 ثواني بدل ما الشاشة تبان معلّقة */
-    let silentTimer = 0;
-    /* بعد 3 ثواني الأصوات اتحمّلت: لو لسه مفيش صوت عربي القراءة صامتة فعليًا */
-    silentTimer = window.setTimeout(() => { if (!hasArabicVoice()) { readDone = true; maybeHeard(); } }, 3000);
-    const start = () => { void readCardAloud(card.title, card.text, { legend, id: card.id }).then(() => { readDone = true; maybeHeard(); }); };
-    /* الأسطوري: عرض ملحمي أطول — موسيقى خلفية من أول لحظة، مؤثر الاشتعال بياخد لحظته،
-       تقديمة الراوي + قراءة أعمق، وحد أدنى للعرض 5.2 ثانية — القراءة مبتتقطعش أبدًا */
-    if (legend) {
-      sfx.legendBedStart();
-      timer = window.setTimeout(start, 1750);
-      minTimer = window.setTimeout(() => { minDone = true; maybeHeard(); }, 5200);
-    } else start();
+    const silentTimer = window.setTimeout(() => { if (!hasArabicVoice()) { readDone = true; maybeHeard(); } }, 3000);
+    void readCardAloud(card.title, card.text, { legend, id: card.id }).then(() => { readDone = true; maybeHeard(); });
     return () => {
       live = false;
-      if (timer) clearTimeout(timer);
-      if (minTimer) clearTimeout(minTimer);
-      if (silentTimer) clearTimeout(silentTimer);
-      if (legend) sfx.legendBedStop();
+      clearTimeout(silentTimer);
       stopCardReading();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.card!.id]);
-  if (art) {
+  if (legend) {
     const ef = engine.legendEffect(card as import('../game/data').LegendDef, s.turn);
     const pn = engine.legendPanel(card as import('../game/data').LegendDef, s.turn);
     const col = { good: ['#e5fbe9', 'var(--c-green)'], bad: ['#ffe3e6', 'var(--c-red)'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', 'var(--c-panel)'] }[ef.kind];
@@ -474,7 +447,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           {/* الكارت بحدّه الأصلي بس — من غير إطار كبير حواليه */}
           <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in 1s .15s cubic-bezier(.16,.84,.3,1.04) both', margin: '0 6px' }}>
             <TiltCard lgc={lgc!} txt={card.text}>
-              <img src={art} alt={card.title} className="block h-auto w-[218px] select-none rounded-[14px]" style={{ filter: `drop-shadow(0 0 14px ${lgc}88) drop-shadow(0 10px 18px rgba(0,0,0,.6))`, animation: 'legend-float 3.4s 1.4s ease-in-out infinite' }} draggable={false} />
+              <img src={faceSrc} alt={card.title} className="block h-auto w-[218px] select-none rounded-[14px]" style={{ filter: `drop-shadow(0 0 14px ${lgc}88) drop-shadow(0 10px 18px rgba(0,0,0,.6))`, animation: 'legend-float 3.4s 1.4s ease-in-out infinite' }} draggable={false} />
             </TiltCard>
           </div>
           {/* النصوص والأثر */}
@@ -517,7 +490,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
     );
   }
   return (
-    <Dialog dw={460} dh={420} z={42}>
+    <Dialog dw={460} dh={480} z={42}>
       <div className="relative flex h-full w-full flex-col items-center justify-center gap-3" dir="rtl">
         {!legend && (card as import('../game/data').CardDef).cat === 'family' && Array.from({ length: 5 }, (_, i) => (
           <span key={`h${i}`} className="pointer-events-none absolute text-[16px]" style={{ left: `${32 + i * 9}%`, top: '46%', ['--hr' as any]: `${(i % 2 ? -1 : 1) * (8 + i * 5)}deg`, animation: `heart-rise 1.9s ${0.15 + i * 0.18}s ease-out both` }}>💜</span>
@@ -525,20 +498,8 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
         {!legend && (card as import('../game/data').CardDef).cat === 'money' && Array.from({ length: 6 }, (_, i) => (
           <span key={`c${i}`} className="pointer-events-none absolute h-[7px] w-[7px] rounded-full" style={{ left: `${30 + i * 8}%`, top: '48%', background: '#ffd23e', boxShadow: '0 0 6px 2px #ffb30088', ['--cx' as any]: `${(i % 2 ? -1 : 1) * (6 + i * 6)}px`, animation: `coin-pop 1.2s ${0.35 + i * 0.09}s ease-out both` }} />
         ))}
-        <div key={s.card!.id} className="relative w-[340px] overflow-hidden rounded-[30px] border-[5px] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: legend ? '#0c0a14' : cat!.color, background: 'linear-gradient(165deg,#1d1826,#0e0b16)', animation: legend ? 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both' : (REV_ANIM[(card as import('../game/data').CardDef).cat] ?? 'flip-in .7s cubic-bezier(.2,.9,.3,1.1) both'), ['--slide-from' as any]: `${(parseInt((card.id.match(/\d+/)?.[0] ?? '0'), 10) % 2 ? -1 : 1) * 140}px`, boxShadow: legend ? `0 0 0 2px ${lgc}, 0 0 34px 8px ${lgc}66, 0 10px 0 rgba(10,5,50,.5)` : `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 0 rgba(10,5,50,.5)` }}>
-          <div className="relative flex h-[84px] items-center justify-center" style={{ background: legend ? `linear-gradient(135deg,#0c0a14,${lgc}66 55%,${lgc})` : `linear-gradient(135deg,${cat!.deep},${cat!.color})` }}>
-            <span className="absolute inset-0 opacity-25" style={{ background: 'repeating-linear-gradient(135deg,var(--c-white) 0 6px,transparent 6px 14px)' }} />
-            {legend
-              ? <span className="relative text-[64px] leading-none" style={{ filter: `drop-shadow(0 0 10px ${lgc})` }}>{card.icon}</span>
-              : <SpecialArt kind={chance ? 'chance' : 'stamp'} className="relative h-[78px] w-[78px]" />}
-            <span className="absolute right-3 top-2 rounded-full px-3 py-0.5 text-[13px] font-black" style={{ background: legend ? lgc! : 'var(--c-white)', color: legend ? 'var(--c-dark3)' : cat!.deep }}>{legend ? 'كارت أسطوري ⚡' : chance ? 'إشعار' : 'محكمة'}</span>
-            {!legend && <span className="absolute left-3 bottom-2 rounded-full px-2.5 py-0.5 text-[11px] font-black text-white" style={{ background: `${cat!.deep}cc`, boxShadow: `inset 0 0 0 1px ${cat!.bright}66` }}>{cat!.name}</span>}
-            {!chance && !legend && <svg className="absolute left-3 top-2" width={34} height={34} viewBox="-14 -14 28 28"><Eagle /></svg>}
-          </div>
-          <div className="flex flex-col items-center gap-1 px-4 pb-3 pt-2 text-center">
-            {!legend && <div className="text-[36px] leading-none a-float-sm" style={{ filter: `drop-shadow(0 0 10px ${cat!.color})` }}>{card.icon}</div>}
-            <h3 className="font-display text-[24px] font-extrabold leading-tight" style={{ color: legend ? lgc! : cat!.bright }}>{card.title}</h3>
-            <p className="text-[14px] font-bold leading-snug" style={{ color: '#e8ddf5' }}>{card.text}</p>
+        <img key={s.card!.id} src={faceSrc} alt={card.title} className="w-[212px] select-none rounded-[15px]" style={{ boxShadow: `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 24px rgba(0,0,0,.55)`, animation: 'flip-in .5s cubic-bezier(.2,.9,.3,1.1) both' }} draggable={false} />
+        <div className="flex w-[340px] flex-col items-center gap-1 text-center">
             {(() => {
               const pn = engine.cardPanel(card as import('../game/data').CardDef, s.turn);
               const col = { good: ['#e5fbe9', 'var(--c-green)'], bad: ['#ffe3e6', 'var(--c-red)'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', 'var(--c-panel)'] }[pn.kind];
@@ -562,7 +523,6 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
                 </div>
               );
             })()}
-          </div>
         </div>
         {p.human && !spectator ? (
           <Button variant="gold" size="lg" onClick={() => engine.closeCard()} glow className="!px-14" disabled={!heard} style={heard ? undefined : { opacity: .55, filter: 'grayscale(.4)' } as any}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>

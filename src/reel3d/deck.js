@@ -6,7 +6,7 @@ let S, bd, stack = [], top, aura, beam, rays, ring, ring2, flashSpr, P, trail, s
 const COL = [[.23, .58, 1], [.66, .36, 1], [1, .76, .2]];
 export async function init(o) {
   stack = [];
-  S = createStage({ ...o.stage, bloom: [.3, .3, 1.0] }); S.camera.position.set(0, .1, 6.4);
+  S = createStage({ ...o.stage }); S.camera.position.set(0, .1, 6.4);
   bd = makeBackdrop(S.scene, S.camera, { glow: 0x1f3d8a });
   for (let i = 0; i < 7; i++) { const m = makeCard(o.pool[i % o.pool.length]); S.scene.add(m); stack.push(m); }
   top = makeCard(o.winner, { texScale: 1.5 }); S.scene.add(top);
@@ -40,7 +40,8 @@ export function frame(t) {
   if (t >= TI) { const f = t - TI; sc = 1.22 * (1 + .06 * Math.exp(-f * 5) * Math.cos(f * 18)); y = .05 + Math.sin(f * 1.5) * .03 * sstep(.4, 1.2, f); z = .7; ry = Math.sin(f * 1.0) * .04 * sstep(.3, 1.5, f); rx = Math.sin(f * 1.2) * .018; x = 0; }
   top.position.set(x, y, z); top.rotation.set(rx, ry, t >= TLN && t < TI ? Math.sin(u * 6.283) * .08 : 0); top.scale.setScalar(sc);
   top.userData.setDim(1);
-  top.userData.sheen.uniforms.uSheen.value = t < TI + .3 ? -1 : -.4 + (t - TI - .3) * .5;
+  top.userData.sheen.uniforms.uSheen.value = t < TI + .3 ? -1 : Math.min(-.4 + (t - TI - .3) * .9, 2);
+  top.userData.sheen.uniforms.uFade.value = 1 - sstep(TI + 1.3, TI + 1.95, t);
   // aura color cycle
   const ci = t < TL + .5 ? 0 : t < TL + .95 ? 1 : 2; const col = COL[ci];
   const pulse = .6 + .4 * Math.sin(t * 16);
@@ -49,7 +50,7 @@ export function frame(t) {
   beam.material.color.setRGB(...col); beam.position.set(0, 0, -.4); beam.scale.set(1 + pulse * .4 + u * 1.6, 1, 1); beam.material.opacity = ak * .55;
   // impact fx
   const rr = clamp((t - TI) / 1.2);
-  rays.rotation.z = t * .12; rays.material.opacity = eOut3(rr) * .3 * (t > TI ? 1 : 0); rays.scale.setScalar(lerp(.5, 1, eOut3(rr))); rays.position.set(0, .1, .1);
+  rays.rotation.z = t * .12; rays.material.opacity = eOut3(rr) * .18 * (t > TI ? 1 : 0); rays.scale.setScalar(lerp(.5, 1, eOut3(rr))); rays.position.set(0, .1, .1);
   const rs = clamp((t - TI) / .9); ring.position.set(0, .05, 1.1); ring.scale.setScalar(.5 + eOut4(rs) * 8.5); ring.material.opacity = (1 - rs) * (rs > 0 ? 1 : 0) * .8;
   const rs2 = clamp((t - TI - .2) / 1.1); ring2.position.set(0, .05, 1.1); ring2.scale.setScalar(.5 + eOut4(rs2) * 11); ring2.material.opacity = (1 - rs2) * (rs2 > 0 ? 1 : 0) * .2;
   const fl = t >= TI ? Math.exp(-(t - TI) * 5) : 0; flashSpr.position.set(0, .05, .5); flashSpr.material.opacity = fl * .2; flashSpr.scale.setScalar(5 + fl * 3); S.fx.uFlash.value = fl * .1;

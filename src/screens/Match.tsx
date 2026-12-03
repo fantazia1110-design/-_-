@@ -13,7 +13,9 @@ import { SettingsScreen } from './Settings';
 import { PlacePhoto } from '../ui/PlacePhoto';
 import { Engine } from '../game/engine';
 import type { Settings } from '../game/engine';
-import { GROUPS, LEGEND_COLORS, LEVEL_NAMES, LEGEND_CARDS, charOf, fmt, legendArtUrl } from '../game/data';
+import { GROUPS, LEGEND_COLORS, LEVEL_NAMES, LEGEND_CARDS, charOf, fmt } from '../game/data';
+import { cardFaceUrl } from '../reel3d/face';
+import { byId } from '../reel3d/cards';
 import { isMuted, setMuted, sfx } from '../game/sfx';
 
 export interface MatchRemote {
@@ -49,7 +51,6 @@ export function Match({ settings, onExit, onRestart, onGameOver, remote }: { set
   const overFired = useRef(false);
   const [engine, setEngine] = useState<Engine | null>(null);
   useEffect(() => {
-    const e = remote && !remote.host ? new RemoteEngine(settings, remote) : new Engine(settings);
     setEngine(e);
     e.start();
     return () => e.stop();
@@ -119,11 +120,6 @@ export function Match({ settings, onExit, onRestart, onGameOver, remote }: { set
 
 /* لوحة منسدلة: لاعبك · عقاراتي · الأحداث — تُفتح عند الطلب فقط،
    فيأخذ اللوح كل المساحة المتاحة بدل أن تزاحمه لوحة جانبية ثابتة. */
-/** يبني رابطًا نسبيًا لملف داخل public */
-function drawerAsset(relPath: string): string {
-  const clean = relPath.replace(/^\/+/, '');
-  try { return new URL(clean, document.baseURI).href; } catch { return `/${clean}`; }
-}
 
 
 /* مشعل نار متحرك للزينة */
@@ -253,19 +249,11 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
             </div>
             <div className="grid grid-cols-3 gap-2 p-2.5">
               {LEGEND_CARDS.map((c) => {
-                const art = legendArtUrl(c.id, drawerAsset);
+                const face = cardFaceUrl(byId(c.id) ?? { id: c.id, deck: 'legend', icon: c.icon, title: c.title, text: c.text, val: '', r: 'gold' });
                 return (
                   <button key={c.id} onClick={() => setOpenCard(c.id)} aria-label={c.title} className="relative overflow-hidden rounded-xl bg-black text-start ring-1 transition active:scale-95" style={{ boxShadow: `inset 0 0 0 1px ${(LEGEND_COLORS[c.id] ?? 'var(--c-gold-deep)')}66` }}>
-                    {art ? (
-                      <img src={art} alt={c.title} className="h-auto w-full select-none" draggable={false} loading="lazy" />
-                    ) : (
-                      <div className="flex flex-col items-center gap-1 px-2 py-2.5 text-center" style={{ background: 'linear-gradient(165deg,var(--c-dark3),#0c0a14)' }}>
-                        <span className="text-[30px] leading-none" style={{ filter: `drop-shadow(0 0 8px ${LEGEND_COLORS[c.id] ?? 'var(--c-gold-deep)'})` }}>{c.icon}</span>
-                        <span className="font-display text-[14px] font-extrabold leading-tight" style={{ color: LEGEND_COLORS[c.id] ?? 'var(--c-gold-deep)' }}>{c.title}</span>
-                        <span className="text-[10px] font-bold leading-snug text-[#e8ddf5]/90">{c.text}</span>
-                      </div>
-                    )}
-                    <LegendFlames color={LEGEND_COLORS[c.id] ?? '#ff8a00'} small text={art ? c.text : undefined} />
+                    <img src={face} alt={c.title} className="h-auto w-full select-none" draggable={false} loading="lazy" />
+                    <LegendFlames color={LEGEND_COLORS[c.id] ?? '#ff8a00'} small />
                   </button>
                 );
               })}
@@ -289,19 +277,11 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
       {openCard && (() => {
         const lc = LEGEND_CARDS.find((x) => x.id === openCard);
         if (!lc) return null;
-        const art = legendArtUrl(lc.id, drawerAsset);
+        const face = cardFaceUrl(byId(lc.id) ?? { id: lc.id, deck: 'legend', icon: lc.icon, title: lc.title, text: lc.text, val: '', r: 'gold' });
         const col = LEGEND_COLORS[lc.id] ?? 'var(--c-gold-deep)';
         return (
           <div className="a-fade absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/90 p-3" onClick={() => setOpenCard(null)}>
-            {art ? (
-              <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={art} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} text={art ? lc.text : undefined} /></div>
-            ) : (
-              <div className="flex flex-col items-center gap-2 rounded-2xl p-5 text-center" style={{ background: 'linear-gradient(165deg,var(--c-dark3),#0c0a14)', boxShadow: `0 0 0 2px ${col}` }}>
-                <span className="text-[56px] leading-none">{lc.icon}</span>
-                <span className="font-display text-[24px] font-extrabold" style={{ color: col }}>{lc.title}</span>
-                <span className="text-[15px] font-bold leading-snug text-white">{lc.text}</span>
-              </div>
-            )}
+            <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={face} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} /></div>
             <div className="max-w-full text-center text-[14px] font-bold leading-snug text-white" dir="rtl"><span className="font-display text-[18px] font-extrabold" style={{ color: col }}>{lc.title}</span> — {lc.text}</div>
             <button className="rounded-full bg-white px-5 py-1 text-[13px] font-black text-[var(--c-panel2)]">رجوع ✕</button>
           </div>
@@ -359,7 +339,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
   const [reelId, setReelId] = useState<number | null>(null);
   useEffect(() => {
     const c = s.card;
-    setReelId(c && c.card.deck !== 'legend' ? c.id : null);
+    setReelId(c ? c.id : null); /* الأسطورية كمان بتتكشف ثلاثية الأبعاد زي باقي الكروت */
   }, [s.card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const modalOpen = (!!s.popup && !jailMin) || !!s.auction || !!s.card || s.showDice || s.phase === 'over';
 
