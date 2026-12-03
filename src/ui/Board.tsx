@@ -531,8 +531,6 @@ function TurnCard({ engine }: { engine: Engine }) {
   const p = s.players[s.turn];
   const c = { ...charOf(p.id), color: p.color };
   const mine = engine.isLocalTurn && s.phase === 'awaitRoll';
-  const held = (p.held ?? []).map((id) => LEGEND_CARDS.find((l) => l.id === id)!).filter(Boolean);
-  const [handOpen, setHandOpen] = useState(false);
   const status =
     s.phase === 'rolling' ? 'بيرمي النرد…' : s.phase === 'moving' ? 'بيتحرك…' : s.phase === 'decision' ? 'بيفكر في القرار…' :
     s.phase === 'auction' ? '🔨 المزاد شغال!' : s.phase === 'card' ? '🃏 سحب بطاقة' : s.phase === 'over' ? 'خلصت اللعبة' : p.human ? 'جاهز…' : 'بيجهز لدوره…';
@@ -567,35 +565,44 @@ function TurnCard({ engine }: { engine: Engine }) {
         ) : (
           <div className="w-full rounded-2xl bg-black/25 py-2.5 text-center text-[22px] font-extrabold text-white/90">{status}</div>
         )}
-        {/* جيب الكروت الأسطورية المحفوظة — يلعبها في دوره */}
-        {isMine(engine, p) && held.length > 0 && s.phase !== 'over' && (
-          <div className="relative mt-2">
-            <button onClick={() => setHandOpen((o) => !o)}
-              className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[#3b2a86] to-[#2a1b66] py-1.5 text-[15px] font-black text-[var(--c-gold)] ring-2 ring-[#ffd23f66]"
-              title="كروتك الأسطورية المحفوظة">
-              🃏 كروتي ({held.length}) {handOpen ? '▲' : '▼'}
-            </button>
-            {handOpen && (
-              <div className="absolute inset-x-0 bottom-full z-40 mb-1 flex flex-col gap-1.5 rounded-2xl bg-[#17103a] p-2 ring-2 ring-[#ffd23f88]" style={{ animation: 'a-pop .2s ease-out both' }}>
-                {held.map((l) => (
-                  <div key={l.id} className="flex items-center gap-2 rounded-xl bg-white/8 px-2 py-1.5">
-                    <span className="text-[18px]">{l.icon}</span>
-                    <div className="min-w-0 flex-1 leading-tight">
-                      <div className="truncate text-[13px] font-black text-[var(--c-gold)]">{l.title}</div>
-                      <div className="text-[10px] font-bold text-white/70">{l.text}</div>
-                    </div>
-                    <button disabled={!mine} onClick={() => { engine.playHeld(l.id); setHandOpen(false); }}
-                      className="btn-3d shrink-0 rounded-xl bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] px-3 py-1 text-[13px] font-black text-[var(--c-brown)]"
-                      style={mine ? undefined : { opacity: .5, filter: 'grayscale(.5)' }}
-                      title={mine ? 'العب الكارت' : 'استنى دورك'}>
-                      العب ▶
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+      </div>
+    </div>
+  );
+}
+
+/* جيب الكروت الأسطورية: مكان ثابت ظاهر في نص اللوحة — دوس العب في دورك */
+function HeldCardsPanel({ engine }: { engine: Engine }) {
+  const s = engine.s;
+  const me = engine.human;
+  const held = (me.held ?? []).map((id) => LEGEND_CARDS.find((l) => l.id === id)!).filter(Boolean);
+  const canPlay = engine.isLocalTurn && s.phase === 'awaitRoll' && s.players[s.turn]?.idx === me.idx;
+  return (
+    <div dir="rtl" className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[22px] border-[4px] border-white bg-gradient-to-b from-[#2a1b66] to-[#1c1147] shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]">
+      <div className="flex shrink-0 items-center gap-1.5 px-3 py-1">
+        <span className="text-[16px]">🃏</span>
+        <span className="text-[14px] font-black text-[var(--c-gold)]">كروتي الأسطورية</span>
+        {held.length > 0 && <span className="rounded-full bg-[#ffd23f33] px-2 py-px text-[11px] font-black text-[var(--c-gold-soft)] ring-1 ring-[#ffd23f66]">{held.length}</span>}
+        {!canPlay && held.length > 0 && <span className="mr-auto text-[10.5px] font-bold text-white/60">تلعبها في دورك قبل رمي النرد</span>}
+      </div>
+      <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-2 pb-2">
+        {held.length === 0 && (
+          <div className="grid h-full place-items-center rounded-xl bg-white/6 px-2 text-center text-[11.5px] font-bold leading-relaxed text-white/55">مفيش كروت محفوظة دلوقتي. الكروت اللي بتكسبها من الخانات بتتخزن هنا وتلعبها وقت ما تحب في دورك.</div>
         )}
+        {held.map((l) => (
+          <div key={l.id} className="flex items-center gap-2 rounded-xl bg-white/10 px-2 py-1.5 ring-1 ring-white/15">
+            <span className="text-[20px]">{l.icon}</span>
+            <div className="min-w-0 flex-1 leading-tight">
+              <div className="truncate text-[13px] font-black text-[var(--c-gold)]">{l.title}</div>
+              <div className="text-[10px] font-bold text-white/70">{l.text}</div>
+            </div>
+            <button disabled={!canPlay} onClick={() => engine.playHeld(l.id)}
+              className="btn-3d shrink-0 rounded-xl bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] px-3 py-1 text-[13px] font-black text-[var(--c-brown)]"
+              style={canPlay ? undefined : { opacity: .45, filter: 'grayscale(.5)' }}
+              title={canPlay ? 'العب الكارت' : 'استنى دورك'}>
+              العب ▶
+            </button>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -640,12 +647,12 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
             <span className="flex-1" />
             {toolbar}
           </div>
-          <div className="relative min-h-[200px] flex-1 overflow-hidden rounded-[26px] border-[5px] border-white shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]">
+          <div className="relative h-[96px] shrink-0 overflow-hidden rounded-[22px] border-[4px] border-white shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]">
             <CityIllustration className="h-full w-full" />
-            <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-1">
-              <BankLogo className="h-[30%] w-auto max-w-[76%] drop-shadow-[0_3px_5px_rgba(0,0,0,.3)]" />
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-end pe-14">
+              <BankLogo className="h-[72%] w-auto max-w-[70%] drop-shadow-[0_3px_5px_rgba(0,0,0,.3)]" />
             </div>
-            <span dir="rtl" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-4 py-0.5 text-[16px] font-black text-[var(--c-panel2)] shadow">
+            <span dir="rtl" className="absolute left-1/2 top-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-3 py-px text-[12px] font-black text-[var(--c-panel2)] shadow">
               {engine.endless ? `الجولة ${s.round} · مفتوحة` : `الجولة ${Math.min(s.round, s.total)} من ${s.total}`}
             </span>
             {onBank && (
@@ -653,13 +660,14 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
                 onClick={onBank}
                 aria-label="البنك"
                 title="البنك: رهن وفك رهن وبيع مباني"
-                className="group absolute bottom-[1.5%] left-[1.5%] z-10 flex w-[16%] cursor-pointer flex-col items-center transition-transform duration-150 hover:scale-105 active:scale-95"
+                className="group absolute bottom-0.5 left-1 z-10 flex w-[13%] cursor-pointer flex-col items-center transition-transform duration-150 hover:scale-105 active:scale-95"
               >
                 <BankBuilding className="w-full drop-shadow-[0_3px_3px_rgba(60,30,0,.35)]" />
                 <span className="-mt-0.5 rounded-full bg-[var(--c-violet2)] px-2.5 py-px text-[11px] font-black text-white shadow-[0_2px_0_#3b1ca0] transition group-hover:bg-[#7b4dff]">البنك</span>
               </button>
             )}
           </div>
+          <HeldCardsPanel engine={engine} />
           <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-[0_3px_0_#cdbff0]">
             {engine.endless ? (
               <div className="flex-1 text-[13px] font-black text-[var(--c-panel2)]">مباراة مفتوحة — تخلص لما يفضل لاعب واحد واقف 🏆</div>
