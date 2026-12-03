@@ -969,6 +969,22 @@ export function TradeOfferDialog({ engine }: { engine: Engine }) {
   const pop = engine.s.popup as { type: 'trade'; offer: import('../game/engine').TradeOffer };
   const o = pop.offer;
   const from = engine.s.players[o.from];
+  const online = engine.mode === 'online';
+  const imRecipient = !online || o.to === engine.human.idx;
+  const imSender = online && o.from === engine.human.idx;
+  /* أونلاين: العرض للمستلم بس. المُرسل بيستنى (أو يسحب)، وأي لاعب تالت مبيشوفش حاجة */
+  if (online && !imRecipient) {
+    if (!imSender) return null;
+    return (
+      <Dialog dw={460} dh={230} z={43}>
+        <div dir="rtl" className="relative flex h-full w-full flex-col items-center justify-center gap-3 rounded-[32px] border-[5px] border-[var(--c-panel)] bg-[var(--c-cream)] p-4 text-center text-[var(--c-ink)]">
+          <div className="text-[34px]">⏳</div>
+          <h2 className="font-display text-[22px] font-extrabold">مستني رد {engine.s.players[o.to].name} على صفقتك</h2>
+          <Button variant="white" onClick={() => engine.cancelTrade()} className="!px-6 !py-2">اسحب العرض</Button>
+        </div>
+      </Dialog>
+    );
+  }
   const list = (ks: number[], cash: number) => (
     <div className="flex flex-col gap-1">
       {ks.map((k) => <div key={k} className="rounded-xl bg-white px-2 py-1 text-[14px] font-black">{engine.board[k].name} <span className="text-[11px] text-[var(--c-violet)]">{fmt(engine.board[k].price)}</span></div>)}

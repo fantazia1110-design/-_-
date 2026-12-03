@@ -81,7 +81,7 @@ service cloud.firestore {
       // أكشنز اللاعبين: أي مسجّل يبعت باسمه، والمضيف فقط يقرأ ويمسح
       match /actions/{aid} {
         allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-          && request.resource.data.type in ['roll','buy','install','auction','build','jailPay','jailCard','jailRoll','declineBuy','chooseAuction','auctionBid','declineBuild','closeCard','manage'];
+          && request.resource.data.type in ['roll','buy','install','auction','build','jailPay','jailCard','jailRoll','declineBuy','chooseAuction','auctionBid','declineBuild','closeCard','manage','pickTarget','pickTile','playHeld','tradeRespond','tradeCancel'];
         allow read, delete: if signedIn() && get(/databases/$(database)/documents/rooms/$(code)).data.hostId == request.auth.uid;
       }
     }

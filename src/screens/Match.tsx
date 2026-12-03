@@ -429,7 +429,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       </div>
       {s.showDice && <DiceOverlay engine={engine} />}
       {s.popup?.type === 'buy' && (iAct ? <BuyDialog engine={engine} /> : <WaitTurn what="قرار شراء" name={turnName} />)}
-      {s.popup?.type === 'trade' && (!remote || remote.host) && <TradeOfferDialog engine={engine} />}
+      {s.popup?.type === 'trade' && <TradeOfferDialog engine={engine} />}
       {(tradeOpen || s.trade) && !s.popup && (!remote || remote.host) && <TradeDialog engine={engine} onClose={() => setTradeOpen(false)} />}
       {s.popup?.type === 'build' && (iAct ? <BuildDialog engine={engine} /> : <WaitTurn what="قرار بناء" name={turnName} />)}
       {s.popup?.type === 'jail' && !jailHidden && (iAct ? <JailDialog engine={engine} onManage={() => setJailHidden(true)} /> : <WaitTurn what="محبوس" name={turnName} />)}

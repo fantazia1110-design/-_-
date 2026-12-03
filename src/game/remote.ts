@@ -49,6 +49,8 @@ export class RemoteEngine extends Engine {
     this.send(c === 'pay' ? { type: 'jailPay' } : c === 'card' ? { type: 'jailCard' } : { type: 'jailRoll' });
   }
   closeCard() { this.send({ type: 'closeCard' }); }
+  respondTrade(accept: boolean) { this.send({ type: 'tradeRespond', accept }); }
+  cancelTrade() { this.send({ type: 'tradeCancel' }); }
   pickTarget(target: number): boolean { this.send({ type: 'pickTarget', target }); return true; }
   pickTile(tile: number): boolean { this.send({ type: 'pickTile', tile }); return true; }
   playHeld(cardId: string): boolean { this.send({ type: 'playHeld', cardId }); return true; }

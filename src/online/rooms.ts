@@ -184,8 +184,8 @@ export const deleteRoom = (code: string) => deleteDoc(doc(need(), 'rooms', code)
 
 /* ------------------- مزامنة المباراة: المضيف هو المرجع (انظر ONLINE-SYNC.md) ------------------- */
 export type RemoteActionType = 'roll' | 'buy' | 'install' | 'auction' | 'build' | 'jailPay' | 'jailCard' | 'jailRoll'
-  | 'declineBuy' | 'chooseAuction' | 'auctionBid' | 'declineBuild' | 'closeCard' | 'manage' | 'pickTarget' | 'pickTile' | 'playHeld';
-export interface RemoteAction { type: RemoteActionType; seat: number; tile?: number; amount?: number; op?: string; target?: number; cardId?: string; }
+  | 'declineBuy' | 'chooseAuction' | 'auctionBid' | 'declineBuild' | 'closeCard' | 'manage' | 'pickTarget' | 'pickTile' | 'playHeld' | 'tradeRespond' | 'tradeCancel';
+export interface RemoteAction { type: RemoteActionType; seat: number; tile?: number; amount?: number; op?: string; target?: number; cardId?: string; accept?: boolean; }
 export interface StoredAction extends RemoteAction { id: string; uid: string; }
 
 const MIN_PUSH_GAP_MS = 250;
@@ -253,6 +253,8 @@ export const HOST_BEAT_MS = 8000;
 export const HOST_STALE_MS = 90000;
 export const GUEST_BEAT_MS = 10000;
 export const GUEST_ABSENT_MS = 30000;
+/** للواجهة بس (شاشة «الخصم خرج»): نبضتين فاتوا. أقل من نوافذ التسليم وإعادة اللعب الآلي، فمفيش أثر على المباراة؛ ولو النبض رجع الشاشة بتختفي. */
+export const QUIET_MS = 20000;
 
 /** المضيف: يجدّد ts في لقطة الحالة كل 8 ثواني حتى لو اللعبة واقفة (الضيوف بيعتمدوا عليه). */
 export function startHostBeat(code: string): () => void {
@@ -265,15 +267,18 @@ export function startHostBeat(code: string): () => void {
 }
 
 /** الضيف: يراقب لقطة الحالة. لو ts ماتغيرش HOST_STALE_MS (بساعة الجهاز المحلية، فمفيش مشكلة فرق ساعات) يبلّغ إن المضيف وقع. */
-export function watchHostStale(code: string, cb: (stale: boolean) => void): () => void {
+export function watchHostStale(code: string, cb: (stale: boolean) => void, ms: number = HOST_STALE_MS): () => void {
   if (!db) return () => {};
   let last = Date.now(); let stale = false;
   const set = (v: boolean) => { if (v !== stale) { stale = v; cb(v); } };
   const un = onSnapshot(doc(db, 'rooms', code, 'state', 'current'), (s) => {
     if (s.metadata.hasPendingWrites) return;
-    last = Date.now(); set(false);
+    last = Date.now();
+    // المضيف ضغط «اخرج» بنفسه: للواجهة بس (التسليم الفعلي لسه بيستنى نافذته)
+    if (ms < HOST_STALE_MS && (s.data() as { hostLeft?: boolean } | undefined)?.hostLeft) { set(true); return; }
+    set(false);
   }, () => {});
-  const t = window.setInterval(() => { if (Date.now() - last > HOST_STALE_MS) set(true); }, 3000);
+  const t = window.setInterval(() => { if (Date.now() - last > ms) set(true); }, 3000);
   return () => { un(); window.clearInterval(t); };
 }
 
@@ -320,22 +325,24 @@ export async function clearActions(code: string) {
 export function startPresence(code: string, uid: string): () => void {
   if (!db) return () => {};
   const d = db;
-  const tick = () => { void setDoc(doc(d, 'rooms', code, 'presence', uid), { ts: serverTimestamp() }, { merge: true }).catch(() => {}); };
+  const tick = () => { void setDoc(doc(d, 'rooms', code, 'presence', uid), { ts: serverTimestamp(), left: false }, { merge: true }).catch(() => {}); };
   tick();
   const t = window.setInterval(tick, GUEST_BEAT_MS);
   return () => window.clearInterval(t);
 }
 
 /** المضيف: آخر مرة وصلت فيها نبضة كل لاعب (بساعة الجهاز المحلي). isAbsent(uid) = مفيش نبضة جديدة من GUEST_ABSENT_MS. */
-export function watchPresence(code: string, cb: (isAbsent: (uid: string) => boolean) => void): () => void {
+export function watchPresence(code: string, cb: (isAbsent: (uid: string, ms?: number) => boolean) => void): () => void {
   if (!db) return () => {};
   const seenAt = new Map<string, number>(); const lastTs = new Map<string, number>();
   const started = Date.now();
-  const isAbsent = (uid: string) => Date.now() - (seenAt.get(uid) ?? started) > GUEST_ABSENT_MS;
+  const left = new Set<string>();
+  const isAbsent = (uid: string, ms: number = GUEST_ABSENT_MS) => (ms < GUEST_ABSENT_MS && left.has(uid)) || Date.now() - (seenAt.get(uid) ?? started) > ms;
   cb(isAbsent);
   return onSnapshot(collection(db, 'rooms', code, 'presence'), (s) => {
     s.docs.forEach((x) => {
       const v = x.data().ts; const ms = v && typeof v.toMillis === 'function' ? v.toMillis() : 0;
+      if (x.data().left === true) left.add(x.id); else left.delete(x.id);
       if (ms !== lastTs.get(x.id)) { lastTs.set(x.id, ms); seenAt.set(x.id, Date.now()); }
     });
     cb(isAbsent);
@@ -360,4 +367,12 @@ export function watchChat(code: string, cb: (m: ChatMsg[]) => void): () => void 
     s.docs.forEach((x) => { const m = x.data().msgs; if (Array.isArray(m)) all.push(...(m as ChatMsg[])); });
     cb(all.sort((a, b) => a.at - b.at).slice(-60));
   }, () => {});
+}
+
+/** اللاعب ضغط «اخرج»: إشارة فورية للباقيين (best effort). الضيف بيعلّم حضوره، والمضيف بيعلّم لقطة الحالة. */
+export function signalLeft(code: string, uid: string, isHost: boolean) {
+  if (!db) return;
+  const d = db;
+  if (isHost) void updateDoc(doc(d, 'rooms', code, 'state', 'current'), { hostLeft: true }).catch(() => {});
+  else void setDoc(doc(d, 'rooms', code, 'presence', uid), { left: true }, { merge: true }).catch(() => {});
 }

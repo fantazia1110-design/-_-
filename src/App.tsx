@@ -41,7 +41,7 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
 
   const hostIdRef = useRef('');
   const playersRef = useRef<rooms.RoomPlayer[]>([]);
-  const absentRef = useRef<(uid: string) => boolean>(() => false);
+  const absentRef = useRef<(uid: string, ms?: number) => boolean>(() => false);
   // undefined = لسه بنجهز المضيف، null = مباراة جديدة، غير كده = كمّل من لقطة (مضيف جديد/راجع)
   const [resume, setResume] = useState<MatchSave | null | undefined>(undefined);
   const matchSettings = useMemo(() => (resume ? { ...settings, resume } : settings), [settings, resume]);
@@ -69,13 +69,13 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
       setGone(false);
       goneTimer = window.setInterval(() => {
         const others = playersRef.current.filter((pl) => !pl.isBot && pl.uid !== uid);
-        setGone(others.length > 0 && others.every((pl) => absentRef.current(pl.uid)));
+        setGone(others.length > 0 && others.every((pl) => absentRef.current(pl.uid, rooms.QUIET_MS)));
       }, 4000);
       stopBeat = rooms.startHostBeat(code);
       stopPresence = rooms.watchPresence(code, (f) => {
         absentRef.current = f;
         const others = playersRef.current.filter((pl) => !pl.isBot && pl.uid !== uid);
-        setGone(others.length > 0 && others.every((pl) => f(pl.uid)));
+        setGone(others.length > 0 && others.every((pl) => f(pl.uid, rooms.QUIET_MS)));
       });
     })();
     return () => { live = false; window.clearInterval(goneTimer); stopBeat(); stopPresence(); };
@@ -89,12 +89,12 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const stopWatch = rooms.watchHostStale(code, (stale) => {
       if (timer) { clearTimeout(timer); timer = undefined; }
-      setGone(stale);
       if (!stale) return;
       const dead = hostIdRef.current;
       timer = setTimeout(() => { void rooms.claimHost(code, uid, dead); }, 1500 * Math.max(1, mySeat));
     });
-    return () => { stopPresence(); stopWatch(); if (timer) clearTimeout(timer); };
+    const stopQuiet = rooms.watchHostStale(code, (q) => setGone(q), rooms.QUIET_MS);
+    return () => { stopPresence(); stopWatch(); stopQuiet(); if (timer) clearTimeout(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, uid, isHost, mySeat]);
 
@@ -137,7 +137,7 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
     opponentGone: gone,
     isAbsent: (seat) => { const pl = playersRef.current[seat]; return !!pl && !pl.isBot && pl.uid !== uid && absentRef.current(pl.uid); },
   };
-  return <Match settings={matchSettings} remote={remote} onExit={() => { forgetRoom(); onExit(); }} onRestart={onRestart} onGameOver={(w) => { forgetRoom(); onGameOver(w); }} />;
+  return <Match settings={matchSettings} remote={remote} onExit={() => { rooms.signalLeft(code, uid, seatInfo.host); forgetRoom(); onExit(); }} onRestart={onRestart} onGameOver={(w) => { forgetRoom(); onGameOver(w); }} />;
 }
 
 /** تلميح لف الموبايل: بيظهر ٥ ثواني أول ما الماتش يبدأ والموبايل واقف بالطول */

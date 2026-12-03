@@ -120,6 +120,7 @@ export type RemoteAction =
   | { type: 'build' } | { type: 'declineBuild' }
   | { type: 'jailPay' } | { type: 'jailCard' } | { type: 'jailRoll' }
   | { type: 'closeCard' }
+  | { type: 'tradeRespond'; accept: boolean } | { type: 'tradeCancel' }
   | { type: 'pickTarget'; target: number }
   | { type: 'pickTile'; tile: number }
   | { type: 'playHeld'; cardId: string }
@@ -178,13 +179,6 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const roundTo = (v: number, step: number) => Math.round(v / step) * step;
 
 const TRADING_ON = true;
-/** ملفات تعليق الأماكن لمصر مسماة على ترتيب اللوحة الأصلي؛ ده بيربط كل خانة في الترتيب الجغرافي الحالي بملف نفس المحافظة.
-    الخانات بلا تسجيل خاص (مطروح/قنا/جنوب سيناء) مربوطة بـ 0 ⇒ تستخدم مقاطع «default» العامة بدل خطأ اسم محافظة أخرى. */
-export const EG_PLACE_AUDIO: Record<number, number> = {
-  2: 4, 4: 33, 6: 16, 7: 14, 8: 15, 9: 31, 11: 12, 12: 1, 14: 2, 15: 18, 16: 21, 18: 19, 19: 23,
-  21: 26, 25: 25, 26: 32, 28: 9, 31: 6, 32: 8, 33: 7,
-  1: 0, 23: 0, 29: 0,
-};
 export class Engine {
   s: State;
   version = 0;
@@ -465,6 +459,12 @@ export class Engine {
       case 'jailRoll':
         if (!myTurn || pop?.type !== 'jail') return false;
         this.chooseJail('roll'); return true;
+      case 'tradeRespond':
+        if (!pop || pop.type !== 'trade' || pop.offer.to !== seat) return false;
+        this.respondTrade(a.accept, seat); return true;
+      case 'tradeCancel':
+        if (!pop || pop.type !== 'trade' || pop.offer.from !== seat) return false;
+        this.cancelTrade(seat); return true;
       case 'closeCard':
         if (!this.s.card || !myTurn) return false;
         this.closeCard(); return true;
@@ -1258,10 +1258,30 @@ export class Engine {
     if (r) r(ok);
   }
   private tradeSettle() { /* النافذة بتفضل مفتوحة لحد ما اللاعب يقفلها */ }
-  respondTrade(accept: boolean) {
+  /** هل الصفقة المعروضة دلوقتي ليا أنا (المستلم)؟ أونلاين: مقعدي بس. محلي: أي بشري. */
+  get tradeForMe(): boolean {
+    const pop = this.s.popup; if (!pop || pop.type !== 'trade') return false;
+    return this.mode === 'online' ? pop.offer.to === this.human.idx : true;
+  }
+  /** المُرسِل بيسحب عرضه (قبل الرد) */
+  cancelTrade(by?: number) {
+    const pop = this.s.popup;
+    if (!pop || pop.type !== 'trade') return;
+    if (this.mode === 'online' && (by ?? this.human.idx) !== pop.offer.from) return;
+    this.s.popup = null;
+    this.toast(`${this.P(pop.offer.from).name} سحب العرض`, 'info');
+    this.emit();
+    const r = this.res.trade; this.res.trade = undefined;
+    if (r) r(false);
+  }
+  respondTrade(accept: boolean, by?: number) {
     const pop = this.s.popup;
     if (!pop || pop.type !== 'trade') return;
     const o = pop.offer;
+    /* أمان: الرد من المستلم بس، ومن غير ما حد يقبل عرض نفسه */
+    const responder = by ?? this.human.idx;
+    if (o.from === o.to) return;
+    if (this.mode === 'online' && (responder !== o.to || responder === o.from)) return;
     this.s.popup = null;
     if (accept && this.validTrade(o)) this.executeTrade(o);
     else if (accept) this.toast('الصفقة اتلغت: حاجة اتغيّرت (ملكية أو رصيد)', 'warn');
@@ -1694,7 +1714,7 @@ export class Engine {
     this.s.phase = 'landing';
     this.emit();
     /* تعليق صوتي على المكان الذي توقف عليه اللاعب فعليًا (لا أثناء المرور) */
-    if (t.kind === 'prop') voice.playPlace(this.country.id, t.i, this.country.id === 'eg' ? (EG_PLACE_AUDIO[t.i] ?? t.i) : t.i);
+    if (t.kind === 'prop') voice.playPlace(this.country.id, t.i, t.i);
     switch (t.kind) {
       case 'prop': await this.landProp(idx, t); break;
       case 'start':
