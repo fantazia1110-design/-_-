@@ -92,7 +92,7 @@ export function makeCard(card, opts = {}) {
   /* وش الكارت الفائز دايمًا بدقة كاملة (scale 1.5) حتى في وضع الأداء — التخفيض على كروت الشريط بس */
   const ts = opts.texScale ?? texScale();
   const ft = (_ftc[`${card.id}@${ts}`] ||= tex(makeFrontCanvas(card, ts)));
-  const front = new THREE.MeshPhysicalMaterial({ map: ft, color: 0x000000, roughness: .55, metalness: 0, clearcoat: 0, envMapIntensity: .12, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 1.0, toneMapped: false });
+  const front = new THREE.MeshPhysicalMaterial({ map: ft, color: 0x000000, roughness: .7, metalness: 0, clearcoat: 0, envMapIntensity: 0, specularIntensity: 0, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 1.0, toneMapped: false }); /* وش الكارت: صفر انعكاس بيئة — الانعكاس كان بيرمي حجاب رمادي بيبهت الألوان الغامقة */
   const body = new THREE.Mesh(_geo, [front, _edgeMat]); g.add(body);
   const backMat = new THREE.MeshPhysicalMaterial({ map: _backTex, color: 0x141414, roughness: .5, metalness: 0, clearcoat: 1, clearcoatRoughness: .12, envMapIntensity: .4, emissive: 0xffffff, emissiveMap: _backTex, emissiveIntensity: .8 });
   const back = new THREE.Mesh(new THREE.ShapeGeometry(roundedShape, 10), backMat);
