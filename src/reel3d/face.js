@@ -66,10 +66,10 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   c.textAlign = 'center'; c.textBaseline = 'middle';
   const tg = c.createLinearGradient(0, py + 20, 0, py + 84); tg.addColorStop(0, '#fffef0'); tg.addColorStop(.55, '#ffdd55'); tg.addColorStop(1, '#e8a412'); c.fillStyle = tg; c.shadowColor = '#000'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillText(card.title, GW / 2, py + 56); c.restore();
   /* الوصف: منطقة آمنة فوق شريط الديالوج (y 790..905) — الخط بيصغّر لحد ما النص كله يدخل، ومفيش قصّ أسطر أبدًا */
-  c.save(); c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.shadowColor = '#000d'; c.shadowBlur = 6; c.shadowOffsetY = 2;
-  const ZT = 790, ZB = 905;
+  c.save(); c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.shadowColor = '#000'; c.shadowBlur = 9; c.shadowOffsetY = 2;
+  const ZT = 776, ZB = 916;
   let df = 37, lines = [];
-  for (const f of [37, 34, 31, 28, 25, 22, 19]) { df = f; c.font = `700 ${f}px Cairo`; lines = wrap(c, card.text, 580); if (lines.length * Math.round(f * 1.25) <= ZB - ZT) break; }
+  for (const f of [46, 43, 40, 37, 34, 31, 28, 25, 22, 19]) { df = f; c.font = `800 ${f}px Cairo`; lines = wrap(c, card.text, 590); if (lines.length * Math.round(f * 1.25) <= ZB - ZT) break; }
   const lh = Math.round(df * 1.25);
   const y0 = ZT + (ZB - ZT - lines.length * lh) / 2 + lh / 2;
   lines.forEach((l, i) => c.fillText(l, GW / 2, y0 + i * lh)); c.restore();

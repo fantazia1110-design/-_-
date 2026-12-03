@@ -7,7 +7,7 @@ import { CornerArt, Eagle, SpecialArt } from '../art/Landmarks';
 import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, TimerBar, useStage } from './kit';
 import { LegendFlames } from './FireCanvas';
 export { LegendFlames };
-import { CARD_CATS, GROUPS, LEGEND_COLORS, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum } from '../game/data';
+import { CARD_CATS, GROUPS, LEGEND_COLORS, RARITY_META, rarityOf, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum } from '../game/data';
 import { PlacePhoto } from './PlacePhoto';
 import type { Engine } from '../game/engine';
 import { readCardAloud, stopCardReading, hasArabicVoice } from '../game/cardVoice';
@@ -359,9 +359,11 @@ function TiltBox({ children, className = '' }: { children: ReactNode; className?
   );
 }
 
-function TiltCard({ children, lgc, txt }: { children: ReactNode; lgc: string; txt?: string }) {
+function TiltCard({ children, lgc, txt, rarity }: { children: ReactNode; lgc: string; txt?: string; rarity?: import('../game/data').Rarity }) {
   const ref = useRef<HTMLDivElement>(null);
   const [tf, setTf] = useState('perspective(900px)');
+  const [holo, setHolo] = useState({ x: 50, y: 30 });
+  const rm = rarity ? RARITY_META[rarity] : null;
   const move = (e: PointerEvent) => {
     const el = ref.current;
     if (!el) return;
@@ -369,11 +371,23 @@ function TiltCard({ children, lgc, txt }: { children: ReactNode; lgc: string; tx
     const px = (e.clientX - r.left) / r.width - 0.5;
     const py = (e.clientY - r.top) / r.height - 0.5;
     setTf(`perspective(900px) rotateY(${(px * 10).toFixed(2)}deg) rotateX(${(-py * 10).toFixed(2)}deg)`);
+    setHolo({ x: (px + 0.5) * 100, y: (py + 0.5) * 100 });
   };
   return (
     <div ref={ref} onPointerMove={move} onPointerLeave={() => setTf('perspective(900px)')} className="relative" style={{ transform: tf, transition: 'transform .3s ease-out', transformStyle: 'preserve-3d' }}>
       {children}
-      <LegendFlames color={lgc} text={txt} />
+      {rm && (
+        <>
+          {/* إطار هولوجرافي بيتغير لونه مع ميل الكارت */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px]" style={{ mixBlendMode: 'color-dodge', opacity: .38, background: `linear-gradient(${105 + (holo.x - 50) * 1.2}deg, hsl(${rm.hue + (holo.x - 50)} 100% 60% / .0) 20%, hsl(${rm.hue + (holo.x - 50) * 2.2} 100% 62% / .95) 42%, hsl(${rm.hue + 70 + (holo.y - 50) * 2} 100% 65% / .95) 55%, hsl(${rm.hue + 140} 100% 60% / .0) 78%)` }} />
+          <div className="pointer-events-none absolute inset-0 rounded-[15px]" style={{ boxShadow: `inset 0 0 0 3px ${rm.color}, inset 0 0 18px ${rm.color}99`, filter: `hue-rotate(${(holo.x - 50) * 0.8}deg)` }} />
+          {/* اسم الندرة فوق كلمة «أسطوري» المطبوعة في وش الكارت */}
+          <div className="pointer-events-none absolute left-1/2 z-[9] grid -translate-x-1/2 place-items-center rounded-full text-[11px] font-black text-white" style={{ top: '5%', height: '5.6%', width: '40%', background: `linear-gradient(180deg, #14102a, #0b0818)`, boxShadow: `0 0 0 1.5px ${rm.color}, 0 0 8px ${rm.color}88`, color: rm.color }}>{rm.name}</div>
+          {/* شارة الندرة */}
+          <div className="pointer-events-none absolute -right-2 -top-2 z-10 grid h-[34px] w-[34px] place-items-center rounded-full text-[18px]" style={{ background: rarity === 'legendary' ? '#050505' : `radial-gradient(circle at 35% 30%, #fff, ${rm.color} 55%, #000 130%)`, boxShadow: `0 0 14px ${rm.color}, 0 3px 6px rgba(0,0,0,.5)` }}>{rarity === 'legendary' ? <img src={`${import.meta.env.BASE_URL}images/cards/crown-128.png`} alt="" className="h-[30px] w-[30px] object-contain" /> : rm.badge}</div>
+        </>
+      )}
+      <LegendFlames color={lgc} />
       {/* وهج النار بيشتعل ورا الميدالية */}
       <div className="pointer-events-none absolute left-1/2 top-[31%] h-[44%] w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(ellipse at 50% 62%, ${lgc}66, #ff8a0050 46%, transparent 72%)`, mixBlendMode: 'screen', animation: 'flame-flick 1.6s ease-in-out infinite' }} />
       {/* لمعة قطرية بتعدي كل شوية */}
@@ -452,6 +466,14 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.card!.id]);
+  /* اهتزاز خفيف عند كشف كارت أسطوري/مظلم (لو الجهاز يدعم) */
+  useEffect(() => {
+    if (!legend || spectator) return;
+    const r = rarityOf(card.id);
+    const tm = window.setTimeout(() => { try { navigator.vibrate?.(r === 'dark' ? [40, 40, 90] : r === 'legendary' ? [30, 30, 30] : r === 'epic' ? 20 : 0); } catch { /* مش مدعوم */ } }, 700);
+    return () => clearTimeout(tm);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.card!.id]);
   /* صوت لحظة ظهور شريط النتيجة: مبتهج للكسب، هابط للخسارة، محايد للمعلومة */
   useEffect(() => {
     const kind = legend ? engine.legendEffect(card as import('../game/data').LegendDef, s.turn).kind : engine.cardPanel(card as import('../game/data').CardDef, s.turn).kind;
@@ -477,7 +499,11 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-[1] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: `2px solid ${lgc}`, animation: 'legend-ring 1s .4s cubic-bezier(.1,.7,.3,1) both' }} />
           {/* الكارت بحدّه الأصلي بس — من غير إطار كبير حواليه */}
           <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in 1s .15s cubic-bezier(.16,.84,.3,1.04) both', margin: '0 6px' }}>
-            <TiltCard lgc={lgc!} txt={card.text}>
+            {/* ظهر الكارت الموحد: بيتقلب ويكشف الوش */}
+            <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-[14px]" style={{ background: `url(${import.meta.env.BASE_URL}images/cards/back.webp) center/cover, #1a1030`, boxShadow: `inset 0 0 0 4px ${RARITY_META[rarityOf(card.id)].color}, inset 0 0 30px #000`, animation: 'card-back-flip 1.5s ease-in both' }}>
+
+            </div>
+            <TiltCard lgc={lgc!} txt={card.text} rarity={rarityOf(card.id)}>
               <img src={faceSrc} alt={card.title} className="block h-auto w-[218px] select-none rounded-[14px]" style={{ filter: `drop-shadow(0 0 14px ${lgc}88) drop-shadow(0 10px 18px rgba(0,0,0,.6))`, animation: 'legend-float 3.4s 1.4s ease-in-out infinite' }} draggable={false} />
             </TiltCard>
           </div>
@@ -485,8 +511,8 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           <div className="relative z-[2] flex min-w-0 flex-1 flex-col items-stretch gap-3">
             <div style={{ animation: 'legend-rise .5s .55s cubic-bezier(.2,.9,.3,1.2) both' }}>
               <div className="flex items-center gap-2 text-[13px] font-black" style={{ color: lgc ?? undefined }}>
-                <span className="rounded-full px-2.5 py-0.5 text-[12px] text-white" style={{ background: `linear-gradient(135deg,${lgc},var(--c-dark3))`, boxShadow: '0 2px 8px rgba(0,0,0,.4)' }}>كارت أسطوري ⚡</span>
-                <span>{p.name} سحب بطاقة أسطورية</span>
+                <span className="rounded-full px-2.5 py-0.5 text-[12px] text-white" style={{ background: `linear-gradient(135deg,${lgc},var(--c-dark3))`, boxShadow: '0 2px 8px rgba(0,0,0,.4)' }}>{RARITY_META[rarityOf(card.id)].badge} {RARITY_META[rarityOf(card.id)].name}</span>
+                <span>{p.name} سحب كارت {RARITY_META[rarityOf(card.id)].name}</span>
               </div>
               <h2 className="font-display text-[34px] font-extrabold leading-tight text-white" style={{ textShadow: `0 0 24px ${lgc}88` }}>{card.icon} {card.title}</h2>
             </div>

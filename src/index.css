@@ -245,3 +245,6 @@ input { font-family: inherit; }
 @keyframes tongue-dance { 0%,100% { transform: translate(-50%,0) scale(1,1) skewX(0deg); opacity:.85 } 20% { transform: translate(-50%,-7%) scale(.9,1.25) skewX(6deg); opacity:1 } 45% { transform: translate(-50%,2%) scale(1.1,.85) skewX(-5deg); opacity:.7 } 70% { transform: translate(-50%,-9%) scale(.88,1.3) skewX(4deg); opacity:1 } }
 @keyframes ember-rise { 0% { transform: translate(0,0) scale(1); opacity:0 } 12% { opacity:1 } 100% { transform: translate(var(--dx,6px),-95px) scale(.2); opacity:0 } }
 @keyframes legend-pulse { 0%,100% { opacity:.55 } 50% { opacity:1 } }
+
+/* ظهر الكارت: يفضل ظاهر لحد ما الكارت يوصل، وبعدين يتقلب ويختفي */
+@keyframes card-back-flip { 0%,55% { transform: perspective(700px) rotateY(0); opacity: 1 } 78% { transform: perspective(700px) rotateY(90deg); opacity: 1 } 79%,100% { transform: perspective(700px) rotateY(90deg); opacity: 0 } }

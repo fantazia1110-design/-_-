@@ -416,6 +416,22 @@ export const LEGEND_CARDS: LegendDef[] = [
   { id: 'L20', deck: 'legend', group: 'wealth', icon: '🎩', title: 'قعدة الباشا', text: 'البنك يكرمك بمكافأة استثنائية = 5 مرتبات كاملة.', fx: { t: 'bankBonus', salaryMult: 5 } },
 ];
 
+/** درجات الندرة: تؤثر على الشكل والصوت فقط (مفيش تغيير في القواعد) */
+export type Rarity = 'rare' | 'epic' | 'legendary' | 'dark';
+export const LEGEND_RARITY: Record<string, Rarity> = {
+  L2: 'rare', L11: 'rare', L15: 'rare', L16: 'rare', L19: 'rare',
+  L1: 'epic', L6: 'epic', L7: 'epic', L9: 'epic', L12: 'epic', L13: 'epic', L17: 'epic',
+  L4: 'legendary', L10: 'legendary', L18: 'legendary', L20: 'legendary',
+  L3: 'dark', L5: 'dark', L8: 'dark', L14: 'dark',
+};
+export const RARITY_META: Record<Rarity, { name: string; badge: string; color: string; hue: number }> = {
+  rare: { name: 'نادر', badge: '⭐', color: '#4aa8ff', hue: 200 },
+  epic: { name: 'ملحمي', badge: '🌟', color: '#b46bff', hue: 275 },
+  legendary: { name: 'أسطوري', badge: '👑', color: '#ffc83a', hue: 45 },
+  dark: { name: 'أسطوري مظلم', badge: '🖤', color: '#ff2d55', hue: 345 },
+};
+export const rarityOf = (id: string): Rarity => LEGEND_RARITY[id] ?? 'legendary';
+
 /** اللون الداخلي لكل كارت أسطوري — التصميم الأسود الفاخر ثابت، واللون بيميّز كل كارت */
 export const LEGEND_COLORS: Record<string, string> = {
   L1: '#E9C25B', L2: '#4ade80', L3: '#f87171', L4: '#a78bfa', L5: '#fb923c',
