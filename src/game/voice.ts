@@ -317,8 +317,8 @@ class VoiceManager {
     if (!isBrowser()) return false;
     if (this.muted || this.volume <= 0) return false;
 
-    /* مطلوب من المستخدم: بدون صوت بداية الدور ولا خروج السجن ولا الرفض */
-    if (event === 'turn-start' || event === 'jail-out' || event === 'refuse') return false;
+    /* بداية الدور وخروج السجن رجعوا (قرار حسام 54823598)؛ الرفض فضل ساكت */
+    if (event === 'refuse') return false;
 
     /* قرار حسام: أحداث اتلغت (رمي النرد، القسط، الراتب، رفض الشراء، عقار حد تاني، تحصيل الإيجار — اللي بيدفع بس هو اللي بيتكلم) */
     if (SILENT_EVENTS.has(event)) return false;
