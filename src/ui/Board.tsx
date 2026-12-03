@@ -270,6 +270,9 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
           ) : (
             <PropertyArt tile={t.i} className="absolute left-1/2 top-1/2 h-[44px] w-[44px] -translate-x-1/2 -translate-y-1/2" />
           )}
+          {/* توهج خفيف ورا المبنى + ظل أرضي بيفصله عن صورة المكان */}
+          <span aria-hidden className="pointer-events-none absolute" style={{ left: '50%', bottom: 0, width: 96, height: 80, transform: 'translateX(-50%)', background: `radial-gradient(ellipse at 50% 100%, ${owner.color}42, transparent 70%)` }} />
+          <span aria-hidden className="pointer-events-none absolute" style={{ left: '50%', bottom: 1, width: '74%', height: 13, transform: 'translateX(-50%)', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.34), transparent 70%)', filter: 'blur(2.5px)' }} />
           <img
             key={lvl}
             src={`${import.meta.env.BASE_URL}images/bldg/l${lvl}.webp`}
@@ -277,7 +280,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
             aria-hidden="true"
             draggable={false}
             className="pointer-events-none absolute select-none"
-            style={{ left: '50%', bottom: -1, height: 76, transform: 'translateX(-50%)', maxWidth: 'none' }}
+            style={{ left: '50%', bottom: 3, height: 76, transform: 'translateX(-50%)', maxWidth: 'none', animation: 'bldg-float 4.2s ease-in-out infinite', filter: 'drop-shadow(0 3px 4px rgba(0,0,0,.4))' }}
           />
           <span className="absolute right-0.5 top-0.5 z-10"><Avatar id={owner.id} size={20} still /></span>
           {st.debt && <span className="absolute bottom-0.5 right-1 z-10 text-[11px]">⏳</span>}
@@ -297,14 +300,10 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
       className={`a-tile absolute flex flex-col items-center overflow-hidden text-[var(--c-dark2)]${s.groupCele?.group === t.group ? ' a-cele' : ''}`}
       style={{
         ...base,
-        background: owner ? `linear-gradient(180deg, ${owner.color}22, #FFF8E6 80%)` : `linear-gradient(180deg, ${g.color}33, #FFF8E6 75%)`,
-        /* المشتراة: إطار بلون المالك + هالة ناعمة راقية (من غير برق ولا نيون صارخ) */
-        border: owner ? `2px solid ${owner.color}` : '1.5px solid rgba(42,26,58,.45)',
-        filter: owner ? undefined : 'saturate(.5) brightness(.8)',
-        opacity: owner ? 1 : 0.82,
-        boxShadow: owner
-          ? `0 0 0 2.5px ${owner.color}88, 0 0 20px 5px ${owner.color}99, 0 9px 28px 6px ${owner.color}66, inset 0 0 14px ${owner.color}55`
-          : 'inset 0 0 0 1px #fff8',
+        background: `linear-gradient(180deg, ${g.color}2e, #FFF9EC 72%)`,
+        /* خانة غير مملوكة: ألوان كاملة + إطار وتوهج خفيف بلون المجموعة (طلب حسام: تاثيرات واشعاع) */
+        border: `1.5px solid ${g.color}88`,
+        boxShadow: `0 0 12px 1px ${g.color}44, inset 0 0 0 1px #fff9`,
         padding: 1,
         flexDirection: nameFirst ? 'column' : 'column-reverse',
         justifyContent: 'center',
@@ -313,6 +312,8 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
       title={`${t.name}${owner ? ' — ' + owner.name : ''} · ${price}`}
     >
       <span className="absolute" style={bandStyle(t.side, g.color)} />
+      {/* لمعة قطرية هادية بتعدي كل شوية */}
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 z-[1] w-[55%]" style={{ background: 'linear-gradient(105deg, transparent 12%, rgba(255,255,255,.45) 50%, transparent 88%)', mixBlendMode: 'screen', animation: `tile-sheen 7s ${(t.i % 7) * 0.9}s linear infinite` }} />
       {owner && <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[240%] w-[240%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${owner.color}52 0deg 5deg, transparent 5deg 16deg)`, maskImage: 'radial-gradient(circle, var(--c-black) 0%, transparent 62%)', WebkitMaskImage: 'radial-gradient(circle, var(--c-black) 0%, transparent 62%)', filter: 'blur(2px)', animation: 'tile-rays 26s linear infinite, tile-breathe 3.8s ease-in-out infinite' }} />}
       {owner && <span aria-hidden className="pointer-events-none absolute inset-0 z-0" style={{ background: `radial-gradient(100% 100% at 50% 50%, ${owner.color}47, transparent 72%)` }} />}
       {owner && <span aria-hidden className="pointer-events-none absolute inset-y-0 z-[1] w-[55%]" style={{ background: 'linear-gradient(105deg, transparent 12%, rgba(255,255,255,.55) 50%, transparent 88%)', mixBlendMode: 'screen', animation: `tile-sheen 4.8s ${(t.i % 7) * 0.7}s linear infinite` }} />}
@@ -325,8 +326,8 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
         className="z-10 flex min-h-[28px] max-w-full items-center justify-center break-words px-0.5 text-center font-black leading-[1.02]"
         style={{
           fontSize: fitFont(t.name, usable, 9.5, usable >= 100 ? 15 : 13.5),
-          /* اسم البلد: تايبوجرافي نضيف بلا توهج أو إفكتات */
-          ...(owner ? { color: '#241534' } : {}),
+          /* اسم البلد: قرص فاتح واضح بإطار بلون المجموعة عشان يتقري بسهولة على الموبايل */
+          color: '#241534', background: 'rgba(255,255,255,.85)', borderRadius: 6, padding: '0 5px', boxShadow: `0 0 0 1.5px ${g.color}55`,
         }}
       >{t.name}</span>
       {photo ? (
@@ -335,7 +336,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
            عن الاسم والسعر بلا تصغير المجسم (المجسم نفسه يملأ الصندوق 100%) */
         <span
           className="relative z-0 shrink-0 overflow-hidden"
-          style={{ width: owner ? 36 : 46, height: owner ? 22 : 34, margin: owner ? 0 : '1px 0', transform: owner && st.level > 0 ? 'translateX(13px)' : undefined }}
+          style={{ width: 46, height: 34, margin: '1px 0', background: 'var(--c-white)', borderRadius: 5, boxShadow: `0 2px 5px rgba(0,0,0,.28), 0 0 0 1.5px ${g.color}66` }}
         >
           <PlacePhoto
             countryId={engine.country.id}
@@ -353,7 +354,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
           {owner.name}
         </span>
       )}
-      <span dir="rtl" className="z-10 max-w-full -mt-0.5 whitespace-nowrap rounded-md px-1.5 font-extrabold leading-[1.25]" style={{ background: owner ? owner.color : 'var(--c-white)', color: owner ? 'var(--c-white)' : 'var(--c-panel2)', boxShadow: '0 1px 0 rgba(0,0,0,.12)', marginBottom: t.side === 'top' ? 9 : 0, marginTop: t.side === 'bottom' ? 9 : 0, fontSize: Math.min(priceFont(price), fitFont(price, usable, 9, 12)) }}>{price}</span>
+      <span dir="rtl" className="z-10 max-w-full -mt-0.5 whitespace-nowrap rounded-md px-1.5 font-extrabold leading-[1.25]" style={{ background: g.color, color: 'var(--c-white)', boxShadow: `0 2px 0 rgba(0,0,0,.22), 0 0 9px ${g.color}66`, marginBottom: t.side === 'top' ? 9 : 0, marginTop: t.side === 'bottom' ? 9 : 0, fontSize: Math.min(priceFont(price), fitFont(price, usable, 9, 12)) }}>{price}</span>
     </button>
   );
 }
