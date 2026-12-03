@@ -51,6 +51,7 @@ export function Match({ settings, onExit, onRestart, onGameOver, remote }: { set
   const overFired = useRef(false);
   const [engine, setEngine] = useState<Engine | null>(null);
   useEffect(() => {
+    const e = remote && !remote.host ? new RemoteEngine(settings, remote) : new Engine(settings);
     setEngine(e);
     e.start();
     return () => e.stop();
