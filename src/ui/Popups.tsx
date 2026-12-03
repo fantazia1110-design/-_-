@@ -644,17 +644,36 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
                       <div className="text-[16px] font-black">{owner.name} · {LEVEL_NAMES[prop.level]}</div>
                     </div>
                   </>
-                ) : <div className="text-[15.5px] font-black text-[var(--c-green)]">متاحة للشراء بـ {fmt(t.price)}</div>}
+                ) : (
+                  <div className="flex flex-1 items-center justify-center gap-2 rounded-xl py-1.5 text-[16px] font-black text-white shadow-[0_2px_0_rgba(0,0,0,.18)]" style={{ background: 'linear-gradient(160deg,#33b368,#1d8a49)' }}>
+                    <span aria-hidden>🪙</span> متاحة للشراء بـ {fmt(t.price)}
+                  </div>
+                )}
                 {prop.debt && <span className="mr-auto rounded-lg px-2 py-px text-[11px] font-black text-white" style={{ background: '#B06A00' }}>أقساط باقية: {prop.debt.left}</span>}
               </div>
-              <div className="grid grid-cols-3 gap-1">
-                {LEVEL_NAMES.map((n, i) => (
-                  <div key={n} className="rounded-xl" style={owner && prop.level === i ? { boxShadow: `0 0 0 2.5px ${color}` } : undefined}>
-                    <Stat label={n} value={fmt(Math.round((t.rent * RENT_MULT[i]) / engine.step) * engine.step)} tone={i ? 'good' : 'neutral'} />
-                  </div>
-                ))}
+              <div className="grid grid-cols-3 gap-1.5">
+                {LEVEL_NAMES.map((n, i) => {
+                  const LVL_BG = ['#efe7d2', `${color}26`, `${color}4d`, `${color}80`, `${color}b3`, color];
+                  const dark = i >= 3;
+                  const cur = owner && prop.level === i;
+                  return (
+                    <div
+                      key={n}
+                      className="flex flex-col items-center rounded-xl px-2 py-1.5 text-center"
+                      style={{
+                        background: i === 0 ? LVL_BG[0] : `linear-gradient(160deg, ${LVL_BG[i]}, ${LVL_BG[Math.max(0, i - 1)]})`,
+                        boxShadow: cur ? `0 0 0 3px ${accent}, 0 3px 8px rgba(0,0,0,.25)` : 'inset 0 0 0 1px rgba(255,255,255,.35)',
+                      }}
+                    >
+                      <span className="text-[11px] font-bold" style={{ color: i === 0 ? '#8a6d3b' : dark ? '#ffffffcc' : accent }}>{n}</span>
+                      <span className="text-[15px] font-black leading-tight" style={{ color: i === 0 ? '#7a5c26' : dark ? '#fff' : accent }}>
+                        {fmt(Math.round((t.rent * RENT_MULT[i]) / engine.step) * engine.step)}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
-              <div className="self-start rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-bold text-[var(--c-violet)] ring-1 ring-[var(--c-violet)]/20">اجمع كل «{engine.groupName(t.group!)}» والإيجار الأساسي ×2</div>
+              <div className="self-start rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1" style={{ background: '#fff1cf', color: '#8a5a00', borderColor: '#e6b93f55' }}>اجمع كل «{engine.groupName(t.group!)}» والإيجار الأساسي ×2</div>
               {owner && owner.human && prop.mortgaged && (
                 <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} disabled={owner.money < engine.unmortgageCost(tile)} className="w-full !py-2">💵 فك الرهن بـ {fmt(engine.unmortgageCost(tile))}</Button>
               )}
