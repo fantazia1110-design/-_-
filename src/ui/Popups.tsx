@@ -653,20 +653,18 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
               </div>
               <div className="grid grid-cols-3 gap-1.5">
                 {LEVEL_NAMES.map((n, i) => {
-                  const LVL_BG = ['#efe7d2', `${color}26`, `${color}4d`, `${color}80`, `${color}b3`, color];
-                  const dark = i >= 3;
                   const cur = owner && prop.level === i;
                   return (
                     <div
                       key={n}
                       className="flex flex-col items-center rounded-xl px-2 py-1.5 text-center"
                       style={{
-                        background: i === 0 ? LVL_BG[0] : `linear-gradient(160deg, ${LVL_BG[i]}, ${LVL_BG[Math.max(0, i - 1)]})`,
-                        boxShadow: cur ? `0 0 0 3px ${accent}, 0 3px 8px rgba(0,0,0,.25)` : 'inset 0 0 0 1px rgba(255,255,255,.35)',
+                        background: accent,
+                        boxShadow: cur ? '0 0 0 2.5px #ffffff, 0 4px 10px rgba(0,0,0,.35)' : 'inset 0 0 0 1px rgba(255,255,255,.18)',
                       }}
                     >
-                      <span className="text-[11px] font-bold" style={{ color: i === 0 ? '#8a6d3b' : dark ? '#ffffffcc' : accent }}>{n}</span>
-                      <span className="text-[15px] font-black leading-tight" style={{ color: i === 0 ? '#7a5c26' : dark ? '#fff' : accent }}>
+                      <span className="text-[11px] font-bold text-white/80">{n}</span>
+                      <span className="text-[15px] font-black leading-tight text-white">
                         {fmt(Math.round((t.rent * RENT_MULT[i]) / engine.step) * engine.step)}
                       </span>
                     </div>
