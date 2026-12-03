@@ -331,7 +331,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             {endMode === 'timed' && (
               <div>
                 <div className="mb-2 text-sm font-black">عدد الجولات</div>
-                <Seg value={rounds} set={setRounds} opts={[[20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />
+                <Seg value={rounds} set={setRounds} opts={[[10, '10 جولات (سريع)'], [20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />
               </div>
             )}
             <p className="text-[11px] font-bold text-white/60">📈 الإيجار بيزيد 11% كل جولة — الدق على آخر الماتش</p>

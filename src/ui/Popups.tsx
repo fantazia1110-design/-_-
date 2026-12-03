@@ -732,6 +732,24 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
               </div>
             );
           })}
+          {(() => {
+            /* ملخص المباراة: أغلى عقار إيجارًا + أكتر لاعب عقارات + عدد الجولات */
+            let best: { tile: number; owner: number; rent: number } | null = null;
+            for (const k of Object.keys(s.props).map(Number)) {
+              const o = s.props[k].owner; if (o === null || o === undefined) continue;
+              const r = engine.rentOf(k); if (!best || r > best.rent) best = { tile: k, owner: o, rent: r };
+            }
+            const most = [...s.players].sort((a, b) => engine.ownedTiles(b.idx).length - engine.ownedTiles(a.idx).length)[0];
+            const bust = s.players.filter((p) => p.bankrupt).length;
+            return (
+              <div className="flex flex-wrap gap-x-4 gap-y-0.5 rounded-xl bg-black/20 px-3 py-1 text-[12.5px] font-bold text-white/85" dir="rtl">
+                <span>🏁 {s.round} جولة</span>
+                {best && <span>💰 أغلى إيجار: {engine.board[best.tile].name} ({fmt(best.rent)}) · {s.players[best.owner].name}</span>}
+                {most && engine.ownedTiles(most.idx).length > 0 && <span>🏘️ أكتر عقارات: {most.name} ({engine.ownedTiles(most.idx).length})</span>}
+                {bust > 0 && <span>⚠️ أفلس {bust}</span>}
+              </div>
+            );
+          })()}
           <div className="mt-1 flex gap-3">
             <Button variant="gold" size="md" onClick={onRestart} className="flex-1">🔁 العب تاني</Button>
             <Button variant="white" size="md" onClick={onExit} className="flex-1">🏠 القائمة</Button>
