@@ -15,7 +15,7 @@ export async function init(o) {
   rays = planeSprite('rays', 0xffc94a, 8, 8); rays.position.set(0, .15, -.2); S.scene.add(rays);
   ring = planeSprite('ring', 0xffe08a, 1, 1); ring2 = planeSprite('ring', 0xffffff, 1, 1); S.scene.add(ring, ring2);
   flashSpr = sprite('soft', 0xfff2c0, 5); S.scene.add(flashSpr);
-  P = new Particles(640, softTex('soft')); S.scene.add(P.pts);
+  P = new Particles(o.stage.lowEnd ? 280 : 640, softTex('soft')); S.scene.add(P.pts);
   const r = rng(21);
   for (let i = 0; i < 340; i++) { const a = r() * 6.283, sp = 1.4 + r() * 5.5; P.add({ t0: TI, life: 1.5 + r() * 1.6, p: [0, .1, .9], v: [Math.cos(a) * sp, Math.sin(a) * sp * .8 + 1, (r() - .3) * 2], g: [0, -3, 0], drag: 1.7, size: .05 + r() * .12, color: r() > .35 ? [1, .78, .25] : [1, .95, .75], bright: 1.3, twinkle: 18, shrink: true }); }
   for (let i = 0; i < 180; i++) { const t0 = TL + r() * (TI - TL); P.add({ t0, life: .9 + r() * .6, p: [(r() - .5) * .9, -1.2 + r() * .4, .3], v: [(r() - .5) * .8, 1.2 + r() * 1.8, .3], size: .03 + r() * .05, color: [1, .85, .5], bright: 1, twinkle: 14, fadeIn: .1 }); }

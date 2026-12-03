@@ -1,7 +1,8 @@
 import { THREE, CARDS, byId, RAR, createStage, makeCard, sprite, planeSprite, Particles, softTex, hexRGB, rng, clamp, lerp, sstep, eOut3, eOut4, eBack, eIO3, eElastic } from './common.js';
 import { makeBackdrop } from './backdrop.js';
 export const DUR = 8;
-const PITCH = 1.1, WIN = 33, N = 44, T0 = .6, T1 = 5.6;
+const PITCH = 1.1, T0 = .6, T1 = 5.6;
+let WIN = 33, N = 44;
 let S, bd, cards = [], glows = [], marker, markerTop, markerBot, P, rays, ring, ring2, flashSpr, wcard, cam0 = [0, 0, 6.3];
 const order = [];
 function xoff(t) {
@@ -13,6 +14,7 @@ function xoff(t) {
   return x;
 }
 export async function init(o) {
+  if (o.stage.lowEnd) { N = 26; WIN = 19; }
   cards = []; glows = []; order.length = 0;
   S = createStage({ ...o.stage, bloom: [.3, .4, .95] }); S.camera.position.set(...cam0);
   bd = makeBackdrop(S.scene, S.camera, { glow: 0x264a9a });
@@ -30,7 +32,7 @@ export async function init(o) {
   marker = planeSprite('soft', 0xffd56a, .09, 3.0); marker.position.z = .6; S.scene.add(marker);
   markerTop = sprite('star', 0xffe39a, .75); markerTop.position.set(0, .86, .9); S.scene.add(markerTop);
   markerBot = sprite('star', 0xffe39a, .75); markerBot.position.set(0, -.86, .9); S.scene.add(markerBot);
-  P = new Particles(520, softTex('soft')); S.scene.add(P.pts);
+  P = new Particles(o.stage.lowEnd ? 240 : 520, softTex('soft')); S.scene.add(P.pts);
   const pr = rng(5);
   // burst at T1+.35
   for (let i = 0; i < 300; i++) { const a = pr() * Math.PI * 2, sp = 1.5 + pr() * 5.5; P.add({ t0: T1 + .3, life: 1.4 + pr() * 1.4, p: [0, .1, .9], v: [Math.cos(a) * sp, Math.sin(a) * sp * .8 + 1, (pr() - .3) * 2], g: [0, -3.2, 0], drag: 1.8, size: .05 + pr() * .13, color: pr() > .35 ? [1, .78, .25] : [1, .95, .7], bright: 1.3, twinkle: 18, shrink: true }); }

@@ -51,12 +51,13 @@ export async function loadFonts() { try { await Promise.all([document.fonts.load
 
 function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function wrap(c, text, maxW) { const words = text.split(' '); const lines = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
+let TEXS = 1; export const setTexScale = (v) => { TEXS = v; };
 const GW = 768, GH = 1088;
 
 function goldGrad(c, x0, y0, x1, y1) { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#fff3b8'); g.addColorStop(.25, '#e8b64a'); g.addColorStop(.5, '#8a5a12'); g.addColorStop(.72, '#f5d27a'); g.addColorStop(1, '#a8741c'); return g; }
 
 export function makeFrontCanvas(card) {
-  const cv = document.createElement('canvas'); cv.width = GW; cv.height = GH; const c = cv.getContext('2d');
+  const cv = document.createElement('canvas'); cv.width = GW * TEXS; cv.height = GH * TEXS; const c = cv.getContext('2d'); c.scale(TEXS, TEXS);
   const R = RAR[card.r];
   c.clearRect(0, 0, GW, GH);
   rrect(c, 0, 0, GW, GH, 44); c.save(); c.clip();
@@ -124,7 +125,7 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
 }
 
 export function makeBackCanvas() {
-  const cv = document.createElement('canvas'); cv.width = GW; cv.height = GH; const c = cv.getContext('2d');
+  const cv = document.createElement('canvas'); cv.width = GW * TEXS; cv.height = GH * TEXS; const c = cv.getContext('2d'); c.scale(TEXS, TEXS);
   rrect(c, 0, 0, GW, GH, 44); c.save(); c.clip();
   let g = c.createLinearGradient(0, 0, GW, GH); g.addColorStop(0, '#16224a'); g.addColorStop(.5, '#0a1130'); g.addColorStop(1, '#050918'); c.fillStyle = g; c.fillRect(0, 0, GW, GH);
   c.save(); c.globalAlpha = .35; c.strokeStyle = '#e8b64a'; c.lineWidth = 2;
@@ -250,6 +251,7 @@ const FX = {
 };
 
 export function createStage({ canvas, width, height, dpr = 1, bloom = [0.55, 0.55, 0.9], exposure = 1.0, lowEnd = false } = {}) {
+  setTexScale(lowEnd ? .5 : 1);
   VIEW.W = width * dpr; VIEW.H = height * dpr;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowEnd, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(dpr); renderer.setSize(width, height, false);
@@ -262,7 +264,7 @@ export function createStage({ canvas, width, height, dpr = 1, bloom = [0.55, 0.5
   const composer = new EffectComposer(renderer, rt);
   composer.setPixelRatio(1); composer.setSize(width * dpr, height * dpr);
   composer.addPass(new RenderPass(scene, camera));
-  const bp = new UnrealBloomPass(new THREE.Vector2(width * dpr, height * dpr), bloom[0], bloom[1], bloom[2]); composer.addPass(bp);
+  const bp = lowEnd ? { strength: 0 } : new UnrealBloomPass(new THREE.Vector2(width * dpr, height * dpr), bloom[0], bloom[1], bloom[2]); if (!lowEnd) composer.addPass(bp);
   composer.addPass(new OutputPass());
   const fx = new ShaderPass(FX); composer.addPass(fx);
   return { renderer, scene, camera, composer, bloom: bp, fx: fx.uniforms, render(t) { fx.uniforms.uTime.value = t; composer.render(); },
