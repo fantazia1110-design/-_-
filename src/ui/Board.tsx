@@ -640,19 +640,19 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
           }} />
         </div>
         <div className="flex flex-1 flex-col gap-3">
-          <div dir="rtl" className="flex items-center gap-2 rounded-2xl bg-white/85 px-3 py-1.5 shadow-[0_3px_0_#cdbff0]">
+          <div dir="rtl" className="flex items-center gap-2 rounded-2xl bg-white/85 px-3 py-2 shadow-[0_3px_0_#cdbff0]">
             <FlagBadge id={engine.country.id} size={26} title={`علم ${engine.country.nameAr}`} />
             <span className="text-[16px] font-black text-[var(--c-panel2)]">{engine.country.nameAr}</span>
             <span className="rounded-full bg-[var(--c-violet2)] px-2 py-0.5 text-[11px] font-black text-white">{engine.country.currency.symbol} {engine.country.currency.nameAr}</span>
             <span className="flex-1" />
             {toolbar}
           </div>
-          <div className="relative h-[96px] shrink-0 overflow-hidden rounded-[22px] border-[4px] border-white shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]">
+          <div className="relative min-h-0 flex-1 overflow-hidden rounded-[22px] border-[4px] border-white shadow-[0_6px_0_#cdbff0,0_12px_20px_rgba(60,30,140,.25)]">
             <CityIllustration className="h-full w-full" />
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-end pe-14">
-              <BankLogo className="h-[72%] w-auto max-w-[70%] drop-shadow-[0_3px_5px_rgba(0,0,0,.3)]" />
+            <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-1">
+              <BankLogo className="h-[46%] w-auto max-w-[76%] drop-shadow-[0_3px_5px_rgba(0,0,0,.3)]" />
             </div>
-            <span dir="rtl" className="absolute left-1/2 top-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-3 py-px text-[12px] font-black text-[var(--c-panel2)] shadow">
+            <span dir="rtl" className="absolute left-1/2 top-1.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-3.5 py-0.5 text-[14px] font-black text-[var(--c-panel2)] shadow">
               {engine.endless ? `الجولة ${s.round} · مفتوحة` : `الجولة ${Math.min(s.round, s.total)} من ${s.total}`}
             </span>
             {onBank && (
@@ -660,7 +660,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
                 onClick={onBank}
                 aria-label="البنك"
                 title="البنك: رهن وفك رهن وبيع مباني"
-                className="group absolute bottom-0.5 left-1 z-10 flex w-[13%] cursor-pointer flex-col items-center transition-transform duration-150 hover:scale-105 active:scale-95"
+                className="group absolute bottom-[2%] left-[1.5%] z-10 flex w-[15%] cursor-pointer flex-col items-center transition-transform duration-150 hover:scale-105 active:scale-95"
               >
                 <BankBuilding className="w-full drop-shadow-[0_3px_3px_rgba(60,30,0,.35)]" />
                 <span className="-mt-0.5 rounded-full bg-[var(--c-violet2)] px-2.5 py-px text-[11px] font-black text-white shadow-[0_2px_0_#3b1ca0] transition group-hover:bg-[#7b4dff]">البنك</span>

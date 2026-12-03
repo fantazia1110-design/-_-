@@ -360,11 +360,11 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
   }, [userWin]); // eslint-disable-line react-hooks/exhaustive-deps
   const hideBar = modalOpen || tradeOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit || bank.open;
   const toolbar = (() => {
-    const base = 'relative after:absolute after:-inset-x-1 after:-inset-y-5 after:content-[\'\'] flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border-2 border-[#d9cff2] bg-[#f3f0ff] px-2 text-[11px] font-black text-[var(--c-panel2)] shadow-[0_2px_0_#cdbff0] transition-colors hover:bg-white active:translate-y-[1px] active:shadow-none disabled:opacity-45';
-    const ic = { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+    const base = 'relative after:absolute after:-inset-x-1 after:-inset-y-5 after:content-[\'\'] flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[#d9cff2] bg-[#f3f0ff] px-3 text-[13px] font-black text-[var(--c-panel2)] shadow-[0_3px_0_#cdbff0] transition-colors hover:bg-white active:translate-y-[1px] active:shadow-none disabled:opacity-45';
+    const ic = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
     const mine = engine.ownedTiles(engine.human.idx).length;
     return (
-      <div dir="rtl" className={`flex items-center gap-1.5 ${hideBar ? 'pointer-events-none invisible' : ''}`}>
+      <div dir="rtl" className={`flex items-center gap-2 ${hideBar ? 'pointer-events-none invisible' : ''}`}>
         <button disabled={!engine.canManage || tradeOpen || (!!remote && !remote.host)} onClick={() => setTradeOpen(true)} title="تداول مع لاعب (قبل رمي النرد)"
           className={`${base} !border-[#4a22c4] !bg-gradient-to-b !from-[#8a63ff] !to-[var(--c-violet2)] !text-white !shadow-[0_2px_0_#3b1ca0]`}>
           <svg {...ic}><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" /></svg>تداول
