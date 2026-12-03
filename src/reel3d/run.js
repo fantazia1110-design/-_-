@@ -3,7 +3,7 @@ import { loadFonts } from './common.js';
 import { LIVE } from './cards.js';
 
 const MODS = { strip: () => import('./strip.js'), deck: () => import('./deck.js') };
-export const modeOf = (cat) => (cat === 'money' || cat === 'bills' ? 'strip' : 'deck');
+export const modeOf = (cat) => (cat === 'money' || cat === 'bills' || cat === 'move' ? 'strip' : 'deck');
 
 /* يشغّل كشف الكارت ثلاثي الأبعاد. onEnd بتتنادى مرة واحدة (انتهى / تخطّي / فشل). */
 export async function playReveal({ canvas, cardId, mode, width, height, onEnd, onFirstFrame }) {
@@ -23,7 +23,7 @@ export async function playReveal({ canvas, cardId, mode, width, height, onEnd, o
     const m = await MODS[mode](); mark('mod');
     await m.init({ winner, pool, stage: { canvas, width, height, dpr, lowEnd } });
     mark('init'); st = m.stage();
-    const SPEED = 1.15;
+    const SPEED = parseFloat(localStorage.getItem('reel_speed') || '') || 1.15; // E2E-HOOK
     const tEnd = m.T_REVEAL + 1.4;
     let t0 = performance.now(), frames = 0, slow = 0, last = t0;
     const tick = () => {
