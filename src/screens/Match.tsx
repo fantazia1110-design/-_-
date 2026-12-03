@@ -447,7 +447,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
             <div className="mb-2"><VoiceToggleButton /></div>
             <div className="text-[44px]">🚪</div>
             <h3 className="font-display text-2xl font-extrabold">تخرج من المباراة؟</h3>
-            <p className="mt-1 text-sm font-bold text-[var(--c-violet)]">التقدم الحالي هيضيع.</p>
+            <p className="mt-1 text-sm font-bold text-[var(--c-violet)]">متقلقش، المباراة بتتحفظ وتقدر تكملها من نفس اللحظة.</p>
             <div className="mt-4 flex gap-3">
               <button onClick={onExit} className="btn-3d flex-1 rounded-2xl bg-gradient-to-b from-[#ff7a7a] to-[#e03545] py-2.5 font-black text-white shadow-[0_5px_0_#9c1626]">اخرج</button>
               <button onClick={() => setConfirmExit(false)} className="btn-3d flex-1 rounded-2xl bg-gradient-to-b from-[#3acb6b] to-[#1d9a45] py-2.5 font-black text-white shadow-[0_5px_0_#0f6a2d]">كمّل لعب</button>
