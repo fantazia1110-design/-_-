@@ -267,6 +267,14 @@ export function createStage({ canvas, width, height, dpr = 1, bloom = [0.55, 0.5
   const bp = lowEnd ? { strength: 0 } : new UnrealBloomPass(new THREE.Vector2(width * dpr, height * dpr), bloom[0], bloom[1], bloom[2]); if (!lowEnd) composer.addPass(bp);
   composer.addPass(new OutputPass());
   const fx = new ShaderPass(FX); composer.addPass(fx);
-  return { renderer, scene, camera, composer, bloom: bp, fx: fx.uniforms, render(t) { fx.uniforms.uTime.value = t; composer.render(); },
+  const adapt = () => { // وضع الأداء: قفل الـbloom ودقة 1x أثناء اللف لو الـfps نزل
+    try {
+      renderer.setPixelRatio(1); renderer.setSize(width, height, false);
+      composer.setSize(width, height);
+      if (bp && bp.enabled !== undefined) bp.enabled = false;
+      if (bp) bp.strength = 0;
+    } catch (e) {}
+  };
+  return { renderer, scene, camera, composer, bloom: bp, fx: fx.uniforms, adapt, render(t) { fx.uniforms.uTime.value = t; composer.render(); },
     dispose() { try { composer.dispose(); rt.dispose(); renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} } };
 }
