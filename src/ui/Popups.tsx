@@ -387,6 +387,10 @@ function TiltCard({ children, lgc, txt, rarity }: { children: ReactNode; lgc: st
       {rm && (
         <div className="pointer-events-none absolute inset-0 rounded-[15px]" style={{ background: rm.color, mixBlendMode: 'hue' }} />
       )}
+      {/* إطار الندرة: حلقة صلبة بلون الندرة بتغطي الإطار الدهبي المطبوع في الأرت (حتى الحواف الفاتحة اللي الـ hue مش بيلوّنها) */}
+      {rm && (
+        <div className="pointer-events-none absolute inset-0 z-[6] rounded-[15px]" style={{ boxShadow: `inset 0 0 0 10px ${rm.color}, inset 0 0 0 12px rgba(255,255,255,.30), inset 0 0 26px 6px ${rm.color}66` }} />
+      )}
       {/* لمعة قطرية بتعدي كل شوية */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px]">
         <div style={{ position: 'absolute', inset: '-40%', background: 'linear-gradient(105deg, transparent 42%, rgba(255,255,255,.30) 50%, transparent 58%)', animation: 'shine 3.8s ease-in-out infinite' }} />

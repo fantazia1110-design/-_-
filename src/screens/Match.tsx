@@ -260,6 +260,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
                     <img src={face} alt={c.title} className="h-auto w-full select-none" draggable={false} loading="lazy" />
                     <LegendFlames color={rmc} hueDeg={RARITY_META[rarityOf(c.id)].hue - 35} small />
                     <div className="pointer-events-none absolute inset-0" style={{ background: rmc, mixBlendMode: 'hue' }} />
+                    <div className="pointer-events-none absolute inset-0 z-[6] rounded-[4px]" style={{ boxShadow: `inset 0 0 0 4px ${rmc}, inset 0 0 0 5px rgba(255,255,255,.30)` }} />
                   </button>
                 );
               })}
@@ -287,7 +288,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
         const col = RARITY_META[rarityOf(lc.id)].color;
         return (
           <div className="a-fade absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/90 p-3" onClick={() => setOpenCard(null)}>
-            <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={face} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} hueDeg={RARITY_META[rarityOf(lc.id)].hue - 35} /><div className="pointer-events-none absolute inset-0 rounded-2xl" style={{ background: col, mixBlendMode: 'hue' }} /></div>
+            <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={face} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} hueDeg={RARITY_META[rarityOf(lc.id)].hue - 35} /><div className="pointer-events-none absolute inset-0 rounded-2xl" style={{ background: col, mixBlendMode: 'hue' }} /><div className="pointer-events-none absolute inset-0 z-[6] rounded-2xl" style={{ boxShadow: `inset 0 0 0 8px ${col}, inset 0 0 0 10px rgba(255,255,255,.30), inset 0 0 22px 5px ${col}66` }} /></div>
             <div className="max-w-full text-center text-[14px] font-bold leading-snug text-white" dir="rtl"><span className="font-display text-[18px] font-extrabold" style={{ color: col }}>{lc.title}</span> — {lc.text}</div>
             <button className="rounded-full bg-white px-5 py-1 text-[13px] font-black text-[var(--c-panel2)]">رجوع ✕</button>
           </div>
@@ -459,15 +460,6 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
             </div>
           </div>
         </div>
-      )}
-
-      {!remote && !s.paused && !userWin && (s.auction || s.card || s.popup?.type === 'buy') && (
-        <button
-          onClick={() => engine.pause()}
-          aria-label="إيقاف مؤقت"
-          title="إيقاف مؤقت"
-          className="btn-3d absolute left-2 top-2 z-[85] grid h-11 w-11 place-items-center rounded-full bg-gradient-to-b from-[#6b3df0] to-[#3a1a9e] text-[20px] text-white shadow-[0_3px_0_rgba(0,0,0,.4)] ring-2 ring-white/70"
-        >⏸</button>
       )}
 
       {remote?.opponentGone && s.phase !== 'over' && (
