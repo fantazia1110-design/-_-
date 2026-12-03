@@ -5,7 +5,7 @@ import type { State as EngineState } from '../game/engine';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Board, boardSize, tileWidthFor } from '../ui/Board';
-import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog, TradeDialog, TradeOfferDialog , BankDialog, LegendFlames, NoticeDialog, noticeAsCard } from '../ui/Popups';
+import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog, TradeDialog, TradeOfferDialog , BankDialog, LegendFlames } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
 import { Reel3D } from '../ui/Reel3D';
 import { VoiceToggleButton } from '../ui/VoiceControl';
@@ -342,11 +342,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
     const c = s.card;
     setReelId(c ? c.id : null); /* الأسطورية كمان بتتكشف ثلاثية الأبعاد زي باقي الكروت */
   }, [s.card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [reelN, setReelN] = useState<number | null>(null);
-  useEffect(() => {
-    setReelN(s.notice ? s.notice.id : null); /* الإشعارات الكبيرة بتتكشف 3D برضه */
-  }, [s.notice?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const modalOpen = (!!s.popup && !jailMin) || !!s.auction || !!s.card || !!s.notice || s.showDice || s.phase === 'over';
+  const modalOpen = (!!s.popup && !jailMin) || !!s.auction || !!s.card || s.showDice || s.phase === 'over';
 
   /* أي نافذة بيفتحها اللاعب (تداول قبل الإرسال، بنك/رهن، تفاصيل عقار، قائمة، خروج) توقّف اللعبة كلها وتكمّل عند الإغلاق.
      نوافذ سير اللعب (شراء، مزاد، كروت، نرد) والتفاوض الجاري مع البوت بتشتغل عادي. */
@@ -426,7 +422,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
             </span>
           </div>
         )}
-        {!s.showDice && !s.card && !s.notice && <Toasts items={s.toasts} compact={h < 500} />}
+        {!s.showDice && !s.card && <Toasts items={s.toasts} compact={h < 500} />}
       </div>
       {s.showDice && <DiceOverlay engine={engine} />}
       {s.popup?.type === 'buy' && (iAct ? <BuyDialog engine={engine} /> : <WaitTurn what="قرار شراء" name={turnName} />)}
@@ -441,9 +437,6 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       {s.card && (reelId === s.card.id
         ? <Reel3D card={s.card.card as import('../game/data').CardDef} onDone={() => setReelId(null)} />
         : <CardDialog engine={engine} spectator={!iAct || !engine.s.players[engine.s.turn]?.human} />)}
-      {s.notice && !s.card && (reelN === s.notice.id
-        ? <Reel3D card={noticeAsCard(s.notice) as unknown as import('../game/data').CardDef} onDone={() => setReelN(null)} />
-        : <NoticeDialog engine={engine} n={s.notice} />)}
       {inspect !== null && (!s.popup || jailMin) && !s.auction && !s.card && s.phase !== 'over' && <InspectDialog engine={engine} tile={inspect} onClose={() => setInspect(null)} onBank={(t) => setBank({ open: true, tile: t })} />}
       {bank.open && s.phase !== 'over' && <BankDialog engine={engine} focus={bank.tile} onClose={() => setBank({ open: false, tile: null })} />}
       {s.phase === 'over' && <ResultsDialog engine={engine} onExit={onExit} onRestart={onRestart} />}
