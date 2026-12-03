@@ -1271,6 +1271,24 @@ export class Engine {
     if (r) r(accept);
   }
   /** البوت بيدوّر على عقار ناقص يكمّل به مجموعة ويعرض عليه سعر أعلى شوية */
+  /** قرض وتحالف للبوتات (لما الميزة شغالة في الإعدادات): البوت بيقترض لما الكاش يقل، بيسدد لما يغنى، وبيعرض تحالف أحيانًا */
+  private botFinance(idx: number) {
+    const p = this.P(idx); if (p.bankrupt || p.human) return;
+    const ai = this.botAI(idx);
+    if (this.settings.loans === true) {
+      if (p.loan?.owed) {
+        if (p.money > p.loan.owed + ai.buildReserve) this.repayLoan(idx);
+      } else if (p.money < ai.buildReserve * 0.5 && this.ownedTiles(idx).length >= 2 && Math.random() < 0.6) {
+        const lim = this.loanLimit(idx);
+        const amt = roundTo(Math.min(lim, ai.buildReserve * 1.5), this.step);
+        if (amt >= this.step) this.takeLoan(idx, amt);
+      }
+    }
+    if (this.settings.alliances === true && this.s.round >= 3 && this.alliesOf(idx).length < 1 && Math.random() < 0.2) {
+      const others = this.s.players.filter((o) => !o.bankrupt && o.idx !== idx && !this.areAllied(idx, o.idx));
+      if (others.length) { const t = others.reduce((a, b) => (this.net(a.idx) >= this.net(b.idx) ? a : b)); this.proposeAlliance(idx, t.idx); }
+    }
+  }
   private async botTradeRound(idx: number) {
     const p = this.P(idx);
     if (p.bankrupt) return;
@@ -1416,7 +1434,7 @@ export class Engine {
         await this.wait(900);
       }
     }
-    if (!p.human && !p.bankrupt && !(p.frozen && p.frozen > 0)) { if (TRADING_ON) await this.botTradeRound(idx); this.botBuildRound(idx); }
+    if (!p.human && !p.bankrupt && !(p.frozen && p.frozen > 0)) { this.botFinance(idx); if (TRADING_ON) await this.botTradeRound(idx); this.botBuildRound(idx); }
     if (p.inJail && !p.bankrupt) {
       const out = await this.jailTurn(idx);
       if (out !== 'free') {
@@ -1623,7 +1641,7 @@ export class Engine {
     if (p.loan?.owed) {
       const next = roundTo(p.loan.owed * 1.1, this.step);
       if (next > p.loan.owed) {
-        this.toast(`فايدة القرض (10%): المستحق على ${p.name} بقى ${fmt(next)} 🤝`, 'warn');
+        if (p.human) this.toast(`فايدة القرض (10%): المستحق على ${p.name} بقى ${fmt(next)} 🤝`, 'warn');
         p.loan.owed = next;
       }
     }
@@ -1775,7 +1793,7 @@ export class Engine {
     } else {
       const owner = this.P(st.owner);
       if (this.areAllied(idx, owner.idx)) {
-        this.toast(`تحالفك مع ${owner.name} وفّر عليك إيجار ${t.name} 🛡️`, 'good', { icon: '🛡️', title: 'تحالف', reason: `مفيش إيجار بينك وبين ${owner.name} على ${t.name} (اتوفّر ${fmt(this.rentOf(t.i))})`, who: p.name });
+        if (p.human || owner.human) this.toast(`تحالفك مع ${owner.name} وفّر عليك إيجار ${t.name} 🛡️`, 'good', { icon: '🛡️', title: 'تحالف', reason: `مفيش إيجار بينك وبين ${owner.name} على ${t.name} (اتوفّر ${fmt(this.rentOf(t.i))})`, who: p.name });
         this.persist();
         await this.wait(1400);
         return;
