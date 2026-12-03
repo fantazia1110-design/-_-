@@ -456,6 +456,15 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
         </div>
       )}
 
+      {!remote && !s.paused && !userWin && (s.auction || s.card || s.popup?.type === 'buy') && (
+        <button
+          onClick={() => engine.pause()}
+          aria-label="إيقاف مؤقت"
+          title="إيقاف مؤقت"
+          className="btn-3d absolute left-2 top-2 z-[85] grid h-11 w-11 place-items-center rounded-full bg-gradient-to-b from-[#6b3df0] to-[#3a1a9e] text-[20px] text-white shadow-[0_3px_0_rgba(0,0,0,.4)] ring-2 ring-white/70"
+        >⏸</button>
+      )}
+
       {s.paused && !prefsOpen && !userWin && (
         <div className="pause-ui a-fade absolute inset-0 z-[90] grid place-items-center bg-[#0c0520]/80 backdrop-blur-sm" dir="rtl">
           <div className="a-pop flex w-[min(380px,90%)] flex-col items-center gap-3 rounded-[30px] border-[5px] border-[var(--c-gold2)] bg-gradient-to-b from-[#4a22c4] to-[#2a1180] p-6 text-center text-white shadow-[0_10px_0_rgba(0,0,0,.4)]">

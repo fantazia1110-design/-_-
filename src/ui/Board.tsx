@@ -5,7 +5,7 @@ import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
 import { VoiceControl } from './VoiceControl';
-import { GROUPS, LEGEND_CARDS, charOf, fmt, fmtShort } from '../game/data';
+import { GROUPS, LEGEND_CARDS, LEVEL_NAMES, charOf, fmt, fmtShort } from '../game/data';
 import { placeImageUrl } from '../game/place-images';
 import { PlacePhoto } from './PlacePhoto';
 import type { Tile } from '../game/data';
@@ -36,6 +36,7 @@ const CORNER: Record<string, { label: string; short?: string; bg: string; top: b
   jail: { label: 'السجن', short: 'السجن', bg: 'var(--c-red)', top: false, kind: 'jail' },
 };
 
+const GROUP_SOLID: Record<string, string> = { sky: '#1673B5', red: '#B52235', orange: '#C46A06', teal: '#0B8074', green: '#238A3C', pink: '#BC3A78', gold: '#B58300', brown: '#76491F' };
 function bandStyle(side: Tile['side'], color: string) {
   const th = 11;
   if (side === 'top') return { left: 0, right: 0, bottom: 0, height: th, background: color };
@@ -101,7 +102,7 @@ function IsoHouse({ x, y, w, h, d, roof, wall, door, ink }: { x: number; y: numb
   );
 }
 
-function Buildings({ level, color, dim }: { level: number; color: string; dim?: boolean }) {
+export function Buildings({ level, color, dim }: { level: number; color: string; dim?: boolean }) {
   if (level <= 0) return null;
   const ink = 'var(--c-dark2)';
   const wall: [string, string, string] = ['#F7EBCB', '#D8C194', '#FFF6DC'];
@@ -243,6 +244,52 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
   const price = owner ? (usable >= 100 ? `إيجار ${fmt(engine.rentOf(t.i))}` : fmt(engine.rentOf(t.i))) : fmt(t.price);
   /* صورة المحافظة/المعلم (مصر) — تُعرض كاملة داخل الخانة بلا قص (object-fit: contain) */
   const photo = placeImageUrl(engine.country.id, t.i);
+  if (owner) {
+    /* خانة مملوكة: صورة المكان كاملة + مبنى 3D بيكبر مع المستوى + شريط اسم صلب بلون المجموعة (بدون توهج) */
+    const gcol = GROUP_SOLID[t.group!] ?? '#333';
+    const lvl = Math.max(0, Math.min(5, st.level));
+    const rentTxt = fmt(engine.rentOf(t.i));
+    return (
+      <button
+        onClick={onClick}
+        className={`a-tile absolute flex flex-col overflow-hidden text-[var(--c-dark2)]${s.groupCele?.group === t.group ? ' a-cele' : ''}`}
+        style={{
+          ...base,
+          background: '#FFFBF0',
+          border: `2.5px solid ${owner.color}`,
+          boxShadow: focusStyle.boxShadow ?? '0 2px 4px rgba(0,0,0,.28)',
+          padding: 0,
+          ...focusStyle,
+        }}
+        title={`${t.name} — ${owner.name} · ${LEVEL_NAMES[lvl]} · ${price}`}
+      >
+        <span className="relative block min-h-0 flex-1 overflow-hidden" style={{ opacity: st.mortgaged ? 0.5 : 1, filter: st.mortgaged ? 'grayscale(.7)' : undefined }}>
+          {photo ? (
+            <PlacePhoto countryId={engine.country.id} tile={t.i} lazy boxRatio={(tx - TILE_INSET * 2 - 5) / (TY - TILE_INSET * 2 - 5 - 28)} className="absolute inset-0 h-full w-full select-none" />
+          ) : (
+            <PropertyArt tile={t.i} className="absolute left-1/2 top-1/2 h-[44px] w-[44px] -translate-x-1/2 -translate-y-1/2" />
+          )}
+          <img
+            key={lvl}
+            src={`${import.meta.env.BASE_URL}images/bldg/l${lvl}.webp`}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="pointer-events-none absolute select-none"
+            style={{ left: '50%', bottom: -1, height: 76, transform: 'translateX(-50%)', maxWidth: 'none' }}
+          />
+          <span className="absolute right-0.5 top-0.5 z-10"><Avatar id={owner.id} size={20} still /></span>
+          {st.debt && <span className="absolute bottom-0.5 right-1 z-10 text-[11px]">⏳</span>}
+          {st.mortgaged && <span className="absolute bottom-0.5 left-1 z-10 text-[11px]">🏦</span>}
+        </span>
+        <span dir="rtl" className="relative z-10 flex shrink-0 flex-col items-center justify-center px-0.5 text-center text-white" style={{ background: gcol, height: 28, lineHeight: 1.1 }}>
+          <span className="max-w-full truncate font-black" style={{ fontSize: fitFont(t.name, usable, 9.5, usable >= 100 ? 14 : 12.5) }}>{t.name}</span>
+          <span className="max-w-full whitespace-nowrap text-[9.5px] font-bold opacity-95">{LEVEL_NAMES[lvl]} · {rentTxt}</span>
+        </span>
+      </button>
+    );
+  }
+
   return (
     <button
       onClick={onClick}
