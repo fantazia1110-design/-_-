@@ -62,10 +62,10 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
       onClick={() => { sfx.click(); onChange(!on); }}
       className="relative h-[27px] w-[48px] shrink-0 rounded-full transition-[background,box-shadow] duration-200 active:translate-y-[1px]"
       style={{
-        background: on ? 'linear-gradient(180deg,#46dc86,#0f8a48)' : 'linear-gradient(180deg,#9b8fd6,#5a4aa8)',
+        background: on ? 'linear-gradient(180deg,var(--k-46dc86),var(--k-0f8a48))' : 'linear-gradient(180deg,var(--k-9b8fd6),var(--k-5a4aa8))',
         boxShadow: on
-          ? 'inset 0 1px 4px rgba(0,0,0,.28), inset 0 -1px 0 rgba(255,255,255,.25), 0 2px 0 #086230, 0 0 10px rgba(52,199,106,.45)'
-          : 'inset 0 1px 4px rgba(0,0,0,.32), 0 2px 0 #3b2f7a',
+          ? 'inset 0 1px 4px rgba(0,0,0,.28), inset 0 -1px 0 rgba(255,255,255,.25), 0 2px 0 var(--k-086230), 0 0 10px rgba(52,199,106,.45)'
+          : 'inset 0 1px 4px rgba(0,0,0,.32), 0 2px 0 var(--k-3b2f7a)',
         border: '1px solid rgba(255,255,255,.32)',
       }}
     >
@@ -75,8 +75,8 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
         className="absolute top-[3px] grid h-[19px] w-[19px] place-items-center rounded-full text-[10px] font-black transition-[right,box-shadow] duration-200 ease-out"
         style={{
           right: on ? 4 : 25,
-          color: on ? '#0f8a48' : 'var(--c-violet)',
-          background: 'linear-gradient(180deg,var(--c-white),#e8ebf3)',
+          color: on ? 'var(--k-0f8a48)' : 'var(--c-violet)',
+          background: 'linear-gradient(180deg,var(--c-white),var(--k-e8ebf3))',
           boxShadow: on ? '0 2px 5px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.6)' : '0 2px 4px rgba(0,0,0,.35)',
         }}
       >
@@ -187,25 +187,25 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           >
             ✕
           </button>
-          <h1 className={`font-display font-extrabold text-[var(--c-gold)] drop-shadow-[0_3px_0_#7a1fb3] ${short ? 'text-[24px]' : 'text-[32px]'}`}>
+          <h1 className={`font-display font-extrabold text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)] ${short ? 'text-[24px]' : 'text-[32px]'}`}>
             ⚙️ الإعدادات
           </h1>
           <span className="h-10 w-10 shrink-0" />
         </div>
 
         {/* الصوت */}
-        <Section icon="🔊" title="الصوت" tint={['#7d4bff', '#4a1fbf']}>
+        <Section icon="🔊" title="الصوت" tint={['var(--k-7d4bff)', 'var(--k-4a1fbf)']}>
           <VoiceToggleButton className="mb-0.5" />
           <Row icon="🎚️" title="مستوى الصوت" hint={muted ? 'مقفول — الأصوات متوقفة' : 'مستوى ثابت لكل الجمل'} tint="var(--c-violet2)">
             <Level label="مستوى أصوات الشخصيات" value={vvol / 100} disabled={muted} onChange={setVoiceVol} />
           </Row>
-          <Row icon="🏙️" title="تعليق على الأماكن" hint="Zephyr يقول اسم المكان اللي وقفت عليه" tint="#e07b00">
+          <Row icon="🏙️" title="تعليق على الأماكن" hint="Zephyr يقول اسم المكان اللي وقفت عليه" tint="var(--k-e07b00)">
             <Switch on={p.placesOn} onChange={(v) => up({ placesOn: v })} label="تعليق الأماكن" />
           </Row>
-          <Row icon="🔔" title="المؤثرات الصوتية" hint="النرد · الكاش · الشراء · الفوز" tint="#0e8f6b">
+          <Row icon="🔔" title="المؤثرات الصوتية" hint="النرد · الكاش · الشراء · الفوز" tint="var(--k-0e8f6b)">
             <Switch on={p.sfxOn} onChange={(v) => up({ sfxOn: v })} label="المؤثرات" />
           </Row>
-          <Row icon="🎚️" title="مستوى المؤثرات" tint="#0e8f6b">
+          <Row icon="🎚️" title="مستوى المؤثرات" tint="var(--k-0e8f6b)">
             <Level label="مستوى المؤثرات" value={p.sfxVol} disabled={!p.sfxOn} onChange={(v) => up({ sfxVol: v })} />
           </Row>
           <div className="mt-0.5 flex gap-1.5">
@@ -215,30 +215,30 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         </Section>
 
         {/* قواعد اللعب */}
-        <Section icon="🎮" title="قواعد اللعب" note="للمباريات الجديدة" tint={['#ffa726', '#e07b00']}>
-          <Row icon="🧾" title="السماح بالتقسيط" hint="مقدم + أقساط كل لفة" tint="#e07b00">
+        <Section icon="🎮" title="قواعد اللعب" note="للمباريات الجديدة" tint={['var(--k-ffa726)', 'var(--k-e07b00)']}>
+          <Row icon="🧾" title="السماح بالتقسيط" hint="مقدم + أقساط كل لفة" tint="var(--k-e07b00)">
             <Switch on={p.installments} onChange={(v) => up({ installments: v })} label="التقسيط" />
           </Row>
-          <Row icon="🔨" title="السماح بالمزاد" hint="تسريب العقار للدلال" tint="#b0324a">
+          <Row icon="🔨" title="السماح بالمزاد" hint="تسريب العقار للدلال" tint="var(--k-b0324a)">
             <Switch on={p.auctions} onChange={(v) => up({ auctions: v })} label="المزاد" />
           </Row>
-          <Row icon="📈" title="الأحداث الاقتصادية" hint="طفرة وانهيار وأزمات بين الجولات" tint="#12803a">
+          <Row icon="📈" title="الأحداث الاقتصادية" hint="طفرة وانهيار وأزمات بين الجولات" tint="var(--k-12803a)">
             <Switch on={p.events} onChange={(v) => up({ events: v })} label="الأحداث" />
           </Row>
           <Row icon="💰" title="ضريبة الإيجار المتغيرة" hint="من 2% لـ 8% من الإيجار للبنك حسب الحدث" tint="var(--c-violet2)">
             <Switch on={p.rentTax} onChange={(v) => up({ rentTax: v })} label="ضريبة الإيجار" />
           </Row>
-          <Row icon="🤝" title="القروض بضمان عقار" hint="قرض بفايدة 10% كل لفة من شاشة البنك" tint="#B06A00">
+          <Row icon="🤝" title="القروض بضمان عقار" hint="قرض بفايدة 10% كل لفة من شاشة البنك" tint="var(--k-b06a00)">
             <Switch on={p.loans} onChange={(v) => up({ loans: v })} label="القروض" />
           </Row>
-          <Row icon="🛡️" title="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" tint="#0e8f6b">
+          <Row icon="🛡️" title="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" tint="var(--k-0e8f6b)">
             <Switch on={p.alliances} onChange={(v) => up({ alliances: v })} label="التحالفات" />
           </Row>
         </Section>
 
         {/* السرعة والحركة */}
-        <Section icon="⚡" title="السرعة والحركة" tint={['#26c6a0', '#0e7f68']}>
-          <Row icon="⏩" title="سرعة اللعب" hint="بتقصّر وقت حركة النرد والانتقالات" tint="#0e8f6b">
+        <Section icon="⚡" title="السرعة والحركة" tint={['var(--k-26c6a0)', 'var(--k-0e7f68)']}>
+          <Row icon="⏩" title="سرعة اللعب" hint="بتقصّر وقت حركة النرد والانتقالات" tint="var(--k-0e8f6b)">
             <div className="flex gap-1 rounded-xl bg-[var(--c-panel2)]/10 p-0.5">
               {([1, 1.4, 2] as Speed[]).map((s) => (
                 <button
@@ -246,7 +246,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                   onClick={() => { sfx.click(); up({ speed: s }); }}
                   className="rounded-lg px-2 py-0.5 text-[11.5px] font-black transition-all duration-150"
                   style={p.speed === s
-                    ? { background: 'linear-gradient(180deg,var(--c-gold),#e8a300)', color: 'var(--c-brown)', boxShadow: '0 2px 0 #b27400' }
+                    ? { background: 'linear-gradient(180deg,var(--c-gold),var(--k-e8a300))', color: 'var(--c-brown)', boxShadow: '0 2px 0 var(--k-b27400)' }
                     : { color: 'var(--c-panel2)' }}
                 >
                   {s === 1 ? 'عادي' : s === 1.4 ? 'سريع' : 'فائق'}
@@ -260,7 +260,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         </Section>
 
         {/* شكل راجل المزاد */}
-        <Section icon="🎭" title="شكل راجل المزاد" note="يظهر في نافذة المزاد" tint={['#c05a2a', '#8a3a12']}>
+        <Section icon="🎭" title="شكل راجل المزاد" note="يظهر في نافذة المزاد" tint={['var(--k-c05a2a)', 'var(--k-8a3a12)']}>
           {/* الأربع شخصيات في صف واحد بجوار بعض على كل المقاسات */}
           <div className="grid grid-cols-5 gap-1.5">
             {([['auto', 'تلقائي'], ['saeedi', 'صعيدي'], ['beach', 'قميص بحر'], ['suit', 'بدلة'], ['bahary', 'بحري إسكندري']] as [DallalVariant | 'auto', string][]).map(([v, name]) => {
@@ -280,7 +280,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                     ? <div className="grid h-[56px] w-[56px] place-items-center rounded-full bg-[var(--c-panel2)]/10 text-[24px]">🗺️</div>
                     : <Dallal size={56} variant={v} />}
                   <span className="text-[10px] font-black leading-tight text-[var(--c-panel2)]">{name}</span>
-                  <span className="text-[8.5px] font-bold" style={{ color: on ? '#C46A06' : '#2b267066' }}>{on ? '✓ مختار' : 'اختار'}</span>
+                  <span className="text-[8.5px] font-bold" style={{ color: on ? 'var(--k-c46a06)' : '#2b267066' }}>{on ? '✓ مختار' : 'اختار'}</span>
                 </button>
               );
             })}
@@ -306,7 +306,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             icon="↩️"
             title="استعادة الافتراضي"
             hint={`صوت ${Math.round(DEFAULT_PREFS.voiceVol * 100)}% · سرعة عادية · حركات شغالة`}
-            tint="#b0324a"
+            tint="var(--k-b0324a)"
           >
             <Button variant="white" size="sm" onClick={() => { resetPrefs(); setP(getPrefs()); setNote('رجعنا للإعدادات الافتراضية'); }}>
               استعادة

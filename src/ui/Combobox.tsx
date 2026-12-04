@@ -177,11 +177,11 @@ export function Combobox({
         className={`btn-3d flex w-full items-center gap-2 rounded-2xl px-2.5 py-1.5 text-right ${compact ? '' : 'min-h-[50px]'} ${disabled ? 'cursor-not-allowed opacity-55' : ''}`}
         style={dark
           ? { background: 'rgba(255,255,255,.14)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,.28)', color: 'var(--c-white)' }
-          : { background: 'var(--c-cream)', boxShadow: '0 0 0 3px var(--c-panel), 0 4px 0 #b9a77a', color: 'var(--c-ink)' }}
+          : { background: 'var(--c-cream)', boxShadow: '0 0 0 3px var(--c-panel), 0 4px 0 var(--k-b9a77a)', color: 'var(--c-ink)' }}
       >
         {current?.icon}
         <span className="min-w-0 flex-1 leading-tight">
-          <span className={`block truncate text-[14.5px] font-black ${current ? '' : (dark ? 'text-white/60' : 'text-[#8d84b3]')}`}>
+          <span className={`block truncate text-[14.5px] font-black ${current ? '' : (dark ? 'text-white/60' : 'text-[var(--k-8d84b3)]')}`}>
             {current?.label ?? placeholder}
           </span>
           {current?.sub && (
@@ -212,7 +212,7 @@ export function Combobox({
             bottom: pos.up ? window.innerHeight - pos.top : undefined,
             left: pos.left,
             width: pos.width,
-            background: 'linear-gradient(180deg,#33207f,#241255)',
+            background: 'linear-gradient(180deg,var(--k-33207f),var(--k-241255))',
             boxShadow: '0 0 0 3px var(--c-gold2), 0 9px 0 rgba(10,5,40,.55), 0 18px 40px rgba(0,0,0,.45)',
             transformOrigin: pos.up ? 'bottom center' : 'top center',
           }}
@@ -248,8 +248,8 @@ export function Combobox({
                   onClick={() => pick(o.id)}
                   className="flex w-full items-center gap-2 rounded-2xl px-2 py-1.5 text-right transition-colors duration-100"
                   style={{
-                    background: on ? 'linear-gradient(90deg,#FFE07A,var(--c-gold2))' : hovered ? 'rgba(255,255,255,.14)' : 'transparent',
-                    color: on ? '#2a1a00' : 'var(--c-white)',
+                    background: on ? 'linear-gradient(90deg,var(--k-ffe07a),var(--c-gold2))' : hovered ? 'rgba(255,255,255,.14)' : 'transparent',
+                    color: on ? 'var(--k-2a1a00)' : 'var(--c-white)',
                     boxShadow: hovered && !on ? 'inset 0 0 0 1.5px rgba(255,255,255,.28)' : undefined,
                   }}
                 >
@@ -257,7 +257,7 @@ export function Combobox({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-black leading-tight">{o.label}</span>
                     {o.sub && (
-                      <span className={`block truncate text-[10.5px] font-bold ${on ? 'text-[#5c4300]' : 'text-white/60'}`}>{o.sub}</span>
+                      <span className={`block truncate text-[10.5px] font-bold ${on ? 'text-[var(--k-5c4300)]' : 'text-white/60'}`}>{o.sub}</span>
                     )}
                   </span>
                   {on && <span className="shrink-0 text-[13px]">✔</span>}

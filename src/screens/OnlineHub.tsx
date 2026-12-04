@@ -110,12 +110,12 @@ function MeTab({ o, say }: Props) {
           </div>
         </Card>
       )}
-      <div className="relative overflow-hidden rounded-[28px] border-[4px] border-[#FFC22E] p-4 text-white shadow-[0_8px_0_rgba(10,5,50,.45)]" style={{ background: 'var(--th-head-grad)' }}>
+      <div className="relative overflow-hidden rounded-[28px] border-[4px] border-[var(--k-ffc22e)] p-4 text-white shadow-[0_8px_0_rgba(10,5,50,.45)]" style={{ background: 'var(--th-head-grad)' }}>
         <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
         <div className="relative flex items-center gap-3">
           <button type="button" onClick={() => { sfx.click(); setPicking((v) => !v); }} aria-label="غيّر شخصيتك" className="relative shrink-0">
-            <span className="block rounded-full bg-gradient-to-b from-[#FFE58A] to-[#D98A00] p-0.5 shadow-[0_4px_0_rgba(10,5,50,.4)]"><Face name={p.name} photo={p.photoURL} size={72} charId={p.charId} /></span>
-            <span className="absolute -bottom-1 -left-1 grid h-8 w-8 place-items-center rounded-full bg-[var(--c-panel)] ring-2 ring-[#FFC22E]"><OIcon name="edit" size={18} /></span>
+            <span className="block rounded-full bg-gradient-to-b from-[var(--k-ffe58a)] to-[var(--k-d98a00)] p-0.5 shadow-[0_4px_0_rgba(10,5,50,.4)]"><Face name={p.name} photo={p.photoURL} size={72} charId={p.charId} /></span>
+            <span className="absolute -bottom-1 -left-1 grid h-8 w-8 place-items-center rounded-full bg-[var(--c-panel)] ring-2 ring-[var(--k-ffc22e)]"><OIcon name="edit" size={18} /></span>
           </button>
           <div className="min-w-0 flex-1">
             <div className="truncate text-[22px] font-black leading-tight">{p.name}</div>
@@ -128,12 +128,12 @@ function MeTab({ o, say }: Props) {
         </div>
         <div className="relative mt-3 grid grid-cols-3 gap-2">
           {([['coin', 'العملات', fmt(p.coins)], ['crown', 'فوز', fmt(p.wins)], ['dice', 'مباريات', fmt(p.games)]] as [OnlineIconName, string, string][]).map(([ic, l, v]) => (
-            <div key={l} className="flex flex-col items-center rounded-2xl bg-black/25 px-1 py-2 ring-1 ring-white/15"><OIcon name={ic} size={30} /><b className="text-[17px] font-black leading-none text-[#FFE58A]">{v}</b><span className="mt-0.5 text-[11px] font-bold text-white/70">{l}</span></div>
+            <div key={l} className="flex flex-col items-center rounded-2xl bg-black/25 px-1 py-2 ring-1 ring-white/15"><OIcon name={ic} size={30} /><b className="text-[17px] font-black leading-none text-[var(--k-ffe58a)]">{v}</b><span className="mt-0.5 text-[11px] font-bold text-white/70">{l}</span></div>
           ))}
         </div>
         {o.signedIn && (
           <div className="relative mt-3 flex items-center gap-2 rounded-2xl bg-black/25 px-3 py-2 ring-1 ring-white/15">
-            <div className="min-w-0 flex-1"><div className="text-[11px] font-bold text-white/70">كود صاحبك</div><b className="text-[20px] tracking-[.25em] text-[#FFE58A]">{p.friendCode}</b></div>
+            <div className="min-w-0 flex-1"><div className="text-[11px] font-bold text-white/70">كود صاحبك</div><b className="text-[20px] tracking-[.25em] text-[var(--k-ffe58a)]">{p.friendCode}</b></div>
             <Button size="xs" variant="gold" onClick={() => { sfx.click(); void copyCode(); }}><span className="flex items-center gap-1"><OIcon name="copy" size={16} />{copied ? 'اتنسخ' : 'انسخ'}</span></Button>
             <Button size="xs" variant="primary" onClick={() => void o.logout()}>خروج</Button>
           </div>
@@ -156,7 +156,7 @@ function MeTab({ o, say }: Props) {
         <Head icon="gift" right={<Chip color="var(--c-orange)">{fmt(p.streak)} يوم ورا بعض</Chip>}>هدية الدخول اليومية</Head>
         <div className="grid grid-cols-7 gap-1.5">
           {DAILY_CYCLE.map((c, i) => (
-            <div key={i} className={`rounded-xl px-1 py-2 text-center text-[11px] font-black ring-2 ${i === day && st.ready ? 'bg-[var(--c-gold)] ring-[var(--c-orange)] a-glow' : i < (st.ready ? day : p.streak % 7 || 7) ? 'bg-[#d6f5de] ring-[var(--c-green2)]' : 'bg-white ring-[var(--c-lav)]'}`}>
+            <div key={i} className={`rounded-xl px-1 py-2 text-center text-[11px] font-black ring-2 ${i === day && st.ready ? 'bg-[var(--c-gold)] ring-[var(--c-orange)] a-glow' : i < (st.ready ? day : p.streak % 7 || 7) ? 'bg-[var(--k-d6f5de)] ring-[var(--c-green2)]' : 'bg-white ring-[var(--c-lav)]'}`}>
               <div>يوم {i + 1}</div><div className="flex justify-center"><IconCoin size={20} /></div><div>{fmt(c / 1000)}ك</div>
             </div>
           ))}
@@ -303,7 +303,7 @@ function Seg<T extends number | string | boolean>({ value, set, opts, disabled }
     <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0,1fr))` }}>
       {opts.map(([v, l]) => (
         <button key={String(v)} tabIndex={disabled ? -1 : 0} onClick={() => { sfx.click(); set(v); }}
-          className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${disabled ? 'pointer-events-none' : ''} ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_#b27400]' : 'bg-white/15 text-white ring-1 ring-white/20'} ${disabled && value !== v ? 'opacity-50' : ''}`}>{l}</button>
+          className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${disabled ? 'pointer-events-none' : ''} ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-white/15 text-white ring-1 ring-white/20'} ${disabled && value !== v ? 'opacity-50' : ''}`}>{l}</button>
       ))}
     </div>
   );
@@ -467,7 +467,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
           <div key={x.uid} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/12">
             <span className="rounded-full p-0.5" style={{ background: x.color ?? '#fff' }}><Face name={x.name} photo={x.photoURL} charId={x.charId} /></span>
             <span className="min-w-0 flex-1 truncate text-[14px] font-black text-white">{x.uid === room.hostId && <span className="ml-1 inline-block align-middle"><OIcon name="crown" size={20} /></span>}{x.name}{x.uid === p.uid ? ' (أنت)' : ''} <span className="text-[11px] font-bold text-white/65">· {CHARS.find((c) => c.id === x.charId)?.name}</span></span>
-            <Chip color={x.ready || x.isBot ? 'var(--c-green2)' : '#8a7fbb'}>{x.ready || x.isBot ? 'جاهز' : 'مش جاهز'}</Chip>
+            <Chip color={x.ready || x.isBot ? 'var(--c-green2)' : 'var(--k-8a7fbb)'}>{x.ready || x.isBot ? 'جاهز' : 'مش جاهز'}</Chip>
           </div>
         ))}
         {isHost && <Button variant="primary" disabled={room.players.length >= room.maxPlayers} onClick={() => void rooms.addBotToRoom(room.code, p.uid, CHARS.map((c) => c.id).find((c) => !room.players.some((x) => x.charId === c)) ?? 'mona')}>أضف كمبيوتر</Button>}
@@ -482,7 +482,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
       <SettingsPanel max={room.maxPlayers} cfg={cfgOf(room)} readOnly={!isHost}
         onChange={(m, c) => { void rooms.updateRoomSettings(room.code, p.uid, { maxPlayers: m, cfg: c }); }} />
       {isHost && MATCHMAKING && <Seg value={!!room.public} set={(v) => { void rooms.updateRoomSettings(room.code, p.uid, { public: v }); }} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
-      <div className="sticky bottom-0 z-20 -mx-5 flex flex-col gap-2 px-5 pb-3 pt-4" style={{ background: '#1a1040', borderTop: '2px solid rgba(255,255,255,.14)' }}>
+      <div className="sticky bottom-0 z-20 -mx-5 flex flex-col gap-2 px-5 pb-3 pt-4" style={{ background: 'var(--k-1a1040)', borderTop: '2px solid rgba(255,255,255,.14)' }}>
         {!isHost && <Button variant="gold" size="xl" glow onClick={() => void rooms.setReady(room.code, p.uid, !me?.ready)}>{me?.ready ? 'مش جاهز' : 'أنا جاهز'}</Button>}
         {isHost && <Button variant="gold" size="xl" glow shine disabled={!canStart} onClick={() => void rooms.startRoom(room.code, p.uid)}>ابدأ المباراة</Button>}
         <p className="text-center text-xs font-bold text-white/60">{isHost ? 'تبدأ المباراة لما كل اللاعبين يبقوا جاهزين' : 'اختار شخصيتك وادوس «أنا جاهز». المباراة بتبدأ لما صاحب الغرفة يبدأ'}</p>
@@ -522,7 +522,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
               <CountryBlock countryId={cfg.countryId} onChange={(id) => setCfg({ ...cfg, countryId: id, startCash: countryOf(id).economy.startingBalance })} />
               <SettingsPanel max={max} cfg={cfg} onChange={(m, c) => { setMax(m); setCfg(c); }} />
               {MATCHMAKING && <Seg value={pub} set={setPub} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
-              <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: '#1a1040', borderTop: '2px solid rgba(255,255,255,.14)' }}>
+              <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: 'var(--k-1a1040)', borderTop: '2px solid rgba(255,255,255,.14)' }}>
                 <Button variant="gold" size="xl" glow shine className="w-full" disabled={busy} onClick={async () => { sfx.click(); setBusy(true); try { enter(await rooms.createRoom(named, char, [], { public: pub, maxPlayers: max, cfg })); setCreating(false); } catch (e) { err(e); } setBusy(false); }}>إنشاء الغرفة</Button>
               </div>
             </>

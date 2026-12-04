@@ -64,11 +64,11 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
       className={`group relative flex w-full items-center gap-2.5 overflow-hidden rounded-2xl px-2.5 py-2 text-right transition-transform duration-150 active:translate-y-[2px] ${className}`}
       style={{
         background: muted
-          ? 'linear-gradient(160deg,#8b7fd0,#4a3d9a)'
-          : 'linear-gradient(160deg,#3ad07a,#12874a)',
+          ? 'linear-gradient(160deg,var(--k-8b7fd0),var(--k-4a3d9a))'
+          : 'linear-gradient(160deg,var(--k-3ad07a),var(--k-12874a))',
         boxShadow: muted
-          ? '0 4px 0 #2a2070, inset 0 1px 0 rgba(255,255,255,.22)'
-          : '0 4px 0 #0a6b38, 0 6px 14px rgba(26,143,69,.35), inset 0 1px 0 rgba(255,255,255,.28)',
+          ? '0 4px 0 var(--k-2a2070), inset 0 1px 0 rgba(255,255,255,.22)'
+          : '0 4px 0 var(--k-0a6b38), 0 6px 14px rgba(26,143,69,.35), inset 0 1px 0 rgba(255,255,255,.28)',
         border: '1px solid rgba(255,255,255,.28)',
       }}
     >
@@ -100,7 +100,7 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
             className="block h-full rounded-full transition-[width] duration-200"
             style={{
               width: muted ? '0%' : `${Math.max(4, volume)}%`,
-              background: muted ? 'transparent' : 'linear-gradient(90deg,#FFF6C2,var(--c-gold2))',
+              background: muted ? 'transparent' : 'linear-gradient(90deg,var(--k-fff6c2),var(--c-gold2))',
             }}
           />
         </span>
@@ -119,8 +119,8 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
           className="absolute top-[3px] grid h-4 w-4 place-items-center rounded-full text-[9px] font-black transition-[right,box-shadow] duration-200 ease-out"
           style={{
             right: muted ? 21 : 3,
-            color: muted ? 'var(--c-violet)' : '#12874a',
-            background: 'linear-gradient(180deg,var(--c-white),#e9ecf4)',
+            color: muted ? 'var(--c-violet)' : 'var(--k-12874a)',
+            background: 'linear-gradient(180deg,var(--c-white),var(--k-e9ecf4))',
             boxShadow: '0 1px 3px rgba(0,0,0,.4)',
           }}
         >
@@ -203,7 +203,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
                 aria-label={active ? `إيقاف عينة ${c.name}` : `تشغيل عينة ${c.name}`}
                 title={active ? `إيقاف عينة ${c.name}` : `تشغيل عينة ${c.name}`}
                 className="rounded-lg px-2 py-1 text-[10px] font-black transition-colors"
-                style={{ background: active ? 'var(--c-gold2)' : 'rgba(255,255,255,.16)', color: active ? '#241a05' : 'var(--c-white)' }}
+                style={{ background: active ? 'var(--c-gold2)' : 'rgba(255,255,255,.16)', color: active ? 'var(--k-241a05)' : 'var(--c-white)' }}
               >
                 {active ? '⏸' : '🎧'} {c.name}
               </button>

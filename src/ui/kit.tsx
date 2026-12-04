@@ -15,12 +15,12 @@ export const useStage = () => useContext(StageCtx);
 
 /* ---------------- Buttons ---------------- */
 const VARIANTS = {
-  primary: 'bg-gradient-to-b from-[#9b7bff] to-[var(--c-violet2)] text-white shadow-[0_5px_0_var(--th-deep)]',
-  gold: 'bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] text-[var(--c-brown)] shadow-[0_5px_0_#b27400]',
-  green: 'bg-gradient-to-b from-[#3acb6b] to-[#1d9a45] text-white shadow-[0_5px_0_#0f6a2d]',
-  red: 'bg-gradient-to-b from-[#ff7a7a] to-[#e03545] text-white shadow-[0_5px_0_#9c1626]',
-  white: 'bg-gradient-to-b from-white to-[#f0eaff] text-[var(--c-panel2)] shadow-[0_5px_0_#c3b7e6]',
-  dark: 'bg-gradient-to-b from-[#4a3796] to-[#2f2070] text-white shadow-[0_5px_0_#150c36]',
+  primary: 'bg-gradient-to-b from-[var(--th-light)] to-[var(--c-violet2)] text-white shadow-[0_5px_0_var(--th-deep)]',
+  gold: 'bg-gradient-to-b from-[var(--k-ffdc5e)] to-[var(--k-ffb300)] text-[var(--c-brown)] shadow-[0_5px_0_var(--k-b27400)]',
+  green: 'bg-gradient-to-b from-[var(--k-3acb6b)] to-[var(--k-1d9a45)] text-white shadow-[0_5px_0_var(--k-0f6a2d)]',
+  red: 'bg-gradient-to-b from-[var(--k-ff7a7a)] to-[var(--k-e03545)] text-white shadow-[0_5px_0_var(--k-9c1626)]',
+  white: 'bg-gradient-to-b from-white to-[var(--k-f0eaff)] text-[var(--c-panel2)] shadow-[0_5px_0_var(--k-c3b7e6)]',
+  dark: 'bg-gradient-to-b from-[var(--k-4a3796)] to-[var(--k-2f2070)] text-white shadow-[0_5px_0_var(--k-150c36)]',
 } as const;
 const SIZES = {
   xs: 'px-2.5 py-1 text-xs rounded-lg',
@@ -56,7 +56,7 @@ export function Card({ children, className = '', tone = 'cream' }: { children: R
   const t = {
     cream: 'bg-[var(--c-cream)] text-[var(--c-ink)] border-[3px] border-[var(--c-panel)] shadow-[0_8px_0_rgba(15,10,60,.45),0_20px_40px_rgba(0,0,0,.35)]',
     glass: 'bg-white/10 text-white border border-white/20 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,.3)]',
-    dark: 'bg-[#241255] text-white border-2 border-[#4b32a0] shadow-[0_8px_0_rgba(10,5,40,.6)]',
+    dark: 'bg-[var(--k-241255)] text-white border-2 border-[var(--k-4b32a0)] shadow-[0_8px_0_rgba(10,5,40,.6)]',
   }[tone];
   return <div className={`rounded-3xl ${t} ${className}`}>{children}</div>;
 }
@@ -77,7 +77,7 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
         <span className="block text-base font-extrabold">{label}</span>
         {hint && <span className="block text-xs text-white/60">{hint}</span>}
       </span>
-      <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? 'bg-[#2fcb64]' : 'bg-white/25'}`}>
+      <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? 'bg-[var(--k-2fcb64)]' : 'bg-white/25'}`}>
         <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? 'right-0.5' : 'right-[1.375rem]'}`} />
       </span>
     </button>
@@ -114,9 +114,9 @@ export function PlayerBadge({ id, name, money, active, sub }: { id: CharId; name
 export function Coin({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className="inline-block shrink-0">
-      <circle cx={12} cy={12} r={11} fill="var(--c-gold-deep2)" stroke="#9a6a00" strokeWidth={1.6} />
-      <circle cx={12} cy={12} r={7.6} fill="#FFD84D" stroke="#C48A00" strokeWidth={1} />
-      <path d="M9 8.5 Q12 6 15 8.5 M9 15.5 Q12 18 15 15.5 M12 7.5 V16.5" stroke="#9a6a00" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+      <circle cx={12} cy={12} r={11} fill="var(--c-gold-deep2)" stroke="var(--k-9a6a00)" strokeWidth={1.6} />
+      <circle cx={12} cy={12} r={7.6} fill="var(--k-ffd84d)" stroke="var(--k-c48a00)" strokeWidth={1} />
+      <path d="M9 8.5 Q12 6 15 8.5 M9 15.5 Q12 18 15 15.5 M12 7.5 V16.5" stroke="var(--k-9a6a00)" strokeWidth={1.6} fill="none" strokeLinecap="round" />
     </svg>
   );
 }
@@ -143,26 +143,26 @@ export function TimerBar({ left, max, label = 'فاضل' }: { left: number; max:
   const urgent = left <= 5;
   return (
     <div className="flex items-center gap-2" dir="rtl">
-      <span className={`min-w-[3.4rem] text-xs font-black ${urgent ? 'text-[#e03545]' : 'text-[var(--c-ink)]'}`}>{label} {Math.ceil(left)} ث</span>
-      <ProgressBar value={left} max={max} color={urgent ? '#e03545' : 'var(--c-orange)'} className="flex-1" h={9} />
+      <span className={`min-w-[3.4rem] text-xs font-black ${urgent ? 'text-[var(--k-e03545)]' : 'text-[var(--c-ink)]'}`}>{label} {Math.ceil(left)} ث</span>
+      <ProgressBar value={left} max={max} color={urgent ? 'var(--k-e03545)' : 'var(--c-orange)'} className="flex-1" h={9} />
     </div>
   );
 }
 
 /* ---------------- Notifications ---------------- */
-const TOAST_BG = { info: 'bg-[#3b2a8c]', good: 'bg-[var(--c-green2)]', bad: 'bg-[var(--c-red)]', warn: 'bg-[#d98a0b]' };
+const TOAST_BG = { info: 'bg-[var(--k-3b2a8c)]', good: 'bg-[var(--c-green2)]', bad: 'bg-[var(--c-red)]', warn: 'bg-[var(--k-d98a0b)]' };
 const CARD_TONE = {
-  info: { a: '#5b6cf0', b: '#2d2a9c', fg: '#2d2a9c' },
-  good: { a: '#2fc468', b: '#12803a', fg: '#12803a' },
-  bad: { a: '#ee4a5e', b: '#a81a2e', fg: '#c62840' },
-  warn: { a: '#ffb02e', b: '#c76a08', fg: '#b45f06' },
+  info: { a: 'var(--k-5b6cf0)', b: 'var(--k-2d2a9c)', fg: 'var(--k-2d2a9c)' },
+  good: { a: 'var(--k-2fc468)', b: 'var(--k-12803a)', fg: 'var(--k-12803a)' },
+  bad: { a: 'var(--k-ee4a5e)', b: 'var(--k-a81a2e)', fg: 'var(--k-c62840)' },
+  warn: { a: 'var(--k-ffb02e)', b: 'var(--k-c76a08)', fg: 'var(--k-b45f06)' },
 };
 /** كارت إشعار موحّد: أيقونة · عنوان · سبب · مبلغ بارز */
 export function NoticeCardView({ card, kind = 'info', animate = true }: { card: NonNullable<ToastItem['card']>; kind?: ToastItem['kind']; animate?: boolean }) {
   const tone = CARD_TONE[kind];
   const amt = card.amount !== undefined ? fmt(card.amount).split(' ') : null;
   return (
-    <div dir="rtl" className={`${animate ? 'a-slide-down ' : ''}flex w-full items-stretch overflow-hidden rounded-2xl bg-[#FFFBF0] shadow-[0_6px_0_rgba(20,10,60,.28),0_10px_22px_rgba(20,10,60,.3)]`} style={{ border: `3px solid ${tone.b}` }}>
+    <div dir="rtl" className={`${animate ? 'a-slide-down ' : ''}flex w-full items-stretch overflow-hidden rounded-2xl bg-[var(--k-fffbf0)] shadow-[0_6px_0_rgba(20,10,60,.28),0_10px_22px_rgba(20,10,60,.3)]`} style={{ border: `3px solid ${tone.b}` }}>
       <div className="grid w-[62px] shrink-0 place-items-center text-[32px] leading-none" style={{ background: `linear-gradient(160deg, ${tone.a}, ${tone.b})`, boxShadow: 'inset -3px 0 0 rgba(255,255,255,.28)' }}>
         <span className="drop-shadow">{card.icon}</span>
       </div>
@@ -171,7 +171,7 @@ export function NoticeCardView({ card, kind = 'info', animate = true }: { card: 
           <span className="font-display text-[19px] font-extrabold text-[var(--c-ink)]">{card.title}</span>
           {card.who && !card.reason.includes(card.who) && <span className="rounded-full px-2 text-[11px] font-black text-white" style={{ background: tone.b }}>{card.who}</span>}
         </div>
-        <span className="text-[13px] font-bold leading-snug text-[#5c5189]">{card.reason}</span>
+        <span className="text-[13px] font-bold leading-snug text-[var(--k-5c5189)]">{card.reason}</span>
       </div>
       {amt && (
         <div className="flex shrink-0 flex-col items-center justify-center px-3 text-center" style={{ background: `${tone.a}22`, borderRight: `2px dashed ${tone.b}55` }}>
@@ -204,11 +204,11 @@ function DieFace({ n, size, t }: { n: number; size: number; t: string }) {
       className="absolute inset-0 grid grid-cols-3 grid-rows-3 place-items-center"
       style={{
         transform: `${t} translateZ(${size / 2}px)`, padding: size * 0.14, borderRadius: size * 0.2, backfaceVisibility: 'hidden',
-        background: 'linear-gradient(145deg,var(--c-white) 0%,#f2ecff 70%,#ddd2f5 100%)', boxShadow: 'inset 0 0 0 2px #d9cff2, inset 0 -6px 10px rgba(120,90,200,.25)',
+        background: 'linear-gradient(145deg,var(--c-white) 0%,var(--k-f2ecff) 70%,var(--k-ddd2f5) 100%)', boxShadow: 'inset 0 0 0 2px var(--k-d9cff2), inset 0 -6px 10px rgba(120,90,200,.25)',
       }}
     >
       {Array.from({ length: 9 }).map((_, i) => (
-        <span key={i} className="rounded-full" style={{ width: size * 0.2, height: size * 0.2, background: PIPS[n].includes(i) ? (n === 1 ? '#e8334a' : '#2b1a66') : 'transparent', boxShadow: PIPS[n].includes(i) ? 'inset 0 -2px 3px rgba(0,0,0,.35)' : undefined }} />
+        <span key={i} className="rounded-full" style={{ width: size * 0.2, height: size * 0.2, background: PIPS[n].includes(i) ? (n === 1 ? 'var(--k-e8334a)' : 'var(--k-2b1a66)') : 'transparent', boxShadow: PIPS[n].includes(i) ? 'inset 0 -2px 3px rgba(0,0,0,.35)' : undefined }} />
       ))}
     </div>
   );
@@ -245,9 +245,9 @@ export function Die({ value, rollKey = 0, size = 64, animate = true }: { value: 
 /* flat 2D die for compact HUD display */
 export function MiniDie({ value, size = 30 }: { value: number; size?: number }) {
   return (
-    <span className="inline-grid shrink-0 grid-cols-3 grid-rows-3 place-items-center bg-white" style={{ width: size, height: size, padding: size * 0.12, borderRadius: size * 0.24, boxShadow: '0 2px 0 #b9aee0' }}>
+    <span className="inline-grid shrink-0 grid-cols-3 grid-rows-3 place-items-center bg-white" style={{ width: size, height: size, padding: size * 0.12, borderRadius: size * 0.24, boxShadow: '0 2px 0 var(--k-b9aee0)' }}>
       {Array.from({ length: 9 }).map((_, i) => (
-        <i key={i} className="block rounded-full" style={{ width: size * 0.2, height: size * 0.2, background: PIPS[value].includes(i) ? '#2b1a66' : 'transparent' }} />
+        <i key={i} className="block rounded-full" style={{ width: size * 0.2, height: size * 0.2, background: PIPS[value].includes(i) ? 'var(--k-2b1a66)' : 'transparent' }} />
       ))}
     </span>
   );
@@ -260,13 +260,13 @@ export function PropertyCard({ tile, owner, onClick, compact, countryId = DEFAUL
   const t = TILES[tile];
   const g = t.group ? GROUPS[t.group] : null;
   const color = g?.color ?? 'var(--c-panel)';
-  const dark = g?.dark ?? '#0c1457';
+  const dark = g?.dark ?? 'var(--k-0c1457)';
   const hasPic = hasPlaceImage(countryId, tile);
   const w = compact ? 118 : 152;
   return (
     <button
       onClick={onClick}
-      className="group relative flex flex-col overflow-hidden rounded-[20px] bg-[#FFFBF0] text-[var(--c-ink)] transition-transform duration-150 hover:-translate-y-1 active:translate-y-0"
+      className="group relative flex flex-col overflow-hidden rounded-[20px] bg-[var(--k-fffbf0)] text-[var(--c-ink)] transition-transform duration-150 hover:-translate-y-1 active:translate-y-0"
       style={{ width: w, border: `3px solid ${color}`, boxShadow: `0 5px 0 ${dark}, 0 10px 18px rgba(20,10,70,.26)` }}
     >
       {/* شريط علوي بلون المجموعة */}
@@ -308,7 +308,7 @@ export function Confetti({ count = 70 }: { count?: number }) {
   const bits = useMemo(
     () => Array.from({ length: count }, (_, i) => ({
       left: Math.random() * 100, delay: Math.random() * 1.6, dur: 2.4 + Math.random() * 2.2, size: 6 + Math.random() * 8,
-      color: ['var(--c-gold)', '#FF5A8C', '#4CC9F0', '#7CFF6B', '#B388FF', '#FF9F2E'][i % 6], round: Math.random() > 0.5,
+      color: ['var(--c-gold)', 'var(--k-ff5a8c)', 'var(--k-4cc9f0)', 'var(--k-7cff6b)', 'var(--k-b388ff)', 'var(--k-ff9f2e)'][i % 6], round: Math.random() > 0.5,
     })),
     [count],
   );
@@ -350,7 +350,7 @@ export function Dialog({ children, dw = 720, dh = 420, z = 40, dim = 0.72 }: { c
 }
 
 export function Stat({ label, value, tone = 'neutral' }: { label: string; value: ReactNode; tone?: 'neutral' | 'good' | 'warn' }) {
-  const col = tone === 'good' ? 'var(--c-green)' : tone === 'warn' ? '#B06A00' : 'var(--c-ink)';
+  const col = tone === 'good' ? 'var(--c-green)' : tone === 'warn' ? 'var(--k-b06a00)' : 'var(--c-ink)';
   return (
     <div className="flex flex-col items-center rounded-xl bg-white px-2 py-1.5 text-center shadow-[inset_0_0_0_1.5px_var(--c-lav)]">
       <span className="text-[11px] font-bold text-[var(--c-violet)]">{label}</span>

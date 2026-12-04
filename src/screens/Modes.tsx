@@ -33,7 +33,7 @@ function ModeCard({
       {badge && (
         <span
           className="absolute left-3 top-3 rounded-full px-2.5 py-0.5 text-[11px] font-black shadow-[0_2px_0_rgba(0,0,0,.25)]"
-          style={{ background: badge.tone === 'ok' ? 'var(--c-green2)' : '#8a6d1f', color: 'var(--c-white)' }}
+          style={{ background: badge.tone === 'ok' ? 'var(--c-green2)' : 'var(--k-8a6d1f)', color: 'var(--c-white)' }}
         >
           {badge.text}
         </span>
@@ -65,7 +65,7 @@ function ModeCard({
         ))}
       </div>
 
-      <span className="shine relative mt-1 w-full overflow-hidden rounded-xl bg-[var(--c-gold2)] py-1.5 font-display text-[17px] font-extrabold text-[var(--c-brown)] shadow-[0_4px_0_#b27400]">
+      <span className="shine relative mt-1 w-full overflow-hidden rounded-xl bg-[var(--c-gold2)] py-1.5 font-display text-[17px] font-extrabold text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]">
         <span className="relative z-10">يلا نختار ◀</span>
       </span>
     </button>
@@ -93,7 +93,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
         <div className="flex items-center gap-3">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <div className="min-w-0">
-            <h2 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_3px_0_#7a1fb3] ${short ? 'text-[30px]' : 'text-[38px] sm:text-[44px]'}`}>اختار نمط اللعب</h2>
+            <h2 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)] ${short ? 'text-[30px]' : 'text-[38px] sm:text-[44px]'}`}>اختار نمط اللعب</h2>
             <p className="text-[12px] font-extrabold text-white/75 sm:text-sm">بنك الحظ 2027 — أربع طرق للعب على نفس اللوحة والقواعد</p>
           </div>
         </div>
@@ -105,7 +105,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             subtitle="غرفة خاصة بكود — العب مع أصحابك من أي مكان"
             icon="🌐"
             characters={['karim', 'mona']}
-            tint={['#3f7cf0', '#1b3fa0']}
+            tint={['var(--k-3f7cf0)', 'var(--k-1b3fa0)']}
             badge={{ text: 'غرف بكود 🌐', tone: 'ok' }}
             bullets={['غرفة بكود فريد 6 حروف', '2 – 4 لاعبين + بوتات للفراغ', 'مزامنة النرد والفلوس والعقارات']}
             onPick={onPick}
@@ -117,7 +117,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             subtitle="من غير كود — بندوّر لك على لاعب وتبدأ لوحدها"
             icon="🎲"
             characters={['youssef', 'karim']}
-            tint={['#f08a3f', '#b4501a']}
+            tint={['var(--k-f08a3f)', 'var(--k-b4501a)']}
             badge={{ text: 'أونلاين ⚡', tone: 'ok' }}
             bullets={['بحث سريع بضغطة واحدة', 'لاعبين اتنين على لوحة مصر', 'بتبدأ أول ما لاعب يدخل']}
             onPick={onPick}
@@ -129,7 +129,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             subtitle="بدون إنترنت — تحدّى ذكاء اصطناعي بثلاث مستويات"
             icon="🤖"
             characters={tick % 2 ? ['layla', 'youssef'] : ['youssef', 'layla']}
-            tint={['#7a4be0', '#4a22c4']}
+            tint={['var(--k-7a4be0)', 'var(--k-4a22c4)']}
             badge={{ text: 'أوفلاين', tone: 'ok' }}
             bullets={['من 1 إلى 3 لاعبين كمبيوتر', 'سهل / متوسط / صعب', 'بيزايد وبيشتري وبيبني لوحده']}
             onPick={onPick}
@@ -141,7 +141,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             subtitle="مرّر الموبايل — كل واحد بيلعب دوره بالتبادل"
             icon="👥"
             characters={['mona', 'karim']}
-            tint={['#2aa86a', '#127a45']}
+            tint={['var(--k-2aa86a)', 'var(--k-127a45)']}
             badge={{ text: 'أوفلاين', tone: 'ok' }}
             bullets={['من 2 إلى 4 لاعبين', 'أدوار متتابعة على نفس الشاشة', 'اسم وشخصية صاحب الدور ظاهرين']}
             onPick={onPick}

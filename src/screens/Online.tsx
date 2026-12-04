@@ -12,7 +12,7 @@ import { sfx } from '../game/sfx';
 
 const STATE_TEXT: Record<ConnectionState, { text: string; color: string }> = {
   unconfigured: { text: 'غير متصل — لا يوجد خادم', color: 'var(--c-red)' },
-  idle: { text: 'جاهز — اضغط إنشاء أو انضمام', color: '#8a7fbb' },
+  idle: { text: 'جاهز — اضغط إنشاء أو انضمام', color: 'var(--k-8a7fbb)' },
   connecting: { text: 'بيحاول يتصل…', color: 'var(--c-gold-deep2)' },
   connected: { text: 'متصل بالخادم', color: 'var(--c-green2)' },
   error: { text: 'فشل الاتصال بالخادم', color: 'var(--c-red)' },
@@ -131,7 +131,7 @@ export function OnlineRoom({
         <div className="flex items-center gap-3">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-[32px] font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_3px_0_#7a1fb3]">اللعب أونلاين</h2>
+            <h2 className="font-display text-[32px] font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)]">اللعب أونلاين</h2>
             <p className="text-[12px] font-extrabold text-white/70">غرفة خاصة بكود — من 2 إلى 4 لاعبين</p>
           </div>
           <span className="rounded-full px-3 py-1 text-[12px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.3)]" style={{ background: state.color }}>{state.text}</span>
@@ -139,7 +139,7 @@ export function OnlineRoom({
 
         {/* تنبيه صريح عندما لا يوجد خادم */}
         {!configured && (
-          <div className="a-pop rounded-3xl border-[3px] border-[var(--c-gold)] bg-gradient-to-b from-[#3a1a10]/95 to-[#2a1208]/95 p-3 text-white shadow-[0_8px_0_rgba(0,0,0,.35)]">
+          <div className="a-pop rounded-3xl border-[3px] border-[var(--c-gold)] bg-gradient-to-b from-[var(--k-3a1a10)]/95 to-[var(--k-2a1208)]/95 p-3 text-white shadow-[0_8px_0_rgba(0,0,0,.35)]">
             <div className="flex items-start gap-2">
               <span className="text-[26px]">🚫</span>
               <div className="min-w-0 flex-1">

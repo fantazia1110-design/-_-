@@ -43,7 +43,7 @@ export interface MatchRemote {
 function WaitTurn({ what, name }: { what: string; name: string }) {
   return (
     <div className="absolute inset-0 z-[42] grid place-items-center bg-black/45" dir="rtl">
-      <div className="a-pop rounded-3xl bg-[#1d1826] px-6 py-4 text-center ring-2 ring-white/25">
+      <div className="a-pop rounded-3xl bg-[var(--k-1d1826)] px-6 py-4 text-center ring-2 ring-white/25">
         <div className="text-[15px] font-black text-white/85">{what}</div>
         <div className="mt-1 font-display text-[24px] font-extrabold text-[var(--c-gold)]">⏳ {name} بيلعب…</div>
       </div>
@@ -132,18 +132,18 @@ function Torch() {
   return (
     <svg viewBox="0 0 40 90" className="h-[74px] w-[34px] shrink-0" aria-hidden>
       <defs>
-        <radialGradient id="tg-glow" cx="50%" cy="38%" r="50%"><stop offset="0" stopColor="#ffb347" stopOpacity=".85" /><stop offset="1" stopColor="#ff6a00" stopOpacity="0" /></radialGradient>
-        <linearGradient id="tg-stick" x1="0" x2="1"><stop offset="0" stopColor="#6b3d14" /><stop offset="1" stopColor="#a8651f" /></linearGradient>
+        <radialGradient id="tg-glow" cx="50%" cy="38%" r="50%"><stop offset="0" stopColor="var(--k-ffb347)" stopOpacity=".85" /><stop offset="1" stopColor="var(--k-ff6a00)" stopOpacity="0" /></radialGradient>
+        <linearGradient id="tg-stick" x1="0" x2="1"><stop offset="0" stopColor="var(--k-6b3d14)" /><stop offset="1" stopColor="var(--k-a8651f)" /></linearGradient>
       </defs>
       <circle cx="20" cy="26" r="22" fill="url(#tg-glow)" style={{ animation: 'flame-flick2 1.1s ease-in-out infinite', transformOrigin: '20px 40px' }} />
       <path d="M17 88 L15 46 L25 46 L23 88Z" fill="url(#tg-stick)" stroke="var(--c-dark2)" strokeWidth="1.4" />
-      <path d="M11 44 L14 36 L26 36 L29 44Z" fill="#3a3a48" stroke="var(--c-dark3)" strokeWidth="1.4" />
+      <path d="M11 44 L14 36 L26 36 L29 44Z" fill="var(--k-3a3a48)" stroke="var(--c-dark3)" strokeWidth="1.4" />
       <g style={{ animation: 'flame-flick .7s ease-in-out infinite', transformOrigin: '20px 38px' }}>
-        <path d="M20 4 C26 14 33 20 29 30 C27 36 23 38 20 38 C16 38 12 35 11 30 C9 22 16 16 20 4Z" fill="#ff6a00" />
-        <path d="M20 12 C24 19 28 23 26 30 C25 34 22 36 20 36 C17 36 14 33 14 30 C13 24 18 20 20 12Z" fill="#ffb21e" />
+        <path d="M20 4 C26 14 33 20 29 30 C27 36 23 38 20 38 C16 38 12 35 11 30 C9 22 16 16 20 4Z" fill="var(--k-ff6a00)" />
+        <path d="M20 12 C24 19 28 23 26 30 C25 34 22 36 20 36 C17 36 14 33 14 30 C13 24 18 20 20 12Z" fill="var(--k-ffb21e)" />
       </g>
       <g style={{ animation: 'flame-flick2 .55s ease-in-out infinite', transformOrigin: '20px 38px' }}>
-        <path d="M20 22 C23 27 25 29 24 33 C23 36 21 37 20 37 C18 37 16 35 16 33 C16 29 19 27 20 22Z" fill="#fff3a8" />
+        <path d="M20 22 C23 27 25 29 24 33 C23 36 21 37 20 37 C18 37 16 35 16 33 C16 29 19 27 20 22Z" fill="var(--k-fff3a8)" />
       </g>
     </svg>
   );
@@ -167,7 +167,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
   ];
 
   return (
-    <div dir="rtl" className="relative flex h-full flex-col bg-[#241a5e]/95 backdrop-blur-sm">
+    <div dir="rtl" className="relative flex h-full flex-col bg-[var(--k-241a5e)]/95 backdrop-blur-sm">
       <div className="flex items-center justify-between px-3 pt-2.5 pb-1">
         <span className="font-display text-[17px] font-extrabold text-white">المعلومات</span>
         <button onClick={onClose} aria-label="إغلاق" className="grid h-7 w-7 place-items-center rounded-full bg-white/15 text-[15px] font-black text-white">✕</button>
@@ -192,7 +192,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
                 <div className="text-[10px] font-bold text-white/80">{engine.mode === 'local' ? 'صاحب الدور' : engine.mode === 'online' ? 'لاعبك (أونلاين)' : 'لاعبك'}</div>
                 <AutoFitText text={me.name} max={22} min={13} weight={800} className="font-display font-extrabold text-white" />
                 {me.label && me.label !== 'أنت' && me.label !== me.name ? <AutoFitText text={`✏️ ${me.label}`} max={11} min={8} className="font-black text-white/85" /> : null}
-                <div className="flex items-center gap-1 whitespace-nowrap text-[13px] font-black tabular-nums text-[#fff2a8]"><Coin size={14} />{fmt(me.money)}</div>
+                <div className="flex items-center gap-1 whitespace-nowrap text-[13px] font-black tabular-nums text-[var(--k-fff2a8)]"><Coin size={14} />{fmt(me.money)}</div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] font-black text-white">
                   <span className="rounded-full bg-black/25 px-1.5">المركز {rank} من {s.players.length}</span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-black/25 px-1.5">
@@ -241,8 +241,8 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
         )}
 
         {tab === 'cards' && (
-          <div className="overflow-hidden rounded-[24px] border-[3px] border-[var(--c-gold-deep)] bg-[#0c0a14] shadow-[0_8px_0_rgba(10,5,50,.5)]">
-            <div className="relative flex items-center justify-center px-3 py-2" style={{ background: 'linear-gradient(135deg,#3a2a08,#8a6200 45%,var(--c-gold-deep))' }}>
+          <div className="overflow-hidden rounded-[24px] border-[3px] border-[var(--c-gold-deep)] bg-[var(--k-0c0a14)] shadow-[0_8px_0_rgba(10,5,50,.5)]">
+            <div className="relative flex items-center justify-center px-3 py-2" style={{ background: 'linear-gradient(135deg,var(--k-3a2a08),var(--k-8a6200) 45%,var(--c-gold-deep))' }}>
               <span className="relative font-display text-[22px] font-extrabold text-[var(--c-dark3)]">الكروت الأسطورية</span>
             </div>
             <div className="flex items-end justify-between gap-2 px-3 pt-2">
@@ -360,13 +360,13 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
   }, [userWin]); // eslint-disable-line react-hooks/exhaustive-deps
   const hideBar = modalOpen || tradeOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit || bank.open;
   const toolbar = (() => {
-    const base = 'relative after:absolute after:-inset-x-1 after:-inset-y-5 after:content-[\'\'] flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[#d9cff2] bg-[#f3f0ff] px-3 text-[13px] font-black text-[var(--c-panel2)] shadow-[0_3px_0_#cdbff0] transition-colors hover:bg-white active:translate-y-[1px] active:shadow-none disabled:opacity-45';
+    const base = 'relative after:absolute after:-inset-x-1 after:-inset-y-5 after:content-[\'\'] flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[var(--k-d9cff2)] bg-[var(--k-f3f0ff)] px-3 text-[13px] font-black text-[var(--c-panel2)] shadow-[0_3px_0_var(--k-cdbff0)] transition-colors hover:bg-white active:translate-y-[1px] active:shadow-none disabled:opacity-45';
     const ic = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
     const mine = engine.ownedTiles(engine.human.idx).length;
     return (
       <div dir="rtl" className={`flex items-center gap-2 ${hideBar ? 'pointer-events-none invisible' : ''}`}>
         <button disabled={!engine.canManage || tradeOpen || (!!remote && !remote.host)} onClick={() => setTradeOpen(true)} title="تداول مع لاعب (قبل رمي النرد)"
-          className={`${base} !border-[#4a22c4] !bg-gradient-to-b !from-[#8a63ff] !to-[var(--c-violet2)] !text-white !shadow-[0_2px_0_#3b1ca0]`}>
+          className={`${base} !border-[var(--k-4a22c4)] !bg-gradient-to-b !from-[var(--k-8a63ff)] !to-[var(--c-violet2)] !text-white !shadow-[0_2px_0_var(--k-3b1ca0)]`}>
           <svg {...ic}><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" /></svg>تداول
         </button>
         <button onClick={() => setDrawer(true)} title="لاعبك · عقاراتي · الأحداث" className={base}>
@@ -421,7 +421,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       {/* مكان واحد ثابت لكل الإشعارات: وسط اللوحة الوسطى، فوق الرسمة، من غير ما يغطي أي بلاطة أو زرار */}
       <div className="pointer-events-none absolute left-[66.8%] top-[24%] z-[36] flex w-[min(43%,520px)] -translate-x-1/2 flex-col items-center gap-2" dir="rtl">
         {banner && !modalOpen && (
-          <div key={s.banner!.id} className="a-slide-down flex items-center gap-2.5 rounded-2xl px-4 py-1.5 text-white shadow-xl ring-[3px] ring-white/80" style={{ background: `linear-gradient(135deg, ${banner.color}, #3a1aa0)` }}>
+          <div key={s.banner!.id} className="a-slide-down flex items-center gap-2.5 rounded-2xl px-4 py-1.5 text-white shadow-xl ring-[3px] ring-white/80" style={{ background: `linear-gradient(135deg, ${banner.color}, var(--k-3a1aa0))` }}>
             <Avatar id={banner.id} size={34} ring="var(--c-white)" />
             <span className="font-display text-[22px] font-extrabold leading-tight">
               {isMine(engine, banner) ? (banner.label && banner.label !== 'أنت' && banner.label !== banner.name ? `${banner.label}: ` : 'دورك يا ') : 'دور '}{banner.name}!
@@ -437,7 +437,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       {s.popup?.type === 'build' && (iAct ? <BuildDialog engine={engine} /> : <WaitTurn what="قرار بناء" name={turnName} />)}
       {s.popup?.type === 'jail' && !jailHidden && (iAct ? <JailDialog engine={engine} onManage={() => setJailHidden(true)} /> : <WaitTurn what="محبوس" name={turnName} />)}
       {jailMin && (
-        <button onClick={() => setJailHidden(false)} className="absolute bottom-3 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[var(--c-red)] px-5 py-2 text-[15px] font-black text-white shadow-[0_4px_0_#8a1424] ring-2 ring-white" dir="rtl">⛓️ رجوع لقرار السجن</button>
+        <button onClick={() => setJailHidden(false)} className="absolute bottom-3 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[var(--c-red)] px-5 py-2 text-[15px] font-black text-white shadow-[0_4px_0_var(--k-8a1424)] ring-2 ring-white" dir="rtl">⛓️ رجوع لقرار السجن</button>
       )}
       {s.auction && <AuctionDialog engine={engine} />}
       {s.card && (reelId === s.card.id
@@ -455,31 +455,31 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
             <h3 className="font-display text-2xl font-extrabold">تخرج من المباراة؟</h3>
             <p className="mt-1 text-sm font-bold text-[var(--c-violet)]">متقلقش، المباراة بتتحفظ وتقدر تكملها من نفس اللحظة.</p>
             <div className="mt-4 flex gap-3">
-              <button onClick={onExit} className="btn-3d flex-1 rounded-2xl bg-gradient-to-b from-[#ff7a7a] to-[#e03545] py-2.5 font-black text-white shadow-[0_5px_0_#9c1626]">اخرج</button>
-              <button onClick={() => setConfirmExit(false)} className="btn-3d flex-1 rounded-2xl bg-gradient-to-b from-[#3acb6b] to-[#1d9a45] py-2.5 font-black text-white shadow-[0_5px_0_#0f6a2d]">كمّل لعب</button>
+              <button onClick={onExit} className="btn-3d flex-1 rounded-2xl bg-gradient-to-b from-[var(--k-ff7a7a)] to-[var(--k-e03545)] py-2.5 font-black text-white shadow-[0_5px_0_var(--k-9c1626)]">اخرج</button>
+              <button onClick={() => setConfirmExit(false)} className="btn-3d flex-1 rounded-2xl bg-gradient-to-b from-[var(--k-3acb6b)] to-[var(--k-1d9a45)] py-2.5 font-black text-white shadow-[0_5px_0_var(--k-0f6a2d)]">كمّل لعب</button>
             </div>
           </div>
         </div>
       )}
 
       {remote?.opponentGone && s.phase !== 'over' && (
-        <div className="a-fade absolute inset-0 z-[95] grid place-items-center bg-[#0c0520]/80 backdrop-blur-sm" dir="rtl">
-          <div className="a-pop flex w-[min(380px,90%)] flex-col items-center gap-3 rounded-[30px] border-[5px] border-[var(--c-gold2)] bg-gradient-to-b from-[#4a22c4] to-[#2a1180] p-6 text-center text-white">
+        <div className="a-fade absolute inset-0 z-[95] grid place-items-center bg-[var(--k-0c0520)]/80 backdrop-blur-sm" dir="rtl">
+          <div className="a-pop flex w-[min(380px,90%)] flex-col items-center gap-3 rounded-[30px] border-[5px] border-[var(--c-gold2)] bg-gradient-to-b from-[var(--k-4a22c4)] to-[var(--k-2a1180)] p-6 text-center text-white">
             <div className="text-[56px] leading-none">🚪</div>
             <h3 className="font-display text-[28px] font-extrabold">الخصم خرج من المباراة</h3>
             <p className="text-[14px] font-bold text-white/80">لو رجع هتكملوا، ولو مرجعش تقدر تخرج.</p>
-            <button onClick={onExit} className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[#ff7a7a] to-[#e03545] py-3 text-[20px] font-black text-white">اخرج</button>
+            <button onClick={onExit} className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[var(--k-ff7a7a)] to-[var(--k-e03545)] py-3 text-[20px] font-black text-white">اخرج</button>
           </div>
         </div>
       )}
 
       {s.paused && !prefsOpen && !userWin && (
-        <div className="pause-ui a-fade absolute inset-0 z-[90] grid place-items-center bg-[#0c0520]/80 backdrop-blur-sm" dir="rtl">
-          <div className="a-pop flex w-[min(380px,90%)] flex-col items-center gap-3 rounded-[30px] border-[5px] border-[var(--c-gold2)] bg-gradient-to-b from-[#4a22c4] to-[#2a1180] p-6 text-center text-white shadow-[0_10px_0_rgba(0,0,0,.4)]">
+        <div className="pause-ui a-fade absolute inset-0 z-[90] grid place-items-center bg-[var(--k-0c0520)]/80 backdrop-blur-sm" dir="rtl">
+          <div className="a-pop flex w-[min(380px,90%)] flex-col items-center gap-3 rounded-[30px] border-[5px] border-[var(--c-gold2)] bg-gradient-to-b from-[var(--k-4a22c4)] to-[var(--k-2a1180)] p-6 text-center text-white shadow-[0_10px_0_rgba(0,0,0,.4)]">
             <div className="text-[56px] leading-none">⏸</div>
             <h3 className="font-display text-[30px] font-extrabold">اللعبة متوقفة</h3>
             <p className="text-[14px] font-bold text-white/80">العدّادات والمزاد والصوت واقفين مكانهم، وهيكملوا من نفس النقطة.</p>
-            <button onClick={() => engine.resume()} className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[#ffd45e] to-[#e5a000] py-3 text-[20px] font-black text-[var(--c-brown)] shadow-[0_5px_0_#9a6a00]">▶ استئناف</button>
+            <button onClick={() => engine.resume()} className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[var(--k-ffd45e)] to-[var(--k-e5a000)] py-3 text-[20px] font-black text-[var(--c-brown)] shadow-[0_5px_0_var(--k-9a6a00)]">▶ استئناف</button>
           </div>
         </div>
       )}

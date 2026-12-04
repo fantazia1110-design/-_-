@@ -73,13 +73,13 @@ export function QuickSearch({ room, myUid, onCancel, onEnter }: { room: OnlineRo
         {/* الرادار */}
         <div className="relative grid h-[190px] w-[190px] place-items-center">
           {[0, 1, 2].map((i) => (
-            <span key={i} className="absolute inset-0 rounded-full" style={{ border: `2px solid ${found ? '#3acb6b' : '#FFD23F'}`, animation: found ? undefined : `qs-ring 3s ease-out ${i}s infinite`, opacity: found ? 0.35 : undefined }} />
+            <span key={i} className="absolute inset-0 rounded-full" style={{ border: `2px solid ${found ? 'var(--k-3acb6b)' : 'var(--c-gold)'}`, animation: found ? undefined : `qs-ring 3s ease-out ${i}s infinite`, opacity: found ? 0.35 : undefined }} />
           ))}
           {!found && <span className="absolute inset-3 rounded-full" style={{ background: 'conic-gradient(from 0deg, rgba(255,210,63,.45), rgba(255,210,63,0) 35%)', animation: 'qs-sweep 2.2s linear infinite' }} />}
           <span className="absolute inset-10 rounded-full bg-black/30 ring-2 ring-white/20" />
           <div className="relative text-center">
             {found
-              ? <div className="font-display text-[72px] font-extrabold leading-none text-[#3acb6b]" style={{ animation: 'qs-found .5s both' }}>{count > 0 ? count : '▶'}</div>
+              ? <div className="font-display text-[72px] font-extrabold leading-none text-[var(--k-3acb6b)]" style={{ animation: 'qs-found .5s both' }}>{count > 0 ? count : '▶'}</div>
               : <><div className="font-display text-[38px] font-extrabold leading-none tabular-nums text-white" dir="ltr">{mmss(sec)}</div><div className="mt-1 text-[10.5px] font-black text-white/60">وقت البحث</div></>}
           </div>
         </div>
@@ -87,7 +87,7 @@ export function QuickSearch({ room, myUid, onCancel, onEnter }: { room: OnlineRo
         {/* كارتك قصاد الخصم */}
         <div className="flex items-center justify-center gap-2">
           <Fighter name={me.name} charId={me.charId} level={me.level} color={me.color} you />
-          <div className="font-display text-[34px] font-extrabold text-[var(--c-gold)] drop-shadow-[0_3px_0_#7a1fb3]">VS</div>
+          <div className="font-display text-[34px] font-extrabold text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)]">VS</div>
           {found && opp ? <Fighter name={opp.name} charId={opp.charId} level={opp.level} color={opp.color} /> : <Fighter name="" hidden />}
         </div>
 

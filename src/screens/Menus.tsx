@@ -75,16 +75,16 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
       </div>
       <div className="relative mx-auto flex min-h-full max-w-[1100px] flex-col items-center justify-center gap-3 p-3 landscape:flex-row landscape:gap-8 landscape:px-8">
         <div className="relative w-full max-w-[520px] landscape:w-[48%] landscape:max-w-none">
-          <div className="a-float overflow-hidden rounded-[28px] border-[5px] border-white shadow-[0_10px_0_#2b1b7a,0_24px_40px_rgba(0,0,0,.45)]" style={{ aspectRatio: '3 / 2' }}>
+          <div className="a-float overflow-hidden rounded-[28px] border-[5px] border-white shadow-[0_10px_0_var(--k-2b1b7a),0_24px_40px_rgba(0,0,0,.45)]" style={{ aspectRatio: '3 / 2' }}>
             <CityIllustration className="h-full w-full" />
             <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-2">
               <BankLogo className="h-[28%] w-auto max-w-[70%] drop-shadow-[0_4px_6px_rgba(0,0,0,.35)]" />
             </div>
           </div>
-          <span className="absolute -top-3 right-3 rounded-full bg-[var(--c-gold2)] px-4 py-1 font-display text-xl font-extrabold text-[var(--c-brown)] shadow-[0_4px_0_#b27400] a-wobble">2027</span>
+          <span className="absolute -top-3 right-3 rounded-full bg-[var(--c-gold2)] px-4 py-1 font-display text-xl font-extrabold text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)] a-wobble">2027</span>
         </div>
         <div className={`flex w-full max-w-[460px] flex-col items-center text-center landscape:w-[44%] ${short ? 'gap-2.5' : 'gap-3.5'}`}>
-          <h1 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_4px_0_#7a1fb3] ${short ? 'text-[42px]' : 'text-[56px] sm:text-[72px]'}`}>بنك الحظ</h1>
+          <h1 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_4px_0_var(--k-7a1fb3)] ${short ? 'text-[42px]' : 'text-[56px] sm:text-[72px]'}`}>بنك الحظ</h1>
           <p className={`font-extrabold text-white/85 ${short ? 'text-[12.5px] leading-tight' : 'text-base sm:text-lg'}`}>العب مع أصحابك واسترجع الذكريات</p>
           {/* الواجهة: 4 شخصيات بس في كل مرة — بتتبدل بالدور كل شوية وسط الـ20 */}
           <div className="flex items-end justify-center gap-3 sm:gap-5">
@@ -201,7 +201,7 @@ export function Setup({ mode, country, onBack, onStart }: {
   const Seg = <T extends number | string>({ value, set, opts }: { value: T; set: (n: T) => void; opts: [T, string][] }) => (
     <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0,1fr))` }}>
       {opts.map(([v, l]) => (
-        <button key={v} onClick={() => { sfx.click(); set(v); }} className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_#b27400]' : 'bg-white/15 text-white ring-1 ring-white/20'}`}>{l}</button>
+        <button key={v} onClick={() => { sfx.click(); set(v); }} className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-white/15 text-white ring-1 ring-white/20'}`}>{l}</button>
       ))}
     </div>
   );
@@ -325,7 +325,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                       const on = b.id === level;
                       return (
                         <button key={b.id} onClick={() => { sfx.click(); setLevel(b.id); }} className="btn-3d flex flex-col items-center rounded-xl px-1 py-1.5 text-white"
-                          style={{ background: on ? b.color : 'rgba(255,255,255,.14)', boxShadow: on ? '0 4px 0 rgba(0,0,0,.35)' : 'inset 0 0 0 1px rgba(255,255,255,.2)', color: on ? '#2a1a00' : 'var(--c-white)' }}>
+                          style={{ background: on ? b.color : 'rgba(255,255,255,.14)', boxShadow: on ? '0 4px 0 rgba(0,0,0,.35)' : 'inset 0 0 0 1px rgba(255,255,255,.2)', color: on ? 'var(--k-2a1a00)' : 'var(--c-white)' }}>
                           <span className="text-[18px] leading-none">{b.icon}</span>
                           <span className="text-[12.5px] font-black">{b.name}</span>
                         </button>
@@ -363,7 +363,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <Toggle on={loans} onChange={setLoans} label="القروض بضمان عقار" hint="قرض لحد 50% من قيمة الرهن بفايدة 10% كل لفة" />
             <Toggle on={ally} onChange={setAlly} label="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" />
           </Card>
-          <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: '#1a1040', borderTop: '2px solid rgba(255,255,255,.14)' }}>
+          <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: 'var(--k-1a1040)', borderTop: '2px solid rgba(255,255,255,.14)' }}>
             <Button variant="gold" size="xl" shine onClick={start} className="w-full" style={{ boxShadow: `0 0 0 3px ${tour.glow}66, 0 10px 26px -10px ${tour.glow}` }}>🎲 ابدأ المباراة</Button>
           </div>
           <p className="text-center text-xs font-bold text-white/60">
@@ -412,7 +412,7 @@ export function Gallery({ onBack }: { onBack: () => void }) {
           <Card className="p-4"><b>بطاقة كريمية</b><div className="mt-1 text-sm">للنوافذ والعقارات</div></Card>
           <Card tone="glass" className="p-4"><b>زجاجية</b><div className="mt-1 text-sm">للوحات الجانبية</div></Card>
           <Card tone="dark" className="p-4"><b>داكنة</b><div className="mt-1 text-sm">للمزاد</div></Card>
-          <Chip color="#1673B5">القاهرة النيلية</Chip><Chip color="#238A3C">المعادي الخضراء</Chip>
+          <Chip color="var(--k-1673b5)">القاهرة النيلية</Chip><Chip color="var(--k-238a3c)">المعادي الخضراء</Chip>
         </Section>
         <Section title="Avatars & Player Badges – الشخصيات واللاعبون">
           {CHARS.map((c) => <PlayerBadge key={c.id} id={c.id} name={c.name} money={12_500_000} active={c.id === 'layla'} />)}
@@ -445,7 +445,7 @@ export function Gallery({ onBack }: { onBack: () => void }) {
         </Section>
         <Section title="Stats & Auction Panel – لوحة المزاد">
           <Stat label="الإيجار" value="900 ألف" /><Stat label="أرباح متوقعة" value="14 مليون" tone="good" /><Stat label="تكلفة البناء" value="6 مليون" tone="warn" />
-          <div className="flex items-center gap-3 rounded-2xl bg-[#1c8a40] px-4 py-2 text-white">
+          <div className="flex items-center gap-3 rounded-2xl bg-[var(--k-1c8a40)] px-4 py-2 text-white">
             <span className="grid h-12 w-12 place-items-center rounded-full bg-white"><Avatar id="youssef" size={40} /></span>
             <div><div className="text-xl font-black">الزمالك ليوسف</div><div className="text-xs font-bold">اتباعت بـ 8.5 مليون · الفلوس للبنك</div></div>
           </div>
