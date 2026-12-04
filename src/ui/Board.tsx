@@ -231,7 +231,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
   if (t.kind !== 'prop') {
     const art = t.kind === 'chance' ? 'chance' : t.kind === 'stamp' ? 'stamp' : t.kind === 'mixed' ? 'mixed' : 'disaster';
     const tint = t.kind === 'disaster' ? '#ffe3e3' : t.kind === 'stamp' ? '#eef4e2' : '#eceaff';
-    const nameTop = t.side !== 'bottom';
+    const nameTop = true; /* توحيد الاتجاهات: الصف السفلي زي الباقي (طلب حسام 56566335) */
     return (
       <button onClick={onClick} className="a-tile absolute flex flex-col items-center justify-center overflow-hidden" style={{ ...base, background: `linear-gradient(180deg, ${tint}, #fbf8ff)`, flexDirection: nameTop ? 'column' : 'column-reverse', ...focusStyle }} title={t.name}>
         <span className="absolute inset-x-0 h-[9px]" style={{ [nameTop ? 'top' : 'bottom']: 0, background: 'repeating-linear-gradient(135deg,#e8453c 0 8px,var(--c-white) 8px 14px,#3B82F6 14px 22px,var(--c-white) 22px 28px)' }} />
@@ -244,118 +244,55 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
   const st = s.props[t.i];
   const g = GROUPS[t.group!];
   const owner = st.owner !== null ? s.players[st.owner] : null;
-  const nameFirst = t.side !== 'bottom';
-  const price = owner ? (usable >= 100 ? `إيجار ${fmt(engine.rentOf(t.i))}` : fmt(engine.rentOf(t.i))) : fmt(t.price);
-  /* صورة المحافظة/المعلم (مصر) — تُعرض كاملة داخل الخانة بلا قص (object-fit: contain) */
+  const price = owner ? fmt(engine.rentOf(t.i)) : fmt(t.price);
   const photo = placeImageUrl(engine.country.id, t.i);
-  if (owner) {
-    /* خانة مملوكة: صورة المكان كاملة + مبنى 3D بيكبر مع المستوى + شريط اسم صلب بلون المجموعة (بدون توهج) */
-    const gcol = GROUP_SOLID[t.group!] ?? '#333';
-    const lvl = Math.max(0, Math.min(5, st.level));
-    const rentTxt = fmt(engine.rentOf(t.i));
-    return (
-      <button
-        onClick={onClick}
-        className={`a-tile absolute flex flex-col overflow-hidden text-[var(--c-dark2)]${s.groupCele?.group === t.group ? ' a-cele' : ''}`}
-        style={{
-          ...base,
-          background: '#FFFBF0',
-          border: `2.5px solid ${owner.color}`,
-          boxShadow: focusStyle.boxShadow ?? '0 2px 4px rgba(0,0,0,.28)',
-          padding: 0,
-          ...focusStyle,
-        }}
-        title={`${t.name} — ${owner.name} · ${LEVEL_NAMES[lvl]} · ${price}`}
-      >
-        <span className="relative block min-h-0 flex-1 overflow-hidden" style={{ opacity: st.mortgaged ? 0.5 : 1, filter: st.mortgaged ? 'grayscale(.7)' : undefined }}>
-          {photo ? (
-            <PlacePhoto countryId={engine.country.id} tile={t.i} lazy boxRatio={(tx - TILE_INSET * 2 - 5) / (TY - TILE_INSET * 2 - 5 - 28)} className="absolute inset-0 h-full w-full select-none" />
-          ) : (
-            <PropertyArt tile={t.i} className="absolute left-1/2 top-1/2 h-[44px] w-[44px] -translate-x-1/2 -translate-y-1/2" />
-          )}
-          {/* توهج خفيف ورا المبنى + ظل أرضي بيفصله عن صورة المكان */}
-          <span aria-hidden className="pointer-events-none absolute" style={{ left: '50%', bottom: 0, width: 96, height: 80, transform: 'translateX(-50%)', background: `radial-gradient(ellipse at 50% 100%, ${owner.color}42, transparent 70%)` }} />
-          <span aria-hidden className="pointer-events-none absolute" style={{ left: '50%', bottom: 1, width: '74%', height: 13, transform: 'translateX(-50%)', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.34), transparent 70%)', filter: 'blur(2.5px)' }} />
-          <img
-            key={lvl}
-            src={`${import.meta.env.BASE_URL}images/bldg/l${lvl}.webp`}
-            alt=""
-            aria-hidden="true"
-            draggable={false}
-            className="pointer-events-none absolute select-none"
-            style={{ left: '50%', bottom: 3, height: 76, transform: 'translateX(-50%)', maxWidth: 'none', animation: 'bldg-float 4.2s ease-in-out infinite', filter: 'drop-shadow(0 3px 4px rgba(0,0,0,.4))' }}
-          />
-          <span className="absolute right-0.5 top-0.5 z-10"><Avatar id={owner.id} size={20} still /></span>
-          {st.debt && <span className="absolute bottom-0.5 right-1 z-10 text-[11px]">⏳</span>}
-          {st.mortgaged && <span className="absolute bottom-0.5 left-1 z-10 text-[11px]">🏦</span>}
-        </span>
-        <span dir="rtl" className="relative z-10 flex shrink-0 flex-col items-center justify-center px-0.5 text-center text-white" style={{ background: gcol, height: 28, lineHeight: 1.1 }}>
-          <span className="max-w-full truncate font-black" style={{ fontSize: fitFont(t.name, usable, 9.5, usable >= 100 ? 14 : 12.5) }}>{t.name}</span>
-          <span className="max-w-full whitespace-nowrap text-[9.5px] font-bold opacity-95">{LEVEL_NAMES[lvl]} · {rentTxt}</span>
-        </span>
-      </button>
-    );
-  }
-
+  const lvl = Math.max(0, Math.min(5, st.level));
+  /* تصميم 10 (اختيار حسام 56586542): صورة المكان كاملة على الشمال + بانيل قُطري بلون المجموعة
+     على اليمين فيه الاسم والنوع والسعر، وأفاتار المشتري في دايرة فوق شمال (مكان الرقم). */
   return (
     <button
       onClick={onClick}
-      className={`a-tile absolute flex flex-col items-center overflow-hidden text-[var(--c-dark2)]${s.groupCele?.group === t.group ? ' a-cele' : ''}`}
+      className={`a-tile absolute overflow-hidden text-[var(--c-white)]${s.groupCele?.group === t.group ? ' a-cele' : ''}`}
       style={{
         ...base,
-        background: `linear-gradient(180deg, ${g.color}2e, #FFF9EC 72%)`,
-        /* خانة غير مملوكة: ألوان كاملة + إطار وتوهج خفيف بلون المجموعة (طلب حسام: تاثيرات واشعاع) */
-        border: `1.5px solid ${g.color}88`,
-        boxShadow: `0 0 12px 1px ${g.color}44, inset 0 0 0 1px #fff9`,
-        padding: 1,
-        flexDirection: nameFirst ? 'column' : 'column-reverse',
-        justifyContent: 'center',
+        background: '#FFF8E8',
+        border: `2px solid ${owner ? owner.color : g.color}`,
+        boxShadow: focusStyle.boxShadow ?? (owner ? '0 2px 4px rgba(0,0,0,.3)' : `0 0 10px 1px ${g.color}44, inset 0 0 0 1px #fff9`),
         ...focusStyle,
       }}
-      title={`${t.name}${owner ? ' — ' + owner.name : ''} · ${price}`}
+      title={`${t.name}${owner ? ' — ' + owner.name : ''} · ${LEVEL_NAMES[lvl]} · ${price}`}
     >
-      <span className="absolute" style={bandStyle(t.side, g.color)} />
-      {/* لمعة قطرية هادية بتعدي كل شوية */}
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 z-[1] w-[55%]" style={{ background: 'linear-gradient(105deg, transparent 12%, rgba(255,255,255,.45) 50%, transparent 88%)', mixBlendMode: 'screen', animation: `tile-sheen 7s ${(t.i % 7) * 0.9}s linear infinite` }} />
-      {owner && <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[240%] w-[240%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${owner.color}52 0deg 5deg, transparent 5deg 16deg)`, maskImage: 'radial-gradient(circle, var(--c-black) 0%, transparent 62%)', WebkitMaskImage: 'radial-gradient(circle, var(--c-black) 0%, transparent 62%)', filter: 'blur(2px)', animation: 'tile-rays 26s linear infinite, tile-breathe 3.8s ease-in-out infinite' }} />}
-      {owner && <span aria-hidden className="pointer-events-none absolute inset-0 z-0" style={{ background: `radial-gradient(100% 100% at 50% 50%, ${owner.color}47, transparent 72%)` }} />}
-      {owner && <span aria-hidden className="pointer-events-none absolute inset-y-0 z-[1] w-[55%]" style={{ background: 'linear-gradient(105deg, transparent 12%, rgba(255,255,255,.55) 50%, transparent 88%)', mixBlendMode: 'screen', animation: `tile-sheen 4.8s ${(t.i % 7) * 0.7}s linear infinite` }} />}
-      {owner && <span className="absolute right-1 top-1 z-10"><Avatar id={owner.id} size={22} still /></span>}
-      {owner && <Buildings level={st.level} color={owner.color} dim={st.mortgaged} />}
-      {st.debt && <span className="absolute bottom-[14px] right-1 z-10 text-[11px]">⏳</span>}
-      {st.mortgaged && <span className="absolute left-1 bottom-[14px] z-10 text-[11px]">🏦</span>}
-      <span
-        dir="rtl"
-        className="z-10 flex min-h-[28px] max-w-full items-center justify-center break-words px-0.5 text-center font-black leading-[1.02]"
-        style={{
-          fontSize: fitFont(t.name, usable, 9.5, usable >= 100 ? 15 : 13.5),
-          /* اسم البلد: قرص فاتح واضح بإطار بلون المجموعة عشان يتقري بسهولة على الموبايل */
-          color: '#241534', background: 'rgba(255,255,255,.85)', borderRadius: 6, padding: '0 5px', boxShadow: `0 0 0 1.5px ${g.color}55`,
-        }}
-      >{t.name}</span>
-      {photo ? (
-        /* المجسم يملأ الصندوق: نستخدم صندوق المحتوى الشفاف لكل صورة (لا تكبير موحّد)
-           وخلفية الصندوق شفافة تمامًا — لا أبيض — وهامش 1px فوق/تحت يضمن فاصلًا
-           عن الاسم والسعر بلا تصغير المجسم (المجسم نفسه يملأ الصندوق 100%) */
-        <span
-          className="relative z-0 shrink-0 overflow-hidden"
-          style={{ width: 46, height: 34, margin: '1px 0', background: 'var(--c-white)', borderRadius: 5, boxShadow: `0 2px 5px rgba(0,0,0,.28), 0 0 0 1.5px ${g.color}66` }}
-        >
-          <PlacePhoto
-            countryId={engine.country.id}
-            tile={t.i}
-            lazy
-            boxRatio={(owner ? 36 : 46) / (owner ? 22 : 34)}
-            className="absolute inset-0 h-full w-full select-none"
-          />
-        </span>
-      ) : (
-        <PropertyArt tile={t.i} className="z-0 h-[30px] w-[30px] shrink-0" />
-      )}
+      {/* شريط الاسم بعرض البلاطة كلها عشان الاسم يبان كامل */}
+      <span dir="rtl" className="absolute inset-x-0 top-0 z-10 flex items-center justify-center" style={{ height: 15, background: `linear-gradient(90deg, ${g.dark}, ${g.color})` }}>
+        <span className="max-w-full truncate px-1 font-black leading-none" style={{ fontSize: fitFont(t.name, tx - 42, 7.5, 11), textShadow: '0 1px 2px rgba(0,0,0,.45)' }}>{t.name}</span>
+      </span>
+      {/* الصورة: نص البلاطة على الشمال تحت الشريط، كاملة بدون قص */}
+      <span className="absolute bottom-0 left-0 top-[15px] block" style={{ width: '62%', opacity: st.mortgaged ? 0.5 : 1, filter: st.mortgaged ? 'grayscale(.7)' : undefined }}>
+        {photo ? (
+          <PlacePhoto countryId={engine.country.id} tile={t.i} lazy boxRatio={(0.62 * (tx - 2)) / (TY - 17)} className="absolute inset-0 h-full w-full select-none" />
+        ) : (
+          <PropertyArt tile={t.i} className="absolute left-1/2 top-1/2 h-[30px] w-[30px] -translate-x-1/2 -translate-y-1/2" />
+        )}
+        {owner && (
+          <>
+            <span aria-hidden className="pointer-events-none absolute" style={{ left: '50%', bottom: 0, width: 60, height: 42, transform: 'translateX(-50%)', background: `radial-gradient(ellipse at 50% 100%, ${owner.color}42, transparent 70%)` }} />
+            <img key={lvl} src={`${import.meta.env.BASE_URL}images/bldg/l${lvl}.webp`} alt="" aria-hidden draggable={false} className="pointer-events-none absolute select-none" style={{ left: '50%', bottom: 0, height: 38, transform: 'translateX(-50%)', maxWidth: 'none', animation: 'bldg-float 4.2s ease-in-out infinite', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.4))' }} />
+          </>
+        )}
+      </span>
+      {/* البانيل القُطري بلون المجموعة على اليمين */}
+      <span aria-hidden className="absolute bottom-0 right-0 top-[15px]" style={{ width: '48%', background: `linear-gradient(160deg, ${g.color}, ${g.dark})`, clipPath: 'polygon(24% 0,100% 0,100% 100%,0 100%)' }} />
+      {/* النوع + السعر على البانيل */}
+      <span dir="rtl" className="absolute bottom-1 right-0.5 z-10 flex flex-col items-end gap-px" style={{ width: '46%' }}>
+        <span className="max-w-full truncate rounded px-1 font-extrabold leading-[1.15]" style={{ fontSize: 6.5, background: '#ffffffd9', color: '#241534' }}>{LEVEL_NAMES[lvl]}</span>
+        <span className="max-w-full overflow-hidden whitespace-nowrap rounded font-black leading-[1.2]" style={{ fontSize: Math.min(priceFont(price), fitFont(price, (tx - 2) * 0.46, 6, 9.5)), background: 'linear-gradient(180deg,#FFD23F,#F5B700)', color: '#241534', padding: '0 3px', boxShadow: '0 1.5px 0 #B07A00' }}>{price}</span>
+      </span>
+      {/* أفاتار المشتري في مكان دايرة الرقم (فوق شمال) */}
       {owner && (
-        <AutoFitText text={owner.name} max={10.5} min={7} className="z-10 max-w-full text-center font-black text-white" style={{ background: owner.color, borderRadius: 6, padding: '0 5px', lineHeight: 1.25 }} />
+        <span className="absolute left-0.5 top-0.5 z-20 rounded-full" style={{ boxShadow: `0 0 0 1.5px ${owner.color}, 0 1px 3px rgba(0,0,0,.45)` }}><Avatar id={owner.id} size={16} still /></span>
       )}
-      <span dir="rtl" className="z-10 max-w-full -mt-0.5 whitespace-nowrap rounded-md px-1.5 font-extrabold leading-[1.25]" style={{ background: g.color, color: 'var(--c-white)', boxShadow: `0 2px 0 rgba(0,0,0,.22), 0 0 9px ${g.color}66`, marginBottom: t.side === 'top' ? 9 : 0, marginTop: t.side === 'bottom' ? 9 : 0, fontSize: Math.min(priceFont(price), fitFont(price, usable, 9, 12)) }}>{price}</span>
+      {st.debt && <span className="absolute bottom-0.5 right-1 z-10 text-[11px]">⏳</span>}
+      {st.mortgaged && <span className="absolute bottom-0.5 left-1 z-10 text-[11px]">🏦</span>}
     </button>
   );
 }
