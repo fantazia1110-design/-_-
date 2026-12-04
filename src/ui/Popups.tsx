@@ -343,7 +343,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
               {over ? (sold ? 'المزاد خلص!' : 'المزاد خلص من غير مزايدين') : a.bids === 0 ? `${trigger.name} رفضها · اللي يزوّد أكتر ياخدها` : `آخر مزايدة من ${bidder?.name} · زوّد وخدها!`}
             </span>
           </div>
-          <div className={`flex flex-col gap-1.5 pb-3 ${short ? 'pl-24' : 'pl-24'} pr-4`}>
+          <div className={`flex flex-col gap-1.5 pb-3 ${short ? 'pl-[128px]' : 'pl-[160px]'} pr-4`}>
             <div className="flex items-center gap-3">
               <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="-mt-1 h-[92px] w-[92px] shrink-0 drop-shadow-lg" />
               <div className="min-w-0 flex-1 leading-tight">
@@ -435,7 +435,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
           )}
         </div>
         <div className="pointer-events-none absolute -left-3 bottom-0 z-20">
-          <Dallal bang={sold || a.bids > 0} size={short ? 190 : 240} variant={dallalForCountry(engine.settings.countryId)} />
+          <Dallal bang={sold || a.bids > 0} size={short ? 132 : 168} variant={dallalForCountry(engine.settings.countryId)} />
         </div>
       </div>
     </Dialog>
@@ -1176,7 +1176,7 @@ function BankStation({ staff, children, scroll }: { staff: (typeof BANK_STAFF)[k
         </div>
       </div>
       {/* الجسم دايمًا بيتسكرول جوّه الكارت: من غير كده المحتوى الطويل (قروض/رهن) كان بيتقص عند حد الكارت */}
-      <div className={`a-bank-scroll min-h-0 flex-1 p-2 pb-2.5 ${scroll ? 'space-y-1 overflow-y-auto' : 'flex min-h-0 flex-col gap-1.5 overflow-y-auto'}`}>{children}</div>
+      <div className="a-bank-scroll flex min-h-0 flex-1 flex-col overflow-y-auto p-2 pb-2.5"><div className={`my-auto ${scroll ? 'space-y-1' : 'flex flex-col gap-1.5'}`}>{children}</div></div>
     </div>
   );
 }
