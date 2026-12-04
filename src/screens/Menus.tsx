@@ -34,10 +34,10 @@ function HowTo({ onClose }: { onClose: () => void }) {
   ];
   return (
     <Dialog dw={680} dh={420} z={60}>
-      <div dir="rtl" className="flex h-full w-full flex-col rounded-[30px] border-[5px] border-[var(--c-panel)] bg-[var(--c-cream)] p-5 text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+      <div dir="rtl" className="flex h-full w-full flex-col rounded-[30px] border-[5px] border-[var(--th)] bg-[var(--c-cream)] p-5 text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-[34px] font-extrabold">طريقة اللعب</h2>
-          <button onClick={onClose} className="btn-3d grid h-10 w-10 place-items-center rounded-full bg-[var(--c-panel)] text-xl font-black text-white">✕</button>
+          <button onClick={onClose} className="btn-3d grid h-10 w-10 place-items-center rounded-full bg-[var(--th)] text-xl font-black text-white">✕</button>
         </div>
         <div className="mt-2 grid flex-1 grid-cols-2 gap-2">
           {rules.map(([i, t]) => (

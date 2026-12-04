@@ -83,7 +83,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
   return (
     <Dialog dw={780} dh={440}>
       <div dir="rtl" className="relative h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-        <button onClick={() => engine.chooseBuy('close')} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_#3b1fa6]">✕</button>
+        <button onClick={() => engine.chooseBuy('close')} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_var(--th-deep)]">✕</button>
         <div className="flex h-full">
           <div className="relative flex w-[270px] shrink-0 flex-col items-center justify-center gap-1.5 px-4" style={{ background: `linear-gradient(180deg, ${g.color}66 0%, var(--c-cream) 95%)` }}>
             <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[190px] w-[190px] drop-shadow-lg" />
@@ -102,7 +102,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
                 <div className="text-[18px] font-black" style={{ color: after >= 0 ? 'var(--c-green)' : 'var(--c-red)' }}>{after >= 0 ? fmt(after) : 'مش كفاية'}</div>
               </div>
             </div>
-            <div className="rounded-2xl border-2 border-[var(--c-panel)]/25 bg-white px-3 py-2">
+            <div className="rounded-2xl border-2 border-[var(--th)]/25 bg-white px-3 py-2">
               <div className="mb-1 flex items-center justify-between text-[13px] font-black text-[var(--c-ink)]">
                 <span>💰 هتقبض إيجار من كل لاعب يقف هنا</span>
                 <span className="text-[12px] text-[var(--c-violet)]">بناء: {fmt(buildCost(t))} للمستوى</span>
@@ -180,7 +180,7 @@ export function JailDialog({ engine, onManage }: { engine: Engine; onManage: () 
   return (
     <Dialog dw={600} dh={360} z={42}>
       <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-        <button onClick={onManage} aria-label="إغلاق وفتح اللوحة" title="افتح اللوحة" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_#3b1fa6]">✕</button>
+        <button onClick={onManage} aria-label="إغلاق وفتح اللوحة" title="افتح اللوحة" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_var(--th-deep)]">✕</button>
         <div className="flex w-[210px] flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#d6334a55] to-[var(--c-cream)] p-3">
           <div className="h-[150px] w-[150px] overflow-hidden rounded-3xl border-4 border-white shadow-lg"><CornerArt kind="jail" className="h-full w-full" /></div>
           <h2 className="font-display text-[28px] font-extrabold leading-none">السجن</h2>
@@ -229,7 +229,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
       {sold && <Confetti count={60} />}
       <div className="relative h-full w-full" dir="rtl">
         <div className="absolute inset-0 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-          <div className="flex h-[58px] items-center gap-3 bg-[var(--c-panel)] pl-[230px] pr-4 text-white">
+          <div className="flex h-[58px] items-center gap-3 pl-[230px] pr-4 text-white" style={{ background: 'var(--th-head-grad)' }}>
             <span className="flex items-center gap-1.5 rounded-full bg-[var(--c-gold2)] px-4 py-1 text-[18px] font-black text-[var(--c-dark2)] shadow-[0_3px_0_#b27400]">🔨 مزاد</span>
             <span className="min-w-0 truncate text-[15px] font-extrabold">
               {over ? (sold ? 'المزاد خلص!' : 'المزاد خلص من غير مزايدين') : a.bids === 0 ? `${trigger.name} رفضها · اللي يزوّد أكتر ياخدها` : `آخر مزايدة من ${bidder?.name} · زوّد وخدها!`}
@@ -280,7 +280,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                     {humans.map((h) => (
                       <button
                         key={h.idx} onClick={() => setWho(h.idx)}
-                        className={`btn-3d flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11.5px] font-black ${h.idx === me.idx ? 'bg-[var(--c-panel)] text-white' : 'bg-white text-[var(--c-ink)] ring-1 ring-[#d9cff2]'}`}
+                        className={`btn-3d flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11.5px] font-black ${h.idx === me.idx ? 'bg-[var(--th)] text-white' : 'bg-white text-[var(--c-ink)] ring-1 ring-[#d9cff2]'}`}
                       >
                         <Avatar id={h.id} size={18} />{h.label ?? h.name}
                       </button>
@@ -483,7 +483,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
   if (legend) {
     const ef = engine.legendEffect(card as import('../game/data').LegendDef, s.turn);
     const pn = engine.legendPanel(card as import('../game/data').LegendDef, s.turn);
-    const col = { good: ['#e5fbe9', 'var(--c-green)'], bad: ['#ffe3e6', 'var(--c-red)'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', 'var(--c-panel)'] }[ef.kind];
+    const col = { good: ['#e5fbe9', 'var(--c-green)'], bad: ['#ffe3e6', 'var(--c-red)'], warn: ['#fff3c4', '#a86a00'], info: ['#e6e9ff', 'var(--th)'] }[ef.kind];
     return (
       <Dialog dw={830} dh={370} z={42}>
         <div className="relative flex h-full w-full items-center gap-8 overflow-hidden rounded-[28px] px-10" dir="rtl" style={{ background: `radial-gradient(ellipse at 30% 50%, color-mix(in srgb, ${lgc} 22%, #0c0716) 0%, #0c0716 68%)`, border: `3px solid ${lgc}66`, boxShadow: `inset 0 0 60px rgba(0,0,0,.55)` }}>
@@ -557,7 +557,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
         ))}
         {(() => {
           const pn = engine.cardPanel(card as import('../game/data').CardDef, s.turn);
-          const col = { good: 'var(--c-green)', bad: 'var(--c-red)', warn: '#a86a00', info: 'var(--c-panel)' }[pn.kind];
+          const col = { good: 'var(--c-green)', bad: 'var(--c-red)', warn: '#a86a00', info: 'var(--th)' }[pn.kind];
           const money = pn.bigUnit != null;
           return (
             <TiltBox className="relative w-[240px] select-none">
@@ -601,7 +601,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
   const g = t.group ? GROUPS[t.group] : null;
   const gName = t.group ? engine.groupName(t.group) : null;
   /* ألوان النافذة من كارت المكان نفسه */
-  const accent = g?.dark ?? 'var(--c-panel)';
+  const accent = g?.dark ?? 'var(--th)';
   const color = g?.color ?? 'var(--c-violet2)';
   const canBuild = !!prop && !!owner && isMine(engine, owner) && engine.canBuild(owner.idx, tile) && engine.canManage;
   const cost = buildCost(t);
@@ -834,14 +834,14 @@ function CashStep({ label, value, max, step, onChange, availLabel }: { label: st
   const [warn, setWarn] = useState(false);
   const set = (v: number) => { const c = Math.max(0, Math.min(max, Math.round(v))); setWarn(v > max); onChange(c); };
   const parse = (t: string) => Number(t.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g, '') || 0);
-  const btn = 'h-7 min-w-[34px] rounded-full bg-[var(--c-panel)] px-1.5 text-[11px] font-black text-white';
+  const btn = 'h-7 min-w-[34px] rounded-full bg-[var(--th)] px-1.5 text-[11px] font-black text-white';
   return (
     <div className="flex flex-col gap-1 rounded-xl bg-white px-2 py-1">
       <div className="text-[12px] font-black text-[var(--c-violet)]">{label}</div>
       <div className="flex items-center gap-1" dir="ltr">
         <button onClick={() => set(value - big)} className={btn}>−{kk(big)}</button>
         <button onClick={() => set(value - step)} className={btn}>−{kk(step)}</button>
-        <input value={value ? value.toLocaleString('en-US') : ''} placeholder="0" inputMode="numeric" onChange={(e) => set(parse(e.target.value))} className="min-w-0 flex-1 rounded-lg border-2 border-[var(--c-panel)]/40 bg-[#f3f0ff] px-1 py-0.5 text-center text-[14px] font-black tabular-nums outline-none focus:border-[var(--c-panel)]" />
+        <input value={value ? value.toLocaleString('en-US') : ''} placeholder="0" inputMode="numeric" onChange={(e) => set(parse(e.target.value))} className="min-w-0 flex-1 rounded-lg border-2 border-[var(--th)]/40 bg-[#f3f0ff] px-1 py-0.5 text-center text-[14px] font-black tabular-nums outline-none focus:border-[var(--th)]" />
         <button onClick={() => set(value + step)} className={btn}>+{kk(step)}</button>
         <button onClick={() => set(value + big)} className={btn}>+{kk(big)}</button>
       </div>
@@ -859,7 +859,7 @@ function DealSummary({ engine, o, me }: { engine: Engine; o: import('../game/eng
   return (
     <div className="flex items-stretch gap-2 text-[14px] font-black">
       <div className="flex-1 rounded-xl bg-[#ffe3e6] px-2 py-1"><div className="text-[11px] text-[var(--c-red)]">إنت هتدّي {other.name}</div>{d.give}</div>
-      <div className="self-center text-[22px] text-[var(--c-panel)]">⇄</div>
+      <div className="self-center text-[22px] text-[var(--th)]">⇄</div>
       <div className="flex-1 rounded-xl bg-[#e5fbe9] px-2 py-1"><div className="text-[11px] text-[var(--c-green)]">{other.name} {she(other.id) ? 'هتدّيك' : 'هيدّيك'}</div>{d.get}</div>
     </div>
   );
@@ -895,12 +895,12 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
     return (
       <Dialog dw={720} dh={470} z={41}>
         <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] p-4 text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-          <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_#3b1fa6]">✕</button>
+          <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_var(--th-deep)]">✕</button>
           <h2 className="flex items-center gap-2 font-display text-[24px] font-extrabold"><Avatar id={pc.id} size={34} />🤝 تفاوض مع {pc.name}</h2>
           <div ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }} className="flex flex-1 flex-col gap-2 overflow-y-auto rounded-2xl bg-white/60 p-2">
             {t.thread.map((m, i) => {
               const mineMsg = m.from === me.idx; const who = engine.s.players[m.from];
-              const col = m.kind === 'accept' ? 'var(--c-green)' : m.kind === 'reject' ? 'var(--c-red)' : 'var(--c-panel)';
+              const col = m.kind === 'accept' ? 'var(--c-green)' : m.kind === 'reject' ? 'var(--c-red)' : 'var(--th)';
               return (
                 <div key={i} className={`flex items-start gap-2 ${mineMsg ? '' : 'flex-row-reverse'}`}>
                   <Avatar id={who.id} size={34} />
@@ -913,7 +913,7 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
               );
             })}
             {t.thinking && (
-              <div className="flex flex-row-reverse items-center gap-2"><Avatar id={pc.id} size={34} /><div className="rounded-2xl bg-[#e6e9ff] px-3 py-1.5 text-[15px] font-black text-[var(--c-panel)] a-float">{pc.name} بتفكر<span className="animate-pulse">...</span> 🤔</div></div>
+              <div className="flex flex-row-reverse items-center gap-2"><Avatar id={pc.id} size={34} /><div className="rounded-2xl bg-[#e6e9ff] px-3 py-1.5 text-[15px] font-black text-[var(--th)] a-float">{pc.name} بتفكر<span className="animate-pulse">...</span> 🤔</div></div>
             )}
             {t.done && <div className={`rounded-xl px-3 py-1.5 text-center text-[16px] font-black ${t.done === 'accepted' ? 'bg-[#e5fbe9] text-[var(--c-green)]' : 'bg-[#ffe3e6] text-[var(--c-red)]'}`}>{t.done === 'accepted' ? 'الصفقة تمت ✅' : 'الصفقة اترفضت'}</div>}
           </div>
@@ -943,12 +943,12 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {rest.map((p) => (
               <button key={p.idx} disabled={!!t || p.bankrupt} onClick={() => { setTo(p.idx); setWant([]); setWantCash(0); }}
-                className={`flex items-center gap-1.5 rounded-full border-2 py-0.5 pl-2.5 pr-1 text-[14px] font-black transition ${to === p.idx ? 'border-[var(--c-panel)] bg-[#e6e9ff] shadow-[0_2px_0_var(--c-panel)]' : 'border-[#d9d0f3] bg-white'} ${p.bankrupt ? 'opacity-50' : ''}`}>
+                className={`flex items-center gap-1.5 rounded-full border-2 py-0.5 pl-2.5 pr-1 text-[14px] font-black transition ${to === p.idx ? 'border-[var(--th)] bg-[#e6e9ff] shadow-[0_2px_0_var(--th)]' : 'border-[#d9d0f3] bg-white'} ${p.bankrupt ? 'opacity-50' : ''}`}>
                 <Avatar id={p.id} size={30} />{p.name}{p.bankrupt && <span className="text-[11px] text-[var(--c-red)]">أفلس</span>}
               </button>
             ))}
           </div>
-          <button onClick={close} aria-label="إغلاق" className="btn-3d grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_#3b1fa6]">✕</button>
+          <button onClick={close} aria-label="إغلاق" className="btn-3d grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_var(--th-deep)]">✕</button>
         </div>
         {engine.settings.alliances && !t && (
           <div className="flex shrink-0 items-center gap-2 rounded-2xl border-2 border-[var(--c-lav)] bg-white px-3 py-1">
@@ -980,7 +980,7 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
             <CashStep label={`💵 فلوس ${partner.name} ${she(partner.id) ? 'هتدّيهالك' : 'هيدّيهالك'}`} availLabel={`المتاح مع ${partner.name}: `} value={wantCash} max={partner.money} step={engine.step} onChange={(v) => { setWantCash(v); if (v) setGiveCash(0); }} />
           </div>
         </div>
-        <div className="shrink-0 rounded-2xl border-2 border-dashed border-[var(--c-panel)]/40 bg-white/50 px-2 py-1">
+        <div className="shrink-0 rounded-2xl border-2 border-dashed border-[var(--th)]/40 bg-white/50 px-2 py-1">
           {empty ? <div className="py-1 text-center text-[13px] font-bold text-[var(--c-violet)]">اختار حاجة تدّيها أو تاخدها وهيظهر ملخص الصفقة هنا</div> : <DealSummary engine={engine} o={offer} me={me.idx} />}
         </div>
         <div className="flex shrink-0 gap-2">

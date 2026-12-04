@@ -15,7 +15,7 @@ export const useStage = () => useContext(StageCtx);
 
 /* ---------------- Buttons ---------------- */
 const VARIANTS = {
-  primary: 'bg-gradient-to-b from-[#9b7bff] to-[var(--c-violet2)] text-white shadow-[0_5px_0_#3b1fa6]',
+  primary: 'bg-gradient-to-b from-[#9b7bff] to-[var(--c-violet2)] text-white shadow-[0_5px_0_var(--th-deep)]',
   gold: 'bg-gradient-to-b from-[#ffdc5e] to-[#ffb300] text-[var(--c-brown)] shadow-[0_5px_0_#b27400]',
   green: 'bg-gradient-to-b from-[#3acb6b] to-[#1d9a45] text-white shadow-[0_5px_0_#0f6a2d]',
   red: 'bg-gradient-to-b from-[#ff7a7a] to-[#e03545] text-white shadow-[0_5px_0_#9c1626]',
