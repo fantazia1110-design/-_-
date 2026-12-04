@@ -83,7 +83,7 @@ function usePortrait() {
 }
 
 /** غلاف للموبايل الطولي: كارت طولي بيتلف 90° جوه المسرح المدوّر فيبان مستقيم على الموبايل */
-function PortraitDialog({ children, maxH = 600 }: { children: ReactNode; maxH?: number }) {
+function PortraitDialog({ children, maxH = 600, fit = true }: { children: ReactNode; maxH?: number; fit?: boolean }) {
   const { w, h } = useStage();
   const cw = Math.min(392, h - 6);
   const ch = Math.min(maxH, w - 6);
@@ -91,8 +91,8 @@ function PortraitDialog({ children, maxH = 600 }: { children: ReactNode; maxH?: 
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   return (
     <div className={`${on ? 'a-fade ' : ''}absolute inset-0`} style={{ zIndex: 40, background: 'rgba(14,5,38,.72)', backdropFilter: 'blur(3px)', opacity: on ? 1 : 0 }}>
-      <div style={{ position: 'absolute', left: '50%', top: '50%', width: cw, height: ch, transform: 'translate(-50%,-50%) rotate(-90deg)' }}>
-        <div className={`${on ? 'a-pop ' : ''}h-full w-full`}>{children}</div>
+      <div style={{ position: 'absolute', left: '50%', top: '50%', width: cw, ...(fit ? { maxHeight: ch } : { height: ch }), transform: 'translate(-50%,-50%) rotate(-90deg)' }}>
+        <div className={`${on ? 'a-pop ' : ''}${fit ? '' : 'h-full '}w-full`} style={fit ? { maxHeight: ch, display: 'flex', flexDirection: 'column' } : undefined}>{children}</div>
       </div>
     </div>
   );
@@ -181,7 +181,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
   );
 
   const card = portrait ? (
-    <div dir="rtl" className="relative flex h-full w-full flex-col overflow-hidden rounded-[26px] border-[5px] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: g.color }}>
+    <div dir="rtl" className="relative flex max-h-full w-full flex-col overflow-hidden rounded-[26px] border-[5px] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: g.color, maxHeight: 'inherit' }}>
       {closeBtn}
       <div className="flex shrink-0 items-center gap-2.5 px-3 pb-1.5 pt-2" style={{ background: `linear-gradient(180deg, ${g.color}66 0%, var(--c-cream) 100%)` }}>
         <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[74px] w-[74px] shrink-0 drop-shadow" />
@@ -191,7 +191,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
           <p className="text-[11px] font-bold text-[var(--c-violet)]">وقفت عليها وهي فاضية… تشتريها؟</p>
         </div>
       </div>
-      <div className="scroll-y flex min-h-0 flex-1 flex-col justify-center gap-1.5 overflow-y-auto px-3 pb-1">
+      <div className="scroll-y flex min-h-0 flex-col gap-2 overflow-y-auto px-3 pb-1.5">
         {priceBlock}
         {rentTable}
         {installLine}
@@ -224,7 +224,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
     </Dialog>
   );
 
-  return portrait ? <PortraitDialog>{card}</PortraitDialog> : card;
+  return portrait ? <PortraitDialog fit>{card}</PortraitDialog> : card;
 }
 
 /* ============================ BUILD ============================ */
