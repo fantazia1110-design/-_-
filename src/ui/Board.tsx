@@ -1,7 +1,7 @@
 import { isMine } from '../game/seat';
 import { Fragment, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { BankBuilding, BankLogo, CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
+import { BankLogo, CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
@@ -628,17 +628,6 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
             <span dir="rtl" className="absolute left-1/2 top-1.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-3.5 py-0.5 text-[14px] font-black text-[var(--c-panel2)] shadow">
               {engine.endless ? `الجولة ${s.round} · مفتوحة` : `الجولة ${Math.min(s.round, s.total)} من ${s.total}`}
             </span>
-            {onBank && (
-              <button
-                onClick={onBank}
-                aria-label="البنك"
-                title="البنك: رهن وفك رهن وبيع مباني"
-                className="group absolute bottom-[2%] left-[1.5%] z-10 flex w-[15%] cursor-pointer flex-col items-center transition-transform duration-150 hover:scale-105 active:scale-95"
-              >
-                <BankBuilding className="w-full drop-shadow-[0_3px_3px_rgba(60,30,0,.35)]" />
-                <span className="-mt-0.5 rounded-full bg-[var(--c-violet2)] px-2.5 py-0.5 text-[11px] font-black text-white shadow-[0_2px_0_var(--k-3b1ca0)] transition group-hover:bg-[var(--k-7b4dff)]">البنك</span>
-              </button>
-            )}
           </div>
           <HeldCardsPanel engine={engine} />
           <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-[0_3px_0_var(--k-cdbff0)]">

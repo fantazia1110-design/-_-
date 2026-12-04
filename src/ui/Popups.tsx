@@ -122,14 +122,14 @@ export function BuyDialog({ engine }: { engine: Engine }) {
     <div className="rounded-2xl border-2 border-dashed bg-white px-3 py-1.5" style={{ borderColor: g.color }}>
       <div className="flex items-end justify-between gap-2">
         <div className="flex flex-col">
-          <span className="text-[11px] font-black text-[var(--c-violet)]">سعر العقار</span>
+          <span className="text-[11px] font-black" style={{ color: g.dark }}>سعر العقار</span>
           <div className="flex items-baseline gap-1.5">
             <span className="font-display text-[40px] font-extrabold leading-none">{pr.num}</span>
             <span className="text-[17px] font-black">{pr.unit}</span>
           </div>
         </div>
         <div className="text-right leading-tight">
-          <div className="text-[10.5px] font-bold text-[var(--c-violet)]">هيفضل معاك بعد الشراء</div>
+          <div className="text-[10.5px] font-bold" style={{ color: g.dark }}>هيفضل معاك بعد الشراء</div>
           <div className="text-[13px] font-black" style={{ color: after >= 0 ? 'var(--c-green)' : 'var(--c-red)' }}>
             {after >= 0 ? fmt(after) : 'مش كفاية'}
           </div>
@@ -141,7 +141,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
   /* جدول الإيجارات: اسم المستوى فوق، السعر تحته، وكل عمود عنوانه متوسّط */
   const rentTable = (
     <div className="rounded-2xl border-2 bg-white px-2 py-1.5" style={{ borderColor: `${g.color}55` }}>
-      <div className="mb-1 px-1 text-[12px] font-black">💰 هتقبض إيجار من كل لاعب يقف هنا</div>
+      <div className="mb-1 px-1 text-[12px] font-black" style={{ color: g.dark }}>💰 هتقبض إيجار من كل لاعب يقف هنا</div>
       <div className="grid grid-cols-6 gap-1">
         {LEVEL_NAMES.map((n) => (
           <div key={n} className="rounded-t-lg py-0.5 text-center text-[10.5px] font-black leading-tight text-white" style={{ background: g.dark }}>{n}</div>
@@ -152,12 +152,12 @@ export function BuyDialog({ engine }: { engine: Engine }) {
           <div key={n} className="rounded-b-lg px-0.5 py-1 text-center text-[11.5px] font-black leading-tight text-white" style={{ background: g.color, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }}>{fmt(engine.rentAt(t.i, i))}</div>
         ))}
       </div>
-      <div className="mt-1 px-1 text-[11px] font-bold leading-snug text-[var(--c-violet)]">الإيجار الأساسي (أرض) {fmt(t.rent)} · ×2 لو جمعت كل المجموعة · بناء {fmt(buildCost(t))} للمستوى</div>
+      <div className="mt-1 px-1 text-[11px] font-bold leading-snug" style={{ color: g.dark }}>الإيجار الأساسي (أرض) {fmt(t.rent)} · ×2 لو جمعت كل المجموعة · بناء {fmt(buildCost(t))} للمستوى</div>
     </div>
   );
 
   const installLine = engine.settings.installments && (
-    <div className="rounded-xl border border-[var(--k-f0d98a)] bg-[var(--k-fff3c4)] px-3 py-1.5 text-[12.5px] font-extrabold leading-snug">
+    <div className="rounded-xl border px-3 py-1.5 text-[12.5px] font-extrabold leading-snug" style={{ borderColor: g.color, background: `${g.color}22`, color: g.dark }}>
       أو بالتقسيط: مقدّم {fmt(plan.down)} + {plan.count} أقساط × {fmt(plan.amount)} مع كل لفة
     </div>
   );
@@ -188,7 +188,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
         <div className="flex min-w-0 flex-col items-start gap-0.5">
           <Chip color={g.dark}>{t.tag}</Chip>
           <h2 className="font-display text-[26px] font-extrabold leading-none">{t.name}</h2>
-          <p className="text-[11px] font-bold text-[var(--c-violet)]">وقفت عليها وهي فاضية… تشتريها؟</p>
+          <p className="text-[11px] font-bold" style={{ color: g.dark }}>وقفت عليها وهي فاضية… تشتريها؟</p>
         </div>
       </div>
       <div className="scroll-y flex min-h-0 flex-col gap-2 overflow-y-auto px-3 pb-1.5">
@@ -197,7 +197,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
         {installLine}
         <TimerBar left={left} max={45} />
       </div>
-      <div className="flex shrink-0 flex-col gap-1.5 px-3 pb-3 pt-1.5">{buttons}</div>
+      <div className="flex shrink-0 flex-col gap-2 px-3 pb-3 pt-1.5">{buttons}</div>
     </div>
   ) : (
     <Dialog dw={780} dh={440}>
@@ -208,7 +208,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
             <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[190px] w-[190px] drop-shadow-lg" />
             <Chip color={g.dark}>{t.tag}</Chip>
             <h2 className="font-display text-[38px] font-extrabold leading-none">{t.name}</h2>
-            <p className="text-center text-[13px] font-bold text-[var(--c-violet)]">وقفت عليها وهي فاضية… تشتريها؟</p>
+            <p className="text-center text-[13px] font-bold" style={{ color: g.dark }}>وقفت عليها وهي فاضية… تشتريها؟</p>
           </div>
           <div className="flex min-w-0 flex-1 flex-col py-2 pl-4 pr-4">
             <div className="scroll-y flex min-h-0 flex-1 flex-col justify-center gap-2 overflow-y-auto pb-1 pt-9">
@@ -252,7 +252,7 @@ export function BuildDialog({ engine }: { engine: Engine }) {
   );
 
   const body = (
-    <div className={portrait ? 'flex min-h-0 flex-1 flex-col justify-center gap-2 px-3 pb-1' : 'flex flex-1 flex-col justify-center gap-2.5 p-5'}>
+    <div className={portrait ? 'flex min-h-0 flex-1 flex-col justify-center gap-2 px-3 pb-1' : 'flex flex-col gap-2.5'}>
       <h3 className={`font-black ${portrait ? 'text-[21px]' : 'text-[24px]'}`}>وصلت لعقارك! 🏗️</h3>
       <p className="text-[13.5px] font-bold leading-snug text-[var(--c-violet)]">تبني <b className="text-[var(--c-ink)]">{LEVEL_NAMES[st.level + 1]}</b> وتزوّد الإيجار.</p>
       <div className="grid grid-cols-2 gap-2">
@@ -263,9 +263,9 @@ export function BuildDialog({ engine }: { engine: Engine }) {
   );
 
   const buttons = (
-    <div className={portrait ? 'flex shrink-0 flex-col gap-1.5 px-3 pb-3 pt-1.5' : 'contents'}>
-      <Button variant="green" size="lg" onClick={() => engine.chooseBuild(true)} className="w-full !py-2.5">ابنِ دلوقتي</Button>
-      <Button variant="white" onClick={() => engine.chooseBuild(false)} className="w-full !py-2">مش دلوقتي</Button>
+    <div className={portrait ? 'flex shrink-0 flex-col gap-2 px-3 pb-3 pt-1.5' : 'flex flex-col gap-2'}>
+      <Button variant="green" size="md" onClick={() => engine.chooseBuild(true)} className="w-full !py-2 !text-[19px]">ابنِ دلوقتي</Button>
+      <Button variant="gold" onClick={() => engine.chooseBuild(false)} className="w-full !py-2">مش دلوقتي</Button>
     </div>
   );
 
@@ -280,7 +280,7 @@ export function BuildDialog({ engine }: { engine: Engine }) {
   );
 
   if (!portrait) {
-    return <Dialog dw={600} dh={340}><div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">{head}{body}{buttons}</div></Dialog>;
+    return <Dialog dw={600} dh={340}><div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">{head}<div className="flex flex-1 flex-col justify-center gap-3 p-5">{body}{buttons}</div></div></Dialog>;
   }
   return <PortraitDialog maxH={470}>{card}</PortraitDialog>;
 }
@@ -301,9 +301,9 @@ export function JailDialog({ engine, onManage }: { engine: Engine; onManage: () 
         </div>
         <div className="flex flex-1 flex-col justify-center gap-2 p-4">
           <h3 className="text-[22px] font-black">{p.name} محبوس ⛓️ اختار تخرج إزاي</h3>
-          <Button variant="gold" onClick={() => engine.chooseJail('pay')} disabled={!pop.canPay} className="w-full !py-2.5">💵 ادفع {fmt(pop.fee)} وكمّل دورك</Button>
-          <Button variant="green" onClick={() => engine.chooseJail('card')} disabled={!pop.hasCard} className="w-full !py-2.5">🗝️ استعمل كارت خروج {pop.hasCard ? `(معاك ${p.jailFree})` : '(معكش)'}</Button>
-          <Button variant="white" onClick={() => engine.chooseJail('roll')} className="w-full !py-2.5">🎲 ارمي النرد (دبل = تخرج){left === 1 ? ' · آخر محاولة، لو فشلت هتدفع غصب' : ''}</Button>
+          <Button variant="gold" onClick={() => engine.chooseJail('pay')} disabled={!pop.canPay} className="w-full !py-2">💵 ادفع {fmt(pop.fee)} وكمّل دورك</Button>
+          <Button variant="green" onClick={() => engine.chooseJail('card')} disabled={!pop.hasCard} className="w-full !py-2">🗝️ استعمل كارت خروج {pop.hasCard ? `(معاك ${p.jailFree})` : '(معكش)'}</Button>
+          <Button variant="gold" onClick={() => engine.chooseJail('roll')} className="w-full !py-2">🎲 ارمي النرد (دبل = تخرج){left === 1 ? ' · آخر محاولة، لو فشلت هتدفع غصب' : ''}</Button>
           <button onClick={onManage} className="text-[12.5px] font-black text-[var(--c-violet)] underline">🏗️ عايز أبني أو أرهن الأول؟ (افتح اللوحة)</button>
         </div>
       </div>
@@ -895,7 +895,7 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
           })()}
           <div className="flex shrink-0 gap-3">
             <Button variant="gold" size="md" onClick={onRestart} className="flex-1 !py-1.5">🔁 العب تاني</Button>
-            <Button variant="white" size="md" onClick={onExit} className="flex-1 !py-1.5">🏠 القائمة</Button>
+            <Button variant="gold" size="md" onClick={onExit} className="flex-1 !py-1.5">🏠 القائمة</Button>
           </div>
         </div>
       </div>
@@ -1036,15 +1036,15 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
             <div className="flex gap-2">
               <Button variant="green" onClick={() => engine.tradeReply(true)} className="flex-1 !py-2">موافق ✅</Button>
               <Button variant="primary" onClick={counter} className="flex-1 !py-2">عرض مضاد ✏️</Button>
-              <Button variant="white" onClick={() => engine.tradeReply(false)} className="flex-1 !py-2">رفض ❌</Button>
+              <Button variant="gold" onClick={() => engine.tradeReply(false)} className="flex-1 !py-2">رفض ❌</Button>
             </div>
           )}
           {t.done && (
             <div className="flex gap-2">
-                            <Button variant="white" onClick={close} className="flex-1 !py-2">تمام</Button>
+                            <Button variant="gold" onClick={close} className="flex-1 !py-2">تمام</Button>
             </div>
           )}
-          {!t.pending && !t.done && !t.thinking && <Button variant="white" onClick={() => setComposing(true)} className="!py-2">عدّل وابعت تاني</Button>}
+          {!t.pending && !t.done && !t.thinking && <Button variant="gold" onClick={() => setComposing(true)} className="!py-2">عدّل وابعت تاني</Button>}
         </div>
       </Dialog>
     );
@@ -1100,7 +1100,7 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
         </div>
         <div className="flex shrink-0 gap-2">
           <Button variant="gold" disabled={empty} onClick={send} className="flex-1 !py-2 disabled:![filter:saturate(.5)] disabled:!opacity-60">ابعت العرض 🤝</Button>
-          <Button variant="white" onClick={close} className="!py-2">إلغاء</Button>
+          <Button variant="gold" onClick={close} className="flex-1 !py-2">إلغاء</Button>
         </div>
       </div>
     </Dialog>
@@ -1144,7 +1144,7 @@ export function TradeOfferDialog({ engine }: { engine: Engine }) {
         </div>
         <div className="flex gap-2">
           <Button variant="green" onClick={() => engine.respondTrade(true)} className="flex-1 !py-2">اقبل ✅</Button>
-          <Button variant="white" onClick={() => engine.respondTrade(false)} className="flex-1 !py-2">ارفض ❌</Button>
+          <Button variant="gold" onClick={() => engine.respondTrade(false)} className="flex-1 !py-2">ارفض ❌</Button>
         </div>
       </div>
     </Dialog>

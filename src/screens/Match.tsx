@@ -391,7 +391,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
             <Board
               engine={engine}
               muted={muted}
-              onTile={(i) => { sfx.click(); setInspect(i); }}
+              onTile={(i) => { sfx.click(); if (engine.board[i]?.kind === 'club') { setBank({ open: true, tile: null }); return; } setInspect(i); }}
               onSound={() => { setMuted(!muted); setM(!muted); if (muted) sfx.click(); }}
               onExit={() => setConfirmExit(true)}
               tx={tx}
