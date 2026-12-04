@@ -260,10 +260,11 @@ export function Setup({ mode, country, onBack, onStart }: {
           ) : (
             <>
               <div className="grid grid-cols-2 gap-4 pt-2 landscape:grid-cols-4 sm:grid-cols-4">
-                {CHARS.map((c) => {
+                {CHARS.map((c, i) => {
                   const on = c.id === sel;
                   return (
-                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition" style={{ background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined }}>
+                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition" style={{ animationDelay: `${i * 55}ms`, background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined }}>
+                      {on && <span className="a-ring pointer-events-none absolute inset-0 rounded-3xl" style={{ boxShadow: `0 0 0 3px ${tour.glow}` }} aria-hidden />}
                       {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>}
                       <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
                       <span className="font-display text-xl font-extrabold">{on && myName.trim() ? myName.trim() : c.name}</span>
@@ -363,7 +364,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <Toggle on={ally} onChange={setAlly} label="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" />
           </Card>
           <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: '#1a1040', borderTop: '2px solid rgba(255,255,255,.14)' }}>
-            <Button variant="gold" size="xl" glow shine onClick={start} className="w-full">🎲 ابدأ المباراة</Button>
+            <Button variant="gold" size="xl" shine onClick={start} className="w-full" style={{ boxShadow: `0 0 0 3px ${tour.glow}66, 0 10px 26px -10px ${tour.glow}` }}>🎲 ابدأ المباراة</Button>
           </div>
           <p className="text-center text-xs font-bold text-white/60">
             {isLocal

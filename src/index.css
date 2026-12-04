@@ -144,6 +144,7 @@ input { font-family: inherit; }
 .a-slide-up { animation: slide-up .4s cubic-bezier(.2,1,.4,1) both; }
 .a-wobble { animation: wobble 1.6s ease-in-out infinite; }
 .a-glow { animation: pulse-glow 1.4s ease-in-out infinite; }
+.a-ring { animation: ring-pulse 2.2s ease-in-out infinite; }
 .a-spin-slow { animation: spin-slow 18s linear infinite; }
 .a-twinkle { animation: twinkle 1.6s ease-in-out infinite; }
 .a-tile { animation: tile-appear .5s cubic-bezier(.2,1.3,.4,1) both; }
