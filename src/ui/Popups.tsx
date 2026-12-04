@@ -179,7 +179,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
     <div dir="rtl" className="relative flex max-h-full w-full flex-col overflow-hidden rounded-[26px] border-[5px] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: g.color, maxHeight: 'inherit' }}>
       {closeBtn}
       <div className="flex shrink-0 items-center gap-2.5 px-3 pb-1.5 pt-2" style={{ background: `linear-gradient(180deg, ${g.color}66 0%, var(--c-cream) 100%)` }}>
-        <PlacePhoto countryId={engine.country.id} tile={t.i} boxRatio={1} zoom={0.96} variant="mid" className="h-[74px] w-[74px] shrink-0 drop-shadow" />
+        <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[74px] w-[74px] shrink-0 drop-shadow" />
         <div className="flex min-w-0 flex-col items-start gap-0.5">
           <Chip color={g.dark}>{t.tag}</Chip>
           <h2 className="font-display text-[26px] font-extrabold leading-none">{t.name}</h2>
@@ -200,7 +200,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
         {closeBtn}
         <div className="flex h-full">
           <div className="relative flex w-[270px] shrink-0 flex-col items-center justify-center gap-1.5 px-4" style={{ background: `linear-gradient(180deg, ${g.color}66 0%, var(--c-cream) 95%)` }}>
-            <PlacePhoto countryId={engine.country.id} tile={t.i} boxRatio={1} zoom={0.96} variant="mid" className="h-[190px] w-[190px] drop-shadow-lg" />
+            <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[190px] w-[190px] drop-shadow-lg" />
             <Chip color={g.dark}>{t.tag}</Chip>
             <h2 className="font-display text-[38px] font-extrabold leading-none">{t.name}</h2>
             <p className="text-center text-[13px] font-bold" style={{ color: g.dark }}>وقفت عليها وهي فاضية… تشتريها؟</p>
@@ -238,7 +238,7 @@ export function BuildDialog({ engine }: { engine: Engine }) {
       className={portrait ? 'flex shrink-0 items-center gap-2.5 px-3 pb-1.5 pt-2' : 'flex w-[230px] shrink-0 flex-col items-center justify-center gap-1'}
       style={{ background: `linear-gradient(180deg, ${g.color}66, var(--c-cream))` }}
     >
-      <PlacePhoto countryId={engine.country.id} tile={t.i} boxRatio={1} zoom={0.96} variant="mid" className={portrait ? 'h-[74px] w-[74px] shrink-0' : 'h-[160px] w-[160px]'} />
+      <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className={portrait ? 'h-[74px] w-[74px] shrink-0' : 'h-[160px] w-[160px]'} />
       <div className={portrait ? 'flex min-w-0 flex-col items-start gap-0.5' : 'contents'}>
         <h2 className={`font-display font-extrabold leading-none ${portrait ? 'text-[26px]' : 'text-[32px]'}`}>{t.name}</h2>
         <Chip color={g.dark}>{LEVEL_NAMES[st.level]}</Chip>
@@ -334,7 +334,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
   const bd = bidder ? charOf(bidder.id) : null;
   return (
     <Dialog dw={800} dh={450} z={45}>
-      
+      {sold && <Confetti count={60} />}
       <div className="relative h-full w-full" dir="rtl">
         <div className="absolute inset-0 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
           <div className="flex h-[58px] items-center gap-3 pl-24 pr-4 text-white" style={{ background: 'var(--th-head-grad)' }}>
@@ -345,7 +345,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
           </div>
           <div className={`flex flex-col gap-1.5 pb-3 ${short ? 'pl-24' : 'pl-24'} pr-4`}>
             <div className="flex items-center gap-3">
-              <PlacePhoto countryId={engine.country.id} tile={t.i} boxRatio={1} zoom={0.96} variant="mid" className="-mt-1 h-[92px] w-[92px] shrink-0 drop-shadow-lg" />
+              <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="-mt-1 h-[92px] w-[92px] shrink-0 drop-shadow-lg" />
               <div className="min-w-0 flex-1 leading-tight">
                 <h2 className="font-display text-[34px] font-extrabold">{t.name}</h2>
                 <div className="flex flex-wrap items-center gap-2 text-[14px] font-extrabold">
@@ -367,12 +367,12 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
               <div className="flex h-[84px] items-center justify-between rounded-2xl border-2 border-dashed border-[var(--c-violet)] bg-white px-4">
                 <div className="leading-tight">
                   <div className="text-[13px] font-bold text-[var(--c-violet)]">{bidder ? 'أعلى مزايدة' : 'سعر الافتتاح'}</div>
-                  <div className="flex items-baseline gap-1.5"><span key={cur} className="inline-block font-display text-[40px] font-extrabold leading-none">{splitMoney(cur).num}</span><span className="text-[18px] font-black">{splitMoney(cur).unit}</span></div>
+                  <div className="flex items-baseline gap-1.5"><span key={cur} className="a-pop inline-block font-display text-[40px] font-extrabold leading-none">{splitMoney(cur).num}</span><span className="text-[18px] font-black">{splitMoney(cur).unit}</span></div>
                 </div>
                 {bidder && bd ? (
-                  <div key={bidder.idx + '-' + a.bids} className="flex items-center gap-2">
+                  <div key={bidder.idx + '-' + a.bids} className="a-pop flex items-center gap-2">
                     <div className="text-right leading-tight"><div className="text-[12px] font-bold text-[var(--c-violet)]">صاحب العرض</div><div className="text-[20px] font-black" style={{ color: bd.dark }}>{bidder.name}</div></div>
-                    <Avatar id={bidder.id} size={52} mood="cheer" still />
+                    <Avatar id={bidder.id} size={52} mood="cheer" still={false} />
                   </div>
                 ) : <span className="text-[34px] a-float-sm">🔨</span>}
               </div>
@@ -751,7 +751,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
             style={{ background: `radial-gradient(circle at 50% 58%, #ffffffaa, ${color}1a 62%, transparent 76%)` }}
           >
             {t.kind === 'prop'
-              ? <PlacePhoto countryId={engine.country.id} tile={t.i} boxRatio={1} zoom={0.98} variant="mid" className={portrait ? 'h-[80px] w-[80px]' : 'h-[176px] w-[176px]'} />
+              ? <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.98} variant="mid" className={portrait ? 'h-[80px] w-[80px]' : 'h-[176px] w-[176px]'} />
               : cornerKind
                 ? <CornerThumb kind={t.kind as 'start'} />
                 : <SpecialArt kind={t.kind === 'chance' ? 'chance' : t.kind === 'stamp' ? 'stamp' : t.kind === 'mixed' ? 'mixed' : 'disaster'} className="h-[170px] w-[170px]" />}
@@ -843,7 +843,7 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
   const youWon = isMine(engine, win);
   return (
     <Dialog dw={900} dh={440} z={55} dim={0.86}>
-      
+      <Confetti count={90} />
       <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[34px] border-[5px] border-[var(--c-gold2)] text-white shadow-[0_12px_0_rgba(0,0,0,.4)]" style={{ background: 'linear-gradient(160deg,var(--k-3a1a8c),var(--k-1a0b45) 70%)' }}>
         <div className="relative flex w-[300px] shrink-0 flex-col items-center justify-center gap-0.5 text-center" style={{ background: `radial-gradient(circle at 50% 40%, ${wc.color}88, transparent 70%)` }}>
           <div className="text-[32px] a-float">👑</div>
@@ -858,9 +858,9 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
           {rank.map((idx, r) => {
             const p = s.players[idx];
             return (
-              <div key={idx} className="flex shrink-0 items-center gap-2.5 rounded-2xl bg-white/10 px-3 py-1 ring-1 ring-white/15" style={r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px var(--c-gold2)' } : undefined}>
+              <div key={idx} className="a-slide-up flex shrink-0 items-center gap-2.5 rounded-2xl bg-white/10 px-3 py-1 ring-1 ring-white/15" style={{ animationDelay: `${r * 140}ms`, ...(r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px var(--c-gold2)' } : {}) }}>
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-[16px] font-black text-[var(--c-ink)]">{r + 1}</span>
-                <Avatar id={p.id} size={36} mood={s.mood[idx] ?? 'idle'} still />
+                <Avatar id={p.id} size={36} mood={s.mood[idx] ?? 'idle'} still={false} />
                 <div className="min-w-0 flex-1 leading-tight">
                   <div className="leading-[1.5] text-[16px] font-black">{p.name}{p.idx === engine.human.idx ? ' (أنت)' : ''} {p.bankrupt && '· أفلس'}</div>
                   <div className="text-[11px] font-bold text-white/70">كاش {fmt(p.money)} · ممتلكات {fmt(engine.assets(idx))} · {engine.ownedTiles(idx).length} عقار</div>
