@@ -1,4 +1,4 @@
-import { CARDS, CHARS, JAIL_FEE, LEVEL_NAMES, JAIL_MAX_TRIES, LEGEND_CARDS, LEGEND_CHANCE, LEGEND_ENABLED, MAX_LEVEL, N, RENT_MULT, buildCost, charOf, fmt } from './data';
+import { CARDS, CHARS, JAIL_FEE, LEVEL_NAMES, JAIL_MAX_TRIES, LEGEND_CARDS, LEGEND_CHANCE, LEGEND_ENABLED, MAX_LEVEL, N, RENT_MULT, buildCost, charOf, fmt, rarityOf } from './data';
 import type { LegendFx } from './data';
 import type { LegendDef } from './data';
 import type { CardDef, CharId, GroupId, Mood, Tile } from './data';
@@ -94,6 +94,12 @@ export interface Player {
   freeLoan?: { amount: number; left: number };
   /** آخر لاعب استهدفه بكارت عدائي (لـ «غضب الكوبرا») */
   lastAttacker?: number;
+  /** «كاسر الحصانة»: جولات متبقية ممنوع فيها تجديد الحصانة/تجميد الإيجار */
+  immuneBlock?: number;
+  /** «حصن الفراعنة»: جولات متبقية عقاراته لا تُستهدف بكروت (مزاد، عرض شراء، صيانة، مصادرة) */
+  fortress?: number;
+  /** «تاج الملك»: +pct% على إيجاراته + صد الكروت العدائية (نادر/ملحمي) */
+  crown?: { pct: number; left: number } | null;
   bankrupt: boolean;
   /** تحت المحكمة: دين مستحق + مهلة بالجولات قبل الإفلاس التلقائي */
   court?: { creditor: number | null; amount: number; left: number };
@@ -203,11 +209,15 @@ export interface State {
   rentCut: { pct: number; left: number; exempt: number } | null;
   /** تحالفات «حلف الفراعنة» المؤقتة: بلا إيجار بين الطرفين لعدد جولات */
   allyExp: { a: number; b: number; left: number }[];
+  /** «الزعيم: التنين الملكي»: جولات متبقية — إيجارات مضاعفة، بيع وتداول موقوفان، حصانات معطّلة */
+  dragon: { left: number } | null;
+  /** زار التنين المباراة دي بالفعل (مرة واحدة في الماتش + بيفتح كارت «غضب التنين» في الكومة) */
+  dragonHappened: boolean;
 }
 
 const STOP = new Error('stopped');
 /** الكروت الموجّهة العدائية: بتتسجّل لـ «غضب الكوبرا» وبتتعترضها الدروع المسلّحة */
-const HOSTILE_FX = new Set(['revealHand', 'darkPath', 'breakAlliance', 'courtFine', 'pushBack', 'royalJail', 'skipTurn', 'retaliate', 'stealTurn']);
+const HOSTILE_FX = new Set(['revealHand', 'darkPath', 'breakAlliance', 'courtFine', 'pushBack', 'royalJail', 'skipTurn', 'retaliate', 'stealTurn', 'freeze', 'immunityBreaker', 'randomTeleport', 'debtAudit', 'dragonWrath', 'curseLeader']);
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const roundTo = (v: number, step: number) => Math.round(v / step) * step;
 
@@ -349,7 +359,7 @@ export class Engine {
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
       dice: null, rollId: 0, showDice: false, paused: false, popup: null, trade: null, auction: null, card: null,
-      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, groupCele: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4, alliances: [], pacts: [], meteor: 0, reverseDir: 0, rentDouble: 0, rentCut: null, allyExp: [], legendBag: [], legendLast: null, targeting: null,
+      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, groupCele: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4, alliances: [], pacts: [], meteor: 0, reverseDir: 0, rentDouble: 0, rentCut: null, allyExp: [], legendBag: [], legendLast: null, targeting: null, dragon: null, dragonHappened: false,
     };
     if (resume) this.restore(resume);
   }
@@ -379,6 +389,9 @@ export class Engine {
         rentCover: !!(p as { rentCover?: boolean }).rentCover || undefined,
         freeLoan: (p as { freeLoan?: { amount: number; left: number } }).freeLoan,
         lastAttacker: typeof (p as { lastAttacker?: number }).lastAttacker === 'number' ? (p as { lastAttacker?: number }).lastAttacker : undefined,
+        immuneBlock: Number((p as { immuneBlock?: number }).immuneBlock) || undefined,
+        fortress: Number((p as { fortress?: number }).fortress) || undefined,
+        crown: (p as { crown?: { pct: number; left: number } | null }).crown ?? null,
         held: Array.isArray((p as { held?: string[] }).held) ? ((p as { held?: string[] }).held as string[]).filter((id) => typeof id === 'string') : undefined,
       }));
     }
@@ -417,6 +430,9 @@ export class Engine {
     this.s.allyExp = Array.isArray(ax)
       ? ax.filter((q) => q && typeof q.a === 'number' && typeof q.b === 'number' && q.a !== q.b && q.left > 0 && q.a < this.s.players.length && q.b < this.s.players.length).map((q) => ({ a: Math.min(q.a, q.b), b: Math.max(q.a, q.b), left: Math.min(9, Math.round(q.left)) }))
       : [];
+    const dr = (r as { dragon?: { left: number } | null }).dragon;
+    this.s.dragon = dr && typeof dr.left === 'number' && dr.left > 0 ? { left: Math.min(9, Math.round(dr.left)) } : null;
+    this.s.dragonHappened = !!(r as { dragonHappened?: boolean }).dragonHappened;
   }
 
   /** لقطة قابلة للحفظ (بدون مؤقتات أو حالة واجهة) */
@@ -451,6 +467,8 @@ export class Engine {
       rentDouble: this.s.rentDouble,
       rentCut: this.s.rentCut ? { ...this.s.rentCut } : null,
       allyExp: this.s.allyExp.map((q) => ({ ...q })),
+      dragon: this.s.dragon ? { ...this.s.dragon } : null,
+      dragonHappened: this.s.dragonHappened,
     };
   }
 
@@ -778,6 +796,7 @@ export class Engine {
     return true;
   }
   sellBuilding(tile: number): boolean {
+    if (this.s.dragon) { this.toast('التنين الملكي في المدينة 🐉 — البيع متوقف لنهاية الجولة', 'warn'); return false; }
     const st = this.s.props[tile];
     if (!st || st.owner === null || !this.canSellBuilding(st.owner, tile)) return false;
     const t = this.board[tile];
@@ -990,6 +1009,19 @@ export class Engine {
         }
         if (p.devilDue <= 0) { p.devilDue = undefined; this.toast(`انتهت أقساط صفقة الشيطان عن ${p.name} 😈`, 'info'); }
       }
+      /* كاسر الحصانة / حصن الفراعنة / تاج الملك: عدادات مدة */
+      if (p.immuneBlock && p.immuneBlock > 0) {
+        p.immuneBlock--;
+        if (p.immuneBlock <= 0) { this.toast(`انتهى حظر الحصانة عن ${p.name} 🔨`, 'info'); p.immuneBlock = undefined; }
+      }
+      if (p.fortress && p.fortress > 0) {
+        p.fortress--;
+        if (p.fortress <= 0) { this.toast(`انتهى حصن الفراعنة عن عقارات ${p.name} 🏰`, 'info'); p.fortress = undefined; }
+      }
+      if (p.crown && p.crown.left > 0) {
+        p.crown.left--;
+        if (p.crown.left <= 0) { this.toast(`انتهى تاج الملك عن ${p.name} — إيجاراته رجعت طبيعي 💛`, 'info'); p.crown = null; }
+      }
       /* تاج الأرباح: مدة الـ +15% على الإيجارات */
       if (p.rentBoost && p.rentBoost > 0) {
         p.rentBoost--;
@@ -1039,6 +1071,15 @@ export class Engine {
     this.s.allyExp.filter((q) => q.left <= 0).forEach((q) =>
       this.toast(`انتهى حلف الفراعنة بين ${this.P(q.a).name} و${this.P(q.b).name} — الإيجار بينهم رجع 🤝`, 'info'));
     this.s.allyExp = this.s.allyExp.filter((q) => q.left > 0);
+    /* الزعيم: التنين الملكي — حدث عالمي نادر مرة واحدة في الماتش (سحب مستقل بداية الجولة) */
+    if (this.s.dragon) {
+      this.s.dragon.left--;
+      if (this.s.dragon.left <= 0) { this.s.dragon = null; this.toast('التنين الملكي غادر المدينة 🐉 — الإيجارات والبيع والتداول والحصانات رجعت طبيعي', 'info'); }
+    } else if (!this.s.dragonHappened && this.s.round > 10 && this.aliveCount() >= 3 && Math.random() < 0.005) {
+      this.s.dragonHappened = true;
+      this.s.dragon = { left: 1 };
+      this.toast('👑🐉 الزعيم: التنين الملكي نزل المدينة! جولة كاملة: الإيجارات مضاعفة، والبيع والتداول متوقفان، والحصانات معطّلة', 'warn', { icon: '🐉', title: 'الزعيم: التنين الملكي', reason: 'حدث عالمي نادر — جولة كاملة بقواعد التنين، وكارت «غضب التنين» دخل الكومة' });
+    }
   }
 
   /** هل في حلف فراعنة مؤقت نشط بين اللاعبين؟ (بلا إيجار بينهم) */
@@ -1061,6 +1102,8 @@ export class Engine {
     const all = this.legendTargets(idx);
     if (card.fx.t === 'breakAlliance') return all.filter((o) => this.s.alliances.some(([a, b]) => a === o || b === o) || this.s.allyExp.some((q) => q.a === o || q.b === o));
     if (card.fx.t === 'retaliate') return all.filter((o) => this.P(idx).lastAttacker === o);
+    /* حصن الفراعنة: عقارات صاحبه لا تُستهدف بكروت العقارات */
+    if (card.fx.t === 'forceAuction' || card.fx.t === 'buyOffer' || card.fx.t === 'estateFire' || card.fx.t === 'seizeRents') return all.filter((o) => !((this.P(o).fortress ?? 0) > 0));
     return all;
   }
   private rentPotential(idx: number) { return this.ownedTiles(idx).reduce((sum, k) => sum + this.rentOf(k), 0); }
@@ -1313,6 +1356,7 @@ export class Engine {
   }
   /** اقتراح صفقة. لو الطرف التاني بوت بيرد فورًا، لو بشري بتظهر له نافذة قبول/رفض */
   proposeTrade(o: TradeOffer): TradeResult {
+    if (this.s.dragon) { this.toast('التنين الملكي في المدينة 🐉 — التداول متوقف لنهاية الجولة', 'warn'); return 'invalid'; }
     if (!this.validTrade(o)) return 'invalid';
     if ((this.P(o.from).frozen ?? 0) > 0 || (this.P(o.to).frozen ?? 0) > 0) return 'invalid'; // تجميد الثروة: ممنوع تداول
     const to = this.P(o.to);
@@ -1629,7 +1673,7 @@ export class Engine {
         await this.wait(900);
       }
     }
-    if (!p.human && !p.bankrupt && !(p.frozen && p.frozen > 0)) { this.botFinance(idx); if (TRADING_ON) await this.botTradeRound(idx); this.botBuildRound(idx); }
+    if (!p.human && !p.bankrupt && !(p.frozen && p.frozen > 0)) { this.botFinance(idx); if (TRADING_ON && !this.s.dragon) await this.botTradeRound(idx); this.botBuildRound(idx); }
     if (p.inJail && !p.bankrupt) {
       const out = await this.jailTurn(idx);
       if (out !== 'free') {
@@ -2015,8 +2059,8 @@ export class Engine {
         await this.wait(1400);
         return;
       }
-      /* الحصانة الملكية / تجميد الإيجار: لا إيجار على اللاعب ده */
-      if ((p.immune ?? 0) > 0 || (p.rentFreeze ?? 0) > 0) {
+      /* الحصانة الملكية / تجميد الإيجار: لا إيجار على اللاعب ده — معطّلتان أثناء زيارة التنين الملكي */
+      if (((p.immune ?? 0) > 0 || (p.rentFreeze ?? 0) > 0) && !this.s.dragon) {
         const why = (p.immune ?? 0) > 0 ? 'الحصانة الملكية 🛡️' : 'تجميد الإيجار 🧾';
         this.toast(`${p.name} نجا من إيجار ${t.name} (${why})`, 'good', { icon: (p.immune ?? 0) > 0 ? '🛡️' : '🧾', title: 'نجاة من الإيجار', reason: `${why}: لا إيجار على ${t.name} (اتوفّر ${fmt(this.rentOf(t.i))})`, who: p.name });
         this.mood(idx, 'cheer');
@@ -2036,10 +2080,14 @@ export class Engine {
       if (this.s.meteor > 0) rent = roundTo(rent * 0.75, this.step);
       /* انقلاب السوق المصري: الإيجارات مضاعفة للجميع */
       if (this.s.rentDouble > 0) rent = roundTo(rent * 2, this.step);
+      /* التنين الملكي: الإيجارات مضاعفة طوال الزيارة */
+      if (this.s.dragon) rent = roundTo(rent * 2, this.step);
       /* انهيار العقارات: إيراد المالك -pct% (عدا صاحب الكارت) */
       if (this.s.rentCut && owner.idx !== this.s.rentCut.exempt) rent = roundTo(rent * (1 - this.s.rentCut.pct / 100), this.step);
       /* تاج الأرباح: إيجارات المالك +15% أثناء المدة */
       if ((owner.rentBoost ?? 0) > 0) rent = roundTo(rent * 1.15, this.step);
+      /* تاج الملك: إيجارات المالك +pct% أثناء المدة */
+      if (owner.crown && owner.crown.left > 0) rent = roundTo(rent * (1 + owner.crown.pct / 100), this.step);
       /* حرز الحماية المسلّح: أول إيجار يدفعه اللاعب يتنصّف */
       if ((p.armed ?? []).includes('c05')) {
         rent = roundTo(rent * 0.5, this.step);
@@ -2149,7 +2197,7 @@ export class Engine {
     const p = this.P(idx);
     /* نقطة سحب مؤهلة: فرصة 6% يكون الكارت أسطوريًا من المجموعة المنفصلة */
     const legendary = LEGEND_ENABLED.size > 0 && Math.random() < LEGEND_CHANCE;
-    const legendId = legendary ? this.drawLegendId() : null;
+    const legendId = legendary ? this.drawLegendId(idx) : null;
     const card: CardDef | LegendDef = legendId
       ? LEGEND_CARDS.find((c) => c.id === legendId)!
       : this.drawNormalCard(deck);
@@ -2207,7 +2255,8 @@ export class Engine {
     if (card.fx.t === 'goldenSacrifice' && this.inExtraTurn) { this.toast('التضحية الذهبية ممنوعة جوه دور إضافي ⚱️', 'warn'); return false; }
     if (card.fx.t === 'goldenSacrifice' && p.money <= 0) { this.toast('التضحية الذهبية محتاجة كاش تدفع منه 10% ⚱️', 'warn'); return false; }
     /* شروط الكروت الجديدة قبل ما تتشال من الجيب */
-    if ((card.fx.t === 'revealHand' || card.fx.t === 'darkPath' || card.fx.t === 'tradePact' || card.fx.t === 'courtFine' || card.fx.t === 'pushBack' || card.fx.t === 'royalJail' || card.fx.t === 'skipTurn' || card.fx.t === 'alliance') && !this.legendTargets(idx).length) { this.toast('مفيش منافس مؤهل دلوقتي', 'warn'); return false; }
+    if ((card.fx.t === 'revealHand' || card.fx.t === 'darkPath' || card.fx.t === 'tradePact' || card.fx.t === 'courtFine' || card.fx.t === 'pushBack' || card.fx.t === 'royalJail' || card.fx.t === 'skipTurn' || card.fx.t === 'alliance' || card.fx.t === 'freeze' || card.fx.t === 'immunityBreaker' || card.fx.t === 'randomTeleport' || card.fx.t === 'debtAudit' || card.fx.t === 'dragonWrath' || card.fx.t === 'curseLeader') && !this.legendTargets(idx).length) { this.toast('مفيش منافس مؤهل دلوقتي', 'warn'); return false; }
+    if ((card.fx.t === 'royalImmunity' || card.fx.t === 'rentFreeze') && (p.immuneBlock ?? 0) > 0) { this.toast('حصانتك مكسورة بكاسر الحصانة — ممنوع تجديدها دلوقتي 🔨', 'warn'); return false; }
     if (card.fx.t === 'retaliate' && !this.legendTargetsFor(idx, card).length) { this.toast('غضب الكوبرا بيشتغل على لاعب استهدفك بكارت عدائي قبل كده 🐍', 'warn'); return false; }
     if (card.fx.t === 'secretPassage' && !this.board.some((t) => t.kind === 'prop' && this.s.props[t.i]?.owner === null && !this.s.props[t.i]?.mortgaged)) { this.toast('الممر السري: مفيش عقار غير مملوك مؤهل دلوقتي 🕳️', 'warn'); return false; }
     if (card.fx.t === 'stealTurn') {
@@ -2225,7 +2274,8 @@ export class Engine {
     /* كروت بتحتاج اختيار هدف (منافس أو خانة): مسار غير متزامن بعد ما الكارت يتشال */
     if (card.fx.t === 'revealHand' || card.fx.t === 'darkPath' || card.fx.t === 'tradePact' || card.fx.t === 'breakAlliance' || card.fx.t === 'freeBuild' || card.fx.t === 'courtFine'
       || card.fx.t === 'pushBack' || card.fx.t === 'royalJail' || card.fx.t === 'skipTurn' || card.fx.t === 'retaliate' || card.fx.t === 'alliance'
-      || card.fx.t === 'teleportChoice' || card.fx.t === 'secretPassage' || card.fx.t === 'storm') {
+      || card.fx.t === 'teleportChoice' || card.fx.t === 'secretPassage' || card.fx.t === 'storm'
+      || card.fx.t === 'freeze' || card.fx.t === 'immunityBreaker' || card.fx.t === 'randomTeleport' || card.fx.t === 'debtAudit' || card.fx.t === 'dragonWrath' || card.fx.t === 'curseLeader') {
       void this.playHeldTargeted(idx, card);
       return true;
     }
@@ -2233,6 +2283,14 @@ export class Engine {
       case 'royalImmunity':
         p.immune = card.fx.rounds;
         this.toast(`${p.name} فعّل الحصانة الملكية: لا إيجارات ولا ضرائب مؤهلة عليه جولتين كاملتين 🛡️`, 'good', { icon: card.icon, title: card.title, reason: 'حصانة جولتين كاملتين (لا تشمل ديونًا سابقة)', who: p.name });
+        break;
+      case 'estateFortress':
+        p.fortress = card.fx.rounds;
+        this.toast(`حصن الفراعنة 🏰: عقارات ${p.name} محصّنة من أي استهداف (مزاد، عرض شراء، صيانة، مصادرة) جولة كاملة`, 'good', { icon: card.icon, title: card.title, reason: 'تحصين عقارات جولة كاملة', who: p.name });
+        break;
+      case 'royalCrown':
+        p.crown = { pct: card.fx.pct, left: card.fx.rounds };
+        this.toast(`تاج الملك 💛: إيجارات ${p.name} +${card.fx.pct}% جولتين، والكروت العدائية (نادر/ملحمي) بتتصد عنه`, 'good', { icon: card.icon, title: card.title, reason: `+${card.fx.pct}% إيراد + صد الكروت العادية`, who: p.name });
         break;
       case 'rentFreeze':
         p.rentFreeze = card.fx.rounds;
@@ -2296,7 +2354,7 @@ export class Engine {
         for (const f of pool) {
           if (f === 'salary') { const v = roundTo(this.economy.salary, this.step); this.gain(idx, v); this.book('كارت أسطوري', null, idx, v, `${card.title}: مكافأة مرتب`); parts.push(`مكافأة مرتب كامل +${fmt(v)} ✨`); }
           else if (f === 'boost') { p.rentBoost = 2; parts.push('تاج الأرباح: إيجاراتك +15% جولتين 👑'); }
-          else if (f === 'immune') { p.immune = 1; parts.push('حصانة جولة كاملة 🛡️'); }
+          else if (f === 'immune') { if ((p.immuneBlock ?? 0) > 0) parts.push('حصانة مسدودة بكاسر الحصانة 🔨'); else { p.immune = 1; parts.push('حصانة جولة كاملة 🛡️'); } }
           else { p.armed = [...(p.armed ?? []).filter((x) => x !== 'c05'), 'c05']; parts.push('حرز حماية مسلّح 🔮'); }
         }
         this.toast(`الكارت المزدوج 🎴 لـ ${p.name}: ${parts.join(' + ')}`, 'good', { icon: card.icon, title: card.title, reason: parts.join(' + '), who: p.name });
@@ -2397,7 +2455,7 @@ export class Engine {
     const armed = v.armed ?? [];
     if (!armed.length) return false;
     const a = this.P(attacker);
-    const MONEY_FX = new Set(['courtFine', 'richTax', 'duel', 'seizeRents', 'estateFire', 'blackPaper', 'disasterStrike', 'marketCrash', 'retaliate']);
+    const MONEY_FX = new Set(['courtFine', 'richTax', 'duel', 'seizeRents', 'estateFire', 'blackPaper', 'disasterStrike', 'marketCrash', 'retaliate', 'debtAudit', 'dragonWrath']);
     const money = MONEY_FX.has(card.fx.t);
     const consume = (id: string) => { v.armed = (v.armed ?? []).filter((x) => x !== id); if (!v.armed!.length) v.armed = undefined; };
     const fineOf = (mult: number) => roundTo(Math.max(0, a.money) * mult, this.step);
@@ -2429,7 +2487,19 @@ export class Engine {
         if (back > 0) { this.charge(attacker, back); this.book('انتقام الكوبرا', attacker, null, back, `${card.title} ارتدت`); }
         reflected = `ودفع ${fmt(back)} من كاشه`;
       } else if (card.fx.t === 'darkPath') { a.reverseNext = true; reflected = 'ورميته الجاية بقت معكوسة 🌑'; }
-      else if (card.fx.t === 'freeze') { a.frozen = card.fx.rounds; reflected = 'واتجمّد هو بدلك 🧊'; }
+      else if (card.fx.t === 'freeze' || card.fx.t === 'curseLeader') { a.frozen = card.fx.rounds; reflected = 'واتجمّد هو بدلك 🧊'; }
+      else if (card.fx.t === 'revealHand') { const names = (a.held ?? []).map((id) => LEGEND_CARDS.find((c) => c.id === id)?.title ?? id); reflected = names.length ? `وانكشفت كروته: ${names.join(' · ')} 🦅` : 'وانكشف إن جيبه فاضي 🦅'; }
+      else if (card.fx.t === 'breakAlliance') {
+        const had = this.s.alliances.some(([x, y]) => x === attacker || y === attacker) || this.s.allyExp.some((q) => q.a === attacker || q.b === attacker);
+        this.s.alliances = this.s.alliances.filter(([x, y]) => !(x === attacker || y === attacker));
+        this.s.allyExp = this.s.allyExp.filter((q) => !(q.a === attacker || q.b === attacker));
+        reflected = had ? 'وتحالفاته هي اللي اتفضّت ببلاش 🗡️' : 'والأثر اتلغى';
+      }
+      else if (card.fx.t === 'pushBack') { void this.moveBy(attacker, -card.fx.tiles); reflected = 'وهو اللي راجع لورا 💨'; }
+      else if (card.fx.t === 'royalJail') { this.goJail(attacker); reflected = 'وهو اللي دخل السجن 🚔'; }
+      else if (card.fx.t === 'skipTurn' || card.fx.t === 'stealTurn') { a.skip = 1; this.jailed.add(attacker); reflected = 'وهو اللي هيفوّت دوره ⏸️'; }
+      else if (card.fx.t === 'randomTeleport') { a.pos = Math.floor(Math.random() * N); reflected = `وهو اللي اتنقل لـ «${this.board[a.pos].name}» 🌌`; }
+      else if (card.fx.t === 'immunityBreaker') { a.immune = undefined; a.rentFreeze = undefined; a.immuneBlock = card.fx.rounds; reflected = 'وحصانته هي اللي اتكسرت 🔨'; }
       else reflected = 'والأثر اتلغى';
       this.mood(attacker, 'sad'); this.mood(victim, 'cheer');
       this.toast(`انتقام الكوبرا 🐍: «${card.title}» ارتدت على ${a.name} ${reflected}!`, 'good', { icon: '🐍', title: 'انتقام الكوبرا', reason: `هجوم ${a.name} ارتد عليه`, who: v.name });
@@ -2509,6 +2579,19 @@ export class Engine {
       this.emit();
       return;
     }
+    /* لعنة التاج: هدفها تلقائي — متصدر صافي الثروة بين المنافسين */
+    if (card.fx.t === 'curseLeader') {
+      const lead = this.s.players.filter((o) => o.idx !== idx && !o.bankrupt).sort((a, b) => this.net(b.idx) - this.net(a.idx))[0];
+      if (!lead) { this.toast(`${card.title}: مفيش منافس مؤهل — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name }); this.emit(); return; }
+      lead.lastAttacker = idx;
+      if (this.guardAttack(idx, lead.idx, card)) { this.persist(); this.emit(); return; }
+      lead.frozen = card.fx.rounds;
+      this.mood(lead.idx, 'sad');
+      this.toast(`لعنة التاج 🕸️: ${lead.name} متصدر المباراة اتقيّد — ممنوع شراء وبناء وتداول جولة كاملة`, 'good', { icon: card.icon, title: card.title, reason: `قيد على المتصدر ${lead.name}`, who: p.name });
+      this.persist();
+      this.emit();
+      return;
+    }
     const victim = await this.pickLegendTarget(idx, card);
     if (victim === null || !this.legendTargetsFor(idx, card).includes(victim)) {
       this.toast(`${card.title}: مفيش هدف مؤهل — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name });
@@ -2516,6 +2599,14 @@ export class Engine {
       return;
     }
     const v = this.P(victim);
+    /* تاج الملك: يصد الكروت العدائية من ندرة نادر/ملحمي */
+    if (v.crown && v.crown.left > 0 && HOSTILE_FX.has(card.fx.t) && (rarityOf(card.id) === 'rare' || rarityOf(card.id) === 'epic')) {
+      this.mood(victim, 'cheer');
+      this.toast(`تاج الملك 💛: «${card.title}» اتصدّت عن ${v.name}`, 'good', { icon: '💛', title: 'تاج الملك', reason: 'التاج يصد الكروت العدائية النادرة والملحمية', who: v.name });
+      this.persist();
+      this.emit();
+      return;
+    }
     /* الكروت العدائية بتسجّل مهاجمها (لـ «غضب الكوبرا») والدروع المسلّحة بتعترضها قبل التنفيذ */
     if (HOSTILE_FX.has(card.fx.t)) {
       v.lastAttacker = idx;
@@ -2546,6 +2637,53 @@ export class Engine {
         if (amt > 0) { this.charge(victim, amt); this.book('كارت أسطوري', victim, null, amt, `${card.title}: ${card.fx.pct}% من كاش ${v.name}`); }
         this.mood(victim, 'sad');
         this.toast(`غضب الكوبرا 🐍: ${p.name} ردّ على ${v.name} بغرامة ${fmt(amt)} (${card.fx.pct}% من كاشه)`, 'good', { icon: card.icon, title: card.title, reason: 'عقاب لاعب استهدفك سابقًا — الغرامة للبنك', amount: amt, sign: '-', who: v.name });
+        break;
+      }
+      case 'freeze':
+        v.frozen = card.fx.rounds;
+        this.mood(victim, 'sad');
+        this.toast(`لعنة المقبرة ⚰️: ${v.name} اتجمّد — ممنوع شراء وبناء وتداول جولة كاملة`, 'good', { icon: card.icon, title: card.title, reason: `${v.name} متجمّد لحد نهاية الجولة (الإيجار وتسوية الديون شغالين)`, who: p.name });
+        break;
+      case 'immunityBreaker':
+        v.immune = undefined; v.rentFreeze = undefined;
+        v.immuneBlock = card.fx.rounds;
+        this.mood(victim, 'sad');
+        this.toast(`كاسر الحصانة 🔨: حصانة ${v.name} اتلغت وممنوع يجددها جولتين`, 'good', { icon: card.icon, title: card.title, reason: 'إلغاء الحصانة/التجميد + منع التجديد جولتين', who: p.name });
+        break;
+      case 'randomTeleport': {
+        const tile = Math.floor(Math.random() * N);
+        v.pos = tile;
+        this.mood(victim, 'sad');
+        this.toast(`بوابة العالم الآخر 🌌: ${v.name} اتنقل لخانة «${this.board[tile].name}» (قواعد الخانة لا تتطبق)`, 'good', { icon: card.icon, title: card.title, reason: 'نقل عشوائي بلا تطبيق قواعد الخانة', who: p.name });
+        break;
+      }
+      case 'debtAudit': {
+        let settled = 0;
+        if (v.freeLoan) {
+          const due = v.freeLoan.amount; v.freeLoan = undefined;
+          const pay = Math.min(due, Math.max(0, v.money));
+          if (pay > 0) { v.money -= pay; settled += pay; this.pop(victim, -pay); }
+          const rest = due - pay; if (rest > 0) v.loan = { owed: (v.loan?.owed ?? 0) + rest };
+        }
+        if (v.loan?.owed) {
+          const pay = Math.min(v.loan.owed, Math.max(0, v.money));
+          if (pay > 0) { v.money -= pay; settled += pay; v.loan.owed -= pay; this.pop(victim, -pay); }
+          if (v.loan.owed <= 0) v.loan = null;
+        }
+        if (settled > 0) this.book('كارت أسطوري', victim, null, settled, `${card.title}: تسوية ديون فورية`);
+        const fine = roundTo(Math.max(0, v.money) * card.fx.finePct / 100, this.step);
+        if (fine > 0) { this.charge(victim, fine); this.book('كارت أسطوري', victim, null, fine, `${card.title}: غرامة ${card.fx.finePct}% من الكاش`); }
+        this.mood(victim, 'sad');
+        this.toast(`محكمة الآلهة 🏛️: ديون ${v.name} المعلقة استحقت فورًا${settled > 0 ? ` (اتسدد ${fmt(settled)})` : ''} + غرامة ${fmt(fine)}`, 'good', { icon: card.icon, title: card.title, reason: `استحقاق فوري للديون + غرامة ${card.fx.finePct}% من الكاش`, amount: fine, sign: '-', who: v.name });
+        break;
+      }
+      case 'dragonWrath': {
+        const amt = roundTo(Math.max(0, v.money) * card.fx.pct / 100, this.step);
+        const keep = roundTo(amt * card.fx.keepShare, this.step);
+        if (amt > 0) { this.charge(victim, amt); this.book('كارت أسطوري', victim, null, amt, `${card.title}: ${card.fx.pct}% من كاش ${v.name}`); }
+        if (keep > 0) { this.gain(idx, keep); this.book('كارت أسطوري', null, idx, keep, `${card.title}: نص الغنيمة`); }
+        this.mood(victim, 'sad');
+        this.toast(`غضب التنين 🐉: ${v.name} خسر ${fmt(amt)} (${card.fx.pct}% من كاشه) و${p.name} خد ${fmt(keep)}`, 'good', { icon: card.icon, title: card.title, reason: `${card.fx.pct}% من كاش الهدف — نصها لصاحب الكارت والباقي للبنك`, amount: keep, sign: '+', who: p.name });
         break;
       }
       case 'pushBack':
@@ -2640,8 +2778,8 @@ export class Engine {
         break;
       }
       case 1:
-        p.immune = 1;
-        t(`حصانة ملكية لـ ${p.name} جولة كاملة: لا إيجارات ولا ضرائب 🛡️`, 'good');
+        if ((p.immuneBlock ?? 0) > 0) t(`الحصانة مسدودة عن ${p.name} بكاسر الحصانة 🔨`, 'bad');
+        else { p.immune = 1; t(`حصانة ملكية لـ ${p.name} جولة كاملة: لا إيجارات ولا ضرائب 🛡️`, 'good'); }
         break;
       case 2: {
         const k = this.ownedTiles(idx).filter((x) => this.canBuild(idx, x)).sort((a, b) => this.board[b].price - this.board[a].price)[0];
@@ -2723,17 +2861,30 @@ export class Engine {
   }
 
   /** سحب من كومة الأسطورية: مخلوطة بدون إرجاع، ونفس الكارت مبيتكررش ورا بعض */
-  private drawLegendId(): string {
+  private drawLegendId(idx: number): string | null {
     const bag = this.s.legendBag;
     if (!bag.length) {
-      bag.push(...LEGEND_CARDS.filter((c) => LEGEND_ENABLED.has(c.id)).map((c) => c.id));
+      /* كومة موزونة بالندرة (خطة الـ 50): نادر ×4 · ملحمي ×2 · أسطوري ×1 · مظلم ×1 */
+      const W: Record<string, number> = { rare: 4, epic: 2, legendary: 1, dark: 1 };
+      LEGEND_CARDS.filter((c) => LEGEND_ENABLED.has(c.id)).forEach((c) => {
+        const w = W[rarityOf(c.id)] ?? 1;
+        for (let k = 0; k < w; k++) bag.push(c.id);
+      });
       for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
-      if (this.s.legendLast && bag[0] === this.s.legendLast && bag.length > 1) {
-        const k = bag.findIndex((x) => x !== this.s.legendLast);
-        [bag[0], bag[k]] = [bag[k], bag[0]];
-      }
     }
-    const id = bag.shift()!;
+    /* أهلية الساحب: «غضب التنين» بعد زيارة التنين بس + حدود الجيب (5 عادي + 1 أسطوري/مظلم) */
+    const held = this.P(idx).held ?? [];
+    const isLegR = (id: string) => { const r = rarityOf(id); return r === 'legendary' || r === 'dark'; };
+    const heldLeg = held.filter(isLegR).length;
+    const heldNor = held.length - heldLeg;
+    const eligible = [...new Set(bag)].filter((id) => {
+      if (id === 'c49' && !this.s.dragonHappened) return false;
+      return isLegR(id) ? heldLeg < 1 : heldNor < 5;
+    });
+    if (!eligible.length) return null;
+    const pool = eligible.length > 1 ? eligible.filter((id) => id !== this.s.legendLast) : eligible;
+    const id = pool[Math.floor(Math.random() * pool.length)];
+    bag.splice(bag.indexOf(id), 1);
     this.s.legendLast = id;
     return id;
   }

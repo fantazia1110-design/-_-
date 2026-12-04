@@ -99,6 +99,10 @@ export interface MatchSave {
   rentCut?: { pct: number; left: number; exempt: number } | null;
   /** تحالفات حلف الفراعنة المؤقتة */
   allyExp?: { a: number; b: number; left: number }[];
+  /** زيارة التنين الملكي النشطة */
+  dragon?: { left: number } | null;
+  /** زار التنين المباراة بالفعل */
+  dragonHappened?: boolean;
 }
 
 const store = (): Storage | null => {

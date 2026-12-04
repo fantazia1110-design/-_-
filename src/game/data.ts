@@ -414,12 +414,21 @@ export type LegendFx =
   | { t: 'rentDouble'; rounds: number; coverFirstRent: boolean } // انقلاب السوق: إيجارات مضاعفة + البنك يغطي أول إيجار عليك
   | { t: 'freeLoan'; salaryMult: number; dueRounds: number } // مدد الخير: قرض بلا فوايد يسدد خلال جولات
   | { t: 'rentCutGlobal'; pct: number; rounds: number } // انهيار العقارات: إيجارات الكل -% عدا صاحب الكارت
-  | { t: 'retaliate'; pct: number };     // غضب الكوبرا: غرامة على لاعب استهدفك سابقًا
+  | { t: 'retaliate'; pct: number }      // غضب الكوبرا: غرامة على لاعب استهدفك سابقًا
+  /* دفعة 3 (cards50): الحصون واللعنات والتنين */
+  | { t: 'immunityBreaker'; rounds: number } // كاسر الحصانة: يلغي حصانة/تجميد الهدف ويمنع تجديدها
+  | { t: 'estateFortress'; rounds: number }  // حصن الفراعنة: عقاراتك لا تُستهدف لجولة
+  | { t: 'randomTeleport' }              // بوابة العالم الآخر: نقل الهدف لخانة عشوائية (بلا تطبيق قواعدها)
+  | { t: 'debtAudit'; finePct: number }  // محكمة الآلهة: ديون الهدف تستحق فورًا + غرامة
+  | { t: 'curseLeader'; rounds: number } // لعنة التاج: تجميد المتصدر
+  | { t: 'royalCrown'; pct: number; rounds: number } // تاج الملك: +إيراد وحماية من الكروت العادية
+  | { t: 'dragonWrath'; pct: number; keepShare: number } // غضب التنين: خصم من الهدف ونصفه ليك
+  | { t: 'royalDragon'; rounds: number }; // الزعيم: حدث عالمي (لا يُسحب ولا يُحفظ)
 
 export interface LegendDef { id: string; deck: 'legend'; group: LegendGroup; title: string; text: string; icon: string; fx: LegendFx; holdable?: boolean }
 
 /** فرصة ظهور كارت أسطوري عند نقاط السحب المؤهلة (داخل نطاق 5-8% المعتمد) */
-export const LEGEND_CHANCE = 0.06;
+export const LEGEND_CHANCE = 0.20; // موافقة حسام 56511453: «اه خليها 20%»
 /** الحد الأقصى للكروت المحتفظ بها لدى اللاعب */
 export const LEGEND_HAND_MAX = 2;
 
@@ -486,6 +495,16 @@ export const LEGEND_CARDS: LegendDef[] = [
   { id: 'c33', deck: 'legend', group: 'wealth', icon: '🌙', title: 'مدد الخير', text: 'قرض بلا فوايد = مرتب كامل، يتسدد تلقائيًا بعد 3 جولات.', fx: { t: 'freeLoan', salaryMult: 1, dueRounds: 3 }, holdable: true },
   { id: 'c38', deck: 'legend', group: 'attack', icon: '🏚️', title: 'انهيار العقارات', text: 'إيرادات الإيجار -30% جولة كاملة على الجميع عدا إنت.', fx: { t: 'rentCutGlobal', pct: 30, rounds: 1 }, holdable: true },
   { id: 'c41', deck: 'legend', group: 'attack', icon: '🐍', title: 'غضب الكوبرا', text: 'عاقب لاعبًا استهدفك بكارت عدائي قبل كده: غرامة 10% من كاشه للبنك.', fx: { t: 'retaliate', pct: 10 }, holdable: true },
+  /* دفعة 3: الحصون واللعنات والتنين (c04-c50 من cards50) */
+  { id: 'c04', deck: 'legend', group: 'attack', icon: '🔨', title: 'كاسر الحصانة', text: 'يلغي حصانة أو تجميد إيجار منافس تختاره ويمنع تجديدها جولتين.', fx: { t: 'immunityBreaker', rounds: 2 }, holdable: true },
+  { id: 'c10', deck: 'legend', group: 'shield', icon: '🏰', title: 'حصن الفراعنة', text: 'اتحصّن: عقاراتك لا تُستهدف بأي كارت (مزاد، استحواذ، مصادرة، حريق) جولة كاملة.', fx: { t: 'estateFortress', rounds: 1 }, holdable: true },
+  { id: 'c42', deck: 'legend', group: 'attack', icon: '⚰️', title: 'لعنة المقبرة', text: 'لعنة على منافس تختاره: ممنوع شراء وبناء وتداول جولة كاملة.', fx: { t: 'freeze', rounds: 1 }, holdable: true },
+  { id: 'c43', deck: 'legend', group: 'chaos', icon: '🌌', title: 'بوابة العالم الآخر', text: 'تنقل منافسًا تختاره لخانة عشوائية على اللوحة (قواعد الخانة لا تتطبق).', fx: { t: 'randomTeleport' }, holdable: true },
+  { id: 'c44', deck: 'legend', group: 'attack', icon: '🏛️', title: 'محكمة الآلهة', text: 'كل ديون منافس تختاره المعلّقة تستحق فورًا تحت رقابة البنك + غرامة 5% من كاشه.', fx: { t: 'debtAudit', finePct: 5 }, holdable: true },
+  { id: 'c47', deck: 'legend', group: 'attack', icon: '🕸️', title: 'لعنة التاج', text: 'قيد على متصدر المباراة: ممنوع شراء وبناء وتداول جولة كاملة.', fx: { t: 'curseLeader', rounds: 1 }, holdable: true },
+  { id: 'c48', deck: 'legend', group: 'shield', icon: '💛', title: 'تاج الملك', text: 'إيرادات إيجاراتك +20% جولتين، والكروت الأسطورية العادية (نادر/ملحمي) لا تصيبك.', fx: { t: 'royalCrown', pct: 20, rounds: 2 }, holdable: true },
+  { id: 'c49', deck: 'legend', group: 'attack', icon: '🐉', title: 'غضب التنين', text: 'تخصم 10% من رصيد منافس تختاره وتاخد نص المبلغ لنفسك. لا يظهر إلا بعد زيارة التنين الملكي.', fx: { t: 'dragonWrath', pct: 10, keepShare: 0.5 }, holdable: true },
+  { id: 'c50', deck: 'legend', group: 'chaos', icon: '👑', title: 'الزعيم: التنين الملكي', text: 'حدث عالمي نادر: الإيجارات مضاعفة، والبيع والتداول متوقفان، والحصانات معطّلة — جولة كاملة.', fx: { t: 'royalDragon', rounds: 1 } },
 ];
 
 /** درجات الندرة: تؤثر على الشكل والصوت فقط (مفيش تغيير في القواعد) */
@@ -502,6 +521,7 @@ export const LEGEND_RARITY: Record<string, Rarity> = {
   c11: 'epic', c12: 'rare', c14: 'epic', c15: 'dark', c17: 'rare', c19: 'rare', c20: 'legendary',
   c21: 'legendary', c22: 'epic', c23: 'rare', c24: 'legendary', c25: 'epic', c28: 'legendary',
   c29: 'rare', c30: 'epic', c31: 'epic', c32: 'legendary', c33: 'rare', c38: 'dark', c41: 'legendary',
+  c04: 'epic', c10: 'epic', c42: 'dark', c43: 'legendary', c44: 'dark', c47: 'legendary', c48: 'legendary', c49: 'dark',
 };
 export const RARITY_META: Record<Rarity, { name: string; badge: string; color: string; hue: number }> = {
   rare: { name: 'نادر', badge: '⭐', color: '#4aa8ff', hue: 200 },
@@ -521,9 +541,12 @@ export const LEGEND_COLORS: Record<string, string> = {
   c11: '#f59e0b', c12: '#34d399', c14: '#fb7185', c15: '#ef4444', c17: '#facc15', c19: '#fde68a', c20: '#93c5fd',
   c21: '#22d3ee', c22: '#818cf8', c23: '#7dd3fc', c24: '#e879f9', c25: '#94a3b8', c28: '#38bdf8',
   c29: '#a3e635', c30: '#67e8f9', c31: '#4ade80', c32: '#fbbf24', c33: '#fda4af', c38: '#78716c', c41: '#84cc16',
+  c04: '#fb923c', c10: '#d6b25e', c42: '#57534e', c43: '#c084fc', c44: '#f43f5e', c47: '#a78bfa', c48: '#fde047', c49: '#dc2626', c50: '#f5d76e',
 };
 
 /** الكروت المفعّلة حاليًا في كومة السحب (الفورية أولًا؛ المستهدفة والمحتفظ بها تتفعّل مع واجهتها) */
 /* التصميم القديم للكروت الأسطورية (webp المسطّح) اتحذف — الكروت كلها بتترسم بالتصميم ثلاثي الأبعاد */
 
-export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17', 'L18', 'L19', 'L20', 'L21', 'L22', 'L23', 'L24', 'L25', 'L26', 'L27', 'L28', 'c01', 'c02', 'c03', 'c05', 'c07', 'c08', 'c11', 'c12', 'c14', 'c15', 'c17', 'c19', 'c20', 'c21', 'c22', 'c23', 'c24', 'c25', 'c28', 'c29', 'c30', 'c31', 'c32', 'c33', 'c38', 'c41']);
+/* الكروت المتقاعدة من السحب (خطة الـ 50): الكود باقٍ للحفظ والتوافق لكنها خارج الكومة */
+export const LEGEND_RETIRED: ReadonlySet<string> = new Set(['L3', 'L5', 'L6', 'L7', 'L8', 'L10', 'L14', 'L17']);
+export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L4', 'L9', 'L11', 'L12', 'L13', 'L15', 'L16', 'L18', 'L19', 'L20', 'L21', 'L22', 'L23', 'L24', 'L25', 'L26', 'L27', 'L28', 'c01', 'c02', 'c03', 'c04', 'c05', 'c07', 'c08', 'c10', 'c11', 'c12', 'c14', 'c15', 'c17', 'c19', 'c20', 'c21', 'c22', 'c23', 'c24', 'c25', 'c28', 'c29', 'c30', 'c31', 'c32', 'c33', 'c38', 'c41', 'c42', 'c43', 'c44', 'c47', 'c48', 'c49']);
