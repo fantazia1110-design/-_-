@@ -41,7 +41,7 @@ function Level({
           background: `linear-gradient(90deg,var(--c-gold) 0%,var(--c-orange) ${pct}%,rgba(43,38,112,.16) ${pct}%,rgba(43,38,112,.16) 100%)`,
         }}
       />
-      <span className="w-[38px] shrink-0 rounded-lg bg-[var(--c-panel2)]/8 py-[1px] text-center text-[11px] font-black tabular-nums text-[var(--c-panel2)]">
+      <span className="w-[38px] shrink-0 rounded-lg bg-[var(--c-panel2)]/8 py-0 text-center text-[11px] font-black tabular-nums text-[var(--c-panel2)]">
         {pct}%
       </span>
     </div>
@@ -108,7 +108,7 @@ function Row({
         </span>
         <div className="min-w-0 text-right">
           <div className="truncate text-[14px] font-black leading-tight text-[var(--c-panel2)]">{title}</div>
-          {hint && <div className="mt-[1px] text-[10.5px] font-bold leading-snug text-[var(--c-panel2)]/60">{hint}</div>}
+          {hint && <div className="mt-0 text-[10.5px] font-bold leading-snug text-[var(--c-panel2)]/60">{hint}</div>}
         </div>
       </div>
       <div className="shrink-0">{children}</div>
@@ -239,12 +239,12 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         {/* السرعة والحركة */}
         <Section icon="⚡" title="السرعة والحركة" tint={['#26c6a0', '#0e7f68']}>
           <Row icon="⏩" title="سرعة اللعب" hint="بتقصّر وقت حركة النرد والانتقالات" tint="#0e8f6b">
-            <div className="flex gap-1 rounded-xl bg-[var(--c-panel2)]/10 p-[3px]">
+            <div className="flex gap-1 rounded-xl bg-[var(--c-panel2)]/10 p-0.5">
               {([1, 1.4, 2] as Speed[]).map((s) => (
                 <button
                   key={s}
                   onClick={() => { sfx.click(); up({ speed: s }); }}
-                  className="rounded-lg px-2 py-[3px] text-[11.5px] font-black transition-all duration-150"
+                  className="rounded-lg px-2 py-0.5 text-[11.5px] font-black transition-all duration-150"
                   style={p.speed === s
                     ? { background: 'linear-gradient(180deg,var(--c-gold),#e8a300)', color: 'var(--c-brown)', boxShadow: '0 2px 0 #b27400' }
                     : { color: 'var(--c-panel2)' }}

@@ -235,7 +235,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
     return (
       <button onClick={onClick} className="a-tile absolute flex flex-col items-center justify-center overflow-hidden" style={{ ...base, background: `linear-gradient(180deg, ${tint}, #fbf8ff)`, flexDirection: nameTop ? 'column' : 'column-reverse', ...focusStyle }} title={t.name}>
         <span className="absolute inset-x-0 h-[9px]" style={{ [nameTop ? 'top' : 'bottom']: 0, background: 'repeating-linear-gradient(135deg,#e8453c 0 8px,var(--c-white) 8px 14px,#3B82F6 14px 22px,var(--c-white) 22px 28px)' }} />
-        <span dir="rtl" className="z-10 max-w-full break-words px-1 text-center font-black leading-[1.1] text-[var(--c-panel2)]" style={{ marginTop: nameTop ? 11 : 0, marginBottom: nameTop ? 0 : 11, fontSize: fitFont(t.name, usable, 10, 16) }}>{t.name}</span>
+        <span dir="rtl" className="z-10 max-w-full break-words px-1 text-center font-black leading-[1.1] text-[var(--c-panel2)]" style={{ marginTop: nameTop ? 12 : 0, marginBottom: nameTop ? 0 : 12, fontSize: fitFont(t.name, usable, 10, 16) }}>{t.name}</span>
         <SpecialArt kind={art} className="h-[58px] w-[58px]" />
       </button>
     );
@@ -293,7 +293,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
           <span className="font-black" style={{ fontSize: Math.min(priceFont(price), fitFont(priceNum + shortUnit, (tx - 2) * 0.48, 8, 15)), color: '#FFE27A', textShadow: '0 1px 2px rgba(0,0,0,.6)' }}>{priceNum}</span>
           <span className="font-black" style={{ fontSize: Math.min(9, Math.min(priceFont(price), fitFont(priceNum + shortUnit, (tx - 2) * 0.48, 8, 15)) * 0.62), color: '#fff', textShadow: '0 1px 1px rgba(0,0,0,.55)' }}>{shortUnit}</span>
         </span>
-        <span className="max-w-full truncate font-extrabold leading-none" style={{ fontSize: fitFont(LEVEL_NAMES[lvl], (tx - 2) * 0.48, 5, 7), color: '#ffffff', opacity: 0.95, marginTop: 1, textShadow: '0 1px 1px rgba(0,0,0,.45)' }}>{LEVEL_NAMES[lvl]}</span>
+        <span className="max-w-full truncate font-extrabold leading-none" style={{ fontSize: fitFont(LEVEL_NAMES[lvl], (tx - 2) * 0.48, 5, 7), color: '#ffffff', opacity: 0.95, textShadow: '0 1px 1px rgba(0,0,0,.45)' }}>{LEVEL_NAMES[lvl]}</span>
       </span>
       {st.debt && <span className="absolute bottom-0.5 right-1 z-10 text-[11px]">⏳</span>}
       {st.mortgaged && <span className="absolute bottom-0.5 left-1 z-10 text-[11px]">🏦</span>}
@@ -329,7 +329,7 @@ function Tokens({ engine, tx }: { engine: Engine; tx: number }) {
             <div className="relative">
               {active && <span className="absolute -inset-2 rounded-full" style={{ background: `${p.color}66`, animation: 'ring-pulse 1.2s ease-in-out infinite' }} />}
               <Avatar id={p.id} size={42} ring={p.color} mood={s.mood[p.idx] ?? 'idle'} still={(s.mood[p.idx] ?? 'idle') === 'idle'} />
-              <span className="absolute left-1/2 top-full -mt-[3px] h-0 w-0 -translate-x-1/2" style={{ borderLeft: '7px solid transparent', borderRight: '7px solid transparent', borderTop: `10px solid ${p.color}` }} />
+              <span className="absolute left-1/2 top-full -mt-0.5 h-0 w-0 -translate-x-1/2" style={{ borderLeft: '7px solid transparent', borderRight: '7px solid transparent', borderTop: `10px solid ${p.color}` }} />
             </div>
           </div>
         );
@@ -384,7 +384,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
   const rank = engine.ranking();
   const tg = s.targeting;
   return (
-    <div className={`scroll-y flex min-h-0 flex-col overflow-y-auto ${rank.length >= 4 ? 'gap-[3px]' : 'gap-[7px]'}`}>
+    <div className={`scroll-y flex min-h-0 flex-col overflow-y-auto ${rank.length >= 4 ? 'gap-0.5' : 'gap-1.5'}`}>
       {rank.map((idx, r) => {
         const p = s.players[idx];
         const active = s.turn === idx && s.phase !== 'over';
@@ -399,7 +399,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
         return (
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
             title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
-            className={`relative rounded-2xl px-2.5 ${rank.length >= 4 ? 'py-[1px]' : 'py-[5px]'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
+            className={`relative rounded-2xl px-2.5 ${rank.length >= 4 ? 'py-0' : 'py-1'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
             style={{ background: targetable ? 'var(--c-white)' : active || focused ? 'var(--c-white)' : 'rgba(255,255,255,.72)', border: `3px solid ${targetable ? '#F5A300' : focused ? c.color : active ? c.color : 'transparent'}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)', animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
             <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-2">
@@ -433,33 +433,33 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
             </div>
 
             {/* صناديق الأرقام (طلب حسام 56520678): كاش (الأهم والأكبر) · ثروة · بلاد — في 4 لاعبين تتحول لسطر واحد مدمج عشان كل الكروت تدخل */}
-            <div className={`${many ? 'mt-[3px]' : 'mt-[5px]'} grid grid-cols-[1.7fr_1fr_1fr] gap-1.5`}>
-              <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center ${many ? 'gap-1 px-1.5 py-[2px]' : 'gap-1.5 px-2 py-[3px]'} rounded-xl text-white`} style={{ background: 'linear-gradient(180deg,#2ea35f,#1c7a44)', boxShadow: '0 2px 0 #14532d, 0 4px 8px rgba(20,83,45,.35)' }}>
+            <div className={`${many ? 'mt-0.5' : 'mt-1'} grid grid-cols-[1.7fr_1fr_1fr] gap-1.5`}>
+              <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center ${many ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5'} rounded-xl text-white`} style={{ background: 'linear-gradient(180deg,#2ea35f,#1c7a44)', boxShadow: '0 2px 0 #14532d, 0 4px 8px rgba(20,83,45,.35)' }}>
                 <Coin size={many ? 15 : 22} />
                 <div className={`${many ? 'flex items-baseline gap-1' : 'leading-tight'}`}>
                   <div className="text-[10px] font-bold opacity-90">كاش</div>
                   <div className={`${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}>{fmtShort(p.money)}</div>
                 </div>
               </div>
-              <div title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-[2px]' : 'flex-col py-[3px] leading-tight'}`} style={{ background: 'linear-gradient(180deg,#9b7bff,var(--c-violet2))', boxShadow: '0 2px 0 var(--th-deep), 0 4px 8px rgba(59,31,166,.35)' }}>
+              <div title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-0.5' : 'flex-col py-0.5 leading-tight'}`} style={{ background: 'linear-gradient(180deg,#9b7bff,var(--c-violet2))', boxShadow: '0 2px 0 var(--th-deep), 0 4px 8px rgba(59,31,166,.35)' }}>
                 <div className="text-[10px] font-bold opacity-90">الثروة</div>
-                <div className={`flex items-center gap-[3px] ${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}><Coin size={many ? 14 : 18} />{fmtShort(engine.net(idx))}</div>
+                <div className={`flex items-center gap-0.5 ${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}><Coin size={many ? 14 : 18} />{fmtShort(engine.net(idx))}</div>
               </div>
-              <div title={`معاه ${owned.length} بلد`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-[2px]' : 'flex-col py-[3px] leading-tight'}`} style={{ background: c.color, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }}>
-                <div className="flex items-center gap-[3px] text-[10px] font-bold opacity-90"><HouseIcon />بلاد</div>
+              <div title={`معاه ${owned.length} بلد`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-0.5' : 'flex-col py-0.5 leading-tight'}`} style={{ background: c.color, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }}>
+                <div className="flex items-center gap-0.5 text-[10px] font-bold opacity-90"><HouseIcon />بلاد</div>
                 <div className={`${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}>{owned.length}</div>
               </div>
             </div>
 
             {/* سطر المعلومات: الدور · قيمة العقارات · شرائط المجموعات — مع 4 لاعبين يختفي سطر العقارات توفيرًا للمساحة */}
-            <div className={`${many ? 'mt-[3px]' : 'mt-[4px]'} flex items-center gap-1.5 whitespace-nowrap text-[13.5px] font-black`}>
-              <span title={`الدور: ${role}`} className="shrink-0 rounded-lg bg-[#efeaff] px-1.5 py-[2px] text-[var(--c-violet2)]">{role}</span>
+            <div className={`${many ? 'mt-0.5' : 'mt-1'} flex items-center gap-1.5 whitespace-nowrap text-[13.5px] font-black`}>
+              <span title={`الدور: ${role}`} className="shrink-0 rounded-lg bg-[#efeaff] px-1.5 py-0.5 text-[var(--c-violet2)]">{role}</span>
               {!many && (
-                <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[#eef0f8] px-1.5 py-[2px] text-[#4a4670]">
+                <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[#eef0f8] px-1.5 py-0.5 text-[#4a4670]">
                   <HouseIcon /><span className="tabular-nums">{fmtShort(assets)}</span>
                 </span>
               )}
-              <div className="flex min-w-0 flex-1 items-center gap-[3px] overflow-hidden">
+              <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden">
                 {owned.length === 0
                   ? <span className="text-[9px] font-bold text-[#b9b0d8]">لسه من غير عقارات</span>
                   : owned.slice(0, 10).map((k) => <i key={k} className="block h-[7px] w-[10px] shrink-0 rounded-[2px]" style={{ background: GROUPS[engine.board[k].group!].color }} />)}
@@ -534,7 +534,7 @@ function HeldCardsPanel({ engine }: { engine: Engine }) {
       <div className="flex shrink-0 items-center gap-1.5 px-3 py-1">
         <span className="text-[16px]">🃏</span>
         <span className="text-[14px] font-black text-[var(--c-gold)]">كروتي الأسطورية</span>
-        {held.length > 0 && <span className="rounded-full bg-[#ffd23f33] px-2 py-px text-[11px] font-black text-[var(--c-gold-soft)] ring-1 ring-[#ffd23f66]">{held.length}</span>}
+        {held.length > 0 && <span className="rounded-full bg-[#ffd23f33] px-2 py-0.5 text-[11px] font-black text-[var(--c-gold-soft)] ring-1 ring-[#ffd23f66]">{held.length}</span>}
         {!canPlay && held.length > 0 && <span className="mr-auto text-[10.5px] font-bold text-white/60">تلعبها في دورك قبل رمي النرد</span>}
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center gap-3 overflow-x-auto px-2.5 pb-1.5 pt-1">
@@ -614,7 +614,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
                 className="group absolute bottom-[2%] left-[1.5%] z-10 flex w-[15%] cursor-pointer flex-col items-center transition-transform duration-150 hover:scale-105 active:scale-95"
               >
                 <BankBuilding className="w-full drop-shadow-[0_3px_3px_rgba(60,30,0,.35)]" />
-                <span className="-mt-0.5 rounded-full bg-[var(--c-violet2)] px-2.5 py-px text-[11px] font-black text-white shadow-[0_2px_0_#3b1ca0] transition group-hover:bg-[#7b4dff]">البنك</span>
+                <span className="-mt-0.5 rounded-full bg-[var(--c-violet2)] px-2.5 py-0.5 text-[11px] font-black text-white shadow-[0_2px_0_#3b1ca0] transition group-hover:bg-[#7b4dff]">البنك</span>
               </button>
             )}
           </div>

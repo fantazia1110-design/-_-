@@ -114,7 +114,7 @@ function MeTab({ o, say }: Props) {
         <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
         <div className="relative flex items-center gap-3">
           <button type="button" onClick={() => { sfx.click(); setPicking((v) => !v); }} aria-label="غيّر شخصيتك" className="relative shrink-0">
-            <span className="block rounded-full bg-gradient-to-b from-[#FFE58A] to-[#D98A00] p-[3px] shadow-[0_4px_0_rgba(10,5,50,.4)]"><Face name={p.name} photo={p.photoURL} size={72} charId={p.charId} /></span>
+            <span className="block rounded-full bg-gradient-to-b from-[#FFE58A] to-[#D98A00] p-0.5 shadow-[0_4px_0_rgba(10,5,50,.4)]"><Face name={p.name} photo={p.photoURL} size={72} charId={p.charId} /></span>
             <span className="absolute -bottom-1 -left-1 grid h-8 w-8 place-items-center rounded-full bg-[var(--c-panel)] ring-2 ring-[#FFC22E]"><OIcon name="edit" size={18} /></span>
           </button>
           <div className="min-w-0 flex-1">
@@ -324,7 +324,7 @@ function CountryBlock({ countryId, onChange, readOnly }: { countryId: string; on
       <div className="flex min-h-0 flex-col gap-2">
         <div className="flex items-baseline justify-between">
           <Label>{country.adminUnit.many}</Label>
-          <span className="rounded-full bg-white/12 px-2.5 py-px text-[10.5px] font-black text-white/70">{regionCount(country)}</span>
+          <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[10.5px] font-black text-white/70">{regionCount(country)}</span>
         </div>
         <RegionGroups country={country} />
       </div>
@@ -465,7 +465,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
       <Card tone="glass" className="flex flex-col gap-2 p-4">
         {room.players.map((x) => (
           <div key={x.uid} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/12">
-            <span className="rounded-full p-[3px]" style={{ background: x.color ?? '#fff' }}><Face name={x.name} photo={x.photoURL} charId={x.charId} /></span>
+            <span className="rounded-full p-0.5" style={{ background: x.color ?? '#fff' }}><Face name={x.name} photo={x.photoURL} charId={x.charId} /></span>
             <span className="min-w-0 flex-1 truncate text-[14px] font-black text-white">{x.uid === room.hostId && <span className="ml-1 inline-block align-middle"><OIcon name="crown" size={20} /></span>}{x.name}{x.uid === p.uid ? ' (أنت)' : ''} <span className="text-[11px] font-bold text-white/65">· {CHARS.find((c) => c.id === x.charId)?.name}</span></span>
             <Chip color={x.ready || x.isBot ? 'var(--c-green2)' : '#8a7fbb'}>{x.ready || x.isBot ? 'جاهز' : 'مش جاهز'}</Chip>
           </div>

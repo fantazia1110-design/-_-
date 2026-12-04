@@ -83,10 +83,10 @@ function usePortrait() {
 }
 
 /** غلاف للموبايل الطولي: كارت طولي بيتلف 90° جوه المسرح المدوّر فيبان مستقيم على الموبايل */
-function PortraitDialog({ children }: { children: ReactNode }) {
+function PortraitDialog({ children, maxH = 600 }: { children: ReactNode; maxH?: number }) {
   const { w, h } = useStage();
   const cw = Math.min(392, h - 6);
-  const ch = Math.min(600, w - 6);
+  const ch = Math.min(maxH, w - 6);
   const [on, setOn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   return (
@@ -236,27 +236,53 @@ export function BuildDialog({ engine }: { engine: Engine }) {
   const cost = buildCost(t);
   const g = GROUPS[t.group!];
   const nextRent = engine.rentAt(t.i, st.level + 1);
-  return (
-    <Dialog dw={600} dh={340}>
-      <div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-        <div className="flex w-[230px] flex-col items-center justify-center gap-1" style={{ background: `linear-gradient(180deg, ${g.color}66, var(--c-cream))` }}>
-          <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[160px] w-[160px]" />
-          <h2 className="font-display text-[32px] font-extrabold leading-none">{t.name}</h2>
-          <Chip color={g.dark}>{LEVEL_NAMES[st.level]}</Chip>
-        </div>
-        <div className="flex flex-1 flex-col justify-center gap-2.5 p-5">
-          <h3 className="text-[24px] font-black">وصلت لعقارك! 🏗️</h3>
-          <p className="text-[14px] font-bold text-[var(--c-violet)]">تبني <b className="text-[var(--c-ink)]">{LEVEL_NAMES[st.level + 1]}</b> وتزوّد الإيجار.</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Stat label="تكلفة البناء" value={fmt(cost)} tone="warn" />
-            <Stat label="الإيجار الجديد" value={fmt(nextRent)} tone="good" />
-          </div>
-          <Button variant="green" size="lg" onClick={() => engine.chooseBuild(true)} className="w-full !py-2.5">ابنِ دلوقتي</Button>
-          <Button variant="white" onClick={() => engine.chooseBuild(false)} className="w-full !py-2">مش دلوقتي</Button>
-        </div>
+  const portrait = usePortrait();
+
+  const head = (
+    <div
+      className={portrait ? 'flex shrink-0 items-center gap-2.5 px-3 pb-1.5 pt-2' : 'flex w-[230px] shrink-0 flex-col items-center justify-center gap-1'}
+      style={{ background: `linear-gradient(180deg, ${g.color}66, var(--c-cream))` }}
+    >
+      <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className={portrait ? 'h-[74px] w-[74px] shrink-0' : 'h-[160px] w-[160px]'} />
+      <div className={portrait ? 'flex min-w-0 flex-col items-start gap-0.5' : 'contents'}>
+        <h2 className={`font-display font-extrabold leading-none ${portrait ? 'text-[26px]' : 'text-[32px]'}`}>{t.name}</h2>
+        <Chip color={g.dark}>{LEVEL_NAMES[st.level]}</Chip>
       </div>
-    </Dialog>
+    </div>
   );
+
+  const body = (
+    <div className={portrait ? 'flex min-h-0 flex-1 flex-col justify-center gap-2 px-3 pb-1' : 'flex flex-1 flex-col justify-center gap-2.5 p-5'}>
+      <h3 className={`font-black ${portrait ? 'text-[21px]' : 'text-[24px]'}`}>وصلت لعقارك! 🏗️</h3>
+      <p className="text-[13.5px] font-bold leading-snug text-[var(--c-violet)]">تبني <b className="text-[var(--c-ink)]">{LEVEL_NAMES[st.level + 1]}</b> وتزوّد الإيجار.</p>
+      <div className="grid grid-cols-2 gap-2">
+        <Stat label="تكلفة البناء" value={fmt(cost)} tone="warn" />
+        <Stat label="الإيجار الجديد" value={fmt(nextRent)} tone="good" />
+      </div>
+    </div>
+  );
+
+  const buttons = (
+    <div className={portrait ? 'flex shrink-0 flex-col gap-1.5 px-3 pb-3 pt-1.5' : 'contents'}>
+      <Button variant="green" size="lg" onClick={() => engine.chooseBuild(true)} className="w-full !py-2.5">ابنِ دلوقتي</Button>
+      <Button variant="white" onClick={() => engine.chooseBuild(false)} className="w-full !py-2">مش دلوقتي</Button>
+    </div>
+  );
+
+  const card = (
+    <div dir="rtl"
+      className={`relative flex h-full w-full overflow-hidden bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)] ${portrait ? 'flex-col rounded-[26px] border-[5px]' : 'rounded-[32px] border-[5px] border-[var(--c-violet2)]'}`}
+      style={portrait ? { borderColor: g.color } : undefined}>
+      {head}
+      {body}
+      {portrait ? buttons : <div className="flex flex-1 flex-col justify-center gap-2.5 p-5">{body}{buttons}</div>}
+    </div>
+  );
+
+  if (!portrait) {
+    return <Dialog dw={600} dh={340}><div dir="rtl" className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">{head}{body}{buttons}</div></Dialog>;
+  }
+  return <PortraitDialog maxH={470}>{card}</PortraitDialog>;
 }
 
 /* ============================ JAIL ============================ */
@@ -271,7 +297,7 @@ export function JailDialog({ engine, onManage }: { engine: Engine; onManage: () 
         <div className="flex w-[210px] flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#d6334a55] to-[var(--c-cream)] p-3">
           <div className="h-[150px] w-[150px] overflow-hidden rounded-3xl border-4 border-white shadow-lg"><CornerArt kind="jail" className="h-full w-full" /></div>
           <h2 className="font-display text-[28px] font-extrabold leading-none">السجن</h2>
-          <span className="rounded-full bg-white/80 px-2 py-px text-[12px] font-black text-[var(--c-red)]">محاولات باقية: {left} من 3</span>
+          <span className="rounded-full bg-white/80 px-2 py-0.5 text-[12px] font-black text-[var(--c-red)]">محاولات باقية: {left} من 3</span>
         </div>
         <div className="flex flex-1 flex-col justify-center gap-2 p-4">
           <h3 className="text-[22px] font-black">{p.name} محبوس ⛓️ اختار تخرج إزاي</h3>
@@ -316,13 +342,13 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
       {sold && <Confetti count={60} />}
       <div className="relative h-full w-full" dir="rtl">
         <div className="absolute inset-0 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-          <div className="flex h-[58px] items-center gap-3 pl-[230px] pr-4 text-white" style={{ background: 'var(--th-head-grad)' }}>
+          <div className="flex h-[58px] items-center gap-3 pl-24 pr-4 text-white" style={{ background: 'var(--th-head-grad)' }}>
             <span className="flex items-center gap-1.5 rounded-full bg-[var(--c-gold2)] px-4 py-1 text-[18px] font-black text-[var(--c-dark2)] shadow-[0_3px_0_#b27400]">🔨 مزاد</span>
             <span className="min-w-0 truncate text-[15px] font-extrabold">
               {over ? (sold ? 'المزاد خلص!' : 'المزاد خلص من غير مزايدين') : a.bids === 0 ? `${trigger.name} رفضها · اللي يزوّد أكتر ياخدها` : `آخر مزايدة من ${bidder?.name} · زوّد وخدها!`}
             </span>
           </div>
-          <div className={`flex flex-col gap-1.5 pb-3 ${short ? 'pl-[200px]' : 'pl-[250px]'} pr-4`}>
+          <div className={`flex flex-col gap-1.5 pb-3 ${short ? 'pl-24' : 'pl-24'} pr-4`}>
             <div className="flex items-center gap-3">
               <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="-mt-1 h-[92px] w-[92px] shrink-0 drop-shadow-lg" />
               <div className="min-w-0 flex-1 leading-tight">
@@ -494,9 +520,9 @@ function FireAura() {
   return (
     <div className="pointer-events-none absolute -inset-[22px]" style={{ zIndex: -1, animation: 'flame-in .5s .6s ease-out both' }}>
       {/* وهج ناري واسع مشوّه */}
-      <div className="absolute inset-0 rounded-[34px] p-[26px]" style={{ ...ringMask, background: 'radial-gradient(ellipse at 50% 100%, #ff2d00, #ff8a00 45%, #ffc93e 78%, #fff3b0)', filter: 'blur(11px)', opacity: .92, animation: 'flame-pulse 1.7s ease-in-out infinite' }} />
+      <div className="absolute inset-0 rounded-[34px] p-6" style={{ ...ringMask, background: 'radial-gradient(ellipse at 50% 100%, #ff2d00, #ff8a00 45%, #ffc93e 78%, #fff3b0)', filter: 'blur(11px)', opacity: .92, animation: 'flame-pulse 1.7s ease-in-out infinite' }} />
       {/* قلب اللهب الساخن */}
-      <div className="absolute inset-[11px] rounded-[26px] p-[11px]" style={{ ...ringMask, background: 'linear-gradient(0deg,#ff4d00,#ffa200 45%,#ffe23e 80%,#fffbd0)', filter: 'blur(4px)', animation: 'flame-pulse 1.1s ease-in-out infinite' }} />
+      <div className="absolute inset-[11px] rounded-[26px] p-2.5" style={{ ...ringMask, background: 'linear-gradient(0deg,#ff4d00,#ffa200 45%,#ffe23e 80%,#fffbd0)', filter: 'blur(4px)', animation: 'flame-pulse 1.1s ease-in-out infinite' }} />
       {/* ألسنة لهب بتتموّج على المحيط */}
       {licks.map((l, i) => (
         <span key={i} className="absolute h-[34px] w-[20px] rounded-full" style={{ left: `${l.x}%`, top: `${l.y}%`, transform: 'translate(-50%,-50%) scaleY(1.7)', background: 'radial-gradient(ellipse at 50% 80%, #fff6c9 0%, #ffd23e 35%, #ff7a00 65%, transparent 75%)', filter: 'blur(4px)', mixBlendMode: 'screen', animation: `flame-flick2 ${0.8 + (i % 4) * 0.18}s ${l.d}s ease-in-out infinite` }} />
@@ -603,18 +629,18 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
               <h2 className="font-display text-[34px] font-extrabold leading-tight text-white" style={{ textShadow: `0 0 24px ${lgc}88` }}>{card.icon} {card.title}</h2>
             </div>
             <div className="flex items-stretch gap-3 rounded-2xl px-3 py-2" style={{ background: `linear-gradient(160deg, ${col[0]}, var(--c-white))`, border: `2px solid ${col[1]}`, color: 'var(--c-ink)', boxShadow: `0 6px 18px ${col[1]}44, inset 0 0 0 1px var(--c-white)`, animation: 'legend-rise .45s .45s cubic-bezier(.2,.9,.3,1.2) both' }}>
-              <div className="flex w-[104px] shrink-0 flex-col items-center justify-center gap-[4px] rounded-xl px-1 py-1.5 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, var(--c-dark3))`, color: 'var(--c-white)' }}>
+              <div className="flex w-[104px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, var(--c-dark3))`, color: 'var(--c-white)' }}>
                 <div className="font-display text-[34px] font-extrabold leading-none" style={{ color: '#fff3b0', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}</div>
                 {pn.bigUnit ? <div className="text-[14px] font-black leading-[1.3]" style={{ color: '#fff3b0' }}>{pn.bigUnit}</div> : null}
                 <div className="text-[11px] font-black leading-[1.4] text-white/90">{pn.bigLabel}</div>
                 {ef.amount ? <div className="mt-1 rounded-full bg-black/35 px-2 text-[12px] font-black tabular-nums text-[#fff3b0]">{ef.sign}{fmt(ef.amount)}</div> : null}
               </div>
               <div className="min-w-0 flex-1 text-right leading-tight">
-                <div className="mb-1 inline-block rounded-full px-2 py-[1px] text-[11.5px] font-black" style={{ background: `${col[1]}22`, color: col[1] }}>{pn.who}</div>
-                <ol className="flex flex-col gap-[3px]">
+                <div className="mb-1 inline-block rounded-full px-2 py-0 text-[11.5px] font-black" style={{ background: `${col[1]}22`, color: col[1] }}>{pn.who}</div>
+                <ol className="flex flex-col gap-0.5">
                   {(pn.steps ?? []).map((st, i) => (
                     <li key={i} className="flex items-start gap-1.5 text-[12.5px] font-extrabold">
-                      <span className="mt-[1px] grid h-[16px] w-[16px] shrink-0 place-items-center rounded-full text-[10px] font-black text-white" style={{ background: col[1] }}>{i + 1}</span>
+                      <span className="mt-0 grid h-[16px] w-[16px] shrink-0 place-items-center rounded-full text-[10px] font-black text-white" style={{ background: col[1] }}>{i + 1}</span>
                       <span>{st}</span>
                     </li>
                   ))}
@@ -693,11 +719,11 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
   const canBuild = !!prop && !!owner && isMine(engine, owner) && engine.canBuild(owner.idx, tile) && engine.canManage;
   const cost = buildCost(t);
   const cornerKind = t.kind === 'start' || t.kind === 'club' || t.kind === 'monorail' || t.kind === 'jail';
-  return (
-    <Dialog dw={660} dh={368} z={38}>
+  const portrait = usePortrait();
+  const inner = (
       <div
         dir="rtl"
-        className="relative flex h-full w-full overflow-hidden rounded-[32px] border-[5px] bg-[var(--c-cream)] text-[var(--c-ink)]"
+        className={`relative flex h-full w-full overflow-hidden bg-[var(--c-cream)] text-[var(--c-ink)] ${portrait ? 'flex-col rounded-[26px] border-[5px]' : 'rounded-[32px] border-[5px]'}`}
         style={{ borderColor: accent, boxShadow: `0 10px 0 ${accent}, 0 22px 40px rgba(10,5,50,.45)` }}
       >
         {/* شريط علوي بلون الكارت */}
@@ -711,7 +737,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
             {gName ?? t.name}
           </span>
           {g && (
-            <span className="relative shrink-0 rounded-full bg-white/25 px-2 py-px text-[10px] font-black text-white ring-1 ring-white/30">{t.tag}</span>
+            <span className="relative shrink-0 rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-black text-white ring-1 ring-white/30">{t.tag}</span>
           )}
           <button
             onClick={onClose}
@@ -722,27 +748,29 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
 
         {/* اللوحة اليمنى: الصورة كاملة بلون المجموعة */}
         <div
-          className="flex w-[250px] shrink-0 flex-col items-center justify-center gap-1.5 px-3 pt-[44px]"
+          className={portrait ? 'flex w-full shrink-0 flex-row items-center gap-2.5 px-3 pb-1 pt-11' : 'flex w-[250px] shrink-0 flex-col items-center justify-center gap-1.5 px-3 pt-11'}
           style={{ background: `linear-gradient(180deg, ${color}59, var(--c-cream) 78%)` }}
         >
           <span
-            className="grid h-[182px] w-[182px] place-items-center rounded-[26px] shadow-md ring-4 ring-white/90"
+            className={`grid place-items-center rounded-[26px] shadow-md ring-4 ring-white/90 ${portrait ? 'h-[86px] w-[86px] shrink-0' : 'h-[182px] w-[182px]'}`}
             style={{ background: `radial-gradient(circle at 50% 58%, #ffffffaa, ${color}1a 62%, transparent 76%)` }}
           >
             {t.kind === 'prop'
-              ? <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.98} variant="mid" className="h-[176px] w-[176px]" />
+              ? <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.98} variant="mid" className={portrait ? 'h-[80px] w-[80px]' : 'h-[176px] w-[176px]'} />
               : cornerKind
                 ? <CornerThumb kind={t.kind as 'start'} />
                 : <SpecialArt kind={t.kind === 'chance' ? 'chance' : t.kind === 'stamp' ? 'stamp' : t.kind === 'mixed' ? 'mixed' : 'disaster'} className="h-[170px] w-[170px]" />}
           </span>
-          <h2 className="text-center font-display text-[29px] font-extrabold leading-none" style={{ color: accent }}>{t.name}</h2>
-          <span className="rounded-full bg-white/80 px-2 py-px text-[11px] font-black" style={{ color: accent }}>
-            {gName ?? 'خانة خاصة'}
-          </span>
+          <div className={portrait ? 'flex min-w-0 flex-col items-start gap-0.5' : 'contents'}>
+            <h2 className={`font-display font-extrabold leading-none ${portrait ? 'text-left text-[24px]' : 'text-center text-[29px]'}`} style={{ color: accent }}>{t.name}</h2>
+            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-black" style={{ color: accent }}>
+              {gName ?? 'خانة خاصة'}
+            </span>
+          </div>
         </div>
 
         {/* المحتوى */}
-        <div className="flex flex-1 flex-col justify-center gap-1.5 p-4 pt-[48px]">
+        <div className={`flex flex-1 flex-col gap-1.5 p-3 ${portrait ? 'scroll-y min-h-0 overflow-y-auto' : 'justify-center p-4 pt-12'}`}>
           {prop ? (
             <>
               <div className="rounded-2xl bg-white/85 px-3 py-1.5 ring-1" style={{ boxShadow: `inset 0 0 0 1.5px ${color}33` }}>
@@ -762,7 +790,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
                     <span aria-hidden>🪙</span> متاحة للشراء بـ {fmt(t.price)}
                   </div>
                 )}
-                {prop.debt && <span className="mr-auto rounded-lg px-2 py-px text-[11px] font-black text-white" style={{ background: '#B06A00' }}>أقساط باقية: {prop.debt.left}</span>}
+                {prop.debt && <span className="mr-auto rounded-lg px-2 py-0.5 text-[11px] font-black text-white" style={{ background: '#B06A00' }}>أقساط باقية: {prop.debt.left}</span>}
               </div>
               <div className="grid grid-cols-3 gap-1.5">
                 {LEVEL_NAMES.map((n, i) => {
@@ -803,8 +831,8 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
           )}
         </div>
       </div>
-    </Dialog>
   );
+  return portrait ? <PortraitDialog maxH={560}>{inner}</PortraitDialog> : <Dialog dw={660} dh={368} z={38}>{inner}</Dialog>;
 }
 
 function CornerThumb({ kind }: { kind: 'start' | 'club' | 'monorail' | 'jail' }) {
@@ -1166,9 +1194,9 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
     if (focus === null) return;
     document.getElementById(`bank-row-${focus}`)?.scrollIntoView({ block: 'center' });
   }, [focus]);
-  return (
-    <Dialog dw={780} dh={460} z={39}>
-      <div dir="rtl" className="relative flex h-full w-full flex-col overflow-hidden rounded-[32px] border-[5px] border-[#B58300] text-white" style={{ boxShadow: '0 10px 0 #B58300, 0 22px 40px rgba(10,5,50,.55)' }}>
+  const portrait = usePortrait();
+  const inner = (
+      <div dir="rtl" className={`relative flex h-full w-full flex-col overflow-hidden border-[5px] border-[#B58300] text-white ${portrait ? 'rounded-[26px]' : 'rounded-[32px]'}`} style={{ boxShadow: '0 10px 0 #B58300, 0 22px 40px rgba(10,5,50,.55)' }}>
         <img src={bankImg('hall-bg.webp')} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0d0528]/55 via-[#12083a]/48 to-[#0d0528]/68" />
         <div className="relative flex items-center gap-2 bg-gradient-to-l from-[#F2B90F] to-[#C98A06] px-4 py-2 shadow-[0_4px_10px_rgba(0,0,0,.4)]">
@@ -1177,7 +1205,9 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
           <span className="mr-auto rounded-full bg-white/85 px-3 py-0.5 text-[13px] font-black text-[#3a2a00]">رصيدك: {fmt(me.money)}</span>
           <button onClick={onClose} aria-label="قفل" className="grid h-8 w-8 place-items-center rounded-full bg-white/85 text-[16px] font-black text-[#3a2a00] transition hover:bg-white">✕</button>
         </div>
-        <div className="relative grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2 p-2.5">
+        <div className={portrait
+          ? 'relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2 [&>*]:min-h-[232px] [&>*]:shrink-0'
+          : 'relative grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2 p-2.5'}>
           {/* الخزنة والسجل */}
           <BankStation staff={BANK_STAFF.vault}>
             <div className="flex shrink-0 items-center justify-center gap-3 rounded-xl border border-[#F2B90F]/60 bg-gradient-to-l from-[#3a2405]/80 to-[#22123f]/80 px-2 py-1.5">
@@ -1287,6 +1317,6 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
           </BankStation>
         </div>
       </div>
-    </Dialog>
   );
+  return portrait ? <PortraitDialog maxH={780}>{inner}</PortraitDialog> : <Dialog dw={780} dh={460} z={39}>{inner}</Dialog>;
 }

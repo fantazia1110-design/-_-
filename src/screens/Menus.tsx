@@ -215,7 +215,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <div className="min-w-0">
               <h2 className="font-display text-[32px] font-extrabold leading-none text-[var(--c-gold)]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
               <p className="text-[12px] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته — الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر — اختار شخصيتك ومستوى المنافس'}</p>
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/12 px-2 py-px text-[10.5px] font-black ring-1 ring-white/15" style={{ color: tour.glow }}>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/12 px-2 py-0.5 text-[10.5px] font-black ring-1 ring-white/15" style={{ color: tour.glow }}>
                 {tour.icon} {tour.nameAr}
               </span>
             </div>

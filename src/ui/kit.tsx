@@ -92,7 +92,7 @@ export function Avatar({ id, size = 40, ring, mood = 'idle', still = true, class
       className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full ${className}`}
       style={{ width: size, height: size, background: `radial-gradient(circle at 30% 25%, var(--c-white) 0%, ${c.light} 60%, ${c.color}55 100%)`, boxShadow: `0 0 0 ${Math.max(2, size / 14)}px ${ring ?? c.color}, 0 3px 6px rgba(0,0,0,.35)` }}
     >
-      <span style={{ marginTop: size * 0.02 }}><Character id={id} crop="face" size={size * 1.02} mood={mood} still={still} /></span>
+      <span><Character id={id} crop="face" size={size * 1.02} mood={mood} still={still} /></span>
     </span>
   );
 }
@@ -275,7 +275,7 @@ export function PropertyCard({ tile, owner, onClick, compact, countryId = DEFAUL
         style={{ background: `linear-gradient(180deg,${color},${dark})` }}
       >
         <span className="truncate">{g?.name ?? 'لوحة'}</span>
-        {owner && <span className="shrink-0 rounded-full bg-white/30 px-1.5 py-px text-[8.5px]">{owner}</span>}
+        {owner && <span className="shrink-0 rounded-full bg-white/30 px-1.5 py-0.5 text-[8.5px]">{owner}</span>}
       </span>
 
       {/* الصورة كاملة بلا قص */}
@@ -292,7 +292,7 @@ export function PropertyCard({ tile, owner, onClick, compact, countryId = DEFAUL
 
       <span className="px-1 text-center text-[12.5px] font-black leading-tight">{t.name}</span>
       <span
-        className="mx-1.5 mb-1.5 mt-1 flex items-center justify-center gap-1 rounded-lg px-1 py-[1px] text-[11px] font-extrabold tabular-nums"
+        className="mx-1.5 mb-1.5 mt-1 flex items-center justify-center gap-1 rounded-lg px-1 py-0 text-[11px] font-extrabold tabular-nums"
         style={{ background: `${color}1f`, color: dark }}
       >
         <Coin size={11} />{fmt(t.price)}

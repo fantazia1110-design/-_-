@@ -113,7 +113,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
         >
           <div className="mb-[var(--sp-1)] flex items-center justify-between gap-[var(--sp-2)]">
             <span className="text-[12.5px] font-black" style={{ color: tour.glow }}>{tour.nameAr}</span>
-            <span className="rounded-full bg-white/12 px-[var(--sp-2)] py-px text-[10px] font-black text-white/70">
+            <span className="rounded-full bg-white/12 px-[var(--sp-2)] py-0.5 text-[10px] font-black text-white/70">
               {regions.length} {country.adminUnit.many}
             </span>
           </div>

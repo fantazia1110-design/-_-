@@ -17,7 +17,7 @@ function MutedIcon({ size = 16 }: { size?: number }) {
 function EqIcon({ on }: { on: boolean }) {
   const bars = [0.45, 0.95, 0.7, 1];
   return (
-    <span className="flex h-[18px] items-end justify-center gap-[2.5px]" aria-hidden>
+    <span className="flex h-[18px] items-end justify-center gap-0.5" aria-hidden>
       {bars.map((h, i) => (
         <span
           key={i}
@@ -91,10 +91,10 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
         <span className="flex items-center gap-1.5">
           <span className="truncate text-[12.5px] font-black text-white">أصوات الشخصيات</span>
           {!muted && (
-            <span className="shrink-0 rounded-full bg-white/25 px-1.5 py-[1px] text-[8.5px] font-black text-white">ON</span>
+            <span className="shrink-0 rounded-full bg-white/25 px-1.5 py-0 text-[8.5px] font-black text-white">ON</span>
           )}
         </span>
-        <span className="mt-[1px] block truncate text-[9.5px] font-bold text-white/85">{sub}</span>
+        <span className="mt-0 block truncate text-[9.5px] font-bold text-white/85">{sub}</span>
         <span className="mt-1 block h-[3px] w-full overflow-hidden rounded-full bg-black/25" aria-hidden>
           <span
             className="block h-full rounded-full transition-[width] duration-200"
@@ -181,7 +181,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
             type="button"
             onClick={() => setShowChips((v) => !v)}
             aria-expanded={showChips}
-            className="shrink-0 rounded-lg bg-white/15 px-2 py-[3px] text-[9.5px] font-black text-white ring-1 ring-white/20"
+            className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[9.5px] font-black text-white ring-1 ring-white/20"
             title="عيّنات أصوات الشخصيات"
           >
             🎧 {showChips ? 'إخفاء' : 'تجربة الأصوات'}
