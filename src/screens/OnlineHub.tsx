@@ -110,7 +110,7 @@ function MeTab({ o, say }: Props) {
           </div>
         </Card>
       )}
-      <div className="relative overflow-hidden rounded-[28px] border-[4px] border-[#FFC22E] p-4 text-white shadow-[0_8px_0_rgba(10,5,50,.45)]" style={{ background: 'linear-gradient(160deg,#4B5BD6 0%,var(--c-panel) 55%,#0f1760 100%)' }}>
+      <div className="relative overflow-hidden rounded-[28px] border-[4px] border-[#FFC22E] p-4 text-white shadow-[0_8px_0_rgba(10,5,50,.45)]" style={{ background: 'var(--th-head-grad)' }}>
         <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
         <div className="relative flex items-center gap-3">
           <button type="button" onClick={() => { sfx.click(); setPicking((v) => !v); }} aria-label="غيّر شخصيتك" className="relative shrink-0">

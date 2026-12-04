@@ -182,7 +182,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         <div className="flex items-center justify-between gap-2">
           <button
             onClick={() => { sfx.click(); onBack(); }}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--c-panel)] text-lg font-black text-white shadow-[0_4px_0_#101a5e] transition-transform active:translate-y-[2px]"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--th)] text-lg font-black text-white shadow-[0_4px_0_var(--th-deep)] transition-transform active:translate-y-[2px]"
             aria-label="رجوع"
           >
             ✕
@@ -291,8 +291,8 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         <ThemeSection />
 
         {/* البيانات */}
-        <Section icon="💾" title="البيانات" tint={['#5c6bc0', '#2b3a8f']}>
-          <Row icon="🎯" title="المباراة المحفوظة" hint={savedInfo ?? 'مفيش مباراة محفوظة'} tint="#2b3a8f">
+        <Section icon="💾" title="البيانات" tint={['var(--th-light)', 'var(--th-deep)']}>
+          <Row icon="🎯" title="المباراة المحفوظة" hint={savedInfo ?? 'مفيش مباراة محفوظة'} tint="var(--th)">
             <Button
               variant="red"
               size="sm"
