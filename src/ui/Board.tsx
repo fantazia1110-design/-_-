@@ -247,6 +247,8 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
   const price = owner ? fmt(engine.rentOf(t.i)) : fmt(t.price);
   const [priceNum, ...priceRest] = price.split(' ');
   const priceUnit = priceRest.join(' ') || 'مليون';
+  /* طلب حسام 56639917: "م" بدل "مليون" و"أ" بدل "ألف" عشان السعر يكبر */
+  const shortUnit = /^مليون/.test(priceUnit) ? 'م' : /^ألف/.test(priceUnit) ? 'أ' : priceUnit;
   const photo = placeImageUrl(engine.country.id, t.i);
   const lvl = Math.max(0, Math.min(5, st.level));
   /* تصميم 10 (اختيار حسام 56586542): صورة المكان كاملة على الشمال + بانيل قُطري بلون المجموعة
@@ -285,13 +287,13 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
       {/* العمود في النص: الشخصية فوق، تحتها السعر كبير، تحتها النوع — كله متوسّط */}
       <span dir="rtl" className="absolute bottom-0 right-0 top-[12px] z-10 flex flex-col items-center justify-center" style={{ width: '50%', background: `linear-gradient(170deg, ${g.color}, ${g.dark})` }}>
         {owner && (
-          <span className="shrink-0 rounded-full" style={{ lineHeight: 0, boxShadow: `0 0 0 1px ${owner.color}, 0 1px 2px rgba(0,0,0,.4)` }}><Avatar id={owner.id} size={10} still /></span>
+          <span className="shrink-0 rounded-full" style={{ lineHeight: 0, boxShadow: `0 0 0 1px ${owner.color}, 0 1px 2px rgba(0,0,0,.4)` }}><Avatar id={owner.id} size={13} still /></span>
         )}
-        <span className="flex flex-col items-center leading-none">
-          <span className="font-black" style={{ fontSize: Math.min(priceFont(price), fitFont(priceNum, (tx - 2) * 0.46, 7, 13)), color: '#FFE27A', textShadow: '0 1px 2px rgba(0,0,0,.6)' }}>{priceNum}</span>
-          <span className="font-extrabold" style={{ fontSize: 5.5, color: '#fff', marginTop: 0.5, textShadow: '0 1px 1px rgba(0,0,0,.5)' }}>{priceUnit}</span>
+        <span className="flex items-baseline justify-center leading-none" style={{ gap: 0.5 }}>
+          <span className="font-black" style={{ fontSize: Math.min(priceFont(price), fitFont(priceNum + shortUnit, (tx - 2) * 0.48, 8, 15)), color: '#FFE27A', textShadow: '0 1px 2px rgba(0,0,0,.6)' }}>{priceNum}</span>
+          <span className="font-black" style={{ fontSize: Math.min(9, Math.min(priceFont(price), fitFont(priceNum + shortUnit, (tx - 2) * 0.48, 8, 15)) * 0.62), color: '#fff', textShadow: '0 1px 1px rgba(0,0,0,.55)' }}>{shortUnit}</span>
         </span>
-        <span className="max-w-full truncate font-extrabold leading-none" style={{ fontSize: fitFont(LEVEL_NAMES[lvl], (tx - 2) * 0.46, 5, 7), color: '#ffffff', opacity: 0.95, marginTop: 1, textShadow: '0 1px 1px rgba(0,0,0,.45)' }}>{LEVEL_NAMES[lvl]}</span>
+        <span className="max-w-full truncate font-extrabold leading-none" style={{ fontSize: fitFont(LEVEL_NAMES[lvl], (tx - 2) * 0.48, 5, 7), color: '#ffffff', opacity: 0.95, marginTop: 1, textShadow: '0 1px 1px rgba(0,0,0,.45)' }}>{LEVEL_NAMES[lvl]}</span>
       </span>
       {st.debt && <span className="absolute bottom-0.5 right-1 z-10 text-[11px]">⏳</span>}
       {st.mortgaged && <span className="absolute bottom-0.5 left-1 z-10 text-[11px]">🏦</span>}
