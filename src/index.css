@@ -503,3 +503,6 @@ input { font-family: inherit; }
 @keyframes rent-hit { 0%,100% { transform: translateX(0); box-shadow: 0 0 0 0 rgba(214,51,74,0) } 15% { transform: translateX(-3px); box-shadow: 0 0 0 4px rgba(214,51,74,.85), inset 0 0 18px rgba(214,51,74,.55) } 30% { transform: translateX(3px) } 45% { transform: translateX(-2px) } 60% { transform: translateX(2px); box-shadow: 0 0 0 3px rgba(214,51,74,.5), inset 0 0 12px rgba(214,51,74,.3) } 80% { transform: translateX(0) } }
 .rent-hit { animation: rent-hit .7s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .rent-hit { animation: none; } }
+
+/* النوافذ ثابتة: من غير أي حركة جواها (قرار حسام) */
+.modal-still, .modal-still * { animation: none !important; }

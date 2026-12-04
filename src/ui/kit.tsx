@@ -336,13 +336,12 @@ function useRafMounted() {
 
 export function Dialog({ children, dw = 720, dh = 420, z = 40, dim = 0.72 }: { children: ReactNode; dw?: number; dh?: number; z?: number; dim?: number }) {
   const { w, h } = useStage();
-  const k = Math.min((w - 12) / dw, (h - 10) / dh, 1.6);
-  const on = useRafMounted();
+  const k = Math.min((w - 12) / dw, (h - 10) / dh, 1.6) * 0.92; /* هامش حوالين النافذة + ثابتة من غير أي حركة */
   return (
-    <div className={`${on ? 'a-fade ' : ''}absolute inset-0 grid place-items-center`} style={{ zIndex: z, background: `rgba(14,5,38,${dim})`, backdropFilter: 'blur(3px)', opacity: on ? 1 : 0 }}>
+    <div className="modal-still absolute inset-0 grid place-items-center" style={{ zIndex: z, background: `rgba(14,5,38,${dim})`, backdropFilter: 'blur(3px)' }}>
       <div style={{ width: dw * k, height: dh * k, position: 'relative' }}>
         <div style={{ position: 'absolute', left: 0, top: 0, width: dw, height: dh, transform: `scale(${k})`, transformOrigin: '0 0' }}>
-          <div className={`${on ? 'a-pop ' : ''}h-full w-full`}>{children}</div>
+          <div className="h-full w-full">{children}</div>
         </div>
       </div>
     </div>
