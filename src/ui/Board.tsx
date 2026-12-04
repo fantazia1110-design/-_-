@@ -289,7 +289,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
         {owner && (
           <span className="shrink-0 rounded-full" style={{ lineHeight: 0, boxShadow: `0 0 0 1px ${owner.color}, 0 1px 2px rgba(0,0,0,.4)` }}><Avatar id={owner.id} size={13} still /></span>
         )}
-        <span className="flex items-baseline justify-center leading-none" style={{ gap: 0.5 }}>
+        <span className="flex flex-nowrap items-baseline justify-center whitespace-nowrap leading-none" style={{ gap: 0.5, whiteSpace: 'nowrap' }}>
           <span className="font-black" style={{ fontSize: Math.min(priceFont(price), fitFont(priceNum + shortUnit, (tx - 2) * 0.48, 8, 15)), color: '#FFE27A', textShadow: '0 1px 2px rgba(0,0,0,.6)' }}>{priceNum}</span>
           <span className="font-black" style={{ fontSize: Math.min(9, Math.min(priceFont(price), fitFont(priceNum + shortUnit, (tx - 2) * 0.48, 8, 15)) * 0.62), color: '#fff', textShadow: '0 1px 1px rgba(0,0,0,.55)' }}>{shortUnit}</span>
         </span>
