@@ -1058,14 +1058,15 @@ const BANK_STAFF = {
 function BankStation({ staff, children, scroll }: { staff: (typeof BANK_STAFF)[keyof typeof BANK_STAFF]; children: ReactNode; scroll?: boolean }) {
   return (
     <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border-2 border-[#B58300]/80 bg-[#160b33]/88 shadow-[0_6px_0_rgba(181,131,0,.55),0_14px_24px_rgba(0,0,0,.45)] backdrop-blur-[2px]">
-      <div className="flex shrink-0 items-center gap-2 border-b border-[#B58300]/50 bg-gradient-to-l from-[#2a1754]/90 to-[#1a0d3d]/90 px-2.5 py-1.5">
-        <img src={bankImg(staff.img)} alt={staff.name} className="h-11 w-11 shrink-0 rounded-full border-2 border-[#F2B90F] object-cover shadow-[0_3px_8px_rgba(0,0,0,.6)]" />
+      <div className="flex shrink-0 items-center gap-2 border-b border-[#B58300]/50 bg-gradient-to-l from-[#2a1754]/90 to-[#1a0d3d]/90 px-2 py-1">
+        <img src={bankImg(staff.img)} alt={staff.name} className="h-9 w-9 shrink-0 rounded-full border-2 border-[#F2B90F] object-cover shadow-[0_3px_8px_rgba(0,0,0,.6)]" />
         <div className="min-w-0 leading-tight">
-          <div className="truncate text-[13.5px] font-black text-[#FFDF6B]">{staff.name}</div>
-          <div className="truncate text-[11px] font-bold text-[#d9c8ff]">{staff.role}</div>
+          <div className="truncate text-[12.5px] font-black text-[#FFDF6B]">{staff.name}</div>
+          <div className="truncate text-[10px] font-bold text-[#d9c8ff]">{staff.role}</div>
         </div>
       </div>
-      <div className={`flex-1 p-2 ${scroll ? 'space-y-1.5 overflow-y-auto' : 'flex min-h-0 flex-col gap-1.5'}`}>{children}</div>
+      {/* الجسم دايمًا بيتسكرول جوّه الكارت: من غير كده المحتوى الطويل (قروض/رهن) كان بيتقص عند حد الكارت */}
+      <div className={`a-bank-scroll min-h-0 flex-1 p-2 pb-2.5 ${scroll ? 'space-y-1 overflow-y-auto' : 'flex min-h-0 flex-col gap-1.5 overflow-y-auto'}`}>{children}</div>
     </div>
   );
 }
@@ -1120,29 +1121,28 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
               })}
             </div>
           </BankStation>
-          {/* القروض */}
+          {/* القروض — مختصر: زرار واحد بس عشان الكارت ما يقصّش على 844×390 */}
           <BankStation staff={BANK_STAFF.loans}>
-            {!engine.settings.loans && <div className="rounded-xl bg-white/10 px-2 py-2 text-center text-[12px] font-bold text-[#d9c8ff]">القروض مقفولة من إعدادات الماتش</div>}
-            {engine.settings.loans && me.loan?.owed ? (
-              <div className="flex flex-col items-center gap-2 rounded-xl bg-[#2a1206]/85 p-3 text-center">
-                <span className="text-[13px] font-bold text-[#FFC46B]">عليك قرض {fmt(me.loan.owed)}</span>
-                <span className="text-[11px] font-bold text-[#d9c8ff]">الفايدة 10% كل لفة</span>
-                <Button variant="gold" disabled={!engine.canManage || me.money < me.loan.owed} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.repayLoan(me.idx)} className="!px-3 !py-1.5 !text-[12.5px]">💵 سدّد القرض {fmt(me.loan.owed)}</Button>
+            {!engine.settings.loans ? (
+              <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 text-center">
+                <span className="text-[11px] font-bold leading-snug text-[#d9c8ff]">القروض مقفولة في الماتش ده</span>
+                <Button variant="gold" onClick={() => { engine.settings.loans = true; engine.emit(); }} className="!px-3 !py-1 !text-[12px]">⚡ فعّل القروض</Button>
               </div>
-            ) : engine.settings.loans && (
-              engine.loanLimit(me.idx) > 0 ? (
-                <div className="flex flex-col items-center gap-2 rounded-xl bg-white/8 p-3 text-center">
-                  <span className="text-[12.5px] font-bold text-[#d9c8ff]">حد الاقتراض المتاح ليك:</span>
-                  <span className="text-[19px] font-black text-[#FFDF6B]">{fmt(engine.loanLimit(me.idx))}</span>
-                  <span className="text-[10.5px] font-bold text-[#d9c8ff]">بضمان عقاراتك · الفايدة 10% كل لفة</span>
-                  <div className="flex gap-2">
-                    <Button variant="dark" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.takeLoan(me.idx, engine.loanLimit(me.idx) / 2)} className="!px-3 !py-1.5 !text-[12.5px]">نص الحد</Button>
-                    <Button variant="gold" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.takeLoan(me.idx, engine.loanLimit(me.idx))} className="!px-3 !py-1.5 !text-[12.5px]">الحد كامل</Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-xl bg-white/10 px-2 py-3 text-center text-[12px] font-bold leading-relaxed text-[#d9c8ff]">محتاج عقارات غير مرهونة ومخلّصة الأقساط عشان تقدر تقترض</div>
-              )
+            ) : me.loan?.owed ? (
+              <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-[#2a1206]/85 p-2 text-center">
+                <span className="text-[11.5px] font-bold text-[#FFC46B]">عليك قرض {fmt(me.loan.owed)}</span>
+                <span className="text-[10px] font-bold text-[#d9c8ff]">فايدة 10% كل لفة</span>
+                <Button variant="gold" disabled={!engine.canManage || me.money < me.loan.owed} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.repayLoan(me.idx)} className="!px-3 !py-1 !text-[12px]">💵 سدّد {fmt(me.loan.owed)}</Button>
+              </div>
+            ) : engine.loanLimit(me.idx) > 0 ? (
+              <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-white/8 p-2 text-center">
+                <span className="text-[10px] font-bold text-[#d9c8ff]">حد الاقتراض (بضمان عقاراتك)</span>
+                <span className="text-[16px] font-black leading-none text-[#FFDF6B]">{fmt(engine.loanLimit(me.idx))}</span>
+                <Button variant="gold" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.takeLoan(me.idx, engine.loanLimit(me.idx))} className="!px-3 !py-1 !text-[12px]">⚡ اقترض</Button>
+                <span className="text-[9.5px] font-bold text-[#d9c8ff]">الفايدة 10% كل لفة</span>
+              </div>
+            ) : (
+              <div className="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-white/10 px-2 text-center text-[11px] font-bold leading-snug text-[#d9c8ff]">محتاج عقارات غير مرهونة ومخلّصة الأقساط عشان تقترض</div>
             )}
           </BankStation>
           {/* الرهن العقاري والمباني */}
@@ -1154,24 +1154,27 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
               const t = engine.board[k]; const st = s.props[k];
               const g = t.group ? GROUPS[t.group] : null;
               const groupClear = t.group ? engine.groupTiles(t.group).every((x) => (s.props[x.i]?.level ?? 0) === 0) : true;
+              const ownerValue = engine.rentOf(k);
               return (
-                <div key={k} id={`bank-row-${k}`} className="flex items-center gap-2 rounded-xl bg-white/92 p-1 text-[var(--c-ink)] shadow-[0_2px_4px_rgba(0,0,0,.35)]" style={focus === k ? { boxShadow: `inset 0 0 0 2.5px ${g?.color ?? 'var(--c-violet2)'}` } : undefined}>
-                  <span className="h-7 w-2 shrink-0 rounded-full" style={{ background: g?.color ?? 'var(--c-violet2)' }} />
-                  <div className="min-w-0 leading-tight">
-                    <div className="truncate text-[13px] font-black">{t.name}</div>
-                    <div className="text-[10.5px] font-bold text-[var(--c-violet)]">{LEVEL_NAMES[st.level]}{st.mortgaged ? ' · 🏦 مرهون' : ''}{st.debt ? ` · 💳 باقي ${st.debt.left}` : ''}</div>
+                <div key={k} id={`bank-row-${k}`} className="rounded-xl bg-white/92 px-1.5 py-1 text-[var(--c-ink)] shadow-[0_2px_4px_rgba(0,0,0,.35)]" style={focus === k ? { boxShadow: `inset 0 0 0 2.5px ${g?.color ?? 'var(--c-violet2)'}` } : undefined}>
+                  <div className="flex items-center gap-1.5 leading-none">
+                    <span className="h-5 w-1.5 shrink-0 rounded-full" style={{ background: g?.color ?? 'var(--c-violet2)' }} />
+                    <span className="min-w-0 truncate text-[12px] font-black">{t.name}</span>
+                    <span className="shrink-0 text-[9px] font-bold text-[var(--c-violet)]">{LEVEL_NAMES[st.level]}{st.mortgaged ? ' · 🏦' : ''}{st.debt ? ` · 💳 ${st.debt.left}` : ''}</span>
+                    <span className="mr-auto shrink-0 text-[10.5px] font-black" style={{ color: g?.dark ?? 'var(--c-violet2)' }}>{fmt(ownerValue)}</span>
                   </div>
-                  <span className="flex-1" />
-                  {st.mortgaged ? (
-                    <Button variant="gold" disabled={me.money < engine.unmortgageCost(k)} onClick={() => engine.unmortgage(k)} className="!px-2.5 !py-1 !text-[11.5px]">💵 فك الرهن {fmt(engine.unmortgageCost(k))}</Button>
-                  ) : (
-                    st.level === 0 && groupClear && !st.debt && (
-                      <Button variant="dark" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.mortgage(k)} className="!px-2.5 !py-1 !text-[11.5px]">🏦 رهن {fmt(engine.mortgageValue(k))}</Button>
-                    )
-                  )}
-                  {engine.canSellBuilding(me.idx, k) && (
-                    <Button variant="dark" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.sellBuilding(k)} className="!px-2.5 !py-1 !text-[11.5px]">🏚️ بيع {LEVEL_NAMES[st.level]} {fmt(engine.buildingSaleValue(k))}</Button>
-                  )}
+                  <div className="mt-1 flex items-center gap-1">
+                    {st.mortgaged ? (
+                      <Button variant="gold" disabled={me.money < engine.unmortgageCost(k)} onClick={() => engine.unmortgage(k)} className="w-full !px-2 !py-0.5 !text-[10.5px]">💵 فك الرهن {fmt(engine.unmortgageCost(k))}</Button>
+                    ) : (
+                      st.level === 0 && groupClear && !st.debt && (
+                        <Button variant="dark" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.mortgage(k)} className="w-full !px-2 !py-0.5 !text-[10.5px]">🏦 ارهن بـ {fmt(engine.mortgageValue(k))}</Button>
+                      )
+                    )}
+                    {engine.canSellBuilding(me.idx, k) && (
+                      <Button variant="dark" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.sellBuilding(k)} className="w-full !px-2 !py-0.5 !text-[10.5px]">🏚️ بيع {LEVEL_NAMES[st.level]} {fmt(engine.buildingSaleValue(k))}</Button>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -1190,7 +1193,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
                   <span className="min-w-0 truncate text-[12.5px] font-black">{engine.board[k].name}</span>
                   <span className="text-[11px] font-bold text-[#B06A00]">باقي {st.debt!.left} أقساط · {fmt(st.debt!.amount)} للقسط</span>
                   <span className="mr-auto" />
-                  <Button variant="gold" disabled={!engine.canManage || me.money < total} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.payoffDebt(k)} className="!px-2.5 !py-1 !text-[11.5px]">⚡ سداد مبكر {fmt(total)}</Button>
+                  <Button variant="gold" disabled={!engine.canManage || me.money < total} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.payoffDebt(k)} className="!px-2 !py-0.5 !text-[10.5px]">⚡ سداد مبكر {fmt(total)}</Button>
                 </div>
               );
             })}
