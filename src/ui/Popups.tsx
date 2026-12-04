@@ -863,7 +863,7 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
           {rank.map((idx, r) => {
             const p = s.players[idx];
             return (
-              <div key={idx} className="flex shrink-0 items-center gap-2.5 rounded-2xl bg-white/10 px-3 py-1 ring-1 ring-white/15" style={r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px var(--c-gold2)' } : undefined}>
+              <div key={idx} className="a-slide-up flex shrink-0 items-center gap-2.5 rounded-2xl bg-white/10 px-3 py-1 ring-1 ring-white/15" style={{ animationDelay: `${r * 140}ms`, ...(r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px var(--c-gold2)' } : {}) }}>
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-[16px] font-black text-[var(--c-ink)]">{r + 1}</span>
                 <Avatar id={p.id} size={36} mood={s.mood[idx] ?? 'idle'} still={false} />
                 <div className="min-w-0 flex-1 leading-tight">

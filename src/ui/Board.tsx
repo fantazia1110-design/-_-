@@ -1,5 +1,5 @@
 import { isMine } from '../game/seat';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { BankBuilding, BankLogo, CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
 import { Character } from '../art/Characters';
@@ -20,6 +20,25 @@ import type { Engine } from '../game/engine';
 export const BOARD_COLS = 11;
 export const BOARD_ROWS = 8;
 export const TY = 100;
+
+/** رقم كاش بيعدّ للقيمة الجديدة في 400ms (حركة بصرية بس؛ القيمة الحقيقية دايمًا من اللعبة) */
+function CountMoney({ value, fmtFn }: { value: number; fmtFn: (n: number) => string }) {
+  const [shown, setShown] = useState(value);
+  useEffect(() => {
+    if (shown === value) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setShown(value); return; }
+    const from = shown; const t0 = performance.now(); let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / 400);
+      setShown(k >= 1 ? value : Math.round(from + (value - from) * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+  return <>{fmtFn(shown)}</>;
+}
 /**
  * عرض الخانة يُختار بحيث تطابق نسبة اللوح نسبة الشاشة المتاحة تمامًا
  *   نسبة اللوح = (11 × tx) / 800  ⇒  tx = 800 × (عرض/ارتفاع المتاح) / 11
@@ -359,10 +378,13 @@ function Effects({ engine, tx }: { engine: Engine; tx: number }) {
         const t = engine.board[p.tile];
         const pl = s.players[p.pid];
         return (
-          <div key={p.id} className="pointer-events-none absolute z-40 -mt-6 whitespace-nowrap rounded-full px-3 py-1 text-[22px] font-black text-white shadow-lg ring-2 ring-white" dir="rtl"
+          <Fragment key={p.id}>
+          {p.amount < 0 && <div className="rent-hit pointer-events-none absolute z-30 rounded-xl" style={{ left: t.col * tx, top: t.row * TY, width: tx, height: TY }} aria-hidden />}
+          <div className="pointer-events-none absolute z-40 -mt-6 whitespace-nowrap rounded-full px-3 py-1 text-[22px] font-black text-white shadow-lg ring-2 ring-white" dir="rtl"
             style={{ left: t.col * tx + tx / 2, top: t.row * TY + 22, background: p.amount > 0 ? 'var(--c-green2)' : 'var(--c-red)', animation: 'money-rise 2s ease-out both', borderColor: pl.color }}>
             {p.amount > 0 ? '+' : '−'}{fmt(Math.abs(p.amount))} <Coin size={20} />
           </div>
+          </Fragment>
         );
       })}
     </>
@@ -438,7 +460,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 <Coin size={many ? 15 : 22} />
                 <div className={`${many ? 'flex items-baseline gap-1' : 'leading-tight'}`}>
                   <div className="text-[10px] font-bold opacity-90">كاش</div>
-                  <div className={`${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}>{fmtShort(p.money)}</div>
+                  <div className={`${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}><CountMoney value={p.money} fmtFn={fmtShort} /></div>
                 </div>
               </div>
               <div title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-0.5' : 'flex-col py-0.5 leading-tight'}`} style={{ background: 'linear-gradient(180deg,var(--th-light),var(--c-violet2))', boxShadow: '0 2px 0 var(--th-deep), 0 4px 8px rgba(59,31,166,.35)' }}>
