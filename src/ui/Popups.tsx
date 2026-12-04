@@ -71,15 +71,10 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
    · الأزرار مثبّتة تحت ومفيش قص — والمحتوى اللي في النص بيتسكرول جوّه الكارت
    · على الموبايل الطولي الكارت بيلفّ ويقف طولي (مش بالعرض)
    · «بالتقسيط» و«سيبها للمزاد» الاتنين أصفر */
+/* اللعبة كلها عرضي من جوه (المسرح 844x390 بيتلف على الموبايل الطولي): النوافذ دايمًا بتصميم عرضي
+   وبتلف مع المسرح زي اللوحة. كان في تصميم طولي مستقل (v41) بيتعرض واقف عكس اللوحة، اتلغى بقرار حسام. */
 function usePortrait() {
-  const [p, setP] = useState(() => typeof window !== 'undefined' && window.innerHeight > window.innerWidth && window.innerWidth < 900);
-  useEffect(() => {
-    const f = () => setP(window.innerHeight > window.innerWidth && window.innerWidth < 900);
-    window.addEventListener('resize', f);
-    window.addEventListener('orientationchange', f);
-    return () => { window.removeEventListener('resize', f); window.removeEventListener('orientationchange', f); };
-  }, []);
-  return p;
+  return false;
 }
 
 /** غلاف للموبايل الطولي: كارت طولي بيتلف 90° جوه المسرح المدوّر فيبان مستقيم على الموبايل */
