@@ -9,6 +9,16 @@ import { AutoFitText } from './AutoFit';
 import { LegendFlames } from './FireCanvas';
 export { LegendFlames };
 import { CARD_CATS, GROUPS, LEGEND_COLORS, RARITY_META, rarityOf, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum } from '../game/data';
+
+/* لون مميز لكل مستوى بناء (طلب حسام 56515006): خلفية فاتحة + حبر غامق من نفس العيلة */
+const LEVEL_COLORS: { bg: string; ink: string }[] = [
+  { bg: '#D9F99D', ink: '#3F6212' }, // أرض فاضية — أخضر
+  { bg: '#BAE6FD', ink: '#075985' }, // بيت — أزرق
+  { bg: '#FDE68A', ink: '#92400E' }, // عمارة — كهرماني
+  { bg: '#DDD6FE', ink: '#5B21B6' }, // برج — بنفسجي
+  { bg: '#FBCFE8', ink: '#9D174D' }, // فندق — وردي
+  { bg: '#99F6E4', ink: '#0F766E' }, // مشروع — تركوازي
+];
 import { PlacePhoto } from './PlacePhoto';
 import type { Engine } from '../game/engine';
 import { readCardAloud, stopCardReading, hasArabicVoice } from '../game/cardVoice';
@@ -109,8 +119,8 @@ export function BuyDialog({ engine }: { engine: Engine }) {
               </div>
               <div className="grid grid-cols-6 gap-1">
                 {LEVEL_NAMES.map((n, i) => (
-                  <div key={n} className={`rounded-lg px-0.5 py-1 text-center leading-tight ${i === 0 ? 'bg-[#FFF3C4] ring-2 ring-[#f0b400]' : 'bg-[#f3f0ff]'}`}>
-                    <div className="text-[11px] font-bold text-[var(--c-violet)]">{n}</div>
+                  <div key={n} className={`rounded-lg px-0.5 py-1 text-center leading-tight ${i === 0 ? 'ring-2 ring-[#f0b400]' : ''}`} style={{ background: LEVEL_COLORS[i].bg }}>
+                    <div className="text-[11px] font-bold" style={{ color: LEVEL_COLORS[i].ink }}>{n}</div>
                     <div className="text-[13.5px] font-black text-[var(--c-green)]">{fmt(engine.rentAt(t.i, i))}</div>
                   </div>
                 ))}
@@ -684,12 +694,12 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
                       key={n}
                       className="flex flex-col items-center rounded-xl px-2 py-1.5 text-center"
                       style={{
-                        background: accent,
-                        boxShadow: cur ? '0 0 0 2.5px #ffffff, 0 4px 10px rgba(0,0,0,.35)' : 'inset 0 0 0 1px rgba(255,255,255,.18)',
+                        background: LEVEL_COLORS[i].bg,
+                        boxShadow: cur ? '0 0 0 2.5px #ffffff, 0 4px 10px rgba(0,0,0,.35)' : 'inset 0 0 0 1px rgba(0,0,0,.12)',
                       }}
                     >
-                      <span className="text-[11px] font-bold text-white/80">{n}</span>
-                      <span className="text-[15px] font-black leading-tight text-white">
+                      <span className="text-[11px] font-bold" style={{ color: LEVEL_COLORS[i].ink }}>{n}</span>
+                      <span className="text-[15px] font-black leading-tight" style={{ color: LEVEL_COLORS[i].ink }}>
                         {fmt(Math.round((t.rent * RENT_MULT[i]) / engine.step) * engine.step)}
                       </span>
                     </div>

@@ -10,8 +10,8 @@
      • JS/CSS/خطوط     → Stale While Revalidate (أسماء مضغوطة بالـhash من Vite)
    ========================================================================= */
 
-const SHELL_CACHE = 'beh-shell-v27';
-const MEDIA_CACHE = 'beh-media-v27';
+const SHELL_CACHE = 'beh-shell-v28';
+const MEDIA_CACHE = 'beh-media-v28';
 const MEDIA_LIMIT = 800; // سقف عدد الملفات المخزَّنة (صور + أصوات)
 
 /* ---------------- التثبيت: لا ننتظر ---------------- */

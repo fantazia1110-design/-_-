@@ -443,7 +443,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
   const rank = engine.ranking();
   const tg = s.targeting;
   return (
-    <div className={`flex min-h-0 flex-col ${rank.length >= 4 ? 'gap-[3px]' : 'gap-[7px]'}`}>
+    <div className={`scroll-y flex min-h-0 flex-col overflow-y-auto ${rank.length >= 4 ? 'gap-[3px]' : 'gap-[7px]'}`}>
       {rank.map((idx, r) => {
         const p = s.players[idx];
         const active = s.turn === idx && s.phase !== 'over';
@@ -454,13 +454,14 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
         const mood = s.mood[idx] ?? 'idle';
         const role = p.human ? (p.label ?? 'أنت') : (p.label ?? 'كمبيوتر');
         const focused = focus === idx;
+        const many = rank.length >= 4;
         return (
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
             title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
             className={`relative rounded-2xl px-2.5 ${rank.length >= 4 ? 'py-[1px]' : 'py-[5px]'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
             style={{ background: targetable ? 'var(--c-white)' : active || focused ? 'var(--c-white)' : 'rgba(255,255,255,.72)', border: `3px solid ${targetable ? '#F5A300' : focused ? c.color : active ? c.color : 'transparent'}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)', animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
-            <div className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-2">
+            <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-2">
               {/* دائرة المركز — بلون اللاعب */}
               <span
                 title={`المركز ${r + 1}`}
@@ -488,26 +489,35 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 {p.court && <span title={`تحت المحكمة: دين ${fmt(p.court.amount)} · فاضل ${p.court.left} جولة`} className="shrink-0 text-[12px] leading-none">⚖️</span>}
               </div>
 
-              <div className="flex w-[112px] shrink-0 flex-col items-start gap-[2px]">
-                <span className="text-[11.5px] font-extrabold tracking-wide text-[#8a7fbb]">الثروة</span>
-                <span title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className="flex items-center gap-1 whitespace-nowrap text-[21px] font-black tabular-nums text-[var(--c-ink)]">
-                  <Coin size={18} />{fmtShort(engine.net(idx))}
-                </span>
+            </div>
+
+            {/* صناديق الأرقام (طلب حسام 56520678): كاش (الأهم والأكبر) · ثروة · بلاد — في 4 لاعبين تتحول لسطر واحد مدمج عشان كل الكروت تدخل */}
+            <div className={`${many ? 'mt-[3px]' : 'mt-[5px]'} grid grid-cols-[1.7fr_1fr_1fr] gap-1.5`}>
+              <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center ${many ? 'gap-1 px-1.5 py-[2px]' : 'gap-1.5 px-2 py-[3px]'} rounded-xl text-white`} style={{ background: 'linear-gradient(180deg,#2ea35f,#1c7a44)', boxShadow: '0 2px 0 #14532d, 0 4px 8px rgba(20,83,45,.35)' }}>
+                <Coin size={many ? 15 : 22} />
+                <div className={`${many ? 'flex items-baseline gap-1' : 'leading-tight'}`}>
+                  <div className="text-[10px] font-bold opacity-90">كاش</div>
+                  <div className={`${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}>{fmtShort(p.money)}</div>
+                </div>
+              </div>
+              <div title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className={`flex items-center justify-center rounded-xl bg-[#efeaff] px-1.5 text-[var(--c-violet2)] ${many ? 'flex-row gap-1 py-[2px]' : 'flex-col py-[3px] leading-tight'}`}>
+                <div className="text-[10px] font-bold">الثروة</div>
+                <div className={`flex items-center gap-[3px] ${many ? 'text-[12px]' : 'text-[15px]'} font-black tabular-nums leading-[1.15]`}><Coin size={13} />{fmtShort(engine.net(idx))}</div>
+              </div>
+              <div title={`معاه ${owned.length} بلد`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-[2px]' : 'flex-col py-[3px] leading-tight'}`} style={{ background: c.color, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }}>
+                <div className="flex items-center gap-[3px] text-[10px] font-bold"><HouseIcon />بلاد</div>
+                <div className={`${many ? 'text-[12px]' : 'text-[15px]'} font-black tabular-nums leading-[1.15]`}>{owned.length}</div>
               </div>
             </div>
 
-            {/* سطر المعلومات: الدور · الكاش · عدد البلاد · العقارات · شرائط المجموعات */}
-            <div className="mt-[5px] flex items-center gap-1.5 whitespace-nowrap text-[13.5px] font-black">
+            {/* سطر المعلومات: الدور · قيمة العقارات · شرائط المجموعات — مع 4 لاعبين يختفي سطر العقارات توفيرًا للمساحة */}
+            <div className={`${many ? 'mt-[3px]' : 'mt-[4px]'} flex items-center gap-1.5 whitespace-nowrap text-[13.5px] font-black`}>
               <span title={`الدور: ${role}`} className="shrink-0 rounded-lg bg-[#efeaff] px-1.5 py-[2px] text-[var(--c-violet2)]">{role}</span>
-              <span title={`الكاش: ${fmt(p.money)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[#eaf7ef] px-1.5 py-[2px] text-[#1c7a44]">
-                <Coin size={14} /><span>كاش</span><span className="tabular-nums">{fmtShort(p.money)}</span>
-              </span>
-              <span title={`معاه ${owned.length} بلد`} className="flex shrink-0 items-center gap-1 rounded-lg px-1.5 py-[2px] text-white" style={{ background: c.color }}>
-                <HouseIcon /><span className="tabular-nums">{owned.length}</span><span>بلد</span>
-              </span>
-              <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[#eef0f8] px-1.5 py-[2px] text-[#4a4670]">
-                <HouseIcon /><span className="tabular-nums">{fmtShort(assets)}</span>
-              </span>
+              {!many && (
+                <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[#eef0f8] px-1.5 py-[2px] text-[#4a4670]">
+                  <HouseIcon /><span className="tabular-nums">{fmtShort(assets)}</span>
+                </span>
+              )}
               <div className="flex min-w-0 flex-1 items-center gap-[3px] overflow-hidden">
                 {owned.length === 0
                   ? <span className="text-[9px] font-bold text-[#b9b0d8]">لسه من غير عقارات</span>
