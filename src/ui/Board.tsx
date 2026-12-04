@@ -500,7 +500,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                   <div className={`${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}>{fmtShort(p.money)}</div>
                 </div>
               </div>
-              <div title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-[2px]' : 'flex-col py-[3px] leading-tight'}`} style={{ background: 'linear-gradient(180deg,#7c5ce0,#5b3bbd)', boxShadow: '0 2px 0 #3d2690, 0 4px 8px rgba(61,38,144,.35)' }}>
+              <div title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-[2px]' : 'flex-col py-[3px] leading-tight'}`} style={{ background: 'linear-gradient(180deg,#9b7bff,var(--c-violet2))', boxShadow: '0 2px 0 #3b1fa6, 0 4px 8px rgba(59,31,166,.35)' }}>
                 <div className="text-[10px] font-bold opacity-90">الثروة</div>
                 <div className={`flex items-center gap-[3px] ${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}><Coin size={many ? 14 : 18} />{fmtShort(engine.net(idx))}</div>
               </div>
