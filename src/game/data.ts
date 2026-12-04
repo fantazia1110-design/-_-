@@ -400,7 +400,21 @@ export type LegendFx =
   | { t: 'royalGamble' }                 // القمار الملكي: نرد ≥7 ياخد 15% من كاش الأغنى وإلا يخسر 8% من كاشه
   | { t: 'devilDeal'; rounds: number }   // صفقة الشيطان: +3 مرتبات الآن وخصم 4% من الكاش كل جولة
   | { t: 'assetBonus' }                  // منجم الذهب: ربع مرتب عن كل عقار (بحد أقصى مرتبين)
-  | { t: 'revenueBoost'; pct: number; rounds: number }; // تاج الأرباح: إيجاراتك +% لعدد جولات
+  | { t: 'revenueBoost'; pct: number; rounds: number } // تاج الأرباح: إيجاراتك +% لعدد جولات
+  /* دفعة 2 (cards50): حركة وتحكم وتحالفات واقتصاد */
+  | { t: 'stealTurn' }                   // سرقة الدور: دور إضافي ليك والتالي يفوّت دوره
+  | { t: 'reverseDirection'; rounds: number } // عكس الاتجاه: الحركة معكوسة للجميع لجولة
+  | { t: 'pushBack'; tiles: number }     // الرياح العكسية: إرجاع منافس خانات
+  | { t: 'teleportChoice' }              // بوابة الزمن: انتقال لخانة تختارها وتطبق قواعدها
+  | { t: 'royalJail' }                   // السجن الملكي: إرسال منافس للسجن
+  | { t: 'skipTurn' }                    // تجميد الزمن: منافس يفوّت دور مرة
+  | { t: 'secretPassage' }               // الممر السري: لأقرب عقار غير مملوك وتطبق قواعده
+  | { t: 'storm'; minTiles: number; maxTiles: number } // العاصفة الكبرى: الكل يتقدم 1-6 (بلا سحب كروت)
+  | { t: 'alliance'; rounds: number }    // حلف الفراعنة: تحالف مؤقت بلا إيجار بين الطرفين
+  | { t: 'rentDouble'; rounds: number; coverFirstRent: boolean } // انقلاب السوق: إيجارات مضاعفة + البنك يغطي أول إيجار عليك
+  | { t: 'freeLoan'; salaryMult: number; dueRounds: number } // مدد الخير: قرض بلا فوايد يسدد خلال جولات
+  | { t: 'rentCutGlobal'; pct: number; rounds: number } // انهيار العقارات: إيجارات الكل -% عدا صاحب الكارت
+  | { t: 'retaliate'; pct: number };     // غضب الكوبرا: غرامة على لاعب استهدفك سابقًا
 
 export interface LegendDef { id: string; deck: 'legend'; group: LegendGroup; title: string; text: string; icon: string; fx: LegendFx; holdable?: boolean }
 
@@ -458,6 +472,20 @@ export const LEGEND_CARDS: LegendDef[] = [
   { id: 'c17', deck: 'legend', group: 'wealth', icon: '⛏️', title: 'منجم الذهب', text: 'مكافأة فورية: ربع مرتب عن كل عقار تملكه (بحد أقصى مرتبين).', fx: { t: 'assetBonus' }, holdable: true },
   { id: 'c19', deck: 'legend', group: 'wealth', icon: '👑', title: 'تاج الأرباح', text: 'إيجارات عقاراتك +15% لمدة جولتين كاملتين.', fx: { t: 'revenueBoost', pct: 15, rounds: 2 }, holdable: true },
   { id: 'c20', deck: 'legend', group: 'attack', icon: '⚖️', title: 'ضريبة الملوك', text: 'المحكمة تغرّم منافسًا تختاره 12% من كاشه لصالح البنك.', fx: { t: 'courtFine', pct: 12 }, holdable: true },
+  /* دفعة 2: الحركة والتحكم والتحالفات (c21-c41 من cards50) */
+  { id: 'c21', deck: 'legend', group: 'chaos', icon: '🌀', title: 'سرقة الدور', text: 'تاخد دور اللاعب التالي بدلًا منه: تلعب دور إضافي وهو يفوّت دوره (لو مش محبوس).', fx: { t: 'stealTurn' }, holdable: true },
+  { id: 'c22', deck: 'legend', group: 'chaos', icon: '🔃', title: 'عكس الاتجاه', text: 'الحركة على اللوحة تنعكس للجميع جولة كاملة.', fx: { t: 'reverseDirection', rounds: 1 }, holdable: true },
+  { id: 'c23', deck: 'legend', group: 'attack', icon: '💨', title: 'الرياح العكسية', text: 'ترجّع منافسًا تختاره 3 خانات لورا (قواعد الخانة لا تتطبق).', fx: { t: 'pushBack', tiles: 3 }, holdable: true },
+  { id: 'c24', deck: 'legend', group: 'chaos', icon: '⏳', title: 'بوابة الزمن', text: 'تنتقل فورًا لخانة تختارها على اللوحة، وقواعدها تتطبق طبيعي.', fx: { t: 'teleportChoice' }, holdable: true },
+  { id: 'c25', deck: 'legend', group: 'attack', icon: '🚔', title: 'السجن الملكي', text: 'ترسل منافسًا تختاره للسجن وفق قواعد اللعبة.', fx: { t: 'royalJail' }, holdable: true },
+  { id: 'c28', deck: 'legend', group: 'attack', icon: '⏸️', title: 'تجميد الزمن', text: 'منافس تختاره يفوّت دوره القادم مرة واحدة.', fx: { t: 'skipTurn' }, holdable: true },
+  { id: 'c29', deck: 'legend', group: 'chaos', icon: '🕳️', title: 'الممر السري', text: 'تنتقل لأقرب عقار غير مملوك ومؤهل، وقواعد الخانة تتطبق طبيعي.', fx: { t: 'secretPassage' }, holdable: true },
+  { id: 'c30', deck: 'legend', group: 'chaos', icon: '🌪️', title: 'العاصفة الكبرى', text: 'كل اللاعبين يتقدمون 1-6 خانات (رمية لكل لاعب) وتتطبق قواعد الخانة عدا سحب الكروت.', fx: { t: 'storm', minTiles: 1, maxTiles: 6 }, holdable: true },
+  { id: 'c31', deck: 'legend', group: 'shield', icon: '🤝', title: 'حلف الفراعنة', text: 'تحالف جولتين مع منافس تختاره (بموافقته): مفيش إيجار بينكم طوال المدة.', fx: { t: 'alliance', rounds: 2 }, holdable: true },
+  { id: 'c32', deck: 'legend', group: 'wealth', icon: '📈', title: 'انقلاب السوق المصري', text: 'الإيجارات تتضاعف جولة كاملة، والبنك يغطّي أول إيجار مستحق عليك.', fx: { t: 'rentDouble', rounds: 1, coverFirstRent: true }, holdable: true },
+  { id: 'c33', deck: 'legend', group: 'wealth', icon: '🌙', title: 'مدد الخير', text: 'قرض بلا فوايد = مرتب كامل، يتسدد تلقائيًا بعد 3 جولات.', fx: { t: 'freeLoan', salaryMult: 1, dueRounds: 3 }, holdable: true },
+  { id: 'c38', deck: 'legend', group: 'attack', icon: '🏚️', title: 'انهيار العقارات', text: 'إيرادات الإيجار -30% جولة كاملة على الجميع عدا إنت.', fx: { t: 'rentCutGlobal', pct: 30, rounds: 1 }, holdable: true },
+  { id: 'c41', deck: 'legend', group: 'attack', icon: '🐍', title: 'غضب الكوبرا', text: 'عاقب لاعبًا استهدفك بكارت عدائي قبل كده: غرامة 10% من كاشه للبنك.', fx: { t: 'retaliate', pct: 10 }, holdable: true },
 ];
 
 /** درجات الندرة: تؤثر على الشكل والصوت فقط (مفيش تغيير في القواعد) */
@@ -472,6 +500,8 @@ export const LEGEND_RARITY: Record<string, Rarity> = {
   L24: 'dark', L28: 'dark',
   c01: 'epic', c02: 'epic', c03: 'rare', c05: 'rare', c07: 'dark', c08: 'epic',
   c11: 'epic', c12: 'rare', c14: 'epic', c15: 'dark', c17: 'rare', c19: 'rare', c20: 'legendary',
+  c21: 'legendary', c22: 'epic', c23: 'rare', c24: 'legendary', c25: 'epic', c28: 'legendary',
+  c29: 'rare', c30: 'epic', c31: 'epic', c32: 'legendary', c33: 'rare', c38: 'dark', c41: 'legendary',
 };
 export const RARITY_META: Record<Rarity, { name: string; badge: string; color: string; hue: number }> = {
   rare: { name: 'نادر', badge: '⭐', color: '#4aa8ff', hue: 200 },
@@ -489,9 +519,11 @@ export const LEGEND_COLORS: Record<string, string> = {
   L16: '#a3e635', L17: '#f472b6', L18: '#e879f9', L19: '#fde047', L20: '#c084fc',
   c01: '#7dd3fc', c02: '#4ade80', c03: '#c4b5fd', c05: '#f0abfc', c07: '#64748b', c08: '#fbbf24',
   c11: '#f59e0b', c12: '#34d399', c14: '#fb7185', c15: '#ef4444', c17: '#facc15', c19: '#fde68a', c20: '#93c5fd',
+  c21: '#22d3ee', c22: '#818cf8', c23: '#7dd3fc', c24: '#e879f9', c25: '#94a3b8', c28: '#38bdf8',
+  c29: '#a3e635', c30: '#67e8f9', c31: '#4ade80', c32: '#fbbf24', c33: '#fda4af', c38: '#78716c', c41: '#84cc16',
 };
 
 /** الكروت المفعّلة حاليًا في كومة السحب (الفورية أولًا؛ المستهدفة والمحتفظ بها تتفعّل مع واجهتها) */
 /* التصميم القديم للكروت الأسطورية (webp المسطّح) اتحذف — الكروت كلها بتترسم بالتصميم ثلاثي الأبعاد */
 
-export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17', 'L18', 'L19', 'L20', 'L21', 'L22', 'L23', 'L24', 'L25', 'L26', 'L27', 'L28', 'c01', 'c02', 'c03', 'c05', 'c07', 'c08', 'c11', 'c12', 'c14', 'c15', 'c17', 'c19', 'c20']);
+export const LEGEND_ENABLED: ReadonlySet<string> = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17', 'L18', 'L19', 'L20', 'L21', 'L22', 'L23', 'L24', 'L25', 'L26', 'L27', 'L28', 'c01', 'c02', 'c03', 'c05', 'c07', 'c08', 'c11', 'c12', 'c14', 'c15', 'c17', 'c19', 'c20', 'c21', 'c22', 'c23', 'c24', 'c25', 'c28', 'c29', 'c30', 'c31', 'c32', 'c33', 'c38', 'c41']);

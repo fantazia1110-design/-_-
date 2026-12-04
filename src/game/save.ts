@@ -91,6 +91,14 @@ export interface MatchSave {
   pacts?: { a: number; b: number; left: number }[];
   /** جولات نيزك الفراعنة المتبقية */
   meteor?: number;
+  /** جولات عكس الاتجاه المتبقية */
+  reverseDir?: number;
+  /** جولات انقلاب السوق المصري المتبقية */
+  rentDouble?: number;
+  /** انهيار العقارات النشط */
+  rentCut?: { pct: number; left: number; exempt: number } | null;
+  /** تحالفات حلف الفراعنة المؤقتة */
+  allyExp?: { a: number; b: number; left: number }[];
 }
 
 const store = (): Storage | null => {
