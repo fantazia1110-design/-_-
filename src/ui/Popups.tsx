@@ -64,6 +64,40 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
 }
 
 /* ============================ BUY ============================ */
+/* شاشة شراء العقار — إصلاحات حسام (57264401 + 57265526):
+   · حواف الكارت وزرار الإغلاق بلون المحافظة نفسه (مش بنفسجي ثابت)
+   · سعر واحد كبير واضح، والرصيد بعد الشراء أصغر وبعنوان صريح
+   · جدول الإيجارات: عنوان كل عمود (المستوى) فوق القيمة، متوسّط
+   · الأزرار مثبّتة تحت ومفيش قص — والمحتوى اللي في النص بيتسكرول جوّه الكارت
+   · على الموبايل الطولي الكارت بيلفّ ويقف طولي (مش بالعرض)
+   · «بالتقسيط» و«سيبها للمزاد» الاتنين أصفر */
+function usePortrait() {
+  const [p, setP] = useState(() => typeof window !== 'undefined' && window.innerHeight > window.innerWidth && window.innerWidth < 900);
+  useEffect(() => {
+    const f = () => setP(window.innerHeight > window.innerWidth && window.innerWidth < 900);
+    window.addEventListener('resize', f);
+    window.addEventListener('orientationchange', f);
+    return () => { window.removeEventListener('resize', f); window.removeEventListener('orientationchange', f); };
+  }, []);
+  return p;
+}
+
+/** غلاف للموبايل الطولي: كارت طولي بيتلف 90° جوه المسرح المدوّر فيبان مستقيم على الموبايل */
+function PortraitDialog({ children }: { children: ReactNode }) {
+  const { w, h } = useStage();
+  const cw = Math.min(392, h - 6);
+  const ch = Math.min(600, w - 6);
+  const [on, setOn] = useState(false);
+  useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
+  return (
+    <div className={`${on ? 'a-fade ' : ''}absolute inset-0`} style={{ zIndex: 40, background: 'rgba(14,5,38,.72)', backdropFilter: 'blur(3px)', opacity: on ? 1 : 0 }}>
+      <div style={{ position: 'absolute', left: '50%', top: '50%', width: cw, height: ch, transform: 'translate(-50%,-50%) rotate(-90deg)' }}>
+        <div className={`${on ? 'a-pop ' : ''}h-full w-full`}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
 export function BuyDialog({ engine }: { engine: Engine }) {
   const s = engine.s;
   const pop = s.popup as { type: 'buy'; tile: number; deadline: number };
@@ -71,6 +105,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
   const g = GROUPS[t.group!];
   const me = engine.human;
   const plan = engine.installmentPlan(t);
+  const portrait = usePortrait();
   const [left, setLeft] = useState(() => Math.max(0, (pop.deadline - Date.now()) / 1000));
   useEffect(() => {
     const id = setInterval(() => setLeft(Math.max(0, (pop.deadline - Date.now()) / 1000)), 250);
@@ -80,10 +115,94 @@ export function BuyDialog({ engine }: { engine: Engine }) {
   const pr = splitMoney(t.price);
   const canCash = me.money >= t.price;
   const canInst = engine.settings.installments && me.money >= plan.down;
-  return (
+  const close = () => engine.chooseBuy('close');
+
+  /* سعر واحد كبير + الرصيد الباقي أصغر وبعنوان صريح */
+  const priceBlock = (
+    <div className="rounded-2xl border-2 border-dashed bg-white px-3 py-1.5" style={{ borderColor: g.color }}>
+      <div className="flex items-end justify-between gap-2">
+        <div className="flex flex-col">
+          <span className="text-[11px] font-black text-[var(--c-violet)]">سعر العقار</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-display text-[40px] font-extrabold leading-none">{pr.num}</span>
+            <span className="text-[17px] font-black">{pr.unit}</span>
+          </div>
+        </div>
+        <div className="text-right leading-tight">
+          <div className="text-[10.5px] font-bold text-[var(--c-violet)]">هيفضل معاك بعد الشراء</div>
+          <div className="text-[13px] font-black" style={{ color: after >= 0 ? 'var(--c-green)' : 'var(--c-red)' }}>
+            {after >= 0 ? fmt(after) : 'مش كفاية'}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  /* جدول الإيجارات: اسم المستوى فوق، السعر تحته، وكل عمود عنوانه متوسّط */
+  const rentTable = (
+    <div className="rounded-2xl border-2 bg-white px-2 py-1.5" style={{ borderColor: `${g.color}55` }}>
+      <div className="mb-1 px-1 text-[12px] font-black">💰 هتقبض إيجار من كل لاعب يقف هنا</div>
+      <div className="grid grid-cols-6 gap-1">
+        {LEVEL_NAMES.map((n) => (
+          <div key={n} className="rounded-t-lg py-0.5 text-center text-[10.5px] font-black leading-tight text-white" style={{ background: g.dark }}>{n}</div>
+        ))}
+      </div>
+      <div className="grid grid-cols-6 gap-1">
+        {LEVEL_NAMES.map((n, i) => (
+          <div key={n} className="rounded-b-lg px-0.5 py-1 text-center text-[11.5px] font-black leading-tight text-white" style={{ background: g.color, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }}>{fmt(engine.rentAt(t.i, i))}</div>
+        ))}
+      </div>
+      <div className="mt-1 px-1 text-[11px] font-bold leading-snug text-[var(--c-violet)]">الإيجار الأساسي (أرض) {fmt(t.rent)} · ×2 لو جمعت كل المجموعة · بناء {fmt(buildCost(t))} للمستوى</div>
+    </div>
+  );
+
+  const installLine = engine.settings.installments && (
+    <div className="rounded-xl border border-[#f0d98a] bg-[#FFF3C4] px-3 py-1.5 text-[12.5px] font-extrabold leading-snug">
+      أو بالتقسيط: مقدّم {fmt(plan.down)} + {plan.count} أقساط × {fmt(plan.amount)} مع كل لفة
+    </div>
+  );
+
+  const buttons = (
+    <>
+      <Button variant="primary" size="md" disabled={!canCash} onClick={() => engine.chooseBuy('cash')} className="w-full !py-2 !text-[19px]">اشتري كاش 💰</Button>
+      <div className="flex gap-2">
+        {engine.settings.installments && <Button variant="gold" disabled={!canInst} onClick={() => engine.chooseBuy('install')} className="flex-1 !py-2">بالتقسيط</Button>}
+        {engine.settings.auctions
+          ? <Button variant="gold" onClick={() => engine.chooseBuy('auction')} className="flex-1 !py-2">سيبها للمزاد 🔨</Button>
+          : <Button variant="gold" onClick={close} className="flex-1 !py-2">مش دلوقتي</Button>}
+      </div>
+    </>
+  );
+
+  const closeBtn = (
+    <button onClick={close} aria-label="إغلاق"
+      className="btn-3d absolute left-3 top-3 z-20 grid h-9 w-9 place-items-center rounded-full text-[17px] font-black text-white"
+      style={{ background: g.color, boxShadow: `0 3px 0 ${g.dark}` }}>✕</button>
+  );
+
+  const card = portrait ? (
+    <div dir="rtl" className="relative flex h-full w-full flex-col overflow-hidden rounded-[26px] border-[5px] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: g.color }}>
+      {closeBtn}
+      <div className="flex shrink-0 items-center gap-2.5 px-3 pb-1.5 pt-2" style={{ background: `linear-gradient(180deg, ${g.color}66 0%, var(--c-cream) 100%)` }}>
+        <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[74px] w-[74px] shrink-0 drop-shadow" />
+        <div className="flex min-w-0 flex-col items-start gap-0.5">
+          <Chip color={g.dark}>{t.tag}</Chip>
+          <h2 className="font-display text-[26px] font-extrabold leading-none">{t.name}</h2>
+          <p className="text-[11px] font-bold text-[var(--c-violet)]">وقفت عليها وهي فاضية… تشتريها؟</p>
+        </div>
+      </div>
+      <div className="scroll-y flex min-h-0 flex-1 flex-col justify-center gap-1.5 overflow-y-auto px-3 pb-1">
+        {priceBlock}
+        {rentTable}
+        {installLine}
+        <TimerBar left={left} max={45} />
+      </div>
+      <div className="flex shrink-0 flex-col gap-1.5 px-3 pb-3 pt-1.5">{buttons}</div>
+    </div>
+  ) : (
     <Dialog dw={780} dh={440}>
-      <div dir="rtl" className="relative h-full w-full overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
-        <button onClick={() => engine.chooseBuy('close')} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_var(--th-deep)]">✕</button>
+      <div dir="rtl" className="relative h-full w-full overflow-hidden rounded-[32px] border-[5px] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]" style={{ borderColor: g.color }}>
+        {closeBtn}
         <div className="flex h-full">
           <div className="relative flex w-[270px] shrink-0 flex-col items-center justify-center gap-1.5 px-4" style={{ background: `linear-gradient(180deg, ${g.color}66 0%, var(--c-cream) 95%)` }}>
             <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[190px] w-[190px] drop-shadow-lg" />
@@ -91,53 +210,21 @@ export function BuyDialog({ engine }: { engine: Engine }) {
             <h2 className="font-display text-[38px] font-extrabold leading-none">{t.name}</h2>
             <p className="text-center text-[13px] font-bold text-[var(--c-violet)]">وقفت عليها وهي فاضية… تشتريها؟</p>
           </div>
-          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 py-3.5 pl-4 pr-4 pt-10">
-            <div className="flex items-center justify-between rounded-2xl border-2 border-dashed border-[var(--c-violet)] bg-white px-4 py-1.5">
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-display text-[44px] font-extrabold leading-none">{pr.num}</span>
-                <span className="text-[19px] font-black">{pr.unit}</span>
-              </div>
-              <div className="text-right leading-tight">
-                <div className="text-[12px] font-bold text-[var(--c-violet)]">رصيدك بعد الشراء</div>
-                <div className="text-[18px] font-black" style={{ color: after >= 0 ? 'var(--c-green)' : 'var(--c-red)' }}>{after >= 0 ? fmt(after) : 'مش كفاية'}</div>
-              </div>
+          <div className="flex min-w-0 flex-1 flex-col py-2 pl-4 pr-4">
+            <div className="scroll-y flex min-h-0 flex-1 flex-col justify-center gap-2 overflow-y-auto pb-1 pt-9">
+              {priceBlock}
+              {rentTable}
+              {installLine}
+              <TimerBar left={left} max={45} />
             </div>
-            <div className="rounded-2xl border-2 border-[var(--th)]/25 bg-white px-3 py-2">
-              <div className="mb-1 flex items-center justify-between text-[13px] font-black text-[var(--c-ink)]">
-                <span>💰 هتقبض إيجار من كل لاعب يقف هنا</span>
-                <span className="text-[12px] text-[var(--c-violet)]">بناء: {fmt(buildCost(t))} للمستوى</span>
-              </div>
-              <div className="grid grid-cols-6 gap-1">
-                {/* كل المربعات بلون البلد اللي واقف عليها اللاعب (تصحيح حسام 56550427) */}
-                {LEVEL_NAMES.map((n, i) => (
-                  <div key={n} className={`rounded-lg px-0.5 py-1 text-center leading-tight ${i === 0 ? 'ring-2 ring-white' : ''}`} style={{ background: g.color, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }}>
-                    <div className="text-[11px] font-bold text-white/85">{n}</div>
-                    <div className="text-[13.5px] font-black text-white">{fmt(engine.rentAt(t.i, i))}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-1 text-[11.5px] font-bold text-[var(--c-violet)]">الإيجار الأساسي (أرض) {fmt(t.rent)} · ×2 لو جمعت كل المجموعة</div>
-            </div>
-            {engine.settings.installments && (
-              <div className="rounded-xl border border-[#f0d98a] bg-[#FFF3C4] px-3 py-1.5 text-[13px] font-extrabold leading-snug">
-                أو بالتقسيط: مقدّم {fmt(plan.down)} + {plan.count} أقساط × {fmt(plan.amount)} مع كل لفة
-              </div>
-            )}
-            <TimerBar left={left} max={45} />
-            <Button variant="primary" size="md" disabled={!canCash} onClick={() => engine.chooseBuy('cash')} className="w-full !py-2 !text-xl">اشتري كاش 💰</Button>
-            <div className="flex gap-2">
-              {engine.settings.installments && <Button variant="primary" disabled={!canInst} onClick={() => engine.chooseBuy('install')} className="flex-1 !py-2">بالتقسيط</Button>}
-              {engine.settings.auctions ? (
-                <Button variant="white" onClick={() => engine.chooseBuy('auction')} className="flex-1 !py-2">سيبها للمزاد 🔨</Button>
-              ) : (
-                <Button variant="white" onClick={() => engine.chooseBuy('close')} className="flex-1 !py-2">مش دلوقتي</Button>
-              )}
-            </div>
+            <div className="flex shrink-0 flex-col gap-2 pt-1">{buttons}</div>
           </div>
         </div>
       </div>
     </Dialog>
   );
+
+  return portrait ? <PortraitDialog>{card}</PortraitDialog> : card;
 }
 
 /* ============================ BUILD ============================ */

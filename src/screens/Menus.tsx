@@ -9,6 +9,7 @@ import { CHARS, TILES } from '../game/data';
 import { nice } from '../game/countries';
 import { FlagBadge } from '../art/Flags';
 import type { Country } from '../game/countries';
+import { tourOf, tourBg } from '../game/tours';
 import type { CharId, Mood } from '../game/data';
 import type { Settings } from '../game/engine';
 import { BOT_LEVELS, botSeats } from '../game/modes';
@@ -191,6 +192,7 @@ export function Setup({ mode, country, onBack, onStart }: {
   };
 
   const cashBase = country.economy.startingBalance;
+  const tour = tourOf(country.id);
   const cashOpts: [number, string][] = [0.6, 1, 1.5].map((k) => {
     const v = nice(cashBase * k);
     return [v, `${parseFloat((v / (v >= 1_000_000 ? 1_000_000 : 1000)).toFixed(v >= 1_000_000 ? 1 : 0))} ${v >= 1_000_000 ? 'مليون' : 'ألف'}`];
@@ -205,7 +207,7 @@ export function Setup({ mode, country, onBack, onStart }: {
   );
 
   return (
-    <div className="bg-app scroll-y relative h-full w-full" dir="rtl">
+    <div className="scroll-y relative h-full w-full" dir="rtl" style={{ background: tourBg(tour) }}>
       <div className="a-slide-up mx-auto flex min-h-full max-w-[1100px] flex-col gap-6 px-5 py-6 landscape:flex-row landscape:items-center landscape:gap-8 landscape:px-8">
         <div className="flex flex-1 flex-col gap-5">
           <div className="flex items-center gap-4 pb-1">
@@ -213,6 +215,9 @@ export function Setup({ mode, country, onBack, onStart }: {
             <div className="min-w-0">
               <h2 className="font-display text-[32px] font-extrabold leading-none text-[var(--c-gold)]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
               <p className="text-[12px] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته — الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر — اختار شخصيتك ومستوى المنافس'}</p>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/12 px-2 py-px text-[10.5px] font-black ring-1 ring-white/15" style={{ color: tour.glow }}>
+                {tour.icon} {tour.nameAr}
+              </span>
             </div>
           </div>
 

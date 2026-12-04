@@ -262,7 +262,7 @@ export function PrisonerFigure() {
       <path d={torso} fill="none" stroke={INK} strokeWidth={2} />
       <path d="M46 98 Q60 108 74 98" fill="#fff" stroke={INK} strokeWidth={1.6} />
       <rect x={52} y={116} width={16} height={12} rx={2.5} fill="#FFE27A" stroke={INK} strokeWidth={1.4} />
-      <text x={60} y={125.4} textAnchor="middle" fontSize={8.5} fontWeight={900} fill={INK} fontFamily="Cairo, sans-serif">١٠١</text>
+      <text x={60} y={125.4} textAnchor="middle" fontSize={8.5} fontWeight={900} fill={INK} fontFamily="Cairo, sans-serif">101</text>
       <ellipse cx={27} cy={64} rx={5} ry={7} fill={sk.s} stroke={INK} strokeWidth={1.6} />
       <ellipse cx={93} cy={64} rx={5} ry={7} fill={sk.s} stroke={INK} strokeWidth={1.6} />
       <circle cx={60} cy={62} r={32} fill={sk.s} stroke={INK} strokeWidth={2.2} />

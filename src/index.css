@@ -34,6 +34,18 @@
   --c-violet2: var(--th);
   --c-lav: #e3dcf5;        /* لافندر فاتح */
   --c-brown: #3a2200;      /* بني غامق (اللوحة) */
+
+  /* ===== مقياس المسافات والانحناءات (لفة الشكل) — ممنوع مسافة بره المقياس ===== */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --rad-sm: 12px;
+  --rad-md: 18px;
+  --rad-lg: 26px;
+  --rad-xl: 32px;
   --c-orange: #ff9a1f;
   --c-dark2: #2a1a3a;
   --c-dark3: #1a1428;
@@ -67,6 +79,9 @@ input { font-family: inherit; }
     radial-gradient(900px 600px at 0% 100%, rgba(100, 60, 255, .45), transparent 60%),
     linear-gradient(160deg, #1d0b4a 0%, #14062f 55%, #2a0a47 100%);
 }
+/* خلفية الطور: طبقة كاملة بتتلاشى مع كل تبديل طور */
+.tour-bg { animation: fade-in .45s ease-out both; }
+
 .bg-felt {
   background:
     radial-gradient(900px 600px at 50% 120%, rgba(214, 51, 132, .45), transparent 60%),
