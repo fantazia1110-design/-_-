@@ -108,7 +108,8 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
 /* وش الكارت كرابط صورة جاهز للعرض في الديالوج — دقة عالية ثابتة + كاش */
 const _urlCache = {};
 export function cardFaceUrl(card, scale = 2, frame = null) {
-  const key = `${card.id}@${scale}@${frame || ''}`;
+  /* الكروت الأسطورية بتشارك كروت عادية في نفس الـ id، فالكاش لازم يفرّق بالديك والعنوان */
+  const key = `${card.deck || ''}:${card.id}:${card.title || ''}@${scale}@${frame || ''}`;
   if (!_urlCache[key]) _urlCache[key] = makeFrontCanvas(card, scale, frame).toDataURL('image/png');
   return _urlCache[key];
 }

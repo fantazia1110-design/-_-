@@ -7,14 +7,15 @@ const MODS = { strip: () => import('./strip.js'), deck: () => import('./deck.js'
 export const modeOf = (cat) => (cat === 'money' || cat === 'bills' || cat === 'move' ? 'strip' : 'deck');
 
 /* يشغّل كشف الكارت ثلاثي الأبعاد. onEnd بتتنادى مرة واحدة (انتهى / تخطّي / فشل). */
-export async function playReveal({ canvas, cardId, mode, width, height, onEnd, onFirstFrame }) {
+export async function playReveal({ canvas, cardId, deck, mode, width, height, onEnd, onFirstFrame }) {
   let dead = false, raf = 0, st = null;
   let unTilt = () => {};
   const end = (ok) => { if (dead) return; dead = true; unTilt(); cancelAnimationFrame(raf); try { st && st.dispose && st.dispose(); } catch (e) {} onEnd(ok); };
   try {
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
     if (!gl) throw new Error('nogl');
-    const winner = LIVE.find((c) => c.id === cardId);
+    /* في كروت أسطورية بتشارك كروت عادية في نفس الـ id — الديك بيفرّق بينهم */
+    const winner = (deck ? LIVE.find((c) => c.id === cardId && c.deck === deck) : null) ?? LIVE.find((c) => c.id === cardId);
     if (!winner) throw new Error('nocard');
     const pool = LIVE.filter((c) => c.deck === winner.deck && c.id !== winner.id);
     const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;

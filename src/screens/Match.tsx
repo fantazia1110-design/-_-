@@ -255,7 +255,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
             <div className="grid grid-cols-3 gap-2 p-2.5">
               {LEGEND_CARDS.map((c) => {
                 const rmc = RARITY_META[rarityOf(c.id)].color;
-                const face = cardFaceUrl(byId(c.id) ?? { id: c.id, deck: 'legend', icon: c.icon, title: c.title, text: c.text, val: '', r: 'gold' }, 2, rmc);
+                const face = cardFaceUrl(byId(c.id, 'legend') ?? { id: c.id, deck: 'legend', icon: c.icon, title: c.title, text: c.text, val: '', r: 'gold' }, 2, rmc);
                 return (
                   <button key={c.id} onClick={() => setOpenCard(c.id)} aria-label={c.title} className="relative overflow-hidden rounded-xl bg-black text-start ring-1 transition active:scale-95" style={{ boxShadow: `inset 0 0 0 1px ${rmc}66` }}>
                     <img src={face} alt={c.title} className="h-auto w-full select-none" draggable={false} loading="lazy" />
@@ -285,7 +285,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
         const lc = LEGEND_CARDS.find((x) => x.id === openCard);
         if (!lc) return null;
         const col = RARITY_META[rarityOf(lc.id)].color;
-        const face = cardFaceUrl(byId(lc.id) ?? { id: lc.id, deck: 'legend', icon: lc.icon, title: lc.title, text: lc.text, val: '', r: 'gold' }, 2, col);
+        const face = cardFaceUrl(byId(lc.id, 'legend') ?? { id: lc.id, deck: 'legend', icon: lc.icon, title: lc.title, text: lc.text, val: '', r: 'gold' }, 2, col);
         return (
           <div className="a-fade absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/90 p-3" onClick={() => setOpenCard(null)}>
             <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={face} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} hueDeg={RARITY_META[rarityOf(lc.id)].hue - 35} /><div className="pointer-events-none absolute inset-0 rounded-2xl" style={{ background: col, mixBlendMode: 'hue' }} /></div>

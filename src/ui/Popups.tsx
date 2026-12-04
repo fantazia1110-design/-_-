@@ -437,7 +437,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
   const legend = card.deck === 'legend';
   const chance = card.deck === 'chance';
   /* وش الكارت نفسه بتاع التصميم ثلاثي الأبعاد، مرسوم بدقة عالية — التصميم القديم المسطح اتحذف نهائيًا */
-  const faceSrc = cardFaceUrl(byId(card.id) ?? { id: card.id, deck: card.deck, icon: card.icon, title: card.title, text: card.text, val: '', r: 'gold' }, 2, legend ? RARITY_META[rarityOf(card.id)].color : null);
+  const faceSrc = cardFaceUrl(byId(card.id, card.deck) ?? { id: card.id, deck: card.deck, icon: card.icon, title: card.title, text: card.text, val: '', r: 'gold' }, 2, legend ? RARITY_META[rarityOf(card.id)].color : null);
   const lgc = legend ? RARITY_META[rarityOf(card.id)].color : null;
   const cat = !legend ? CARD_CATS[(card as import('../game/data').CardDef).cat] : null;
   /* القراءة الصوتية الإجبارية: الكارت يتقرا كاملًا بصوت قبل ما الزر يتفعّل */

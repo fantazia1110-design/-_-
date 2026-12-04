@@ -542,7 +542,7 @@ function HeldCardsPanel({ engine }: { engine: Engine }) {
           <div className="grid h-full w-full place-items-center rounded-xl bg-white/6 px-2 text-center text-[11.5px] font-bold leading-relaxed text-white/55">مفيش كروت محفوظة دلوقتي. الكروت اللي بتكسبها من الخانات بتتخزن هنا وتلعبها وقت ما تحب في دورك.</div>
         )}
         {held.map((l) => {
-          const face = cardFaceUrl(byId(l.id) ?? { id: l.id, deck: 'legend', icon: l.icon, title: l.title, text: l.text, val: '', r: 'gold' }, 2, RARITY_META[rarityOf(l.id)].color);
+          const face = cardFaceUrl(byId(l.id, 'legend') ?? { id: l.id, deck: 'legend', icon: l.icon, title: l.title, text: l.text, val: '', r: 'gold' }, 2, RARITY_META[rarityOf(l.id)].color);
           return (
             <div key={l.id} className="relative h-full min-h-0 shrink-0" style={{ aspectRatio: '768/1088' }} title={`${l.title}: ${l.text}`}>
               <img src={face} alt={l.title} className="absolute inset-x-0 bottom-[24px] top-0 w-full rounded-[7px] object-cover shadow-[0_3px_10px_rgba(0,0,0,.55)] ring-1 ring-white/25" />

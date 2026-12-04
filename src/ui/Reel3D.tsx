@@ -13,12 +13,12 @@ export function Reel3D({ card, onDone }: { card: CardDef | LegendDef; onDone: ()
     const w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
     import('../reel3d/run.js').then(({ playReveal, modeOf }) => {
       if (!alive) return;
-      playReveal({ canvas: cv, cardId: card.id, mode: card.deck === 'legend' ? 'deck' : modeOf((card as CardDef).cat), width: w, height: h, onEnd: () => { if (alive) onDone(); }, onFirstFrame: () => { if (alive) setLive(true); } })
+      playReveal({ canvas: cv, cardId: card.id, deck: card.deck, mode: card.deck === 'legend' ? 'deck' : modeOf((card as CardDef).cat), width: w, height: h, onEnd: () => { if (alive) onDone(); }, onFirstFrame: () => { if (alive) setLive(true); } })
         .then((s: () => void) => { stop.current = s; if (!alive) s(); });
     }).catch(() => onDone());
     return () => { alive = false; stop.current?.(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [card.id]);
+  }, [card.id, card.deck]);
   /* مفيش شاشة تجهيز خالص: اللوحة تفضل ظاهرة لحد أول فريم، وبعدين الكشف يظهر بتلاشي سريع */
   return (
     <div className={`absolute inset-0 z-[35] transition-opacity duration-300 ${live ? 'bg-black opacity-100' : 'pointer-events-none bg-transparent opacity-0'}`} onClick={() => stop.current?.()}>
