@@ -286,9 +286,9 @@ export const IconTrade = ({ size = 28, label }: IP) => (
 export const IconWarn = ({ size = 28, label }: IP) => (
   <Svg size={size} label={label}>
     <path d="M32 9 58 55H6z" fill="#7a0710" transform="translate(0 2.5)" />
-    <path d="M32 9 58 55H6z" fill="url(#oi-cream)" stroke="#7a0710" strokeWidth="2.5" strokeLinejoin="round" />
-    <rect x="29.2" y="23.5" width="5.6" height="16" rx="2.8" fill="#c4101f" />
-    <circle cx="32" cy="45.8" r="3.3" fill="#c4101f" />
+    <path d="M32 9 58 55H6z" fill="url(#oi-gold)" stroke="#7a0710" strokeWidth="3" strokeLinejoin="round" />
+    <rect x="29.4" y="24" width="5.2" height="15" rx="2.6" fill="#7a0710" />
+    <circle cx="32" cy="45.5" r="3.2" fill="#7a0710" />
   </Svg>
 );
 
