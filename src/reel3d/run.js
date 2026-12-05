@@ -11,6 +11,10 @@ const MODS = { deck: () => import('./deck.js') };
 let perfDowngrade = false;
 /* استيج دافي بيتنقّل بين الكشوف على نفس الكانفاس: نفس الـcontext، فالبرامج مش بتتكومبايل تاني */
 let warm = null;
+/* تسخين واحد بس في المرة، وكل كشف بيستناه: لو الكشف جه والتسخين لسه شغال،
+   الكشف بيقف يستنى بدل ما يعمل استيج تاني ويدفع التكلفة كلها من جديد. */
+let warmJob = null;
+export function warmState() { return warmJob ? (warmJob.done ? 'done' : 'running') : 'idle'; }
 const disposeQueue = [];
 let disposeTimer = null, disposeBusy = false, disposeHooked = false;
 function drainDispose() {
@@ -46,7 +50,16 @@ export const modeOf = () => 'deck';
 
 /* تسخين على الكانفاس الحقيقي وقت الـidle (قبل أي كشف):
    البرامج والشيدرات والـenv map بتتعمل هنا مرة واحدة، وأول فريم في الكشف بيبقى رسم مش تجهيز. */
-export async function prewarm({ canvas, width, height }) {
+export function prewarm({ canvas, width, height }) {
+  if (warmJob && warmJob.canvas === canvas) return warmJob.promise;
+  const job = { canvas, done: false, promise: null };
+  job.promise = doPrewarm({ canvas, width, height }).then((r) => { job.done = true; try { performance.mark('reel-prewarm-done'); } catch (e) {} try { window.__reelWarm = 'done'; } catch (e) {} return r; },
+    (e) => { job.done = true; try { window.__reelWarm = 'failed'; } catch (e2) {} return false; });
+  warmJob = job; try { window.__reelWarm = 'running'; } catch (e) {}
+  return job.promise;
+}
+
+async function doPrewarm({ canvas, width, height }) {
   try {
     if (warm && warm.canvas === canvas && !warm.renderer.getContext().isContextLost()) return true;
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
@@ -104,6 +117,8 @@ export async function playReveal({ canvas, cardId, deck, mode, width, height, on
     canvas.addEventListener('pointermove', onTilt);
     canvas.addEventListener('pointerleave', offTilt);
     unTilt = () => { canvas.removeEventListener('pointermove', onTilt); canvas.removeEventListener('pointerleave', offTilt); };
+    /* لو التسخين لسه شغال: نستناه بدل ما نبني استيج تاني على نفس الكانفاس */
+    if (warmJob && warmJob.canvas === canvas) { try { await warmJob.promise; } catch (e) {} }
     let reuse = null;
     try { if (warm && warm.canvas === canvas && !warm.renderer.getContext().isContextLost()) reuse = warm; } catch (e) { reuse = null; }
     await m.init({ winner, pool, stage: { canvas, width, height, dpr, lowEnd, reuse } });
