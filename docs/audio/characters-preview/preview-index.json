@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-01T04:32:36Z",
+  "note": "عيّنات تجربة صوتية فقط — لا تُستخدم في أحداث اللعب ولا تُقرأ بـ voice-index.json.",
+  "characters": [
+    {
+      "id": "youssef",
+      "name": "يوسف",
+      "file": "youssef/sample.wav",
+      "bytes": 173370,
+      "durationSec": 3.611,
+      "sampleRate": 24000,
+      "channels": 1,
+      "bits": 16,
+      "peakDbfs": -2.72,
+      "rmsDbfs": -17.49,
+      "snrDb": 56.0,
+      "f0Hz": 126.3,
+      "clipping": 0,
+      "audit": "PASS"
+    },
+    {
+      "id": "layla",
+      "name": "ليلى",
+      "file": "layla/sample.wav",
+      "bytes": 123450,
+      "durationSec": 2.571,
+      "sampleRate": 24000,
+      "channels": 1,
+      "bits": 16,
+      "peakDbfs": -1.58,
+      "rmsDbfs": -16.78,
+      "snrDb": 49.9,
+      "f0Hz": 192.0,
+      "clipping": 0,
+      "audit": "PASS"
+    },
+    {
+      "id": "karim",
+      "name": "كريم",
+      "file": "karim/sample.wav",
+      "bytes": 136890,
+      "durationSec": 2.851,
+      "sampleRate": 24000,
+      "channels": 1,
+      "bits": 16,
+      "peakDbfs": -3.71,
+      "rmsDbfs": -21.28,
+      "snrDb": 51.3,
+      "f0Hz": 88.9,
+      "clipping": 0,
+      "audit": "PASS"
+    },
+    {
+      "id": "mona",
+      "name": "منى",
+      "file": "mona/sample.wav",
+      "bytes": 154170,
+      "durationSec": 3.211,
+      "sampleRate": 24000,
+      "channels": 1,
+      "bits": 16,
+      "peakDbfs": -1.86,
+      "rmsDbfs": -16.22,
+      "snrDb": 53.9,
+      "f0Hz": 208.7,
+      "clipping": 0,
+      "audit": "PASS"
+    }
+  ]
+}

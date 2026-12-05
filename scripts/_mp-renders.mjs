@@ -1,0 +1,18 @@
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const noanim=process.argv[2]==='noanim';
+const B=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const pg=await B.newPage();await pg.setViewport({width:844,height:390});
+await pg.evaluateOnNewDocument((na)=>{window.__commits=0;window.__muts=0;window.__rafs=0;
+ window.__REACT_DEVTOOLS_GLOBAL_HOOK__={supportsFiber:true,renderers:new Map(),inject(){return 1},onScheduleFiberRoot(){},onCommitFiberRoot(){window.__commits++},onCommitFiberUnmount(){},checkDCE(){}};
+ const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{window.__rafs++;return raf(cb)};
+ document.addEventListener('DOMContentLoaded',()=>{new MutationObserver(l=>{window.__muts+=l.length}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});
+  if(na){const s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important}';document.head.appendChild(s)}})},noanim);
+await pg.goto('http://127.0.0.1:4174/',{waitUntil:'networkidle0'});
+const click=re=>pg.evaluate(s=>{const el=[...document.querySelectorAll('button')].find(e=>new RegExp(s).test(e.textContent)&&!e.disabled);if(!el)return false;el.click();return true},re);
+await sleep(1000);await click('ابدأ اللعب');await sleep(500);await click('ضد الكمبيوتر');await sleep(500);await click('ابدأ بـ');await sleep(500);await click('ابدأ المباراة');await sleep(3500);
+const snap=()=>pg.evaluate(()=>({c:window.__commits,m:window.__muts,r:window.__rafs}));
+const a=await snap();await sleep(5000);const b=await snap();
+console.log(JSON.stringify({mode:noanim?'noanim':'anim',commits5s:b.c-a.c,domMutations5s:b.m-a.m,rafCalls5s:b.r-a.r}));
+const c0=await snap();await click('ارمي النرد');await sleep(2500);const c1=await snap();console.log(JSON.stringify({sanity_after_roll_click:{commits:c1.c-c0.c,mutations:c1.m-c0.m,rafs:c1.r-c0.r}}));
+await B.close();

@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const [URL,OUT]=process.argv.slice(2);
+const B=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const pg=await B.newPage();await pg.setViewport({width:390,height:844,deviceScaleFactor:2});
+await pg.goto(URL,{waitUntil:'networkidle0'});
+await pg.evaluate(()=>{localStorage.setItem('reel_noslow','1')});
+const click=(re)=>pg.evaluate((s)=>{const el=[...document.querySelectorAll('button')].find(e=>new RegExp(s).test(e.textContent)&&!e.disabled);if(!el)return false;el.click();return true},re);
+await sleep(400);await click('ابدأ اللعب');await sleep(500);await click('ضد الكمبيوتر');await sleep(600);await click('ابدأ بـ');await sleep(500);await click('ابدأ المباراة');
+await pg.waitForFunction(()=>document.querySelectorAll('button.a-tile').length>10,{timeout:30000});await sleep(2500);
+await pg.screenshot({path:OUT});
+const owned=await pg.evaluate(()=>[...document.querySelectorAll('button.a-tile')].filter(t=>/—/.test(t.getAttribute('title')||'')).length);
+console.log(OUT,'owned_tiles',owned);
+await B.close();

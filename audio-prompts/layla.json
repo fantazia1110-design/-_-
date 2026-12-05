@@ -1,0 +1,127 @@
+{
+  "character": {
+    "id": "layla",
+    "name": "ليلى",
+    "looks": "شابة مصرية هادية وذكية، شخصية ساخرة باردة الأعصاب، عينها على المعادي"
+  },
+  "voiceDesign": {
+    "gender": "أنثى",
+    "age": "25–32 سنة",
+    "timbre": "متوسط منخفض، ناعم وواضح، فيه برود ذكي (calm & crisp)",
+    "pitch": "متوسط منخفض",
+    "pace": "متمهل وواثق (125–140 كلمة/دقيقة)",
+    "expression": "هادية، ساخرة بذكاء، ابتسامة مسموعة في الصوت، من غير صراخ",
+    "egyptian": "لهجة القاهرة العامة، نطق واضح للحروف، «الجيم» مصرية (g)، مدّ طبيعي، كلمات: طب / خليها / حسبتها / ميرسي",
+    "avoid": "الصوت الحاد، الانفعال الزائد، الأداء التمثيلي المبالغ فيه"
+  },
+  "language": "ar-EG",
+  "model": "Gemini TTS (Google AI Studio → Voice Design / Text-to-speech)",
+  "designPrompt": "أنت مصمّم أصوات لمشروع لعبة «بنك الحظ 2027».\nالشخصية: ليلى (شابة مصرية هادية وذكية، شخصية ساخرة باردة الأعصاب، عينها على المعادي).\n\nاصنع صوتًا واحدًا ثابت الهوية يُستخدم في كل تسجيلات هذه الشخصية:\n- النوع: أنثى · العمر الصوتي: 25–32 سنة\n- طبقة الصوت: متوسط منخفض، ناعم وواضح، فيه برود ذكي (calm & crisp)\n- الحدة (pitch): متوسط منخفض\n- سرعة الكلام: متمهل وواثق (125–140 كلمة/دقيقة)\n- التعبير: هادية، ساخرة بذكاء، ابتسامة مسموعة في الصوت، من غير صراخ\n\nاللهجة: عربية مصرية عامية (ar-EG) — لهجة القاهرة، وليست الفصحى.\nطريقة النطق: لهجة القاهرة العامة، نطق واضح للحروف، «الجيم» مصرية (g)، مدّ طبيعي، كلمات: طب / خليها / حسبتها / ميرسي\n\nتجنّب تمامًا: الصوت الحاد، الانفعال الزائد، الأداء التمثيلي المبالغ فيه.\nجودة التسجيل: استوديو نظيف، بدون موسيقى أو مؤثرات أو صدى، مونو، 24kHz WAV.\nالأداء: طبيعي كأنه بيتكلم في لعبة مع أصحابه، مدة كل جملة من 1.5 إلى 4 ثوانٍ.",
+  "clips": [
+    {
+      "event": "turn-start",
+      "eventAr": "بداية الدور",
+      "file": "public/audio/characters/layla/turn-start.wav",
+      "text": "دوري… خليني أفكر بهدوء قبل ما أرمي.",
+      "styleHint": ""
+    },
+    {
+      "event": "dice-roll",
+      "eventAr": "رمي النرد",
+      "file": "public/audio/characters/layla/dice-roll.wav",
+      "text": "النرد بيتكلم، وأنا بسمع كويس.",
+      "styleHint": ""
+    },
+    {
+      "event": "good-luck",
+      "eventAr": "الحظ الجيد",
+      "file": "public/audio/characters/layla/good-luck.wav",
+      "text": "مش وحش… أنا كنت حاسبة كده من الأول.",
+      "styleHint": ""
+    },
+    {
+      "event": "bad-luck",
+      "eventAr": "الحظ السيئ",
+      "file": "public/audio/characters/layla/bad-luck.wav",
+      "text": "طبعًا… كله إلا الحظ معايا.",
+      "styleHint": ""
+    },
+    {
+      "event": "buy",
+      "eventAr": "شراء عقار",
+      "file": "public/audio/characters/layla/buy.wav",
+      "text": "عقار منطقي والسعر يستاهل. اشتريت.",
+      "styleHint": ""
+    },
+    {
+      "event": "refuse",
+      "eventAr": "رفض الشراء",
+      "file": "public/audio/characters/layla/refuse.wav",
+      "text": "لأ، الرقم ده مش داخل حساباتي.",
+      "styleHint": ""
+    },
+    {
+      "event": "pay-rent",
+      "eventAr": "دفع الإيجار",
+      "file": "public/audio/characters/layla/pay-rent.wav",
+      "text": "دفعت… ومسجّل عندي كل قرش.",
+      "styleHint": ""
+    },
+    {
+      "event": "collect-rent",
+      "eventAr": "تحصيل الإيجار",
+      "file": "public/audio/characters/layla/collect-rent.wav",
+      "text": "ميرسي، الإيجار وصل في وقته.",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-enter",
+      "eventAr": "دخول المزاد",
+      "file": "public/audio/characters/layla/auction-enter.wav",
+      "text": "أنا موجودة، وبزايد بذكاء مش بصوت عالي.",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-win",
+      "eventAr": "الفوز بالمزاد",
+      "file": "public/audio/characters/layla/auction-win.wav",
+      "text": "اتقفلت الحسبة، والعقار ليا.",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-lose",
+      "eventAr": "الخسارة بالمزاد",
+      "file": "public/audio/characters/layla/auction-lose.wav",
+      "text": "سيبتهالك… المكسب مش بالغلاء.",
+      "styleHint": ""
+    },
+    {
+      "event": "jail-in",
+      "eventAr": "دخول الحجز/الزحمة",
+      "file": "public/audio/characters/layla/jail-in.wav",
+      "text": "معقولة الحجز؟! يعني أضيّع دور كامل.",
+      "styleHint": ""
+    },
+    {
+      "event": "jail-out",
+      "eventAr": "الخروج من الحجز",
+      "file": "public/audio/characters/layla/jail-out.wav",
+      "text": "رجعنا للشغل، واللي فات مات.",
+      "styleHint": ""
+    },
+    {
+      "event": "bankruptcy",
+      "eventAr": "الإفلاس",
+      "file": "public/audio/characters/layla/bankruptcy.wav",
+      "text": "الخسارة درس… بس تقيل قوي.",
+      "styleHint": ""
+    },
+    {
+      "event": "victory",
+      "eventAr": "الفوز بالمباراة",
+      "file": "public/audio/characters/layla/victory.wav",
+      "text": "التخطيط بيكسب دايمًا… حتى هنا.",
+      "styleHint": ""
+    }
+  ]
+}

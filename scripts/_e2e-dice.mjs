@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const sleep = (ms) => new Promise(r=>setTimeout(r,ms));
+const B = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-gpu'] });
+const pg = await B.newPage(); await pg.setViewport({ width: 844, height: 390 });
+await pg.goto(`http://127.0.0.1:4174/`, { waitUntil: 'networkidle0', timeout: 30000 });
+const clickRe = (re) => pg.evaluate((src) => { const el = [...document.querySelectorAll('button')].find((e) => new RegExp(src).test(e.textContent) && !e.disabled); if (!el) return false; el.click(); return true; }, re);
+await sleep(700); await clickRe('ابدأ اللعب'); await sleep(400); await clickRe('ضد الكمبيوتر'); await sleep(400); await clickRe('ابدأ بـ'); await sleep(400); await clickRe('ابدأ المباراة'); await sleep(2500);
+const r = await pg.evaluate(() => { const e = window.__eng; return { turn: e.s.turn, human: e.s.players[e.s.turn].human, local: e.isLocalTurn, phase: e.s.phase, label: [...document.querySelectorAll('div')].some(d => d.textContent === 'ارمي!'), btn: [...document.querySelectorAll('button')].some(b => /ارمي النرد/.test(b.textContent)) }; });
+console.log('my turn', JSON.stringify(r));
+const r2 = await pg.evaluate(() => { const e = window.__eng; e.s.turn = e.s.players.findIndex(p => !p.human); e.emit(); return { local: e.isLocalTurn, phase: e.s.phase }; });
+await sleep(500);
+const r3 = await pg.evaluate(() => ({ label: [...document.querySelectorAll('div')].some(d => d.textContent === 'ارمي!'), btn: [...document.querySelectorAll('button')].some(b => /ارمي النرد/.test(b.textContent)) }));
+console.log('bot turn', JSON.stringify(r2), JSON.stringify(r3));
+await B.close();

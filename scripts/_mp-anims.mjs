@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const B=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const pg=await B.newPage();await pg.setViewport({width:844,height:390});
+await pg.goto(process.argv[2]||'http://127.0.0.1:4174/',{waitUntil:'networkidle0'});
+const click=re=>pg.evaluate(s=>{const el=[...document.querySelectorAll('button')].find(e=>new RegExp(s).test(e.textContent)&&!e.disabled);if(!el)return false;el.click();return true},re);
+await sleep(1000);await click('ابدأ اللعب');await sleep(500);await click('ضد الكمبيوتر');await sleep(500);await click('ابدأ بـ');await sleep(500);await click('ابدأ المباراة');await sleep(3000);
+const r=await pg.evaluate(()=>{const o={};for(const a of document.getAnimations()){const n=a.animationName||a.transitionProperty||'?';const k=a.constructor.name+':'+n+':'+(a.effect?.getTiming().iterations===Infinity?'inf':'fin');o[k]=(o[k]||0)+1}return o});
+console.log(JSON.stringify(r,null,1));
+await B.close();

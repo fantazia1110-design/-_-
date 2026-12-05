@@ -1,0 +1,42 @@
+{
+  "name": "react-vite-tailwind",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node serve.mjs",
+    "serve": "npm run build && node serve.mjs",
+    "images:check": "node scripts/place-images-set.mjs --check",
+    "images:stage": "node scripts/place-images-set.mjs --stage",
+    "build:mobile": "vite build --base=/ --outDir=www",
+    "apk:sync": "npm run build:mobile && node scripts/sync-mobile-assets.mjs && cap sync android",
+    "publish:web": "npm run build && rm -rf docs && cp -r dist/. docs/ && touch docs/.nojekyll && echo '✅ docs جاهز للنشر (ويب فقط)'",
+    "images:thumbs": "node scripts/make-place-thumbs.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "clsx": "2.1.1",
+    "firebase": "^11.10.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "tailwind-merge": "3.4.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.1",
+    "puppeteer-core": "^25.19.0",
+    "tailwindcss": "4.1.17",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vite-plugin-singlefile": "2.3.0"
+  }
+}

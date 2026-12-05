@@ -1,0 +1,127 @@
+{
+  "character": {
+    "id": "youssef",
+    "name": "يوسف",
+    "looks": "شاب مصري، قميص مفتوح، ابتسامة دائمة، شخصية مرحة وسريعة البديهة"
+  },
+  "voiceDesign": {
+    "gender": "ذكر",
+    "age": "26–30 سنة",
+    "timbre": "متوسط فاتح، دافئ وفيه لمعة خفيفة (bright & warm)",
+    "pitch": "متوسط إلى مرتفع قليلًا",
+    "pace": "سريع وحيوي (150–165 كلمة/دقيقة)",
+    "expression": "مرح، متحمس، ساخر بخفة، يضحك بالكلام",
+    "egyptian": "لهجة القاهرة العامية، «ق» تُنطق همزة (قال → آال)، إدغام سريع، «ال» تشديد طبيعي، كلمات: يلا بينا / يا معلم / خد بالك",
+    "avoid": "الفصحى، النطق الرسمي، الصوت الإذاعي، البطء"
+  },
+  "language": "ar-EG",
+  "model": "Gemini TTS (Google AI Studio → Voice Design / Text-to-speech)",
+  "designPrompt": "أنت مصمّم أصوات لمشروع لعبة «بنك الحظ 2027».\nالشخصية: يوسف (شاب مصري، قميص مفتوح، ابتسامة دائمة، شخصية مرحة وسريعة البديهة).\n\nاصنع صوتًا واحدًا ثابت الهوية يُستخدم في كل تسجيلات هذه الشخصية:\n- النوع: ذكر · العمر الصوتي: 26–30 سنة\n- طبقة الصوت: متوسط فاتح، دافئ وفيه لمعة خفيفة (bright & warm)\n- الحدة (pitch): متوسط إلى مرتفع قليلًا\n- سرعة الكلام: سريع وحيوي (150–165 كلمة/دقيقة)\n- التعبير: مرح، متحمس، ساخر بخفة، يضحك بالكلام\n\nاللهجة: عربية مصرية عامية (ar-EG) — لهجة القاهرة، وليست الفصحى.\nطريقة النطق: لهجة القاهرة العامية، «ق» تُنطق همزة (قال → آال)، إدغام سريع، «ال» تشديد طبيعي، كلمات: يلا بينا / يا معلم / خد بالك\n\nتجنّب تمامًا: الفصحى، النطق الرسمي، الصوت الإذاعي، البطء.\nجودة التسجيل: استوديو نظيف، بدون موسيقى أو مؤثرات أو صدى، مونو، 24kHz WAV.\nالأداء: طبيعي كأنه بيتكلم في لعبة مع أصحابه، مدة كل جملة من 1.5 إلى 4 ثوانٍ.",
+  "clips": [
+    {
+      "event": "turn-start",
+      "eventAr": "بداية الدور",
+      "file": "public/audio/characters/youssef/turn-start.wav",
+      "text": "يلا بينا! دوري أنا، نشوف النرد هيقول إيه النهاردة.",
+      "styleHint": ""
+    },
+    {
+      "event": "dice-roll",
+      "eventAr": "رمي النرد",
+      "file": "public/audio/characters/youssef/dice-roll.wav",
+      "text": "هز يا معلم… وقعها صح المرة دي!",
+      "styleHint": ""
+    },
+    {
+      "event": "good-luck",
+      "eventAr": "الحظ الجيد",
+      "file": "public/audio/characters/youssef/good-luck.wav",
+      "text": "يا سلام! الحظ بيحبني الأيام دي.",
+      "styleHint": ""
+    },
+    {
+      "event": "bad-luck",
+      "eventAr": "الحظ السيئ",
+      "file": "public/audio/characters/youssef/bad-luck.wav",
+      "text": "إيه الحظ الأسود ده يا جماعة؟!",
+      "styleHint": ""
+    },
+    {
+      "event": "buy",
+      "eventAr": "شراء عقار",
+      "file": "public/audio/characters/youssef/buy.wav",
+      "text": "اتفضل يا باشا، العقار ده بقى بتاعي أنا.",
+      "styleHint": ""
+    },
+    {
+      "event": "refuse",
+      "eventAr": "رفض الشراء",
+      "file": "public/audio/characters/youssef/refuse.wav",
+      "text": "لأ لأ، مش هدفع السعر ده… سيبها للمزاد.",
+      "styleHint": ""
+    },
+    {
+      "event": "pay-rent",
+      "eventAr": "دفع الإيجار",
+      "file": "public/audio/characters/youssef/pay-rent.wav",
+      "text": "خد الإيجار… بس أنا جاي آخده منك تاني.",
+      "styleHint": ""
+    },
+    {
+      "event": "collect-rent",
+      "eventAr": "تحصيل الإيجار",
+      "file": "public/audio/characters/youssef/collect-rent.wav",
+      "text": "صباح الفلوس! الإيجار على حسابك يا صاحبي.",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-enter",
+      "eventAr": "دخول المزاد",
+      "file": "public/audio/characters/youssef/auction-enter.wav",
+      "text": "أنا داخل المزاد وفي إيدي، خلي بالكم.",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-win",
+      "eventAr": "الفوز بالمزاد",
+      "file": "public/audio/characters/youssef/auction-win.wav",
+      "text": "كسبتها! قلتلكم محدش يقدر عليّا.",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-lose",
+      "eventAr": "الخسارة بالمزاد",
+      "file": "public/audio/characters/youssef/auction-lose.wav",
+      "text": "خسارة… مبروك عليك، والجايات أكتر.",
+      "styleHint": ""
+    },
+    {
+      "event": "jail-in",
+      "eventAr": "دخول الحجز/الزحمة",
+      "file": "public/audio/characters/youssef/jail-in.wav",
+      "text": "زحمة إيه دي؟! أنا محبوس في الدائري بقى.",
+      "styleHint": ""
+    },
+    {
+      "event": "jail-out",
+      "eventAr": "الخروج من الحجز",
+      "file": "public/audio/characters/youssef/jail-out.wav",
+      "text": "أخيرًا طلعت من الزحمة، يلا نكمل.",
+      "styleHint": ""
+    },
+    {
+      "event": "bankruptcy",
+      "eventAr": "الإفلاس",
+      "file": "public/audio/characters/youssef/bankruptcy.wav",
+      "text": "خلصت الخزنة… لازم أرجع من الأول.",
+      "styleHint": ""
+    },
+    {
+      "event": "victory",
+      "eventAr": "الفوز بالمباراة",
+      "file": "public/audio/characters/youssef/victory.wav",
+      "text": "مليونير القاهرة! قلتلكم يا جماعة!",
+      "styleHint": ""
+    }
+  ]
+}

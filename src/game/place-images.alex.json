@@ -1,0 +1,279 @@
+{
+ "countryId": "alex",
+ "folder": "alex",
+ "generatedAt": "2026-12-02T03:00:00Z",
+ "active": {
+  "set": "island",
+  "width": 1147,
+  "height": 1147,
+  "alpha": true,
+  "filePattern": "alex_{tile}_island.png"
+ },
+ "images": [
+  {
+   "tile": 1,
+   "name": "كامب شيزار",
+   "file": "alex_01_island.png",
+   "content": {
+    "x": 0.0044,
+    "y": 0.1935,
+    "w": 0.9904,
+    "h": 0.7646
+   }
+  },
+  {
+   "tile": 2,
+   "name": "سيدي جابر",
+   "file": "alex_02_island.png",
+   "content": {
+    "x": 0.0096,
+    "y": 0.2066,
+    "w": 0.9834,
+    "h": 0.7088
+   }
+  },
+  {
+   "tile": 4,
+   "name": "سموحة",
+   "file": "alex_04_island.png",
+   "content": {
+    "x": 0.0017,
+    "y": 0.1238,
+    "w": 0.9983,
+    "h": 0.8256
+   }
+  },
+  {
+   "tile": 6,
+   "name": "رملة",
+   "file": "alex_06_island.png",
+   "content": {
+    "x": 0.0087,
+    "y": 0.0663,
+    "w": 0.9913,
+    "h": 0.8928
+   }
+  },
+  {
+   "tile": 7,
+   "name": "العطارين",
+   "file": "alex_07_island.png",
+   "content": {
+    "x": 0.0201,
+    "y": 0.0131,
+    "w": 0.9625,
+    "h": 0.9599
+   }
+  },
+  {
+   "tile": 8,
+   "name": "محرم بك",
+   "file": "alex_08_island.png",
+   "content": {
+    "x": 0.0113,
+    "y": 0.0645,
+    "w": 0.9773,
+    "h": 0.8884
+   }
+  },
+  {
+   "tile": 9,
+   "name": "المنشية",
+   "file": "alex_09_island.png",
+   "content": {
+    "x": 0.0052,
+    "y": 0.0985,
+    "w": 0.9939,
+    "h": 0.8553
+   }
+  },
+  {
+   "tile": 11,
+   "name": "المعمورة",
+   "file": "alex_11_island.png",
+   "content": {
+    "x": 0.0113,
+    "y": 0.0602,
+    "w": 0.9791,
+    "h": 0.9076
+   }
+  },
+  {
+   "tile": 12,
+   "name": "المنتزه",
+   "file": "alex_12_island.png",
+   "content": {
+    "x": 0.0192,
+    "y": 0.0837,
+    "w": 0.9747,
+    "h": 0.8727
+   }
+  },
+  {
+   "tile": 14,
+   "name": "أبو يوسف",
+   "file": "alex_14_island.png",
+   "content": {
+    "x": 0.0061,
+    "y": 0.109,
+    "w": 0.9939,
+    "h": 0.8282
+   }
+  },
+  {
+   "tile": 15,
+   "name": "البيطاش",
+   "file": "alex_15_island.png",
+   "content": {
+    "x": 0.0078,
+    "y": 0.1203,
+    "w": 0.9861,
+    "h": 0.8195
+   }
+  },
+  {
+   "tile": 16,
+   "name": "العجمي",
+   "file": "alex_16_island.png",
+   "content": {
+    "x": 0.007,
+    "y": 0.0767,
+    "w": 0.993,
+    "h": 0.8718
+   }
+  },
+  {
+   "tile": 18,
+   "name": "الأنفوشي",
+   "file": "alex_18_island.png",
+   "content": {
+    "x": 0.0122,
+    "y": 0.0697,
+    "w": 0.9756,
+    "h": 0.8919
+   }
+  },
+  {
+   "tile": 19,
+   "name": "العامرية",
+   "file": "alex_19_island.png",
+   "content": {
+    "x": 0.0166,
+    "y": 0.0968,
+    "w": 0.9686,
+    "h": 0.8509
+   }
+  },
+  {
+   "tile": 21,
+   "name": "برج العرب",
+   "file": "alex_21_island.png",
+   "content": {
+    "x": 0.0148,
+    "y": 0.0706,
+    "w": 0.9712,
+    "h": 0.8649
+   }
+  },
+  {
+   "tile": 23,
+   "name": "المندرة",
+   "file": "alex_23_island.png",
+   "content": {
+    "x": 0.0157,
+    "y": 0.0166,
+    "w": 0.9782,
+    "h": 0.9651
+   }
+  },
+  {
+   "tile": 25,
+   "name": "سيدي بشر",
+   "file": "alex_25_island.png",
+   "content": {
+    "x": 0.0174,
+    "y": 0.0915,
+    "w": 0.9695,
+    "h": 0.857
+   }
+  },
+  {
+   "tile": 26,
+   "name": "ميامي",
+   "file": "alex_26_island.png",
+   "content": {
+    "x": 0.0183,
+    "y": 0.0854,
+    "w": 0.966,
+    "h": 0.8518
+   }
+  },
+  {
+   "tile": 28,
+   "name": "قلعة قايتباي",
+   "file": "alex_28_island.png",
+   "content": {
+    "x": 0.0174,
+    "y": 0.2302,
+    "w": 0.9669,
+    "h": 0.7044
+   }
+  },
+  {
+   "tile": 29,
+   "name": "مكتبة الإسكندرية",
+   "file": "alex_29_island.png",
+   "content": {
+    "x": 0.0,
+    "y": 0.2572,
+    "w": 0.9904,
+    "h": 0.6617
+   }
+  },
+  {
+   "tile": 31,
+   "name": "فلمنج",
+   "file": "alex_31_island.png",
+   "content": {
+    "x": 0.0331,
+    "y": 0.2816,
+    "w": 0.9451,
+    "h": 0.6521
+   }
+  },
+  {
+   "tile": 32,
+   "name": "باكوس",
+   "file": "alex_32_island.png",
+   "content": {
+    "x": 0.034,
+    "y": 0.2424,
+    "w": 0.939,
+    "h": 0.6853
+   }
+  },
+  {
+   "tile": 33,
+   "name": "العصافرة",
+   "file": "alex_33_island.png",
+   "content": {
+    "x": 0.0174,
+    "y": 0.2092,
+    "w": 0.9695,
+    "h": 0.7297
+   }
+  }
+ ],
+ "version": 1,
+ "accept": {
+  "sets": [
+   "island"
+  ],
+  "minSide": 512,
+  "maxSide": 2048,
+  "maxKB": 2600,
+  "requireAlpha": false,
+  "pattern": "alex_{tile}_island.png",
+  "count": 23
+ }
+}

@@ -1,0 +1,298 @@
+{
+ "version": 1,
+ "countryId": "eg",
+ "folder": "egypt",
+ "active": {
+  "set": "island",
+  "width": 1147,
+  "height": 1147,
+  "alpha": true,
+  "filePattern": "gov_{slug}_island.png"
+ },
+ "accept": {
+  "sets": [
+   "3d",
+   "island"
+  ],
+  "minSide": 512,
+  "maxSide": 2048,
+  "maxKB": 2600,
+  "requireAlpha": false,
+  "pattern": "gov_{slug}_{set}.png",
+  "count": 23
+ },
+ "images": [
+  {
+   "tile": 1,
+   "name": "مطروح",
+   "file": "gov_matrouh_island.png",
+   "content": {
+    "x": 0.0,
+    "y": 0.0671,
+    "w": 1.0,
+    "h": 0.8788
+   }
+  },
+  {
+   "tile": 2,
+   "slug": "alex",
+   "name": "الإسكندرية",
+   "file": "gov_alex_island.png",
+   "content": {
+    "x": 0.0427,
+    "y": 0.1299,
+    "w": 0.9137,
+    "h": 0.7393
+   }
+  },
+  {
+   "tile": 4,
+   "slug": "kafrelsheikh",
+   "name": "كفر الشيخ",
+   "file": "gov_kafrelsheikh_island.png",
+   "content": {
+    "x": 0.0349,
+    "y": 0.0663,
+    "w": 0.9294,
+    "h": 0.8675
+   }
+  },
+  {
+   "tile": 6,
+   "slug": "menoufia",
+   "name": "المنوفية",
+   "file": "gov_menoufia_island.png",
+   "content": {
+    "x": 0.0497,
+    "y": 0.1282,
+    "w": 0.8989,
+    "h": 0.7428
+   }
+  },
+  {
+   "tile": 7,
+   "slug": "gharbia",
+   "name": "الغربية",
+   "file": "gov_gharbia_island.png",
+   "content": {
+    "x": 0.0366,
+    "y": 0.0497,
+    "w": 0.9259,
+    "h": 0.8989
+   }
+  },
+  {
+   "tile": 8,
+   "slug": "dakahlia",
+   "name": "الدقهلية",
+   "file": "gov_dakahlia_island.png",
+   "content": {
+    "x": 0.0541,
+    "y": 0.1107,
+    "w": 0.8901,
+    "h": 0.7777
+   }
+  },
+  {
+   "tile": 9,
+   "slug": "damietta",
+   "name": "دمياط",
+   "file": "gov_damietta_island.png",
+   "content": {
+    "x": 0.0506,
+    "y": 0.1046,
+    "w": 0.8989,
+    "h": 0.7908
+   }
+  },
+  {
+   "tile": 11,
+   "slug": "qalyubia",
+   "name": "القليوبية",
+   "file": "gov_qalyubia_island.png",
+   "content": {
+    "x": 0.0427,
+    "y": 0.15,
+    "w": 0.9146,
+    "h": 0.7001
+   }
+  },
+  {
+   "tile": 12,
+   "slug": "cairo",
+   "name": "القاهرة",
+   "file": "gov_cairo_island.png",
+   "content": {
+    "x": 0.0532,
+    "y": 0.0767,
+    "w": 0.8936,
+    "h": 0.8466
+   }
+  },
+  {
+   "tile": 14,
+   "slug": "giza",
+   "name": "الجيزة",
+   "file": "gov_giza_island.png",
+   "content": {
+    "x": 0.0445,
+    "y": 0.0915,
+    "w": 0.9111,
+    "h": 0.8169
+   }
+  },
+  {
+   "tile": 15,
+   "slug": "fayoum",
+   "name": "الفيوم",
+   "file": "gov_fayoum_island.png",
+   "content": {
+    "x": 0.0366,
+    "y": 0.1072,
+    "w": 0.9268,
+    "h": 0.7855
+   }
+  },
+  {
+   "tile": 16,
+   "slug": "benisuef",
+   "name": "بني سويف",
+   "file": "gov_benisuef_island.png",
+   "content": {
+    "x": 0.041,
+    "y": 0.1081,
+    "w": 0.9189,
+    "h": 0.7847
+   }
+  },
+  {
+   "tile": 18,
+   "slug": "minya",
+   "name": "المنيا",
+   "file": "gov_minya_island.png",
+   "content": {
+    "x": 0.075,
+    "y": 0.1116,
+    "w": 0.8492,
+    "h": 0.7751
+   }
+  },
+  {
+   "tile": 19,
+   "slug": "asyut",
+   "name": "أسيوط",
+   "file": "gov_asyut_island.png",
+   "content": {
+    "x": 0.0558,
+    "y": 0.1962,
+    "w": 0.8875,
+    "h": 0.6077
+   }
+  },
+  {
+   "tile": 21,
+   "name": "سوهاج",
+   "file": "gov_sohag_island.png",
+   "content": {
+    "x": 0.0078,
+    "y": 0.116,
+    "w": 0.9843,
+    "h": 0.83
+   }
+  },
+  {
+   "tile": 23,
+   "name": "قنا",
+   "file": "gov_qena_island.png",
+   "content": {
+    "x": 0.0061,
+    "y": 0.1622,
+    "w": 0.9887,
+    "h": 0.7794
+   }
+  },
+  {
+   "tile": 25,
+   "slug": "luxor",
+   "name": "الأقصر",
+   "file": "gov_luxor_island.png",
+   "content": {
+    "x": 0.0445,
+    "y": 0.1221,
+    "w": 0.9102,
+    "h": 0.7568
+   }
+  },
+  {
+   "tile": 26,
+   "slug": "aswan",
+   "name": "أسوان",
+   "file": "gov_aswan_island.png",
+   "content": {
+    "x": 0.0523,
+    "y": 0.1186,
+    "w": 0.8945,
+    "h": 0.762
+   }
+  },
+  {
+   "tile": 28,
+   "slug": "redsea",
+   "name": "البحر الأحمر",
+   "file": "gov_redsea_island.png",
+   "content": {
+    "x": 0.0541,
+    "y": 0.1055,
+    "w": 0.8919,
+    "h": 0.789
+   }
+  },
+  {
+   "tile": 29,
+   "name": "جنوب سيناء",
+   "file": "gov_southsinai_island.png",
+   "content": {
+    "x": 0.0122,
+    "y": 0.027,
+    "w": 0.9765,
+    "h": 0.9459
+   }
+  },
+  {
+   "tile": 31,
+   "name": "السويس",
+   "file": "gov_suez_island.png",
+   "content": {
+    "x": 0.0052,
+    "y": 0.0994,
+    "w": 0.9878,
+    "h": 0.8439
+   }
+  },
+  {
+   "tile": 32,
+   "slug": "ismailia",
+   "name": "الإسماعيلية",
+   "file": "gov_ismailia_island.png",
+   "content": {
+    "x": 0.0445,
+    "y": 0.1308,
+    "w": 0.9111,
+    "h": 0.7384
+   }
+  },
+  {
+   "tile": 33,
+   "slug": "portsaid",
+   "name": "بورسعيد",
+   "file": "gov_portsaid_island.png",
+   "content": {
+    "x": 0.0375,
+    "y": 0.0976,
+    "w": 0.9233,
+    "h": 0.8047
+   }
+  }
+ ],
+ "generatedAt": "2026-12-02T00:44:00Z"
+}

@@ -1,0 +1,125 @@
+name: Android APK
+
+# يبني حزمة APK للعبة «بنك الحظ 2027» عبر Capacitor (WebView)
+# مخرجات: Artifact + Release دائم (tag: apk-latest) فيه ملف APK واحد.
+
+# سياسة البناء (بناءً على طلب صاحب المشروع):
+#   • النشر العادي = صفحات الويب فقط (docs) — لا يُبنى APK.
+#   • APK يُبنى فقط عند تغيير مشروع أندرويد نفسه أو عند رفع رقم الإصدار
+#     في android/app/build.gradle (versionCode) — وهو ما نفعله عند طلب «APK».
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/30e73a27-repo]
+    paths:
+      - 'android/**'
+      - 'capacitor.config.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # SDK أندرويد مثبّت مسبقًا على ubuntu-latest — لا حاجة لأكشن خارجي.
+      - name: ضبط Android SDK والتحقق منه
+        run: |
+          set -uo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "SDK=$SDK"
+          ls "$SDK" || true
+          echo "ANDROID_HOME=$SDK"  >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "--- المنصّات المثبّتة ---"
+          ls "$SDK/platforms" 2>/dev/null || echo "(لا شيء)"
+          echo "--- build-tools ---"
+          ls "$SDK/build-tools" 2>/dev/null || echo "(لا شيء)"
+          if command -v sdkmanager >/dev/null 2>&1; then
+            yes | sdkmanager --licenses > /dev/null 2>&1 || true
+            sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" 2>&1 | tail -5 || \
+              echo "::warning title=android-sdk::تعذّر تثبيت مكوّنات إضافية — سنعتمد على ما هو مثبّت وعلى التنزيل التلقائي من AGP"
+          else
+            echo "::warning title=android-sdk::sdkmanager غير موجود في PATH — سنعتمد على SDK المسبق"
+          fi
+
+      - name: الاعتماديات
+        run: npm ci
+
+      - name: بناء الويب + مزامنة Capacitor
+        run: npm run apk:sync
+
+      - name: بناء APK (debug · موقّع بمفتاح debug)
+        run: |
+          set -euo pipefail
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: تأكيد أن الحزمة تحتوي الصور والأصوات (وإلا نفشل)
+        run: |
+          set -euo pipefail
+          imgs=$(ls www/images/egypt/*.png 2>/dev/null | wc -l)
+          snds=$(ls www/audio/characters-preview/*/sample.wav 2>/dev/null | wc -l)
+          echo "صور=$imgs · عيّنات=$snds"
+          test "$imgs" -ge 20 || { echo "::error::الصور ناقصة من www"; exit 1; }
+          test "$snds" -eq 4 || { echo "::error::العيّنات ناقصة من www"; exit 1; }
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          size=$(stat -c%s "$apk")
+          echo "حجم APK = $size بايت"
+          test "$size" -gt 20000000 || { echo "::error::حجم APK أصغر من المتوقع — الصور غير مضمّنة"; exit 1; }
+
+      - name: تجهيز الملف + بصمة SHA-256
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/bank-elhaz-2027.apk
+          sha256sum out/bank-elhaz-2027.apk | tee out/SHA256.txt
+          ls -lh out
+
+      - name: رفع Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bank-elhaz-2027-apk
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: نشر Release دائم (apk-latest)
+        continue-on-error: true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: بنك الحظ 2027 — أحدث APK
+          make_latest: true
+          body: |
+            ## بنك الحظ 2027 — نسخة Android
+
+            - الحزمة: `com.bravo.bankelhaz2027`
+            - النوع: **debug APK** موقّع بمفتاح debug — للتجربة الشخصية، وليس للنشر على Google Play.
+            - التثبيت: فعّل «تثبيت تطبيقات من مصادر غير معروفة» ثم افتح الملف.
+            - الصوت: عيّنات الشخصيات مضمّنة داخليًا (تعمل بلا إنترنت)، والصور ضمن الحزمة.
+            - الحد الأدنى: Android 6.0 (API 23) · الهدف: API 35.
+          files: out/bank-elhaz-2027.apk

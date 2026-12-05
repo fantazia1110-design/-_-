@@ -1,0 +1,50 @@
+أنت مصمّم أصوات لمشروع لعبة «بنك الحظ 2027».
+الشخصية: منى (سيدة مصرية مرحة وحيوية، عملية، حاسبة كل قرش وبتبني بسرعة).
+
+اصنع صوتًا واحدًا ثابت الهوية يُستخدم في كل تسجيلات هذه الشخصية:
+- النوع: أنثى · العمر الصوتي: 30–38 سنة
+- طبقة الصوت: متوسط فاتح، فيه طاقة ودفء أمومي شبابي (energetic & warm)
+- الحدة (pitch): متوسط مرتفع قليلًا
+- سرعة الكلام: سريع وحيوي (150–170 كلمة/دقيقة) مع ضحك متقطع
+- التعبير: مرحة جدًا، حماسية، واثقة، بتحوّل الخسارة لنكتة
+
+اللهجة: عربية مصرية عامية (ar-EG) — لهجة القاهرة، وليست الفصحى.
+طريقة النطق: لهجة القاهرة الشعبية، «الجيم» مصرية قوية، نداءات: يا حبيبي / يا سيدي / يا باشا / اللهم زيد وبارك
+
+تجنّب تمامًا: الصوت الرسمي، البرود، النطق الفصيح، البطء.
+جودة التسجيل: استوديو نظيف، بدون موسيقى أو مؤثرات أو صدى، مونو، 24kHz WAV.
+الأداء: طبيعي كأنه بيتكلم في لعبة مع أصحابه، مدة كل جملة من 1.5 إلى 4 ثوانٍ.
+
+# الجمل المطلوب تسجيلها (كل جملة ملف منفصل)
+[turn-start] جاهزة! وشوفوا إزاي هعمل المستحيل.
+[dice-roll] ارمي يا حبيبي، وربنا كريم!
+[good-luck] أهو ده الكلام! جامد جدًا!
+[bad-luck] يا نهار أسود… لا لا، أنا مكمّلة.
+[buy] اشتريت! وحسبتها صح كمان.
+[refuse] مش بالسعر ده يا حبيبي، أنا بحسبها.
+[pay-rent] خد يا سيدي… بس هتقبضها مني تاني.
+[collect-rent] الفلوس وصلت! شكرًا يا باشا.
+[auction-enter] أنا في المزاد، وحذّر يا جماعة!
+[auction-win] اللهم زيد وبارك! العقار بقى بتاعي.
+[auction-lose] ابتسامة… والجاي أحلى إن شاء الله.
+[jail-in] حبسوني؟! طب أنا هفضى الحساب.
+[jail-out] خرجت… وجبتوا معاكم قهوة؟ يلا!
+[bankruptcy] خلص الكاش… بس هنرجع أحسن.
+[victory] مليونيرة القاهرة! الحمد لله!
+
+# أسماء الملفات المطلوبة
+public/audio/characters/mona/turn-start.wav
+public/audio/characters/mona/dice-roll.wav
+public/audio/characters/mona/good-luck.wav
+public/audio/characters/mona/bad-luck.wav
+public/audio/characters/mona/buy.wav
+public/audio/characters/mona/refuse.wav
+public/audio/characters/mona/pay-rent.wav
+public/audio/characters/mona/collect-rent.wav
+public/audio/characters/mona/auction-enter.wav
+public/audio/characters/mona/auction-win.wav
+public/audio/characters/mona/auction-lose.wav
+public/audio/characters/mona/jail-in.wav
+public/audio/characters/mona/jail-out.wav
+public/audio/characters/mona/bankruptcy.wav
+public/audio/characters/mona/victory.wav

@@ -1,0 +1,509 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", "Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-display: "Baloo Bhaijaan 2", "Cairo", Tahoma, sans-serif;
+  --color-ink: #1b1147;
+  --color-violet-deep: #170a3a;
+}
+
+/* نظام الألوان الموحد: كل لون في الواجهة يمر من هنا (دفعة توحيد 2)
+   أي لون جديد يتضاف هنا الأول، ممنوع hex متناثر في الشاشات */
+:root {
+  /* ألوان مستخرجة من الشاشات (قيمة بقيمة، بدون تغيير بصري)، اسم دلالي لاحقًا */
+  --k-086230: #086230;
+  --k-0a0418: #0a0418;
+  --k-0a6b38: #0a6b38;
+  --k-0b0818: #0b0818;
+  --k-0b8074: #0b8074;
+  --k-0c0520: #0c0520;
+  --k-0c0716: #0c0716;
+  --k-0c0a14: #0c0a14;
+  --k-0c1457: #0c1457;
+  --k-0d0528: #0d0528;
+  --k-0e0b16: #0e0b16;
+  --k-0e7f68: #0e7f68;
+  --k-0e8f6b: #0e8f6b;
+  --k-0f6a2d: #0f6a2d;
+  --k-0f8a48: #0f8a48;
+  --k-12083a: #12083a;
+  --k-127a45: #127a45;
+  --k-12803a: #12803a;
+  --k-12874a: #12874a;
+  --k-14102a: #14102a;
+  --k-14532d: #14532d;
+  --k-150c36: #150c36;
+  --k-157a36: #157a36;
+  --k-160b33: #160b33;
+  --k-1673b5: #1673b5;
+  --k-6b5fa0: #6b5fa0;
+  --k-96550a: #96550a;
+  --k-8a5200: #8a5200;
+  --c-red-ink: #a8242f;
+  --k-1a0b45: #1a0b45;
+  --k-1a0d3d: #1a0d3d;
+  --k-1a1030: #1a1030;
+  --k-1a1040: #1a1040;
+  --k-1b3fa0: #1b3fa0;
+  --k-1c1147: #1c1147;
+  --k-1c7a44: #1c7a44;
+  --k-1c8a40: #1c8a40;
+  --k-1d1826: #1d1826;
+  --k-1d8a49: #1d8a49;
+  --k-1d9a45: #1d9a45;
+  --k-1f9a46: #1f9a46;
+  --k-1fa855: #1fa855;
+  --k-22123f: #22123f;
+  --k-238a3c: #238a3c;
+  --k-241255: #241255;
+  --k-241a05: #241a05;
+  --k-241a5e: #241a5e;
+  --k-26c6a0: #26c6a0;
+  --k-2a1180: #2a1180;
+  --k-2a1206: #2a1206;
+  --k-2a1208: #2a1208;
+  --k-2a1470: #2a1470;
+  --k-2a1754: #2a1754;
+  --k-2a1a00: #2a1a00;
+  --k-2a1b66: #2a1b66;
+  --k-2a2070: #2a2070;
+  --k-2aa86a: #2aa86a;
+  --k-2b1a66: #2b1a66;
+  --k-2b1b7a: #2b1b7a;
+  --k-2d2a9c: #2d2a9c;
+  --k-2ea35f: #2ea35f;
+  --k-2f2070: #2f2070;
+  --k-2fc468: #2fc468;
+  --k-2fcb64: #2fcb64;
+  --k-33207f: #33207f;
+  --k-33b368: #33b368;
+  --k-3a1a10: #3a1a10;
+  --k-3a1a8c: #3a1a8c;
+  --k-3a1aa0: #3a1aa0;
+  --k-3a2405: #3a2405;
+  --k-3a2a00: #3a2a00;
+  --k-3a2a08: #3a2a08;
+  --k-3a3a48: #3a3a48;
+  --k-3acb6b: #3acb6b;
+  --k-3ad07a: #3ad07a;
+  --k-3b1ca0: #3b1ca0;
+  --k-3b2a8c: #3b2a8c;
+  --k-3b2f7a: #3b2f7a;
+  --k-3b82f6: #3b82f6;
+  --k-3f7cf0: #3f7cf0;
+  --k-46dc86: #46dc86;
+  --k-4a1fbf: #4a1fbf;
+  --k-4a22c4: #4a22c4;
+  --k-4a3796: #4a3796;
+  --k-4a3d9a: #4a3d9a;
+  --k-4a3f86: #4a3f86;
+  --k-4a4670: #4a4670;
+  --k-4b32a0: #4b32a0;
+  --k-4cc9f0: #4cc9f0;
+  --k-5a4aa8: #5a4aa8;
+  --k-5b6cf0: #5b6cf0;
+  --k-5c4300: #5c4300;
+  --k-5c5189: #5c5189;
+  --k-6a5cb0: #6a5cb0;
+  --k-6b3d14: #6b3d14;
+  --k-6b3fe0: #6b3fe0;
+  --k-76491f: #76491f;
+  --k-7a1fb3: #7a1fb3;
+  --k-7a4be0: #7a4be0;
+  --k-7b4dff: #7b4dff;
+  --k-7cff6b: #7cff6b;
+  --k-7d4bff: #7d4bff;
+  --k-8a1424: #8a1424;
+  --k-8a3a12: #8a3a12;
+  --k-8a6200: #8a6200;
+  --k-8a63ff: #8a63ff;
+  --k-8a6d1f: #8a6d1f;
+  --k-8a7fbb: #8a7fbb;
+  --k-8b7fd0: #8b7fd0;
+  --k-8d84b3: #8d84b3;
+  --k-9a6a00: #9a6a00;
+  --k-9b8fd6: #9b8fd6;
+  --k-9c1626: #9c1626;
+  --k-9fdcf5: #9fdcf5;
+  --k-a81a2e: #a81a2e;
+  --k-a8651f: #a8651f;
+  --k-a86a00: #a86a00;
+  --k-b0324a: #b0324a;
+  --k-b06a00: #b06a00;
+  --k-b27400: #b27400;
+  --k-b388ff: #b388ff;
+  --k-b4501a: #b4501a;
+  --k-b45f06: #b45f06;
+  --k-b52235: #b52235;
+  --k-b58300: #b58300;
+  --k-b9a77a: #b9a77a;
+  --k-b9aee0: #b9aee0;
+  --k-b9b0d8: #b9b0d8;
+  --k-bc3a78: #bc3a78;
+  --k-bdeccb: #bdeccb;
+  --k-c05a2a: #c05a2a;
+  --k-c3b7e6: #c3b7e6;
+  --k-c46a06: #c46a06;
+  --k-c48a00: #c48a00;
+  --k-c62840: #c62840;
+  --k-c76a08: #c76a08;
+  --k-c98a06: #c98a06;
+  --k-cdbff0: #cdbff0;
+  --k-d3c7f3: #d3c7f3;
+  --k-d6f5de: #d6f5de;
+  --k-d8c194: #d8c194;
+  --k-d98a00: #d98a00;
+  --k-d98a0b: #d98a0b;
+  --k-d9c8ff: #d9c8ff;
+  --k-d9cff2: #d9cff2;
+  --k-d9d0f3: #d9d0f3;
+  --k-ddd2f5: #ddd2f5;
+  --k-e03545: #e03545;
+  --k-e07b00: #e07b00;
+  --k-e1d9f7: #e1d9f7;
+  --k-e4dcfa: #e4dcfa;
+  --k-e5a000: #e5a000;
+  --k-e5fbe9: #e5fbe9;
+  --k-e6e9ff: #e6e9ff;
+  --k-e8334a: #e8334a;
+  --k-e8453c: #e8453c;
+  --k-e8890c: #e8890c;
+  --k-e8a300: #e8a300;
+  --k-e8ebf3: #e8ebf3;
+  --k-e9e3fa: #e9e3fa;
+  --k-e9ecf4: #e9ecf4;
+  --k-eceaff: #eceaff;
+  --k-ee4a5e: #ee4a5e;
+  --k-eeeaf8: #eeeaf8;
+  --k-eef0f8: #eef0f8;
+  --k-eef4e2: #eef4e2;
+  --k-efe6ff: #efe6ff;
+  --k-efeaff: #efeaff;
+  --k-f08a3f: #f08a3f;
+  --k-f0d98a: #f0d98a;
+  --k-f0eaff: #f0eaff;
+  --k-f2b90f: #f2b90f;
+  --k-f2ecff: #f2ecff;
+  --k-f3eeff: #f3eeff;
+  --k-f3f0ff: #f3f0ff;
+  --k-f5a300: #f5a300;
+  --k-f6f3ff: #f6f3ff;
+  --k-f7b733: #f7b733;
+  --k-f7ebcb: #f7ebcb;
+  --k-fbf8ff: #fbf8ff;
+  --k-ff2d00: #ff2d00;
+  --k-ff4d00: #ff4d00;
+  --k-ff5a8c: #ff5a8c;
+  --k-ff6a00: #ff6a00;
+  --k-ff7a00: #ff7a00;
+  --k-ff7a7a: #ff7a7a;
+  --k-ff8a00: #ff8a00;
+  --k-ff9f2e: #ff9f2e;
+  --k-ffa200: #ffa200;
+  --k-ffa726: #ffa726;
+  --k-ffb02e: #ffb02e;
+  --k-ffb21e: #ffb21e;
+  --k-ffb300: #ffb300;
+  --k-ffb347: #ffb347;
+  --k-ffc22e: #ffc22e;
+  --k-ffc46b: #ffc46b;
+  --k-ffc93e: #ffc93e;
+  --k-ffd23e: #ffd23e;
+  --k-ffd3d8: #ffd3d8;
+  --k-ffd45e: #ffd45e;
+  --k-ffd84d: #ffd84d;
+  --k-ffdc5e: #ffdc5e;
+  --k-ffdf6b: #ffdf6b;
+  --k-ffe07a: #ffe07a;
+  --k-ffe23e: #ffe23e;
+  --k-ffe3e3: #ffe3e3;
+  --k-ffe3e6: #ffe3e6;
+  --k-ffe58a: #ffe58a;
+  --k-ffe873: #ffe873;
+  --k-fff0b0: #fff0b0;
+  --k-fff2a8: #fff2a8;
+  --k-fff3a8: #fff3a8;
+  --k-fff3b0: #fff3b0;
+  --k-fff3c4: #fff3c4;
+  --k-fff6c2: #fff6c2;
+  --k-fff6c9: #fff6c9;
+  --k-fff6d8: #fff6d8;
+  --k-fff6d9: #fff6d9;
+  --k-fff6dc: #fff6dc;
+  --k-fffbd0: #fffbd0;
+  --k-fffbf0: #fffbf0;
+
+  --c-white: #fff;
+  --c-black: #000;
+  --c-ink: #1b1147;        /* بنفسجي غامق: نص على الفاتح وأسطح */
+  --c-panel: var(--th-deep);   /* مربوط بثيم الموف (طلب 56613177): كان أزرق */
+  --c-panel2: var(--th-deep);  /* مربوط بالثيم */
+  --c-gold: #ffd23f;       /* ذهبي أساسي */
+  --c-gold2: #ffc928;      /* ذهبي ثانوي (مرشح دمجه مع الأساسي) */
+  --c-gold-soft: #ffe27a;
+  --c-gold-deep: #e9c25b;
+  --c-gold-deep2: #f5b700;
+  --c-cream: #fff8e8;      /* سطح فاتح */
+  --c-red: #d6334a;        /* خطر/خسارة */
+  --c-green: #13803a;      /* فلوس/نجاح */
+  --c-green2: #1c9a49;     /* أخضر ثانوي (مرشح دمجه) */
+  /* ===== ثيم الموف (طلب حسام 56613177): غيّر --th هنا بس، والباقي كله يتبعه ===== */
+  --th: #6a3df0;                          /* لون الثيم الأساسي */
+  --th-deep: #3b1fa6;                     /* الغامق/ظل الأزرار */
+  --th-light: #9b7bff;                    /* الفاتح للتدرّج */
+  --th-muted: #6b5fa3;                    /* نص/حواف هادية */
+  --th-head-grad: linear-gradient(180deg, var(--th-light) 0%, var(--th) 45%, var(--th-deep) 100%);
+  --c-violet: var(--th-muted);
+  --c-violet2: var(--th);
+  --c-lav: #e3dcf5;        /* لافندر فاتح */
+  --c-brown: #3a2200;      /* بني غامق (اللوحة) */
+
+  /* ===== مقياس المسافات والانحناءات (لفة الشكل)، ممنوع مسافة بره المقياس ===== */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --rad-sm: 12px;
+  --rad-md: 18px;
+  --rad-lg: 26px;
+  --rad-xl: 32px;
+  --c-orange: #ff9a1f;
+  --c-dark2: #2a1a3a;
+  --c-dark3: #1a1428;
+  --c-eg-red: #ce1126;     /* أحمر العلم */
+  --c-eg-green: #007a3f;   /* أخضر العلم */
+}
+
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  direction: rtl;
+  background: #12062e;
+  color: #fff;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+button { font-family: inherit; cursor: pointer; }
+input { font-family: inherit; }
+.font-display { font-family: var(--font-display); }
+.scroll-y { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.scroll-y::-webkit-scrollbar { width: 6px; }
+.scroll-y::-webkit-scrollbar-thumb { background: rgba(255,255,255,.25); border-radius: 9px; }
+
+.bg-app {
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(255, 70, 160, .35), transparent 60%),
+    radial-gradient(900px 600px at 0% 100%, rgba(100, 60, 255, .45), transparent 60%),
+    linear-gradient(160deg, #1d0b4a 0%, #14062f 55%, #2a0a47 100%);
+}
+/* خلفية الطور: طبقة كاملة بتتلاشى مع كل تبديل طور */
+.tour-bg { animation: fade-in .45s ease-out both; }
+
+.bg-felt {
+  background:
+    radial-gradient(900px 600px at 50% 120%, rgba(214, 51, 132, .45), transparent 60%),
+    radial-gradient(800px 500px at 50% -20%, rgba(111, 66, 255, .35), transparent 60%),
+    #120629;
+}
+
+/* ---------- keyframes ---------- */
+@keyframes pop-in { 0% { transform: scale(.6) translateY(20px); opacity: 0 } 60% { transform: scale(1.05); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes slide-down { from { transform: translateY(-30px) scale(.9); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes slide-up { from { transform: translateY(30px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes float-sm { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2px) } }
+@keyframes wobble { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+@keyframes pulse-glow { 0%,100% { box-shadow: 0 0 0 0 rgba(255,214,64,.65), 0 6px 0 #b8860b } 50% { box-shadow: 0 0 0 14px rgba(255,214,64,0), 0 6px 0 #b8860b } }
+@keyframes ring-pulse { 0%,100% { transform: scale(1); opacity: .9 } 50% { transform: scale(1.18); opacity: .35 } }
+@keyframes spin-slow { to { transform: rotate(360deg) } }
+@keyframes twinkle { 0%,100% { opacity: .2; transform: scale(.6) } 50% { opacity: 1; transform: scale(1.1) } }
+@keyframes blink { 0%,92%,100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+@keyframes shine { from { transform: translateX(-120%) skewX(-20deg) } to { transform: translateX(220%) skewX(-20deg) } }
+
+@keyframes money-rise { 0% { transform: translate(-50%, 10px) scale(.6); opacity: 0 } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.15) } 100% { transform: translate(-50%, -48px) scale(1); opacity: 0 } }
+@keyframes confetti { 0% { transform: translateY(-20px) rotate(0); opacity: 1 } 100% { transform: translateY(calc(var(--sh, 800px) + 40px)) rotate(720deg); opacity: .9 } }
+@keyframes stamp-in { 0% { transform: scale(3) rotate(-25deg); opacity: 0 } 55% { transform: scale(.9) rotate(-8deg); opacity: 1 } 75% { transform: scale(1.05) rotate(-12deg) } 100% { transform: scale(1) rotate(-10deg); opacity: 1 } }
+@keyframes flip-in { 0% { transform: perspective(900px) rotateY(180deg) scale(.7); opacity: 0 } 100% { transform: perspective(900px) rotateY(0) scale(1); opacity: 1 } }
+@keyframes heart-rise { 0% { transform: translateY(6px) scale(.5); opacity: 0 } 20% { opacity: 1 } 100% { transform: translateY(-52px) scale(1.05) rotate(var(--hr, 12deg)); opacity: 0 } }
+@keyframes coin-pop { 0% { transform: translateY(0) scale(.4); opacity: 1 } 100% { transform: translateY(-46px) translateX(var(--cx, 8px)) scale(1); opacity: 0 } }
+@keyframes card-deal { 0% { transform: translate(120px, 160px) rotate(25deg) scale(.4); opacity: 0 } 100% { transform: none; opacity: 1 } }
+@keyframes token-hop { 0%,100% { transform: translate(-50%, -62%) } 50% { transform: translate(-50%, -92%) } }
+@keyframes token-idle { 0%,100% { transform: translate(-50%, -62%) } 50% { transform: translate(-50%, -70%) } }
+@keyframes tile-appear { 0% { transform: scale(.4) translateY(14px); opacity: 0 } 100% { transform: none; opacity: 1 } }
+@keyframes buy-burst { 0% { transform: scale(.2); opacity: .9 } 100% { transform: scale(2.6); opacity: 0 } }
+@keyframes turn-ring { 0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.0), inset 0 0 0 3px #ffd23f } 50% { box-shadow: 0 0 22px 4px rgba(255,210,63,.75), inset 0 0 0 3px #fff3b0 } }
+
+/* dice throw: wrappers bounce across the table */
+@keyframes throw-a { 0% { transform: translate(calc(var(--sw,800px) * -.48), calc(var(--sh,400px) * -.5)) scale(.55) } 38% { transform: translate(calc(var(--sw,800px) * -.05), calc(var(--sh,400px) * .06)) scale(1.18) } 52% { transform: translate(calc(var(--sw,800px) * -.1), calc(var(--sh,400px) * -.08)) scale(1) } 68% { transform: translate(calc(var(--sw,800px) * -.06), calc(var(--sh,400px) * .03)) scale(1.06) } 82% { transform: translate(calc(var(--sw,800px) * -.075), calc(var(--sh,400px) * -.02)) scale(1) } 100% { transform: translate(calc(var(--sw,800px) * -.07), 0) scale(1) } }
+@keyframes throw-b { 0% { transform: translate(calc(var(--sw,800px) * .48), calc(var(--sh,400px) * -.5)) scale(.55) } 38% { transform: translate(calc(var(--sw,800px) * .06), calc(var(--sh,400px) * .08)) scale(1.18) } 52% { transform: translate(calc(var(--sw,800px) * .12), calc(var(--sh,400px) * -.06)) scale(1) } 68% { transform: translate(calc(var(--sw,800px) * .07), calc(var(--sh,400px) * .04)) scale(1.06) } 82% { transform: translate(calc(var(--sw,800px) * .08), calc(var(--sh,400px) * -.015)) scale(1) } 100% { transform: translate(calc(var(--sw,800px) * .07), 0) scale(1) } }
+@keyframes dice-shadow { 0%,100% { opacity: .25; transform: scale(.7) } 40% { opacity: .5; transform: scale(1.1) } }
+
+/* characters */
+@keyframes c-idle { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2.5%) } }
+@keyframes c-cheer { 0%,100% { transform: translateY(0) rotate(-3deg) } 50% { transform: translateY(-9%) rotate(3deg) } }
+@keyframes c-win { 0% { transform: translateY(0) scale(1) rotate(-6deg) } 35% { transform: translateY(-16%) scale(1.06) rotate(6deg) } 70% { transform: translateY(0) scale(1) rotate(-6deg) } 100% { transform: translateY(0) rotate(-6deg) } }
+@keyframes c-sad { 0%,100% { transform: translateY(4%) rotate(-5deg) } 50% { transform: translateY(6%) rotate(-2deg) } }
+@keyframes c-wow { 0% { transform: scale(1) } 18% { transform: scale(1.16) translateY(-6%) } 30% { transform: scale(1.06) rotate(-3deg) } 42% { transform: scale(1.12) rotate(3deg) } 100% { transform: scale(1.08) } }
+@keyframes c-lose { 0%,100% { transform: translateY(8%) rotate(7deg) } 50% { transform: translateY(10%) rotate(4deg) } }
+@keyframes tear { 0% { transform: translateY(0); opacity: 0 } 20% { opacity: 1 } 100% { transform: translateY(14px); opacity: 0 } }
+@keyframes gavel-swing { 0%,100% { transform: rotate(-12deg) } 45% { transform: rotate(-30deg) } 60% { transform: rotate(18deg) } }
+@keyframes gavel-bang { 0% { transform: rotate(-35deg) } 40% { transform: rotate(22deg) } 55% { transform: rotate(-8deg) } 70% { transform: rotate(18deg) } 100% { transform: rotate(-12deg) } }
+@keyframes talk { 0%,100% { transform: scaleY(.55) } 50% { transform: scaleY(1.05) } }
+@keyframes dallal-bob { 0%,100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-3%) rotate(1.5deg) } }
+@keyframes dallal-enter { 0% { transform: translateX(-120%) rotate(-12deg) } 70% { transform: translateX(6%) rotate(3deg) } 100% { transform: none } }
+
+.a-pop { animation: pop-in .45s cubic-bezier(.2,1.2,.4,1) both; }
+.a-fade { animation: fade-in .25s ease both; }
+.a-float { animation: float 3.2s ease-in-out infinite; }
+.a-float-sm { animation: float-sm 2.6s ease-in-out infinite; }
+.a-slide-down { animation: slide-down .35s cubic-bezier(.2,1.2,.4,1) both; }
+.a-slide-up { animation: slide-up .4s cubic-bezier(.2,1,.4,1) both; }
+.a-wobble { animation: wobble 1.6s ease-in-out infinite; }
+.a-glow { animation: pulse-glow 1.4s ease-in-out infinite; }
+.a-ring { animation: ring-pulse 2.2s ease-in-out infinite; }
+.a-spin-slow { animation: spin-slow 18s linear infinite; }
+.a-twinkle { animation: twinkle 1.6s ease-in-out infinite; }
+.a-tile { animation: tile-appear .5s cubic-bezier(.2,1.3,.4,1) both; }
+.eye-blink { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
+
+.char-idle { animation: c-idle 3s ease-in-out infinite; }
+.char-cheer { animation: c-cheer .55s ease-in-out infinite; }
+.char-win { animation: c-win .85s ease-in-out infinite; }
+.char-sad { animation: c-sad 2s ease-in-out infinite; }
+.char-wow { animation: c-wow .9s ease-out both; }
+.char-lose { animation: c-lose 2.2s ease-in-out infinite; }
+.char-wrap { transform-origin: 50% 100%; }
+
+.btn-3d { transition: transform .08s ease, filter .15s ease; }
+.btn-3d:active:not(:disabled) { transform: translateY(3px); }
+.btn-3d:disabled { filter: saturate(.55) brightness(.96); cursor: not-allowed; opacity: .68; }
+.shine::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: shine 2.6s ease-in-out infinite; pointer-events: none; }
+
+.text-stroke { -webkit-text-stroke: 0; paint-order: stroke fill; }
+
+@keyframes star-out { 0% { transform: translate(-50%,-50%) scale(.3); opacity: 1 } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1); opacity: 0 } }
+
+/* ===== وضع «بلا حركة» (من الإعدادات)، يوقف كل الانتقالات والتوهجات ===== */
+.no-anim *, .no-anim *::before, .no-anim *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ===== مُعدِّل الصوت المتحرك (شريط الأصوات) ===== */
+@keyframes eq-bounce { 0%,100% { transform: scaleY(.35) } 50% { transform: scaleY(1) } }
+.eq-bar { transform-origin: bottom; animation: eq-bounce .9s ease-in-out infinite; }
+
+/* شريط تمرير المستوى */
+.vc-range {
+  direction: ltr; /* الصفر من الشمال دائمًا */
+  outline: none; height: 9px; border-radius: 999px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.28), inset 0 -1px 0 rgba(255,255,255,.45);
+  transition: filter .15s ease;
+}
+.vc-range:hover { filter: brightness(1.06); }
+.vc-range:disabled { filter: grayscale(.5) brightness(.95); }
+.vc-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 17px; height: 17px; border-radius: 50%;
+  background: linear-gradient(180deg,#fff,#f3f5fb); border: 2.5px solid #FF9A1F;
+  box-shadow: 0 2px 5px rgba(0,0,0,.4), 0 0 0 3px rgba(255,154,31,.18); cursor: pointer;
+  transition: transform .12s ease;
+}
+.vc-range:hover::-webkit-slider-thumb { transform: scale(1.12); }
+.vc-range::-moz-range-thumb {
+  width: 17px; height: 17px; border-radius: 50%;
+  background: linear-gradient(180deg,#fff,#f3f5fb); border: 2.5px solid #FF9A1F;
+  box-shadow: 0 2px 5px rgba(0,0,0,.4), 0 0 0 3px rgba(255,154,31,.18); cursor: pointer;
+}
+
+/* سكرول بلون وشكل اللعبة (بنفسجي/دهبي، رفيع، حواف مدورة، مسار هادي) */
+* { scrollbar-width: thin; scrollbar-color: #7b52ff rgba(123, 82, 255, .12); }
+@supports selector(::-webkit-scrollbar) {
+  * { scrollbar-width: auto; scrollbar-color: auto; }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-track { background: rgba(123, 82, 255, .12); border-radius: 999px; margin: 4px 0; }
+  *::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #9a7bff, #6a3df0);
+    border-radius: 999px; border: 1.5px solid #FFC928;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  *::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #b39bff, #7b52ff); }
+  *::-webkit-scrollbar-corner { background: transparent; }
+}
+
+/* إيقاف مؤقت: كل الأنيميشن يقف مكانه */
+.game-paused *:not(.pause-ui):not(.pause-ui *) { animation-play-state: paused !important; }
+
+/* -------- احتفال اكتمال المجموعة -------- */
+@keyframes cele-pulse {
+  0%,100% { box-shadow: 0 0 0 3px #FFD23F, 0 0 22px 8px #FFD23Fcc, inset 0 0 14px #FFD23F88; }
+  50% { box-shadow: 0 0 0 3px #FFF6C9, 0 0 36px 15px #FFD23F, inset 0 0 24px #FFD23Fdd; }
+}
+.a-cele { animation: cele-pulse .55s ease-in-out infinite; z-index: 6; }
+
+/* -------- مشهد ظهور الكارت الأسطوري (سينمائي متعدد المراحل) -------- */
+/* الكارت بينزل من بعيد بضربة ويثبت */
+@keyframes reel-tick { 0% { transform: scale(1) } 50% { transform: scale(1.07); filter: brightness(1.5) } 100% { transform: scale(1) } }
+@keyframes reel-draw { to { stroke-dashoffset: 0 } }
+@keyframes reel-spark { 0% { transform: translateY(0) scale(1); opacity: 1 } 100% { transform: translateY(-90px) scale(.2); opacity: 0 } }
+@keyframes reel-title { 0% { transform: translate(-50%, 18px); opacity: 0; filter: blur(4px) } 100% { transform: translate(-50%, 0); opacity: 1; filter: none } }
+@keyframes reel-land-pop { 0% { transform: scale(1) } 45% { transform: scale(1.18); filter: brightness(1.5) } 100% { transform: scale(1.08); filter: brightness(1.1) } }
+@keyframes legend-in { 0% { transform: scale(2.2) rotate(3deg); opacity: 0 } 55% { transform: scale(.96) rotate(-.6deg); opacity: 1 } 78% { transform: scale(1.03) rotate(.3deg) } 100% { transform: scale(1) rotate(0deg); opacity: 1 } }
+/* نبض وهج بسيط: شفافية بس عشان يفضل على الـcompositor */
+@keyframes flame-pulse { 0%,100% { opacity: .82 } 50% { opacity: 1 } }
+/* تعتيم سينمائي */
+@keyframes legend-dim { 0% { opacity: 0 } 100% { opacity: 1 } }
+/* وميض الضربة */
+@keyframes legend-strike { 0% { opacity: 0 } 8% { opacity: .95 } 30% { opacity: .25 } 55% { opacity: .5 } 100% { opacity: 0 } }
+/* زلزال خفيف بعد الضربة */
+@keyframes legend-quake { 0%,100% { transform: translate(0,0) } 12% { transform: translate(-5px,3px) } 26% { transform: translate(4px,-3px) } 40% { transform: translate(-3px,-2px) } 55% { transform: translate(3px,2px) } 70% { transform: translate(-2px,1px) } 85% { transform: translate(1px,-1px) } }
+/* حلقات الطاقة */
+@keyframes legend-ring { 0% { transform: translate(-50%,-50%) scale(.15); opacity: .95 } 100% { transform: translate(-50%,-50%) scale(2.6); opacity: 0 } }
+/* انفجار الأشعة ثم دورانها */
+@keyframes legend-rays-in { 0% { transform: translate(-50%, -50%) scale(.1) rotate(-40deg); opacity: 0 } 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1 } }
+@keyframes legend-rays { to { transform: translate(-50%, -50%) rotate(360deg) } }
+@keyframes legend-glow { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+@keyframes legend-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+@keyframes legend-badge { 0% { transform: scale(0) rotate(-14deg); opacity: 0 } 100% { transform: scale(1) rotate(3deg); opacity: 1 } }
+@keyframes legend-rise { 0% { transform: translateY(26px); opacity: 0 } 100% { transform: translateY(0); opacity: 1 } }
+
+/* ============ نار حقيقية حوالين الكارت الأسطوري ============ */
+@keyframes flame-flick { 0%,100% { transform: scaleY(1) scaleX(1); opacity: .9 } 25% { transform: scaleY(1.12) scaleX(.97); opacity: 1 } 50% { transform: scaleY(.94) scaleX(1.03); opacity: .82 } 75% { transform: scaleY(1.07) scaleX(.98); opacity: .97 } }
+@keyframes flame-flick2 { 0%,100% { transform: scaleY(1) translateY(0); opacity: .75 } 30% { transform: scaleY(1.16) translateY(-4px); opacity: .95 } 60% { transform: scaleY(.9) translateY(2px); opacity: .68 } }
+@keyframes flame-in { 0% { opacity: 0; transform: scale(.6) } 100% { opacity: 1; transform: scale(1) } }
+@keyframes ember-rise { 0% { transform: translate(0,0) scale(1); opacity: 0 } 12% { opacity: 1 } 100% { transform: translate(var(--dx), -180px) scale(.15); opacity: 0 } }
+
+/* ============ توهج الملكية الناعم + اللمعان ============ */
+@keyframes tile-breathe { 0%,100% { opacity: .5 } 50% { opacity: 1 } }
+@keyframes tile-sheen { 0% { transform: translateX(-170%) skewX(-12deg) } 55%,100% { transform: translateX(330%) skewX(-12deg) } }
+@keyframes tile-rays { to { transform: translate(-50%,-50%) rotate(360deg) } }
+@keyframes bldg-float { 0%,100% { transform: translateX(-50%) translateY(0) } 50% { transform: translateX(-50%) translateY(-2.5px) } }
+@keyframes dallal-bang { 0%,100% { transform: rotate(0) scale(1) } 30% { transform: rotate(-4deg) scale(1.06) } 60% { transform: rotate(2deg) scale(1.02) } }
+@keyframes target-pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.035) } }
+
+@keyframes tongue-dance { 0%,100% { transform: translate(-50%,0) scale(1,1) skewX(0deg); opacity:.85 } 20% { transform: translate(-50%,-7%) scale(.9,1.25) skewX(6deg); opacity:1 } 45% { transform: translate(-50%,2%) scale(1.1,.85) skewX(-5deg); opacity:.7 } 70% { transform: translate(-50%,-9%) scale(.88,1.3) skewX(4deg); opacity:1 } }
+@keyframes ember-rise { 0% { transform: translate(0,0) scale(1); opacity:0 } 12% { opacity:1 } 100% { transform: translate(var(--dx,6px),-95px) scale(.2); opacity:0 } }
+@keyframes legend-pulse { 0%,100% { opacity:.55 } 50% { opacity:1 } }
+
+/* ظهر الكارت: يفضل ظاهر لحد ما الكارت يوصل، وبعدين يتقلب ويختفي */
+@keyframes card-back-flip { 0%,30% { transform: perspective(700px) rotateY(0); opacity: 1 } 52% { transform: perspective(700px) rotateY(90deg); opacity: 1 } 53%,100% { transform: perspective(700px) rotateY(180deg); opacity: 0 } }
+
+/* شاشة البنك: سكرول واضح ورفيع عشان يبان إن فيه صفوف تحت (طلب 56889995) */
+.a-bank-scroll { scrollbar-width: thin; scrollbar-color: #F2B90Faa rgba(255,255,255,.12); }
+.a-bank-scroll::-webkit-scrollbar { width: 6px; }
+.a-bank-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,.12); border-radius: 99px; }
+.a-bank-scroll::-webkit-scrollbar-thumb { background: #F2B90Faa; border-radius: 99px; }
+
+/* ضربة الإيجار: وميض أحمر + اهتزاز خفيف فوق البلاطة (بصري بس) */
+@keyframes rent-hit { 0%,100% { transform: translateX(0); box-shadow: 0 0 0 0 rgba(214,51,74,0) } 15% { transform: translateX(-3px); box-shadow: 0 0 0 4px rgba(214,51,74,.85), inset 0 0 18px rgba(214,51,74,.55) } 30% { transform: translateX(3px) } 45% { transform: translateX(-2px) } 60% { transform: translateX(2px); box-shadow: 0 0 0 3px rgba(214,51,74,.5), inset 0 0 12px rgba(214,51,74,.3) } 80% { transform: translateX(0) } }
+.rent-hit { animation: rent-hit .7s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .rent-hit { animation: none; } }

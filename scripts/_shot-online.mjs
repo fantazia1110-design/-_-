@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const B=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const pg=await B.newPage(); await pg.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await pg.goto('http://127.0.0.1:4174/',{waitUntil:'networkidle0'});
+const click=(re)=>pg.evaluate((s)=>{const el=[...document.querySelectorAll('button')].find(e=>new RegExp(s).test(e.textContent)&&!e.disabled);if(!el)return false;el.click();return true},re);
+await sleep(800);await click('ابدأ اللعب');await sleep(700);console.log(await click('أونلاين'));await sleep(1500);
+await pg.screenshot({path:'/tmp/online.png'});
+console.log(await pg.evaluate(()=>/مسجّل|ضيف/.test(document.body.innerText)));
+await B.close();

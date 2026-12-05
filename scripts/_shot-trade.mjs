@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const [W,H,tag]=[+process.argv[2],+process.argv[3],process.argv[4]];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const B=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-gpu']});
+const pg=await B.newPage(); await pg.setViewport({width:W,height:H,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await pg.goto('http://127.0.0.1:4174/',{waitUntil:'networkidle0'});
+const click=(re)=>pg.evaluate((s)=>{const el=[...document.querySelectorAll('button')].find(e=>new RegExp(s).test(e.textContent)&&!e.disabled);if(!el)return false;el.click();return true},re);
+await sleep(800);await click('ابدأ اللعب');await sleep(600);await click('ضد الكمبيوتر');await sleep(800);await click('ابدأ بـ');await sleep(1200);await click('ابدأ المباراة');await sleep(3500);
+console.log(await pg.evaluate(()=>{const e=window.__eng;if(!e)return 'no eng';e.settings.alliances=true;
+const props=e.board.filter(t=>t.kind==='prop').map(t=>t.i);
+props.slice(0,6).forEach(k=>e.s.props[k].owner=e.human.idx);
+const o=e.s.players.filter(p=>p.idx!==e.human.idx);
+o.forEach((p,j)=>props.slice(6+j*4,10+j*4).forEach(k=>e.s.props[k].owner=p.idx));
+{const h=props.slice(0,3);e.s.props[h[0]].mortgaged=true;e.s.props[h[1]].debt=1;}e.emit();return 'players '+e.s.players.length+' others '+o.map(p=>p.name).join(',')}));
+await sleep(300);console.log(await click('تداول'));await sleep(1000);
+await pg.screenshot({path:`/tmp/trade-${tag}.png`});
+await B.close();

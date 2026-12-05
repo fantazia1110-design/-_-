@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const sleep = (ms) => new Promise(r=>setTimeout(r,ms));
+const B = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-gpu'] });
+const pg = await B.newPage(); await pg.setViewport({ width: 844, height: 390 });
+pg.on('pageerror', e => console.log('[err]', e.message));
+await pg.goto(`http://127.0.0.1:4174/`, { waitUntil: 'networkidle0', timeout: 30000 });
+const clickRe = (re) => pg.evaluate((src) => { const el = [...document.querySelectorAll('button')].find((e) => new RegExp(src).test(e.textContent) && !e.disabled); if (!el) return false; el.click(); return true; }, re);
+await sleep(700); await clickRe('ابدأ اللعب'); await sleep(400); await clickRe('ضد الكمبيوتر'); await sleep(400); await clickRe('ابدأ بـ'); await sleep(400); await clickRe('ابدأ المباراة'); await sleep(2500);
+await pg.evaluate(() => document.querySelector('button[title="لاعبك · عقاراتي · الأحداث"]').click()); await sleep(600); await clickRe('^الكروت الأسطورية'); await sleep(1000);
+await pg.screenshot({ path: '/tmp/fl-a1.png' }); await sleep(450); await pg.screenshot({ path: '/tmp/fl-a2.png' });
+await pg.evaluate(() => document.querySelector('div.z-50 button[class*="active:scale-95"]').click()); await sleep(900);
+await pg.screenshot({ path: '/tmp/fl-b1.png' }); await sleep(450); await pg.screenshot({ path: '/tmp/fl-b2.png' });
+await B.close();

@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+const sleep = (ms) => new Promise(r=>setTimeout(r,ms));
+const B = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-gpu'] });
+const pg = await B.newPage(); await pg.setViewport({ width: 844, height: 390 });
+pg.on('pageerror', e => console.log('[err]', e.message));
+await pg.goto(`http://127.0.0.1:4174/`, { waitUntil: 'networkidle0', timeout: 30000 });
+const clickRe = (re) => pg.evaluate((src) => { const el = [...document.querySelectorAll('button')].find((e) => new RegExp(src).test(e.textContent) && !e.disabled); if (!el) return false; el.click(); return true; }, re);
+await sleep(700); await clickRe('ابدأ اللعب'); await sleep(400); await clickRe('ضد الكمبيوتر'); await sleep(400); await clickRe('ابدأ بـ'); await sleep(400); await clickRe('ابدأ المباراة'); await sleep(2500);
+await pg.screenshot({ path: '/tmp/board-new.png' });
+console.log('drawer btn', await pg.evaluate(() => { const b = document.querySelector('button[title="لاعبك · عقاراتي · الأحداث"]'); if (!b) return false; b.click(); return true; }));
+await sleep(600); console.log('tab', await clickRe('^الكروت الأسطورية'));
+await sleep(900); await pg.screenshot({ path: '/tmp/drawer-cards.png' });
+console.log('card tap', await pg.evaluate(() => { const b = document.querySelector('div.z-50 button[class*="active:scale-95"]'); if (!b) return false; b.click(); return true; }));
+await sleep(900); await pg.screenshot({ path: '/tmp/drawer-open.png' });
+await B.close();

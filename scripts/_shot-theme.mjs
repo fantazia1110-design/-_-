@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const tag=process.argv[2];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const B=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-gpu']});
+const pg=await B.newPage(); await pg.setViewport({width:844,height:390,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await pg.goto('http://127.0.0.1:4174/',{waitUntil:'networkidle0'});
+const click=(re)=>pg.evaluate((s)=>{const el=[...document.querySelectorAll('button')].find(e=>new RegExp(s).test(e.textContent)&&!e.disabled);if(!el)return false;el.click();return true},re);
+await sleep(800);await click('ابدأ اللعب');await sleep(600);await click('ضد الكمبيوتر');await sleep(800);await click('ابدأ بـ');await sleep(1200);await click('ابدأ المباراة');await sleep(3500);
+await pg.evaluate(()=>{const e=window.__eng;const k=e.board.find(t=>t.kind==="prop").i;e.runAuction(k,1);});
+await sleep(1500);await pg.screenshot({path:`/tmp/auction-${tag}.png`});
+await pg.evaluate(()=>{const e=window.__eng;e.s.auction.status='sold';e.s.auction.bidder=2;e.s.auction.bid=900000;e.emit();});
+await B.close();

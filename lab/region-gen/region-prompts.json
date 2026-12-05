@@ -1,0 +1,646 @@
+[
+ {
+  "region": "giza",
+  "tile": 1,
+  "name": "العجوزة",
+  "file": "giza_01_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: العجوزة (Giza, Egypt — west bank of the Nile near Cairo) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "giza",
+  "tile": 2,
+  "name": "المهندسين",
+  "file": "giza_02_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: المهندسين (Giza, Egypt — west bank of the Nile near Cairo) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "giza",
+  "tile": 4,
+  "name": "الدقي",
+  "file": "giza_04_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الدقي (Giza, Egypt — west bank of the Nile near Cairo) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "giza",
+  "tile": 6,
+  "name": "حدائق الأهرام",
+  "file": "giza_06_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: حدائق الأهرام (Giza, Egypt — west bank of the Nile near Cairo) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "giza",
+  "tile": 7,
+  "name": "الطالبية",
+  "file": "giza_07_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الطالبية (Giza, Egypt — west bank of the Nile near Cairo) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "giza",
+  "tile": 8,
+  "name": "فيصل",
+  "file": "giza_08_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: فيصل (Giza, Egypt — west bank of the Nile near Cairo) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "giza",
+  "tile": 9,
+  "name": "الهرم",
+  "file": "giza_09_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الهرم (Giza, Egypt — west bank of the Nile near Cairo) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "giza",
+  "tile": 11,
+  "name": "العمرانية",
+  "file": "giza_11_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: العمرانية (Giza, Egypt — west bank of the Nile near Cairo) — a bustling working district with workshops, markets and brick buildings."
+ },
+ {
+  "region": "giza",
+  "tile": 12,
+  "name": "بولاق الدكرور",
+  "file": "giza_12_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: بولاق الدكرور (Giza, Egypt — west bank of the Nile near Cairo) — a bustling working district with workshops, markets and brick buildings."
+ },
+ {
+  "region": "giza",
+  "tile": 14,
+  "name": "حدائق أكتوبر",
+  "file": "giza_14_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: حدائق أكتوبر (Giza, Egypt — west bank of the Nile near Cairo) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "giza",
+  "tile": 15,
+  "name": "الشيخ زايد",
+  "file": "giza_15_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الشيخ زايد (Giza, Egypt — west bank of the Nile near Cairo) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "giza",
+  "tile": 16,
+  "name": "6 أكتوبر",
+  "file": "giza_16_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: 6 أكتوبر (Giza, Egypt — west bank of the Nile near Cairo) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "giza",
+  "tile": 18,
+  "name": "الصف",
+  "file": "giza_18_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الصف (Giza, Egypt — west bank of the Nile near Cairo) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "giza",
+  "tile": 19,
+  "name": "العياط",
+  "file": "giza_19_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: العياط (Giza, Egypt — west bank of the Nile near Cairo) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "giza",
+  "tile": 21,
+  "name": "البدرشين",
+  "file": "giza_21_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: البدرشين (Giza, Egypt — west bank of the Nile near Cairo) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "giza",
+  "tile": 23,
+  "name": "منشأة القناطر",
+  "file": "giza_23_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: منشأة القناطر (Giza, Egypt — west bank of the Nile near Cairo) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "giza",
+  "tile": 25,
+  "name": "الحوامدية",
+  "file": "giza_25_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الحوامدية (Giza, Egypt — west bank of the Nile near Cairo) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "giza",
+  "tile": 26,
+  "name": "أبو النمرس",
+  "file": "giza_26_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: أبو النمرس (Giza, Egypt — west bank of the Nile near Cairo) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "giza",
+  "tile": 28,
+  "name": "أهرامات الجيزة",
+  "file": "giza_28_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: أهرامات الجيزة (Giza, Egypt — west bank of the Nile near Cairo) — the Giza pyramids plateau with the Great Sphinx in front, golden desert."
+ },
+ {
+  "region": "giza",
+  "tile": 29,
+  "name": "المتحف المصري الكبير",
+  "file": "giza_29_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: المتحف المصري الكبير (Giza, Egypt — west bank of the Nile near Cairo) — the Grand Egyptian Museum — a vast modern glass-and-stone building with triangular lines, pyramids visible behind."
+ },
+ {
+  "region": "giza",
+  "tile": 31,
+  "name": "أوسيم",
+  "file": "giza_31_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: أوسيم (Giza, Egypt — west bank of the Nile near Cairo) — a busy edge district with local markets and mixed old buildings."
+ },
+ {
+  "region": "giza",
+  "tile": 32,
+  "name": "الوراق",
+  "file": "giza_32_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الوراق (Giza, Egypt — west bank of the Nile near Cairo) — a busy edge district with local markets and mixed old buildings."
+ },
+ {
+  "region": "giza",
+  "tile": 33,
+  "name": "إمبابة",
+  "file": "giza_33_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: إمبابة (Giza, Egypt — west bank of the Nile near Cairo) — a busy edge district with local markets and mixed old buildings."
+ },
+ {
+  "region": "cairo",
+  "tile": 1,
+  "name": "مصر الجديدة",
+  "file": "cairo_01_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: مصر الجديدة (Cairo, Egypt — the capital on the Nile) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "cairo",
+  "tile": 2,
+  "name": "وسط البلد",
+  "file": "cairo_02_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: وسط البلد (Cairo, Egypt — the capital on the Nile) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "cairo",
+  "tile": 4,
+  "name": "الزمالك",
+  "file": "cairo_04_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الزمالك (Cairo, Egypt — the capital on the Nile) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "cairo",
+  "tile": 6,
+  "name": "شبرا",
+  "file": "cairo_06_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: شبرا (Cairo, Egypt — the capital on the Nile) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "cairo",
+  "tile": 7,
+  "name": "عين شمس",
+  "file": "cairo_07_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: عين شمس (Cairo, Egypt — the capital on the Nile) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "cairo",
+  "tile": 8,
+  "name": "المعادي",
+  "file": "cairo_08_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: المعادي (Cairo, Egypt — the capital on the Nile) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "cairo",
+  "tile": 9,
+  "name": "مدينة نصر",
+  "file": "cairo_09_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: مدينة نصر (Cairo, Egypt — the capital on the Nile) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "cairo",
+  "tile": 11,
+  "name": "التبين",
+  "file": "cairo_11_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: التبين (Cairo, Egypt — the capital on the Nile) — a bustling working district with workshops, markets and brick buildings."
+ },
+ {
+  "region": "cairo",
+  "tile": 12,
+  "name": "حلوان",
+  "file": "cairo_12_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: حلوان (Cairo, Egypt — the capital on the Nile) — a bustling working district with workshops, markets and brick buildings."
+ },
+ {
+  "region": "cairo",
+  "tile": 14,
+  "name": "القطامية",
+  "file": "cairo_14_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: القطامية (Cairo, Egypt — the capital on the Nile) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "cairo",
+  "tile": 15,
+  "name": "الرحاب",
+  "file": "cairo_15_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الرحاب (Cairo, Egypt — the capital on the Nile) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "cairo",
+  "tile": 16,
+  "name": "التجمع الخامس",
+  "file": "cairo_16_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: التجمع الخامس (Cairo, Egypt — the capital on the Nile) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "cairo",
+  "tile": 18,
+  "name": "السلام",
+  "file": "cairo_18_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: السلام (Cairo, Egypt — the capital on the Nile) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "cairo",
+  "tile": 19,
+  "name": "المطرية",
+  "file": "cairo_19_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: المطرية (Cairo, Egypt — the capital on the Nile) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "cairo",
+  "tile": 21,
+  "name": "المقطم",
+  "file": "cairo_21_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: المقطم (Cairo, Egypt — the capital on the Nile) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "cairo",
+  "tile": 23,
+  "name": "السيدة زينب",
+  "file": "cairo_23_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: السيدة زينب (Cairo, Egypt — the capital on the Nile) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "cairo",
+  "tile": 25,
+  "name": "الحسين",
+  "file": "cairo_25_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الحسين (Cairo, Egypt — the capital on the Nile) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "cairo",
+  "tile": 26,
+  "name": "الزيتون",
+  "file": "cairo_26_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الزيتون (Cairo, Egypt — the capital on the Nile) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "cairo",
+  "tile": 28,
+  "name": "برج القاهرة",
+  "file": "cairo_28_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: برج القاهرة (Cairo, Egypt — the capital on the Nile) — Cairo Tower — the iconic lotus-inspired lattice tower on Gezira island surrounded by the Nile."
+ },
+ {
+  "region": "cairo",
+  "tile": 29,
+  "name": "قلعة صلاح الدين",
+  "file": "cairo_29_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: قلعة صلاح الدين (Cairo, Egypt — the capital on the Nile) — the Saladin Citadel with the Muhammad Ali mosque — domes and twin Ottoman minarets on a hill over Cairo."
+ },
+ {
+  "region": "cairo",
+  "tile": 31,
+  "name": "المرج",
+  "file": "cairo_31_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: المرج (Cairo, Egypt — the capital on the Nile) — a busy edge district with local markets and mixed old buildings."
+ },
+ {
+  "region": "cairo",
+  "tile": 32,
+  "name": "شبرا الخيمة",
+  "file": "cairo_32_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: شبرا الخيمة (Cairo, Egypt — the capital on the Nile) — a busy edge district with local markets and mixed old buildings."
+ },
+ {
+  "region": "cairo",
+  "tile": 33,
+  "name": "روض الفرج",
+  "file": "cairo_33_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: روض الفرج (Cairo, Egypt — the capital on the Nile) — a busy edge district with local markets and mixed old buildings."
+ },
+ {
+  "region": "alex",
+  "tile": 1,
+  "name": "كامب شيزار",
+  "file": "alex_01_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: كامب شيزار (Alexandria, Egypt — Mediterranean coastal city) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "alex",
+  "tile": 2,
+  "name": "سيدي جابر",
+  "file": "alex_02_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: سيدي جابر (Alexandria, Egypt — Mediterranean coastal city) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "alex",
+  "tile": 4,
+  "name": "سموحة",
+  "file": "alex_04_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: سموحة (Alexandria, Egypt — Mediterranean coastal city) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "alex",
+  "tile": 6,
+  "name": "رملة",
+  "file": "alex_06_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: رملة (Alexandria, Egypt — Mediterranean coastal city) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "alex",
+  "tile": 7,
+  "name": "العطارين",
+  "file": "alex_07_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: العطارين (Alexandria, Egypt — Mediterranean coastal city) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "alex",
+  "tile": 8,
+  "name": "محرم بك",
+  "file": "alex_08_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: محرم بك (Alexandria, Egypt — Mediterranean coastal city) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "alex",
+  "tile": 9,
+  "name": "المنشية",
+  "file": "alex_09_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: المنشية (Alexandria, Egypt — Mediterranean coastal city) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "alex",
+  "tile": 11,
+  "name": "المعمورة",
+  "file": "alex_11_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: المعمورة (Alexandria, Egypt — Mediterranean coastal city) — a bustling working district with workshops, markets and brick buildings."
+ },
+ {
+  "region": "alex",
+  "tile": 12,
+  "name": "المنتزه",
+  "file": "alex_12_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: المنتزه (Alexandria, Egypt — Mediterranean coastal city) — a bustling working district with workshops, markets and brick buildings."
+ },
+ {
+  "region": "alex",
+  "tile": 14,
+  "name": "أبو يوسف",
+  "file": "alex_14_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: أبو يوسف (Alexandria, Egypt — Mediterranean coastal city) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "alex",
+  "tile": 15,
+  "name": "البيطاش",
+  "file": "alex_15_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: البيطاش (Alexandria, Egypt — Mediterranean coastal city) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "alex",
+  "tile": 16,
+  "name": "العجمي",
+  "file": "alex_16_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: العجمي (Alexandria, Egypt — Mediterranean coastal city) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "alex",
+  "tile": 18,
+  "name": "الأنفوشي",
+  "file": "alex_18_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الأنفوشي (Alexandria, Egypt — Mediterranean coastal city) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "alex",
+  "tile": 19,
+  "name": "العامرية",
+  "file": "alex_19_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: العامرية (Alexandria, Egypt — Mediterranean coastal city) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "alex",
+  "tile": 21,
+  "name": "برج العرب",
+  "file": "alex_21_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: برج العرب (Alexandria, Egypt — Mediterranean coastal city) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "alex",
+  "tile": 23,
+  "name": "المندرة",
+  "file": "alex_23_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: المندرة (Alexandria, Egypt — Mediterranean coastal city) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "alex",
+  "tile": 25,
+  "name": "سيدي بشر",
+  "file": "alex_25_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: سيدي بشر (Alexandria, Egypt — Mediterranean coastal city) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "alex",
+  "tile": 26,
+  "name": "ميامي",
+  "file": "alex_26_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: ميامي (Alexandria, Egypt — Mediterranean coastal city) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "alex",
+  "tile": 28,
+  "name": "قلعة قايتباي",
+  "file": "alex_28_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: قلعة قايتباي (Alexandria, Egypt — Mediterranean coastal city) — Qaitbay Citadel — a medieval sandstone fortress on the Mediterranean tip with waves around."
+ },
+ {
+  "region": "alex",
+  "tile": 29,
+  "name": "مكتبة الإسكندرية",
+  "file": "alex_29_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: مكتبة الإسكندرية (Alexandria, Egypt — Mediterranean coastal city) — Bibliotheca Alexandrina — the modern tilted disc library building by the Mediterranean sea."
+ },
+ {
+  "region": "alex",
+  "tile": 31,
+  "name": "فلمنج",
+  "file": "alex_31_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: فلمنج (Alexandria, Egypt — Mediterranean coastal city) — a busy edge district with local markets and mixed old buildings."
+ },
+ {
+  "region": "alex",
+  "tile": 32,
+  "name": "باكوس",
+  "file": "alex_32_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: باكوس (Alexandria, Egypt — Mediterranean coastal city) — a busy edge district with local markets and mixed old buildings."
+ },
+ {
+  "region": "alex",
+  "tile": 33,
+  "name": "العصافرة",
+  "file": "alex_33_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: العصافرة (Alexandria, Egypt — Mediterranean coastal city) — a busy edge district with local markets and mixed old buildings."
+ },
+ {
+  "region": "saeed",
+  "tile": 1,
+  "name": "قنا",
+  "file": "saeed_01_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: قنا (Upper Egypt — Nile valley with warm desert tones) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "saeed",
+  "tile": 2,
+  "name": "أسوان",
+  "file": "saeed_02_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: أسوان (Upper Egypt — Nile valley with warm desert tones) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "saeed",
+  "tile": 4,
+  "name": "الأقصر",
+  "file": "saeed_04_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الأقصر (Upper Egypt — Nile valley with warm desert tones) — an upscale Nile-view residential district with elegant mid-rise buildings and palm-lined corniche."
+ },
+ {
+  "region": "saeed",
+  "tile": 6,
+  "name": "بني سويف",
+  "file": "saeed_06_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: بني سويف (Upper Egypt — Nile valley with warm desert tones) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "saeed",
+  "tile": 7,
+  "name": "المنيا",
+  "file": "saeed_07_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: المنيا (Upper Egypt — Nile valley with warm desert tones) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "saeed",
+  "tile": 8,
+  "name": "أسيوط",
+  "file": "saeed_08_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: أسيوط (Upper Egypt — Nile valley with warm desert tones) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "saeed",
+  "tile": 9,
+  "name": "سوهاج",
+  "file": "saeed_09_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: سوهاج (Upper Egypt — Nile valley with warm desert tones) — a dense lively popular district with colorful street life, small shops and balconies."
+ },
+ {
+  "region": "saeed",
+  "tile": 11,
+  "name": "قوص",
+  "file": "saeed_11_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: قوص (Upper Egypt — Nile valley with warm desert tones) — a bustling working district with workshops, markets and brick buildings."
+ },
+ {
+  "region": "saeed",
+  "tile": 12,
+  "name": "نجع حمادي",
+  "file": "saeed_12_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: نجع حمادي (Upper Egypt — Nile valley with warm desert tones) — a bustling working district with workshops, markets and brick buildings."
+ },
+ {
+  "region": "saeed",
+  "tile": 14,
+  "name": "الأقصر الجديدة",
+  "file": "saeed_14_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: الأقصر الجديدة (Upper Egypt — Nile valley with warm desert tones) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "saeed",
+  "tile": 15,
+  "name": "كوم أمبو",
+  "file": "saeed_15_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: كوم أمبو (Upper Egypt — Nile valley with warm desert tones) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "saeed",
+  "tile": 16,
+  "name": "إدفو",
+  "file": "saeed_16_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: إدفو (Upper Egypt — Nile valley with warm desert tones) — a modern planned city with wide clean streets, new apartment compounds and greenery."
+ },
+ {
+  "region": "saeed",
+  "tile": 18,
+  "name": "أخميم",
+  "file": "saeed_18_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: أخميم (Upper Egypt — Nile valley with warm desert tones) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "saeed",
+  "tile": 19,
+  "name": "جرجا",
+  "file": "saeed_19_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: جرجا (Upper Egypt — Nile valley with warm desert tones) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "saeed",
+  "tile": 21,
+  "name": "طهطا",
+  "file": "saeed_21_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: طهطا (Upper Egypt — Nile valley with warm desert tones) — a green rural Nile town with fields, palm groves and a small mosque."
+ },
+ {
+  "region": "saeed",
+  "tile": 23,
+  "name": "دراو",
+  "file": "saeed_23_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: دراو (Upper Egypt — Nile valley with warm desert tones) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "saeed",
+  "tile": 25,
+  "name": "أرمنت",
+  "file": "saeed_25_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: أرمنت (Upper Egypt — Nile valley with warm desert tones) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "saeed",
+  "tile": 26,
+  "name": "إسنا",
+  "file": "saeed_26_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: إسنا (Upper Egypt — Nile valley with warm desert tones) — a historic old quarter with traditional architecture, a mosque with minaret and a lively souk."
+ },
+ {
+  "region": "saeed",
+  "tile": 28,
+  "name": "معبد الكرنك",
+  "file": "saeed_28_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: معبد الكرنك (Upper Egypt — Nile valley with warm desert tones) — Karnak temple — the great hypostyle hall with massive papyrus-column forest, warm sandstone."
+ },
+ {
+  "region": "saeed",
+  "tile": 29,
+  "name": "وادي الملوك",
+  "file": "saeed_29_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: وادي الملوك (Upper Egypt — Nile valley with warm desert tones) — Valley of the Kings — desert canyon with carved tomb entrances and golden cliffs."
+ },
+ {
+  "region": "saeed",
+  "tile": 31,
+  "name": "البلينا",
+  "file": "saeed_31_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: البلينا (Upper Egypt — Nile valley with warm desert tones) — a busy edge district with local markets and mixed old buildings."
+ },
+ {
+  "region": "saeed",
+  "tile": 32,
+  "name": "دشنا",
+  "file": "saeed_32_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: دشنا (Upper Egypt — Nile valley with warm desert tones) — a busy edge district with local markets and mixed old buildings."
+ },
+ {
+  "region": "saeed",
+  "tile": 33,
+  "name": "قفط",
+  "file": "saeed_33_island.png",
+  "prompt": "Isometric 3D miniature floating-island diorama in exactly the same stylized game-art style as the reference image: vibrant saturated colors, soft rounded toy-like shapes, clean bright lighting, fully transparent background around the island, island content fills the frame edge to edge, no text, no watermark. Scene: قفط (Upper Egypt — Nile valley with warm desert tones) — a busy edge district with local markets and mixed old buildings."
+ }
+]

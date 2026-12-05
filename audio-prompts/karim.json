@@ -1,0 +1,127 @@
+{
+  "character": {
+    "id": "karim",
+    "name": "كريم",
+    "looks": "رجل مصري ناضج، جريء وواثق، بيحب المخاطرة والمزادات"
+  },
+  "voiceDesign": {
+    "gender": "ذكر",
+    "age": "36–45 سنة",
+    "timbre": "عميق، صدري، ثقيل وواثق (deep & resonant)",
+    "pitch": "منخفض",
+    "pace": "متوسط، ثابت، مع وقفات محسوبة (130–145 كلمة/دقيقة)",
+    "expression": "هيبة وثقة، تهديد مهذّب في المزاد، ضحكة قصيرة نادرة",
+    "egyptian": "لهجة القاهرة الرجولية، «ق» همزة خفيفة، إطالة على أواخر الجمل، كلمات: خلونا / تمت / مش هيتساب / شوفوا",
+    "avoid": "الصوت الشبابي، السرعة، الصراخ، الفصحى"
+  },
+  "language": "ar-EG",
+  "model": "Gemini TTS (Google AI Studio → Voice Design / Text-to-speech)",
+  "designPrompt": "أنت مصمّم أصوات لمشروع لعبة «بنك الحظ 2027».\nالشخصية: كريم (رجل مصري ناضج، جريء وواثق، بيحب المخاطرة والمزادات).\n\nاصنع صوتًا واحدًا ثابت الهوية يُستخدم في كل تسجيلات هذه الشخصية:\n- النوع: ذكر · العمر الصوتي: 36–45 سنة\n- طبقة الصوت: عميق، صدري، ثقيل وواثق (deep & resonant)\n- الحدة (pitch): منخفض\n- سرعة الكلام: متوسط، ثابت، مع وقفات محسوبة (130–145 كلمة/دقيقة)\n- التعبير: هيبة وثقة، تهديد مهذّب في المزاد، ضحكة قصيرة نادرة\n\nاللهجة: عربية مصرية عامية (ar-EG) — لهجة القاهرة، وليست الفصحى.\nطريقة النطق: لهجة القاهرة الرجولية، «ق» همزة خفيفة، إطالة على أواخر الجمل، كلمات: خلونا / تمت / مش هيتساب / شوفوا\n\nتجنّب تمامًا: الصوت الشبابي، السرعة، الصراخ، الفصحى.\nجودة التسجيل: استوديو نظيف، بدون موسيقى أو مؤثرات أو صدى، مونو، 24kHz WAV.\nالأداء: طبيعي كأنه بيتكلم في لعبة مع أصحابه، مدة كل جملة من 1.5 إلى 4 ثوانٍ.",
+  "clips": [
+    {
+      "event": "turn-start",
+      "eventAr": "بداية الدور",
+      "file": "public/audio/characters/karim/turn-start.wav",
+      "text": "أنا هنا. خلونا نلعب لعبة نظيفة.",
+      "styleHint": ""
+    },
+    {
+      "event": "dice-roll",
+      "eventAr": "رمي النرد",
+      "file": "public/audio/characters/karim/dice-roll.wav",
+      "text": "النرد في إيدي… شوفوا بنفسكم.",
+      "styleHint": ""
+    },
+    {
+      "event": "good-luck",
+      "eventAr": "الحظ الجيد",
+      "file": "public/audio/characters/karim/good-luck.wav",
+      "text": "الحظ بيختار الواقفين صح.",
+      "styleHint": ""
+    },
+    {
+      "event": "bad-luck",
+      "eventAr": "الحظ السيئ",
+      "file": "public/audio/characters/karim/bad-luck.wav",
+      "text": "مش مشكلة، ده جزء من اللعبة.",
+      "styleHint": ""
+    },
+    {
+      "event": "buy",
+      "eventAr": "شراء عقار",
+      "file": "public/audio/characters/karim/buy.wav",
+      "text": "تمت. العقار ده مش هيتساب.",
+      "styleHint": ""
+    },
+    {
+      "event": "refuse",
+      "eventAr": "رفض الشراء",
+      "file": "public/audio/characters/karim/refuse.wav",
+      "text": "مش وقته… بلاها بالمزاد أحسن.",
+      "styleHint": ""
+    },
+    {
+      "event": "pay-rent",
+      "eventAr": "دفع الإيجار",
+      "file": "public/audio/characters/karim/pay-rent.wav",
+      "text": "دفعت، بس مفيش تنازل تاني.",
+      "styleHint": ""
+    },
+    {
+      "event": "collect-rent",
+      "eventAr": "تحصيل الإيجار",
+      "file": "public/audio/characters/karim/collect-rent.wav",
+      "text": "الفلوس بتيجي للي بيستاهل.",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-enter",
+      "eventAr": "دخول المزاد",
+      "file": "public/audio/characters/karim/auction-enter.wav",
+      "text": "داخل المزاد، ولسه عندي كلام كتير.",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-win",
+      "eventAr": "الفوز بالمزاد",
+      "file": "public/audio/characters/karim/auction-win.wav",
+      "text": "العقار بقى ليا. شكرًا للجميع.",
+      "styleHint": ""
+    },
+    {
+      "event": "auction-lose",
+      "eventAr": "الخسارة بالمزاد",
+      "file": "public/audio/characters/karim/auction-lose.wav",
+      "text": "مبروك، مزاد محترم… رغم الخسارة.",
+      "styleHint": ""
+    },
+    {
+      "event": "jail-in",
+      "eventAr": "دخول الحجز/الزحمة",
+      "file": "public/audio/characters/karim/jail-in.wav",
+      "text": "الحجز؟ هطلع، وهرجع أقوى.",
+      "styleHint": ""
+    },
+    {
+      "event": "jail-out",
+      "eventAr": "الخروج من الحجز",
+      "file": "public/audio/characters/karim/jail-out.wav",
+      "text": "خرجت… من هنا اللعبة تبدأ.",
+      "styleHint": ""
+    },
+    {
+      "event": "bankruptcy",
+      "eventAr": "الإفلاس",
+      "file": "public/audio/characters/karim/bankruptcy.wav",
+      "text": "خسرت كل حاجة… بس الكرامة باقية.",
+      "styleHint": ""
+    },
+    {
+      "event": "victory",
+      "eventAr": "الفوز بالمباراة",
+      "file": "public/audio/characters/karim/victory.wav",
+      "text": "وصلت. القاهرة كلها عارفة مين أنا.",
+      "styleHint": ""
+    }
+  ]
+}
