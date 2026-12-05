@@ -302,26 +302,28 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
   /* المقاسات محسوبة بالبكسل الظاهر على الشاشة (اللوح بيتصغّر بـscale) عشان 80 بكسل يبقى 80 اللي المستخدم شايفه */
   const kk = k || 1;
   const vs = (px: number) => px / kk;
-  const colW = tx * 0.5;
   const wide = tx * kk >= 80;
-  /* المستوى 0 = أرض فاضية: منكتبش «م0» عشان مش مفهومة، نكتب النوع بس */
-  const lvlFull = lvl === 0 ? LEVEL_NAMES[0] : `م${lvl} · ${LEVEL_NAMES[lvl]}`;
-  const lvlShort = lvl === 0 ? LEVEL_NAMES[0] : `م${lvl}`;
+  /* على البلاطة الكبيرة البانل بياخد 62% بدل النص عشان الاسم ياخد سطرين كاملين */
+  const panelW = wide ? 0.62 : 0.5;
+  const colW = tx * panelW;
   const txtW = colW - 2;
-  const rawFull = txtW / Math.max(1, lvlFull.length * 0.7);
-  const useFull = rawFull >= vs(5);
-  const lvlText = useFull ? lvlFull : lvlShort;
-  const lvlFs = Math.min(Math.max(vs(5), useFull ? rawFull : txtW / Math.max(1, lvlShort.length * 0.7)), vs(wide ? 8.5 : 9));
   /* مفيش صورة لاعب على البلاطة خالص: اسم المشتري نص، ولو المساحة ضيقة أول حرفين من الاسم */
   /* البلاطة الصغيرة: الاسم بياخد عرض العمود كله (مش أول حرفين)، والمستوى بقى شارة على رسمة المبني */
-  const ownerFs0 = Math.min(Math.max(vs(7), txtW / Math.max(1, (owner?.name ?? '').length * 0.7)), vs(11.5));
+  const ownerName = owner?.name ?? '';
+  /* عرض الاسم مقاس فعلًا: 0.5 em للحرف (أوسع حالة مقاسة «الأسطى جابر» 0.475) */
+  const emW = Math.max(1, ownerName.length * 0.5);
+  const oneFs = (txtW - 4) / emW;
+  const twoFs = (2 * (txtW - 4)) / emW;
+  /* سطرين في الحالتين: العمود فيه الارتفاع الكافي، والاسم كامل أهم من حجم أكبر بس مقصوص */
+  const ownerFs0 = Math.min(Math.max(vs(5.5), Math.max(oneFs, Math.min(twoFs, vs(11.5)))), vs(11.5));
   /* أحجام نص البلاطة: أكبر ما يمكن مع سطرين للاسم وشريط سعر بعرض البلاطة */
-  const nameH = Math.max(18, Math.min(30, Math.round(TY * 0.30)));
+  const nameH = Math.max(18, Math.min(24, Math.round(TY * 0.24)));
+  /* شريط السعر: 28 بيسدّ رقم السعر بحجمه الكامل (16×1.5 + حشو) وبيسيب مساحة للاسم */
   const priceH = Math.max(16, Math.min(28, Math.round(TY * 0.28)));
   /* تباعد موحّد: نفس الحشو من حدود البلاطة ومن كل نص للتاني */
   const pad = Math.max(2, Math.round(nameH * 0.09));
   const LH = 1.5;
-  const gapPx = pad;
+
   const innerW = tx - TILE_INSET * 2;
   const perChar = 0.62;
   const fitW = (txt: string, lines: number, w: number) => (w - 6) / Math.max(3, Math.ceil(txt.length / lines)) / perChar;
@@ -331,16 +333,20 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
   const nameFs = Math.max(5.5, Math.round(Math.max(oneLine, twoLine) * 2) / 2);
   /* وحدة السعر: كلمة كاملة على البلاطة الكبيرة، وحرف مختصر على الصغيرة */
   /* الوحدة كلمة كاملة لو دخلت، والحرف المختصر بس لما المساحة متسعش */
-  /* الوحدة كلمة كاملة لو ما تصغّرش السعر تحت 12px، وإلا الحرف المختصر */
-  const unitText = wide || Math.min(fitW(priceNum + priceUnit, 1, innerW), (priceH - 2 * pad) / LH, 16) >= 12 ? priceUnit : shortUnit;
-  const priceText = priceNum + unitText;
-  const priceFs = Math.max(7, Math.round(Math.min(fitW(priceText, 1, innerW), (priceH - 2 * pad) / LH, 16) * 2) / 2);
-  /* لازم محتوى عمود المشتري يدخل في ارتفاعه: لو أطول نصغّره كله بنفس النسبة */
-  const colH = TY - nameH - priceH - 2 * pad;
-  const needH = (owner ? ownerFs0 * LH + gapPx : 0) + lvlFs * LH;
-  const fitK = needH > colH ? colH / needH : 1;
-  const ownerFs = Math.max(vs(6), ownerFs0 * fitK);
-  const lvlFs2 = Math.max(vs(4.5), lvlFs * fitK);
+  /* رقم السعر بياخد ارتفاعه الكامل، والوحدة هي اللي تصغر لو المساحة ضاقت */
+  const priceFs = Math.max(9, Math.round(Math.min(fitW(priceNum, 1, innerW), (priceH - 2 * pad) / LH, 16) * 2) / 2);
+  const numW = priceNum.length * priceFs * 0.62;
+  const unitRoom = Math.max(6, innerW - numW - 2);
+  const unitFullFs = Math.min(priceFs * 0.6, unitRoom / Math.max(1, priceUnit.length * 0.62));
+  const unitText = unitFullFs >= 6.5 ? priceUnit : shortUnit;
+  const unitFs = Math.max(6, Math.round(Math.min(priceFs * 0.6, unitRoom / Math.max(1, unitText.length * 0.62)) * 2) / 2);
+  /* ارتفاع عمود المشتري المتاح فعلًا (بعد شريط الاسم وشريط السعر والحشو) */
+  const colH = TY - nameH - priceH - 6; /* 6 = حدود البلاطة + حشو البانل، مقاس من الـDOM */
+  /* الاسم بياخد سطرين على البلاطة الكبيرة وسطر واحد على الصغيرة، وحجمه لازم يدخل في الاتنين:
+     العرض (fitW) والارتفاع (colH / عدد السطور / line-height) */
+  const nameLines = 2;
+  const nameFsH = Math.max(vs(5), (colH - 2 * pad - 1) / (nameLines * LH));
+  const ownerFs = Math.max(vs(5.5), Math.min(ownerFs0, nameFsH));
   /* تصميم 10 (اختيار حسام 56586542): صورة المكان كاملة على الشمال + بانيل قُطري بلون المجموعة
      على اليمين فيه الاسم والنوع والسعر، وأفاتار المشتري في دايرة فوق شمال (مكان الرقم). */
   return (
@@ -362,13 +368,13 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
         <span className="w-full break-words px-[1px] text-center font-black" style={{ fontSize: nameFs, lineHeight: LH, textShadow: '0 1px 1px rgba(0,0,0,.75)' }}>{t.name}</span>
       </span>
       {/* الصورة كاملة (مش مقصوصة) على الشمال */}
-      <span className="absolute bottom-0 left-0 block" style={{ top: nameH, bottom: priceH, width: '50%', opacity: st.mortgaged ? 0.5 : 1, filter: st.mortgaged ? 'grayscale(.7)' : undefined }}>
+      <span className="absolute bottom-0 left-0 block" style={{ top: nameH, bottom: priceH, width: `${(1 - panelW) * 100}%`, opacity: st.mortgaged ? 0.5 : 1, filter: st.mortgaged ? 'grayscale(.7)' : undefined }}>
         {photo ? (
-          <PlacePhoto countryId={engine.country.id} tile={t.i} lazy boxRatio={(0.5 * (tx - 2)) / Math.max(12, TY - nameH - priceH)} className="absolute inset-0 h-full w-full select-none" />
+          <PlacePhoto countryId={engine.country.id} tile={t.i} lazy boxRatio={((1 - panelW) * (tx - 2)) / Math.max(12, TY - nameH - priceH)} className="absolute inset-0 h-full w-full select-none" />
         ) : (
           <PropertyArt tile={t.i} className="absolute left-1/2 top-1/2 h-[26px] w-[26px] -translate-x-1/2 -translate-y-1/2" />
         )}
-        {!wide && lvl > 0 && (
+        {lvl > 0 && (
           <span aria-hidden className="pointer-events-none absolute z-10 grid place-items-center rounded-full font-black tabular-nums" style={{ right: 2, bottom: 2, width: 15, height: 15, fontSize: 9.5, lineHeight: 1, background: '#0b1020e0', color: '#fff', border: `1.5px solid ${g.color}`, boxShadow: '0 1px 2px rgba(0,0,0,.5)' }} title={LEVEL_NAMES[lvl]}>{lvl}</span>
         )}
         {owner && (
@@ -379,19 +385,17 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
         )}
       </span>
       {/* العمود في النص: المشتري + المستوى — بانل غامق زي شريط الاسم والسعر عشان التباين يعدي AA في كل الثيمات */}
-      <span dir="rtl" className="absolute right-0 z-10 flex flex-col items-center justify-center" style={{ top: nameH, bottom: priceH, width: '50%', padding: pad, gap: pad, background: `linear-gradient(170deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})` }}>
+      <span dir="rtl" className="absolute right-0 z-10 flex flex-col items-center justify-center" style={{ top: nameH, bottom: priceH, width: `${panelW * 100}%`, padding: pad, gap: pad, background: `linear-gradient(170deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})` }}>
         {owner && (
-          <span className="w-full truncate px-[1px] text-center font-black text-white" style={{ fontSize: ownerFs, lineHeight: LH, textShadow: '0 1px 1px rgba(0,0,0,.6)' }}>{owner.name}</span>
+          <span className="w-full break-words px-[1px] text-center font-black text-white" style={{ fontSize: ownerFs, lineHeight: `${Math.round(ownerFs * LH)}px`, height: Math.round(ownerFs * LH) * nameLines, flex: '0 0 auto', display: '-webkit-box', WebkitLineClamp: nameLines, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere', textShadow: '0 1px 1px rgba(0,0,0,.6)' }}>{owner.name}</span>
         )}
-        {wide && (
-          <span className="w-full truncate text-center font-extrabold text-white" style={{ fontSize: lvlFs2, lineHeight: LH, textShadow: '0 1px 1px rgba(0,0,0,.6)' }}>{lvlText}</span>
-        )}
+
       </span>
       {/* شريط السعر بعرض البلاطة كلها — أكبر وأوضح، وخلفية غامقة ثابتة عشان التباين يعدي في كل الثيمات */}
       <span dir="rtl" className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center" style={{ height: priceH, paddingTop: pad, paddingBottom: pad, background: `linear-gradient(90deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})`, boxShadow: `inset 0 2px 0 ${g.color}` }}>
         <span className="flex items-baseline justify-center whitespace-nowrap" style={{ gap: 1, lineHeight: LH }}>
           <span className="font-black" style={{ fontSize: priceFs, color: 'var(--c-gold-soft)', fontVariantNumeric: 'tabular-nums', textShadow: '0 1px 2px rgba(0,0,0,.8)' }}>{priceNum}</span>
-          <span className="font-black" style={{ fontSize: Math.max(6, Math.round(priceFs * 0.62 * 2) / 2), color: '#ffffff', textShadow: '0 1px 1px rgba(0,0,0,.75)' }}>{unitText}</span>
+          <span className="font-black" style={{ fontSize: unitFs, color: '#ffffff', textShadow: '0 1px 1px rgba(0,0,0,.75)' }}>{unitText}</span>
         </span>
       </span>
       {st.debt && <span className="absolute bottom-0.5 right-1 z-10 text-[11px]">⏳</span>}
