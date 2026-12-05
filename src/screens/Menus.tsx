@@ -163,16 +163,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {[[8, 12], [90, 20], [20, 80], [78, 74], [50, 6]].map(([x, y], i) => <span key={i} className="a-twinkle absolute text-2xl" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.4}s` }}><Glyph name="star" size={18} /></span>)}
       </div>
-      <div className="relative mx-auto flex min-h-full max-w-[1100px] flex-col items-center justify-center gap-3 p-3 landscape:flex-row landscape:gap-8 landscape:px-8">
-        <div className="relative w-full max-w-[520px] landscape:w-[48%] landscape:max-w-none">
-          <div className="a-float overflow-hidden rounded-[var(--g-r-28)] border-[5px] border-white shadow-[0_10px_0_var(--k-2b1b7a),0_24px_40px_var(--g-black-45)]" style={{ aspectRatio: '3 / 2' }}>
-            <CityIllustration className="h-full w-full" />
-            <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-2">
-              <BankLogo className="h-[28%] w-auto max-w-[70%] drop-shadow-[0_4px_6px_var(--g-black-35)]" />
-            </div>
-          </div>
-          <span className="absolute -top-3 right-3 rounded-full bg-[var(--c-gold2)] px-4 py-1 font-display text-xl font-extrabold text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)] a-wobble">2027</span>
-        </div>
+      <div className="relative mx-auto flex min-h-full max-w-[1100px] flex-col-reverse items-center justify-center gap-3 p-3 landscape:flex-row landscape:gap-8 landscape:px-8">
         <div className={`flex w-full max-w-[460px] flex-col items-center text-center landscape:w-[44%] ${short ? 'gap-2.5' : 'gap-3.5'}`}>
           <h1 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_4px_0_var(--k-7a1fb3)] ${short ? 'text-[length:var(--g-fs-42)]' : 'text-[length:var(--g-fs-56)] sm:text-[length:var(--g-fs-72)]'}`}>بنك الحظ</h1>
           <p className={`font-extrabold text-white/85 ${short ? 'text-[length:var(--g-fs-12-5)] leading-tight' : 'text-base sm:text-lg'}`}>العب مع أصحابك واسترجع الذكريات</p>
@@ -181,7 +172,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
             {Array.from({ length: 4 }, (_, k) => CHARS[(Math.floor(tick / 4) * 4 + k) % CHARS.length]).map((c, i) => (
               <div key={c.id} className="flex flex-col items-center">
                 <Character id={c.id} mood={MOODS[(tick + i * 2) % MOODS.length]} size={short ? 48 : 84} />
-                <span className="mt-1 whitespace-nowrap rounded-full px-2 text-xs font-black" style={{ background: c.color, color: textOn(c.color) }}>{c.name}</span>
+                <span className="mt-1 whitespace-nowrap rounded-full px-2 text-[13px] font-black landscape:text-[15px]" style={{ background: c.color, color: textOn(c.color) }}>{c.name}</span>
               </div>
             ))}
           </div>
@@ -207,7 +198,16 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
             <Button variant="gold" size="md" onClick={() => setHow(true)} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><Glyph name="book" size={20} />طريقة اللعب</span></Button>
             {onSettings && <Button variant="gold" size="md" onClick={() => { sfx.click(); onSettings(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><Glyph name="gear" size={20} />الإعدادات</span></Button>}
           </div>
+        </div>        <div className="relative w-full max-w-[520px] landscape:w-[48%] landscape:max-w-none">
+          <div className="a-float overflow-hidden rounded-[var(--g-r-28)] border-[5px] border-white shadow-[0_10px_0_var(--k-2b1b7a),0_24px_40px_var(--g-black-45)]" style={{ aspectRatio: '3 / 2' }}>
+            <CityIllustration className="h-full w-full" />
+            <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-2">
+              <BankLogo className="h-[28%] w-auto max-w-[70%] drop-shadow-[0_4px_6px_var(--g-black-35)]" />
+            </div>
+          </div>
+          <span className="absolute -top-3 right-3 rounded-full bg-[var(--c-gold2)] px-4 py-1 font-display text-xl font-extrabold text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)] a-wobble">2027</span>
         </div>
+
       </div>
       {how && <HowTo onClose={() => setHow(false)} />}
     </div>
