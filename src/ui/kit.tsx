@@ -1,5 +1,5 @@
 import { skinOf } from '../game/palette';
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { Portrait } from '../art/Portrait';
 import { Character } from '../art/Characters';
@@ -337,15 +337,32 @@ function useRafMounted() {
   return on;
 }
 
-export function Dialog({ children, dw = 720, dh = 420, z = 40, dim = 0.72 }: { children: ReactNode; dw?: number; dh?: number; z?: number; dim?: number }) {
+export function Dialog({ children, dw = 720, dh = 420, z = 40, dim = 0.72, fitMaxVh = 0 }: { children: ReactNode; dw?: number; dh?: number; z?: number; dim?: number; fitMaxVh?: number }) {
   const { w, h } = useStage();
-  const k = Math.min((w - 12) / dw, (h - 10) / dh, 1.6) * 0.92; /* هامش حوالين النافذة */
+  /* fitMaxVh > 0: الصندوق بياخد طول المحتوى، وبحد أقصى النسبة دي من الشاشة، والباقي بيسكرول جواه */
+  const fit = fitMaxVh > 0;
+  const k = (fit ? Math.min((w - 12) / dw, 1.6) : Math.min((w - 12) / dw, (h - 10) / dh, 1.6)) * 0.92; /* هامش حوالين النافذة */
+  const maxH = fit ? Math.max(180, (fitMaxVh * h) / k) : dh;
+  const box = useRef<HTMLDivElement | null>(null);
+  const [natH, setNatH] = useState(0);
+  useLayoutEffect(() => {
+    if (!fit || !box.current) return;
+    const el = box.current;
+    const read = () => setNatH(el.offsetHeight);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fit, w, h, dw]);
   const on = useRafMounted();
+  const H = fit ? Math.min(natH || maxH, maxH) : dh;
   return (
     <div className={`${on ? 'a-fade ' : ''}absolute inset-0 grid place-items-center`} style={{ zIndex: z, background: `rgba(14,5,38,${dim})`, backdropFilter: 'blur(3px)', opacity: on ? 1 : 0 }}>
-      <div style={{ width: dw * k, height: dh * k, position: 'relative' }}>
-        <div style={{ position: 'absolute', left: 0, top: 0, width: dw, height: dh, transform: `scale(${k})`, transformOrigin: '0 0' }}>
-          <div className={`${on ? 'a-pop ' : ''}h-full w-full`}>{children}</div>
+      <div style={{ width: dw * k, height: H * k, position: 'relative' }}>
+        <div ref={box} style={fit
+          ? { position: 'absolute', left: 0, top: 0, width: dw, maxHeight: maxH, display: 'flex', flexDirection: 'column', transform: `scale(${k})`, transformOrigin: '0 0' }
+          : { position: 'absolute', left: 0, top: 0, width: dw, height: dh, transform: `scale(${k})`, transformOrigin: '0 0' }}>
+          <div className={`${on ? 'a-pop ' : ''}${fit ? 'flex flex-col' : 'h-full w-full'}`} style={fit ? { flex: '1 1 auto', minHeight: 0 } : undefined}>{children}</div>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { ColorSwatches } from '../ui/ColorSwatches';
 import { assignColors, skinOf, mixColor, textOn } from '../game/palette';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { OIcon, Glyph } from '../art/OnlineIcons';
 import type { GlyphName } from '../art/OnlineIcons';
 import { Character, Dallal } from '../art/Characters';
@@ -28,6 +28,19 @@ function HowTo({ onClose }: { onClose: () => void }) {
   const mob = st.w < 560;
   const [open, setOpen] = useState<number[]>([0]);
   const toggle = (i: number) => setOpen((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i]));
+  /* ظل سفلي لما يكون فيه محتوى تحت السكرول — عشان يبان إن فيه باقي */
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const [more, setMore] = useState(false);
+  const syncMore = () => { const el = listRef.current; if (!el) return; setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 6); };
+  useEffect(() => {
+    const el = listRef.current; if (!el) return;
+    syncMore();
+    const ro = new ResizeObserver(syncMore);
+    ro.observe(el);
+    [...el.children].forEach((ch) => ro.observe(ch));
+    const t = setTimeout(syncMore, 90);
+    return () => { clearTimeout(t); ro.disconnect(); };
+  }, [open, mob]);
   /* كل رقم هنا مقروء من كود المحرك: engine.ts + data.ts (المراجع جنب كل بند) */
   const secs: { t: string; g: GlyphName; items: [GlyphName, string, string][] }[] = [
     {
@@ -107,13 +120,14 @@ function HowTo({ onClose }: { onClose: () => void }) {
     },
   ];
   return (
-    <Dialog dw={mob ? Math.max(300, st.w - 20) : 760} dh={mob ? Math.max(430, st.h - 40) : 500} z={60}>
+    <Dialog dw={mob ? Math.max(300, st.w - 20) : 760} dh={mob ? Math.max(430, st.h - 40) : 500} fitMaxVh={mob ? 0 : 0.85} z={60}>
       <div dir="rtl" className="flex h-full w-full flex-col overflow-hidden rounded-[var(--g-r-30)] border-2 border-[var(--c-gold)]/60 bg-[linear-gradient(180deg,#1a1233_0%,#120c26_55%,#0d0919_100%)] p-4 text-[var(--c-cream)] shadow-[0_18px_60px_rgba(0,0,0,0.55)]">
-        <div className="flex items-center justify-between">
+        <div className="flex shrink-0 items-center justify-between">
           <h2 className="font-display text-[length:var(--g-fs-30)] font-extrabold text-[var(--c-gold)]">طريقة اللعب</h2>
           <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border border-[var(--c-gold)]/50 text-base font-black text-[var(--c-gold)]">✕</button>
         </div>
-        <div className="scroll-y mt-2 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pl-1">
+        <div className="relative mt-2 flex min-h-0 flex-1 flex-col">
+        <div ref={listRef} onScroll={syncMore} className="scroll-y flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pl-1">
           {secs.map((s0, i) => {
             const isOpen = open.includes(i);
             return (
@@ -138,7 +152,9 @@ function HowTo({ onClose }: { onClose: () => void }) {
             );
           })}
         </div>
-        <Button variant="gold" size="md" onClick={onClose} className="mt-2 w-full">تمام</Button>
+        {more && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-9 rounded-b-xl bg-[linear-gradient(180deg,rgba(13,9,25,0)_0%,rgba(13,9,25,0.94)_100%)]" />}
+        </div>
+        <Button variant="gold" size="md" onClick={onClose} className="mt-2 w-full shrink-0">تمام</Button>
       </div>
     </Dialog>
   );
