@@ -8,7 +8,7 @@ import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, Time
 import { AutoFitText } from './AutoFit';
 import { LegendFlames } from './FireCanvas';
 export { LegendFlames };
-import { CARD_CATS, GROUPS, LEGEND_COLORS, RARITY_META, rarityOf, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum, moneyFull } from '../game/data';
+import { CARD_CATS, GROUPS, LEGEND_COLORS, LOAN_INTEREST_PCT, RARITY_META, rarityOf, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum, moneyFull } from '../game/data';
 import { PlacePhoto } from './PlacePhoto';
 import type { Engine } from '../game/engine';
 import { readCardAloud, stopCardReading, hasArabicVoice } from '../game/cardVoice';
@@ -1243,7 +1243,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
             ) : me.loan?.owed ? (
               <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-[var(--k-2a1206)]/85 p-2 text-center">
                 <span className="text-[11.5px] font-bold text-[var(--k-ffc46b)]">عليك قرض {fmt(me.loan.owed)}</span>
-                <span className="text-[10px] font-bold text-[var(--k-d9c8ff)]">فايدة 10% كل لفة</span>
+                <span className="text-[10px] font-bold text-[var(--k-d9c8ff)]">فايدة {LOAN_INTEREST_PCT}% كل لفة · بيتسدد تلقائي لما يكفي</span>
                 <Button variant="gold" disabled={!engine.canManage || me.money < me.loan.owed} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.repayLoan(me.idx)} className="!px-3 !py-1 !text-[12px]">💵 سدّد {fmt(me.loan.owed)}</Button>
               </div>
             ) : engine.loanLimit(me.idx) > 0 ? (
@@ -1251,7 +1251,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
                 <span className="text-[10px] font-bold text-[var(--k-d9c8ff)]">حد الاقتراض (بضمان عقاراتك)</span>
                 <span className="text-[16px] font-black leading-none text-[var(--k-ffdf6b)]">{fmt(engine.loanLimit(me.idx))}</span>
                 <Button variant="gold" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.takeLoan(me.idx, engine.loanLimit(me.idx))} className="!px-3 !py-1 !text-[12px]">⚡ اقترض</Button>
-                <span className="text-[9.5px] font-bold text-[var(--k-d9c8ff)]">الفايدة 10% كل لفة</span>
+                <span className="text-[9.5px] font-bold text-[var(--k-d9c8ff)]">فايدة {LOAN_INTEREST_PCT}% كل لفة · بيتسدد تلقائي لما يكفي</span>
               </div>
             ) : (
               <div className="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-[var(--g-white-10)] px-2 text-center text-[11px] font-bold leading-snug text-[var(--k-d9c8ff)]">محتاج عقارات غير مرهونة ومخلّصة الأقساط عشان تقترض</div>
@@ -1293,7 +1293,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
           </BankStation>
           {/* التقسيط */}
           <BankStation staff={BANK_STAFF.install} scroll>
-            <div className="rounded-xl bg-[var(--g-white-10)] px-2 py-1 text-center text-[11px] font-bold text-[var(--k-d9c8ff)]">مقدم 30% + 4 أقساط بفايدة 10%</div>
+            <div className="rounded-xl bg-[var(--g-white-10)] px-2 py-1 text-center text-[11px] font-bold text-[var(--k-d9c8ff)]">مقدم 30% + 4 أقساط (إجمالي 110% من السعر)</div>
             {!engine.settings.installments && <div className="rounded-xl bg-[var(--g-white-10)] px-2 py-2 text-center text-[12px] font-bold text-[var(--k-d9c8ff)]">التقسيط مقفول من إعدادات الماتش</div>}
             {engine.settings.installments && mine.filter((k) => s.props[k].debt).length === 0 && (
               <div className="rounded-xl bg-[var(--g-white-10)] px-2 py-3 text-center text-[12px] font-bold leading-relaxed text-[var(--k-d9c8ff)]">مفيش أقساط شغالة. اشتري عقار بزرار «بالتقسيط» وهتلاقيه هنا.</div>

@@ -8,7 +8,7 @@
  * التوازن: أسعار كل دولة = (نسبة ثابتة من رأس مال البداية) × رأس مال الدولة،
  * لذلك صعوبة اللعب متطابقة في الـ22 دولة مهما اختلفت العملة.
  */
-import { TILES } from './data';
+import { RENT_RATIO, SALARY_RATIO, TILES } from './data';
 import type { GroupId, Tile } from './data';
 
 export type PlaceType = 'governorate' | 'city' | 'region' | 'landmark';
@@ -1126,7 +1126,7 @@ const groupSlots: Record<GroupId, { tile: number; frac: number }[]> = GROUP_ORDE
 }, {} as Record<GroupId, { tile: number; frac: number }[]>);
 
 function buildCountry(raw: RawCountry): Country {
-  const economy = { startingBalance: raw.start, salary: nice(raw.start * 0.2), step: moneyStep(raw.start) };
+  const economy = { startingBalance: raw.start, salary: nice(raw.start * SALARY_RATIO), step: moneyStep(raw.start) };
   const groupNames = GROUP_ORDER.reduce((acc, g, i) => { acc[g] = raw.groups[i]; return acc; }, {} as Record<GroupId, string>);
 
   const places: CountryPlace[] = [];
@@ -1140,7 +1140,7 @@ function buildCountry(raw: RawCountry): Country {
       const [nameAr, type, note] = row;
       const price = nice(raw.start * slot.frac);
       const unit = Math.max(1, economy.step / 10);
-      const rent = Math.max(unit, Math.round((price * 0.12) / unit) * unit);
+      const rent = Math.max(unit, Math.round((price * RENT_RATIO) / unit) * unit);
       places.push({ id: placeId(raw.id, g, k), nameAr, type, group: g, note, tile: slot.tile });
       board[slot.tile] = {
         ...board[slot.tile],

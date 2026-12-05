@@ -5,7 +5,7 @@ import { OIcon } from '../art/OnlineIcons';
 import { Character, Dallal } from '../art/Characters';
 import { BankLogo, CityIllustration, PropertyArt } from '../art/Landmarks';
 import { Avatar, Button, Card, Chip, Coin, Confetti, Currency, Dialog, Die, IconButton, PlayerBadge, ProgressBar, PropertyCard, Stat, TimerBar, Toast0, Toggle, useStage } from '../ui/kit';
-import { CHARS, TILES } from '../game/data';
+import { CHARS, RENT_GROWTH_PCT, TILES } from '../game/data';
 import { nice } from '../game/countries';
 import { FlagBadge } from '../art/Flags';
 import type { Country } from '../game/countries';
@@ -179,14 +179,14 @@ export function Setup({ mode, country, onBack, onStart }: {
     if (isLocal) {
       onStart({
         mode: 'local', humanId: localChars[0], rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
-        events: evts, rentTax: rtax, loans, alliances: ally, rentGrowthPct: 11,
+        events: evts, rentTax: rtax, loans, alliances: ally, rentGrowthPct: RENT_GROWTH_PCT,
         countryId: country.id,
         seats: (() => { const cols = assignColors(localChars.map((id, i) => ({ id, color: localColors[i] }))); return localChars.map((id, i) => ({ id, kind: 'human' as const, label: names[i]?.trim() || `لاعب ${i + 1}`, color: cols[i] })); })(),
       });
     } else {
       onStart({
         mode: 'bots', humanId: sel, rounds, startCash: cash, installments: inst, auctions: auc, courtGrace: courtG, endMode,
-        events: evts, rentTax: rtax, loans, alliances: ally, rentGrowthPct: 11,
+        events: evts, rentTax: rtax, loans, alliances: ally, rentGrowthPct: RENT_GROWTH_PCT,
         countryId: country.id,
         botLevel: level, seats: (() => { const base = botSeats(sel, botCount, level, allIds).map((st) => st.kind === 'human' ? { ...st, label: myName.trim() || 'أنت', color: myColor } : st); const cols = assignColors(base); return base.map((st, i) => ({ ...st, color: cols[i] })); })(),
       });

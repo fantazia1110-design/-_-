@@ -116,6 +116,21 @@ const RAW: Raw[] = [
   ['prop', 'المطرية', 1.3 * M, 'brown', 'شجرة العذراء', 'الشجرة الشهيرة وبساطة الحي.'],
 ];
 
+/* ---------------- أرقام الاقتصاد (مصدر واحد لكل الأرقام) ---------------- */
+/** نسبة الإيجار الأساسي من سعر العقار (أرض فاضية) */
+export const RENT_RATIO = 0.12;
+/** نسبة مرتب اللفة من رأس المال الابتدائي للدولة */
+export const SALARY_RATIO = 0.30;
+/** فايدة القرض لكل لفة (٪ من المستحق) */
+export const LOAN_INTEREST_PCT = 10;
+/** تصاعد الإيجار الافتراضي كل جولة (٪ تراكمي) — 9 يعني ×1.09 كل جولة */
+export const RENT_GROWTH_PCT = 9;
+/** ضريبة الإيجار الافتراضية (٪ من الإيجار تروح للبنك) */
+export const RENT_TAX_PCT = 2;
+
+/** مضاعفات الإيجار للمستويات الست: أرض / بيت / عمارة / برج / فندق / مشروع */
+export const RENT_MULT = [1, 3, 7, 14, 22, 34];
+
 export const TILES: Tile[] = RAW.map((r, i) => {
   const price = r[2] ?? 0;
   return {
@@ -126,14 +141,12 @@ export const TILES: Tile[] = RAW.map((r, i) => {
     tag: r[4],
     desc: r[5],
     price,
-    rent: price ? Math.round(price * 0.12) : 0,
+    rent: price ? Math.round(price * RENT_RATIO) : 0,
     ...pos(i),
   };
 });
 
 export const SALARY = 1_500_000;
-/** مضاعفات الإيجار للمستويات الست: أرض / بيت / عمارة / برج / فندق / مشروع */
-export const RENT_MULT = [1, 4, 10, 22, 36, 55];
 export const LEVEL_NAMES = ['أرض فاضية', 'بيت', 'عمارة', 'برج', 'فندق', 'مشروع'];
 export const MAX_LEVEL = RENT_MULT.length - 1;
 /** تكلفة كل مستوى = 50% من سعر العقار */

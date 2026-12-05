@@ -228,7 +228,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           <Row icon="💰" title="ضريبة الإيجار المتغيرة" hint="من 2% لـ 8% من الإيجار للبنك حسب الحدث" tint="var(--c-violet2)">
             <Switch on={p.rentTax} onChange={(v) => up({ rentTax: v })} label="ضريبة الإيجار" />
           </Row>
-          <Row icon="🤝" title="القروض بضمان عقار" hint="قرض بفايدة 10% كل لفة من شاشة البنك" tint="var(--k-b06a00)">
+          <Row icon="🤝" title="القروض بضمان عقار" hint="قرض واحد بفايدة 10% كل لفة من شاشة البنك" tint="var(--k-b06a00)">
             <Switch on={p.loans} onChange={(v) => up({ loans: v })} label="القروض" />
           </Row>
           <Row icon="🛡️" title="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" tint="var(--k-0e8f6b)">

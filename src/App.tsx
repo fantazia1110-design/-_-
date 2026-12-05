@@ -15,6 +15,7 @@ import { SettingsScreen } from './screens/Settings';
 import type { Settings } from './game/engine';
 import type { GameMode, SeatConfig } from './game/modes';
 import { DEFAULT_COUNTRY_ID, countryOf } from './game/countries';
+import { RENT_GROWTH_PCT } from './game/data';
 import type { Country } from './game/countries';
 import { clearSave, readSave } from './game/save';
 import { applyPrefs } from './game/prefs';
@@ -179,7 +180,7 @@ function useViewport() {
 }
 
 /** إعدادات مباراة الأونلاين — بتُبنى من مقاعد الغرفة الحقيقية بعد اتصال الخادم */
-const ONLINE_DEFAULTS = { rounds: 30, startCash: 15_000_000, installments: true, auctions: true, countryId: DEFAULT_COUNTRY_ID, rentGrowthPct: 11 };
+const ONLINE_DEFAULTS = { rounds: 30, startCash: 15_000_000, installments: true, auctions: true, countryId: DEFAULT_COUNTRY_ID, rentGrowthPct: RENT_GROWTH_PCT };
 
 export default function App() {
   const vp = useViewport();

@@ -1,4 +1,4 @@
-import { CARDS, CHARS, JAIL_FEE, LEVEL_NAMES, JAIL_MAX_TRIES, LEGEND_CARDS, LEGEND_CHANCE, LEGEND_ENABLED, MAX_LEVEL, N, RENT_MULT, buildCost, charOf, fmt, rarityOf } from './data';
+import { CARDS, CHARS, JAIL_FEE, LEVEL_NAMES, JAIL_MAX_TRIES, LEGEND_CARDS, LEGEND_CHANCE, LEGEND_ENABLED, LOAN_INTEREST_PCT, MAX_LEVEL, N, RENT_GROWTH_PCT, RENT_MULT, RENT_TAX_PCT, buildCost, charOf, fmt, rarityOf } from './data';
 import type { LegendFx } from './data';
 import type { LegendDef } from './data';
 import type { CardDef, CharId, GroupId, Mood, Tile } from './data';
@@ -38,13 +38,13 @@ export interface Settings {
   resume?: MatchSave | null;
   /** الأحداث الاقتصادية بين الجولات — الافتراضي شغال */
   events?: boolean;
-  /** ضريبة إيجار متغيرة (2-8% حسب الحدث) — الافتراضي شغال */
+  /** ضريبة إيجار متغيرة (حسب الحدث) — الافتراضي شغال، والأساس RENT_TAX_PCT */
   rentTax?: boolean;
-  /** القروض بضمان عقار — الافتراضي مقفول */
+  /** القروض بضمان عقار — الافتراضي شغال (قرض واحد، فايدة LOAN_INTEREST_PCT% كل لفة) */
   loans?: boolean;
   /** التحالفات بين اللاعبين — الافتراضي مقفول */
   alliances?: boolean;
-  /** تصاعد الإيجار: نسبة زيادة تراكمية كل جولة (مثلا 11 = الإيجار ×1.11 كل جولة) — الافتراضي 0 */
+  /** تصاعد الإيجار: نسبة زيادة تراكمية كل جولة (مثلا 7 = الإيجار ×1.07 كل جولة) — الافتراضي RENT_GROWTH_PCT */
   rentGrowthPct?: number;
 }
 export interface Player {
@@ -359,7 +359,7 @@ export class Engine {
     this.s = {
       players, props, round: 1, total: settings.rounds, turn: 0, phase: 'idle',
       dice: null, rollId: 0, showDice: false, paused: false, popup: null, trade: null, auction: null, card: null,
-      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, groupCele: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: 4, alliances: [], pacts: [], meteor: 0, reverseDir: 0, rentDouble: 0, rentCut: null, allyExp: [], legendBag: [], legendLast: null, targeting: null, dragon: null, dragonHappened: false,
+      toasts: [], log: [], pops: [], mood: {}, fx: [], moving: null, banner: null, groupCele: null, ranking: [], marks: {}, event: null, ledger: [], rentTaxRate: RENT_TAX_PCT, alliances: [], pacts: [], meteor: 0, reverseDir: 0, rentDouble: 0, rentCut: null, allyExp: [], legendBag: [], legendLast: null, targeting: null, dragon: null, dragonHappened: false,
     };
     if (resume) this.restore(resume);
   }
@@ -721,7 +721,7 @@ export class Engine {
   /* ---------- القروض بضمان عقار ---------- */
   /** حد القرض: 50% من قيمة رهن العقارات غير المرهونة واللي مفيش عليها أقساط */
   loanLimit(idx: number): number {
-    if (this.settings.loans !== true) return 0;
+    if (this.settings.loans === false) return 0;
     const base = this.ownedTiles(idx)
       .filter((k) => { const st = this.s.props[k]; return !st.mortgaged && !st.debt; })
       .reduce((sum, k) => sum + this.mortgageValue(k), 0);
@@ -731,14 +731,14 @@ export class Engine {
   takeLoan(idx: number, amount: number): boolean {
     const p = this.P(idx);
     amount = Math.round(amount);
-    if (this.settings.loans !== true || p.bankrupt || p.loan?.owed) return false;
+    if (this.settings.loans === false || p.bankrupt || p.loan?.owed) return false;
     const limit = this.loanLimit(idx);
     if (!Number.isFinite(amount) || amount < this.step || amount > limit) return false;
     amount = roundTo(amount, this.step);
     p.loan = { owed: amount };
     this.gain(idx, amount);
-    this.book('قرض', null, idx, amount, 'قرض بضمان عقار (فايدة 10% كل لفة)');
-    this.toast(`${p.name} اقترض ${fmt(amount)} من البنك بضمان عقاراته 🤝 (فايدة 10% كل لفة)`, 'warn', { icon: '🤝', title: 'قرض بضمان عقار', reason: 'فايدة 10% بتتحسب كل لفة لحد السداد', amount, sign: '+', who: p.name });
+    this.book('قرض', null, idx, amount, `قرض بضمان عقار (فايدة ${LOAN_INTEREST_PCT}% كل لفة)`);
+    this.toast(`${p.name} اقترض ${fmt(amount)} من البنك بضمان عقاراته 🤝 (فايدة ${LOAN_INTEREST_PCT}% كل لفة)`, 'warn', { icon: '🤝', title: 'قرض بضمان عقار', reason: `المستحق بيزيد ${LOAN_INTEREST_PCT}% كل لفة لحد السداد`, amount, sign: '+', who: p.name });
     voice.play(p.id, 'loan');
     this.persist();
     this.emit();
@@ -811,7 +811,7 @@ export class Engine {
     return true;
   }
   /** مضاعف تصاعد الإيجار الحالي: (1 + نسبة)^(الجولة-1) */
-  rentGrowth() { const p = this.settings.rentGrowthPct ?? 0; return p > 0 ? Math.pow(1 + p / 100, Math.max(0, this.s.round - 1)) : 1; }
+  rentGrowth() { const p = this.settings.rentGrowthPct ?? RENT_GROWTH_PCT; return p > 0 ? Math.pow(1 + p / 100, Math.max(0, this.s.round - 1)) : 1; }
   rentOf(tile: number) {
     const t = this.board[tile]; const st = this.s.props[tile];
     if (st.mortgaged) return 0;
@@ -866,18 +866,31 @@ export class Engine {
     this.pop(from, -amount); this.pop(to, amount);
     this.ensureSolvent(from, to);
   }
-  /** تصفية آلية عند العجز: بيع مباني للبنك (50% من التكلفة) ثم رهن عقارات (50% من السعر)، وبعدها إفلاس */
-  private ensureSolvent(idx: number, creditor: number | null = null) {
+  /** أصول اللاعب اللي يقدر يرهنها أو يبيعها بنفسه دلوقتي (نفس شروط أزرار الرهن والبيع) */
+  private selfLiquidAssets(idx: number) {
+    let mortgage = 0; let count = 0; let buildings = 0;
+    for (const k of this.ownedTiles(idx)) {
+      const st = this.s.props[k]; const t = this.board[k];
+      if (st.level > 0) { if (this.canSellBuilding(idx, k)) buildings += this.buildingSaleValue(k); continue; }
+      if (st.mortgaged || st.debt) continue;
+      if (t.group && this.groupTiles(t.group).some((g) => (this.s.props[g.i]?.level ?? 0) > 0)) continue;
+      mortgage += this.mortgageValue(k); count++;
+    }
+    return { mortgage, count, buildings };
+  }
+  /** تصفية أصول لحد ما الكاش يوصل للهدف: بيع مباني للبنك (50% من التكلفة) ثم رهن عقارات (50% من السعر) */
+  private liquidate(idx: number, target = 0): number {
     const p = this.P(idx);
+    let raised = 0;
     let guard = 0;
-    while (p.money < 0 && guard++ < 300) {
+    while (p.money < target && guard++ < 300) {
       /* 1) بيع مباني للبنك بـ 50% من تكلفتها (من الأعلى مستوى) */
       const built = this.ownedTiles(idx).filter((k) => this.s.props[k].level > 0)
         .sort((a, b) => this.s.props[b].level - this.s.props[a].level || this.board[a].price - this.board[b].price);
       if (built.length) {
         const k = built[0]; const st = this.s.props[k]; const t = this.board[k];
         const val = this.buildingSaleValue(k);
-        p.money += val; st.level--;
+        p.money += val; st.level--; raised += val;
         this.book('بيع مبنى إجباري', null, idx, val, t.name);
         this.toast(`${p.name} باع مبنى في ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn', { icon: '🏚️', title: 'بيع مبنى لسداد دين', reason: `مبنى في ${t.name}`, amount: val, sign: '+', who: p.name });
         continue;
@@ -888,13 +901,26 @@ export class Engine {
       if (!owned.length) break;
       const k = owned[0]; const st = this.s.props[k]; const t = this.board[k];
       const val = this.mortgageValue(k);
-      p.money += val; st.mortgaged = true;
+      p.money += val; st.mortgaged = true; raised += val;
       this.book('رهن إجباري', null, idx, val, t.name);
-      this.toast(`${p.name} رهن ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn', { icon: '🏦', title: 'رهن لسداد دين', reason: `${t.name} اترهن للبنك`, amount: val, sign: '+', who: p.name });
+      this.toast(`${p.name} رهن ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn', { icon: '🏦', title: 'رهن لسداد دين', reason: `${t.name} اترهن للبنك · الإيجار عليه وقف`, amount: val, sign: '+', who: p.name });
     }
+    return raised;
+  }
+  /** تصفية آلية عند العجز + المحكمة لو لسه مش قادر */
+  private ensureSolvent(idx: number, creditor: number | null = null) {
+    const p = this.P(idx);
+    if (p.money >= 0) return;
+    /* اللاعب البشري بياخد القرار بنفسه: لو عنده حاجة يرهنها أو يبيعها، بنسجّل الدين وبنمهله.
+       التصفية الآلية بتحصل بس لو المهلة خلصت (courtCheck). */
+    if (p.human) {
+      const own = this.selfLiquidAssets(idx);
+      if (own.mortgage + own.buildings > 0) { this.enterCourt(idx, creditor); return; }
+    }
+    this.liquidate(idx, 0);
     if (p.money < 0) this.enterCourt(idx, creditor);
   }
-  /** المحكمة الآلية: إشعار بالدين ومهلة حسب الإعدادات، وبعدها إفلاس تلقائي */
+  /** المحكمة: إشعار بالدين والمهلة + اللي يقدر يرهنه أو يبيعه قبل الإفلاس */
   private enterCourt(idx: number, creditor: number | null) {
     const p = this.P(idx);
     const debt = -p.money;
@@ -907,7 +933,16 @@ export class Engine {
       p.court = { creditor, amount: debt, left: this.courtGraceRounds() };
     }
     const grace = p.court.left;
-    this.toast(`⚖️ ${p.name} تحت المحكمة: عليه ${fmt(p.court.amount)}${creditor !== null ? ` ل${this.P(creditor).name}` : ' للبنك'} ومعاه ${grace === 1 ? 'جولة واحدة' : `${grace} جولات`} يسدد وإلا هيفلس`, 'bad', { icon: '⚖️', title: 'محكمة', reason: `دين ${fmt(p.court.amount)} · المهلة ${grace} جولة`, amount: p.court.amount, sign: '-', who: p.name });
+    const who = creditor !== null ? `لـ ${this.P(creditor).name}` : 'للبنك';
+    const own = this.selfLiquidAssets(idx);
+    const tips: string[] = [];
+    if (own.mortgage > 0) tips.push(`ارهن ${own.count === 1 ? 'عقارك' : `${own.count} عقارات`} وتجيب ${fmt(own.mortgage)}`);
+    if (own.buildings > 0) tips.push(`بيع مبنى وتجيب ${fmt(own.buildings)}`);
+    const graceText = grace === 1 ? 'جولة واحدة' : `${grace} جولات`;
+    const reason = tips.length
+      ? `محتاج ${fmt(p.court.amount)} ${who} خلال ${graceText}: ${tips.join(' · ')} — سدّد قبل نهاية المهلة، ولو ما سددتش البنك هيبيع ويرهن بالنيابة عنك وبعدين إفلاس`
+      : `محتاج ${fmt(p.court.amount)} ${who} خلال ${graceText} — مفيش عقار تتبيع أو تترهن، فسدّد من الكاش أو اتفق مع الدائن`;
+    this.toast(`⚖️ ${p.name} تحت المحكمة: عليه ${fmt(p.court.amount)} ${who} ومعاه ${graceText} يسدد وإلا هيفلس`, 'bad', { icon: '⚖️', title: 'محكمة', reason, amount: p.court.amount, sign: '-', who: p.name });
     voice.play(p.id, 'court');
     this.mood(idx, 'sad');
     this.persist(); this.emit();
@@ -929,13 +964,29 @@ export class Engine {
     }
     c.left--;
     if (c.left <= 0) {
-      this.toast(`⚖️ انتهت مهلة ${p.name} وما سددش دين المحكمة`, 'bad', { icon: '⚖️', title: 'انتهت المهلة', reason: `دين ${fmt(c.amount)} لم يُسدد`, who: p.name });
+      /* آخر فرصة: البنك بيبيع ويرهن اللي يقدر عليه قبل الإفلاس */
+      const raised = this.liquidate(idx, c.amount);
+      if (p.money >= c.amount) {
+        p.money -= c.amount;
+        this.pop(idx, -c.amount);
+        if (c.creditor !== null && !this.P(c.creditor).bankrupt) { this.P(c.creditor).money += c.amount; this.pop(c.creditor, c.amount); }
+        this.book('سداد دين محكمة', idx, c.creditor, c.amount, 'بعد تصفية أصوله');
+        this.toast(`⚖️ ${p.name} نجا من الإفلاس: البنك باع ورهن أصوله وجاب ${fmt(raised)} وسدد ${fmt(c.amount)} ✅`, 'good', { icon: '✅', title: 'نجاة من الإفلاس', reason: `تصفية الأصول غطّت الدين ${fmt(c.amount)}`, amount: c.amount, sign: '-', who: p.name });
+        p.court = undefined;
+        this.persist(); this.emit();
+        return true;
+      }
       const creditor = c.creditor;
       p.court = undefined;
+      this.toast(`⚖️ انتهت مهلة ${p.name}: دين ${fmt(c.amount)} ما اتسددش`, 'bad', { icon: '⚖️', title: 'انتهت المهلة', reason: creditor !== null ? `الدين ${fmt(c.amount)} بيروح لـ ${this.P(creditor).name} وملكياته تنتقل ليه` : `الدين ${fmt(c.amount)} للبنك وعقاراته هتتباع في مزاد البنك`, who: p.name });
       this.goBankrupt(idx, creditor);
       return false;
     }
-    this.toast(`⚖️ ${p.name} لسه تحت المحكمة: فاضل ${c.left === 1 ? 'جولة واحدة' : `${c.left} جولات`} يسدد ${fmt(c.amount)}`, 'warn', { icon: '⚖️', title: 'تذكير محكمة', reason: `دين ${fmt(c.amount)} · فاضل ${c.left} جولة`, amount: c.amount, sign: '-', who: p.name });
+    /* تذكير كل دور: الدين، فاضل كام، واللي يقدر يرهنه أو يبيعه */
+    const own = this.selfLiquidAssets(idx);
+    const canRaise = own.mortgage + own.buildings;
+    const hint = canRaise > 0 ? `تقدر تجيب ${fmt(canRaise)} برهن أو بيع أصولك` : 'مفيش أصول تتبيع — سدّد من الكاش';
+    this.toast(`⚖️ ${p.name} لسه تحت المحكمة: فاضل ${c.left === 1 ? 'جولة واحدة' : `${c.left} جولات`} يسدد ${fmt(c.amount)}`, 'warn', { icon: '⚖️', title: 'تذكير محكمة', reason: `الدين ${fmt(c.amount)} · معاك ${fmt(p.money)} · ${hint}`, amount: c.amount, sign: '-', who: p.name });
     this.persist(); this.emit();
     return true;
   }
@@ -1496,7 +1547,7 @@ export class Engine {
   private botFinance(idx: number) {
     const p = this.P(idx); if (p.bankrupt || p.human) return;
     const ai = this.botAI(idx);
-    if (this.settings.loans === true) {
+    if (this.settings.loans !== false) {
       if (p.loan?.owed) {
         if (p.money > p.loan.owed + ai.buildReserve) this.repayLoan(idx);
       } else if (p.money < ai.buildReserve * 0.5 && this.ownedTiles(idx).length >= 2 && Math.random() < 0.6) {
@@ -1586,7 +1637,7 @@ export class Engine {
       const g = pick(groups);
       const boom = kind === 'boom';
       this.s.marks[g] = { mult: boom ? 1.4 : 0.7, left: 3 };
-      this.s.rentTaxRate = boom ? 8 : 2;
+      this.s.rentTaxRate = boom ? RENT_TAX_PCT * 2 : Math.max(1, Math.round(RENT_TAX_PCT / 2));
       this.showEvent(boom ? '📈' : '📉', boom ? 'طفرة عقارية' : 'انهيار في السوق',
         `«${gname(g)}»: الإيجارات ${boom ? '×1.4' : '×0.7'} لمدة 3 جولات · ضريبة الإيجار بقت ${this.s.rentTaxRate}%`, boom ? 'good' : 'bad');
     } else if (kind === 'project') {
@@ -1597,7 +1648,7 @@ export class Engine {
         const o = this.s.props[k]?.owner;
         if (o !== null && o !== undefined && !this.P(o).bankrupt) { this.gain(o, bonus); n++; }
       }
-      this.s.rentTaxRate = 3;
+      this.s.rentTaxRate = RENT_TAX_PCT;
       this.showEvent('🏗️', 'مشروع قومي', `منطقة «${gname(g)}»: كل مالك عقار فيها +${fmt(bonus)}${n ? '' : ' (ما فيش ملاك)'} · ضريبة الإيجار بقت 3%`, 'good');
     } else {
       const per = this.money(50_000);
@@ -1605,7 +1656,7 @@ export class Engine {
         const n = this.ownedTiles(p.idx).length;
         if (n) this.charge(p.idx, n * per);
       }
-      this.s.rentTaxRate = 7;
+      this.s.rentTaxRate = RENT_TAX_PCT + 1;
       this.showEvent('🧾', 'حملة ضرائب', `${fmt(per)} على كل عقار بيملكه اللاعب · ضريبة الإيجار بقت 7%`, 'bad');
     }
     this.persist();
@@ -1625,21 +1676,47 @@ export class Engine {
   }
 
 
-  /* تحذير قبل الإفلاس: رصيد اللاعب البشري قليل → يقوله يرهن إيه (مرة كل 3 جولات) */
+  /* تحذير قبل المحكمة: كاش اللاعب البشري قليل → يقولّه يرهن إيه أو يقترض (مرة كل 3 جولات) */
   private lastLowCashRound = -9;
   private lowCashWarning(p: Player) {
-    if (!p.human || p.bankrupt) return;
-    if (p.money >= this.settings.startCash * 0.2 || this.s.round - this.lastLowCashRound < 3) return;
+    if (!p.human || p.bankrupt || p.court) return;
+    if (p.money >= this.settings.startCash * 0.25 || this.s.round - this.lastLowCashRound < 3) return;
     this.lastLowCashRound = this.s.round;
     const cand = this.ownedTiles(p.idx).filter((k) => {
       const st = this.s.props[k]; const t = this.board[k];
       if (!st || st.mortgaged || st.level > 0 || st.debt) return false;
       return !(t.group && this.groupTiles(t.group).some((g) => (this.s.props[g.i]?.level ?? 0) > 0));
     }).sort((a, b) => this.board[a].price - this.board[b].price);
+    const loan = this.loanLimit(p.idx);
     const tip = cand.length
       ? `ارهن «${this.board[cand[0]].name}» وخد ${fmt(this.mortgageValue(cand[0]))} (اضغط على العقار على اللوحة واختار رهن)`
-      : 'مفيش عقار تقدر ترهنه دلوقتي: بيع مبنى أو اتفق على صفقة تداول';
-    this.toast(`⚠️ رصيدك قليل (${fmt(p.money)}) وقريب من الإفلاس`, 'warn', { icon: '⚠️', title: 'تحذير إفلاس', reason: tip });
+      : loan > 0
+        ? `مفيش عقار ترهنه دلوقتي — تقدر تقترض لحد ${fmt(loan)} بضمان عقاراتك`
+        : 'مفيش أصول تتصرف: بيع مبنى أو اتفق على صفقة تداول';
+    this.toast(`⚠️ كاشك قليل (${fmt(p.money)}) — قربت من المحكمة`, 'warn', { icon: '⚠️', title: 'تحذير كاش قليل', reason: tip });
+  }
+  /* تذكير واحد مختصر لكل حاجة في البنك (قرض · رهن · أقساط · ضريبة) — كل جولتين */
+  private lastBankReminderRound = -9;
+  private bankReminder(p: Player) {
+    if (!p.human || p.bankrupt || p.court) return;
+    if (this.s.round - this.lastBankReminderRound < 2) return;
+    const parts: string[] = [];
+    if (p.loan?.owed) parts.push(`قرضك ${fmt(p.loan.owed)} (فايدة ${LOAN_INTEREST_PCT}% كل لفة) — «سدّد» بيسدده كامل`);
+    const mortgaged = this.ownedTiles(p.idx).filter((k) => this.s.props[k].mortgaged);
+    if (mortgaged.length) {
+      const cost = mortgaged.reduce((sum, k) => sum + this.unmortgageCost(k), 0);
+      parts.push(`${mortgaged.length} عقار مرهون (الإيجار عليهم واقف) — فك الرهن بـ ${fmt(cost)}`);
+    }
+    const debts = this.ownedTiles(p.idx).filter((k) => this.s.props[k].debt);
+    if (debts.length) {
+      const per = debts.reduce((sum, k) => sum + (this.s.props[k].debt?.amount ?? 0), 0);
+      const left = Math.min(...debts.map((k) => this.s.props[k].debt?.left ?? 0));
+      parts.push(`أقساط ${fmt(per)} كل لفة (أقرب عقار فاضل ${left} قسط)`);
+    }
+    if (this.settings.rentTax !== false) parts.push(`ضريبة الإيجار ${this.s.rentTaxRate}% من كل إيجار`);
+    if (!parts.length) return;
+    this.lastBankReminderRound = this.s.round;
+    this.toast(`🏦 تذكير البنك: ${parts[0]}`, 'info', { icon: '🏦', title: 'تذكير البنك', reason: parts.join(' · ') });
   }
   private async playTurn(idx: number) {
     const p = this.P(idx);
@@ -1655,6 +1732,7 @@ export class Engine {
     voice.play(p.id, 'turn-start');
     this.later(() => { this.s.banner = null; this.emit(); }, 1500);
     this.lowCashWarning(p);
+    this.bankReminder(p);
     await this.wait(700);
     if (p.skip > 0) {
       p.skip--;
@@ -1898,12 +1976,14 @@ export class Engine {
         p.loanGrace--;
         if (p.human) this.toast(`ختم النجاة: فايدة القرض متجمّدة (فاضل ${p.loanGrace} لفة) 🕊️`, 'info');
       } else {
-        const next = roundTo(p.loan.owed * 1.1, this.step);
-        if (next > p.loan.owed) {
-          if (p.human) this.toast(`فايدة القرض (10%): المستحق على ${p.name} بقى ${fmt(next)} 🤝`, 'warn');
-          p.loan.owed = next;
-        }
+        const next = roundTo(p.loan.owed * (1 + LOAN_INTEREST_PCT / 100), this.step);
+        if (next > p.loan.owed) p.loan.owed = next;
       }
+      /* السداد التلقائي: لما الكاش يكفي القرض ويسيب نص مرتب احتياطي */
+      const owed = p.loan?.owed ?? 0;
+      const buffer = roundTo(this.economy.salary * 0.5, this.step);
+      if (owed > 0 && p.money >= owed + buffer) this.repayLoan(idx);
+      else if (owed > 0 && p.human) this.toast(`🤝 قرضك بقى ${fmt(owed)} (فايدة ${LOAN_INTEREST_PCT}% كل لفة)`, 'info', { icon: '🤝', title: 'تذكير القرض', reason: `المستحق ${fmt(owed)} · بيتسدد تلقائي لما كاشك يكفي، أو اضغط «سدّد»`, amount: owed, sign: '-', who: p.name });
     }
     /* تعويض المتأخر: اللي صافي ثروته أقل من 70% من المتصدر بياخد راتب +25% */
     const salary = this.isTrailing(idx) ? roundTo(this.economy.salary * 1.25, this.step) : this.economy.salary;

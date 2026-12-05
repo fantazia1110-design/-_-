@@ -62,7 +62,7 @@ export const DEFAULT_PREFS: Prefs = {
   auctions: true,
   events: true,
   rentTax: true,
-  loans: false,
+  loans: true,
   alliances: false,
   dallal: 'auto',
 };
