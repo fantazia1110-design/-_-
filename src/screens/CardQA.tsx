@@ -1,5 +1,5 @@
 import { CARDS, LEGEND_CARDS, rarityOf, RARITY_META } from '../game/data';
-import { cardFaceUrl, COURT_VARIANTS } from '../reel3d/face.js';
+import { cardFaceUrl, COURT_VARIANTS, COURT_DEFAULT } from '../reel3d/face.js';
 import { useFacesReady } from '../reel3d/face.js';
 
 /**
@@ -14,7 +14,7 @@ export default function CardQA() {
   const card = list[i] || list[0];
   const isLegend = deck === 'legend';
   const isCourt = deck === 'stamp';
-  const v = isCourt ? (q.get('v') || 'a') : '';
+  const v = isCourt ? (q.get('v') || COURT_DEFAULT) : '';
   const cmp = q.get('cmp') === '1';
   const legacy = q.get('legacy') === '1';
   const cv = COURT_VARIANTS[v] ? v : '';

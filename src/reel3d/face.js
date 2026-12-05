@@ -64,6 +64,8 @@ export function useFacesReady() {
 /* كارت المحكمة — إعادة تركيب: لون حكم واحد + رمادي/أسود محايد بس.
    الفرق بين النسخ في التركيب والوزن، مش في اللون. */
 export const COURT_ACCENT = '#c8102e';
+/* النسخة اللي بتتشحن في اللعبة — ب (الوزن تحت الاسم + إطار شعرة) */
+export const COURT_DEFAULT = 'b';
 export const COURT_VARIANTS = {
   /* a: خط ثقيل — إطار مزدوج تقيل + أيقونة كبيرة silhouette + خط لون جنب الاسم */
   a: { frame: COURT_ACCENT, weight: 'heavy', frameLines: 2, frameW: 4, iconScale: 0.82, barRule: 6, descAlign: 'center' },
@@ -133,7 +135,7 @@ function drawTab(c, str, cx, y) {
   c.textAlign = prevAlign;
 }
 
-export function makeCourtCanvas(card, scale = TEXS, V = COURT_VARIANTS.a) {
+export function makeCourtCanvas(card, scale = TEXS, V = COURT_VARIANTS[COURT_DEFAULT]) {
   const cv = document.createElement('canvas'); cv.width = Math.round(GW * scale); cv.height = Math.round(GH * scale);
   const c = cv.getContext('2d'); c.scale(scale, scale);
   const A = V.frame;
@@ -220,7 +222,7 @@ export function makeFrontCanvas(card, scale = TEXS, frame = null) {
   const cv = document.createElement('canvas'); cv.width = Math.round(GW * scale); cv.height = Math.round(GH * scale); const c = cv.getContext('2d'); c.scale(scale, scale);
   const R = RAR[card.r] || RAR.gold;
   /* كارت المحكمة ليه رسمة مبنية من جديد (تركيب مش تلوين) — legacy بيرجّع القديم للمقارنة بس */
-  if (card.r === 'ruby' && !card.legacyCourt) return makeCourtCanvas(card, scale, COURT_VARIANTS[card.courtVar] || COURT_VARIANTS.a);
+  if (card.r === 'ruby' && !card.legacyCourt) return makeCourtCanvas(card, scale, COURT_VARIANTS[card.courtVar] || COURT_VARIANTS[COURT_DEFAULT]);
   const V = (card.r === 'ruby' && card.legacyCourt && card.courtVar && COURT_VARIANTS_OLD[card.courtVar]) ? COURT_VARIANTS_OLD[card.courtVar] : null;
   /* R.hex رقم للثري، والتدرج محتاج نص — بنحوّله مرة واحدة */
   const RH = typeof R.hex === 'string' ? R.hex : '#' + R.hex.toString(16).padStart(6, '0');
@@ -332,7 +334,8 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
 const _urlCache = {};
 export function cardFaceUrl(card, scale = 2, frame = null) {
   /* الكروت الأسطورية بتشارك كروت عادية في نفس الـ id، فالكاش لازم يفرّق بالديك والعنوان */
-  const key = `${card.deck || ''}:${card.id}:${card.title || ''}@${scale}@${frame || ''}@${card.courtVar || ''}@${card.legacyCourt ? 'old' : ''}`;
+  const cvKey = card.r === 'ruby' && !card.legacyCourt ? (card.courtVar || COURT_DEFAULT) : '';
+  const key = `${card.deck || ''}:${card.id}:${card.title || ''}@${scale}@${frame || ''}@${cvKey}@${card.legacyCourt ? 'old' : ''}`;
   if (!_urlCache[key]) _urlCache[key] = makeFrontCanvas(card, scale, frame).toDataURL('image/png');
   return _urlCache[key];
 }
