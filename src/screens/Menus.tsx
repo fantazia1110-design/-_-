@@ -9,7 +9,8 @@ import { CHARS, TILES } from '../game/data';
 import { nice } from '../game/countries';
 import { FlagBadge } from '../art/Flags';
 import type { Country } from '../game/countries';
-import { tourOf, tourBg } from '../game/tours';
+import { tourOf } from '../game/tours';
+import { CityBackdrop, usePreloadCityImages } from '../ui/CityBackdrop';
 import type { CharId, Mood } from '../game/data';
 import type { Settings } from '../game/engine';
 import { BOT_LEVELS, botSeats } from '../game/modes';
@@ -129,6 +130,7 @@ export function Setup({ mode, country, onBack, onStart }: {
   mode: GameMode; country: Country; onBack: () => void; onStart: (s: Settings) => void; onChangeCountry?: (c: Country) => void;
 }) {
   const isLocal = mode === 'local';
+  usePreloadCityImages();
   const allIds = CHARS.map((c) => c.id) as CharId[];
   const [sel, setSel] = useState<CharId>('youssef');
   const [endMode, setEndMode] = useState<'timed' | 'open'>('timed');
@@ -207,8 +209,9 @@ export function Setup({ mode, country, onBack, onStart }: {
   );
 
   return (
-    <div className="scroll-y relative h-full w-full" dir="rtl" style={{ background: tourBg(tour) }}>
-      <div className="a-slide-up mx-auto flex min-h-full max-w-[1100px] flex-col gap-6 px-5 py-6 landscape:flex-row landscape:items-center landscape:gap-8 landscape:px-8">
+    <div className="scroll-y relative h-full w-full" dir="rtl">
+      <CityBackdrop tour={tour} />
+      <div className="a-slide-up relative mx-auto flex min-h-full max-w-[1100px] flex-col gap-6 px-5 py-6 landscape:flex-row landscape:items-center landscape:gap-8 landscape:px-8">
         <div className="flex flex-1 flex-col gap-5">
           <div className="flex items-center gap-4 pb-1">
             <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>

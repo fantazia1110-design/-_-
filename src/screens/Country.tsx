@@ -15,7 +15,8 @@ import { sfx } from '../game/sfx';
 import { EGYPT_IMAGES, placeImageUrl } from '../game/place-images';
 import { GROUP_ORDER } from '../game/countries';
 import { extraThumbUrl } from '../game/extra-images';
-import { TOURS, tourOf, tourBg } from '../game/tours';
+import { TOURS, tourOf } from '../game/tours';
+import { CityBackdrop, usePreloadCityImages } from '../ui/CityBackdrop';
 
 const GROUP_COLORS: Record<string, string> = {
   sky: '#38bdf8', red: '#f87171', orange: '#fb923c', teal: '#2dd4bf',
@@ -45,6 +46,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
 }) {
   const [countryId, setCountryId] = useState(currentId);
   const [showRegions, setShowRegions] = useState(false);
+  usePreloadCityImages();
   const tour = tourOf(countryId);
   const country = countryOf(tour.id);
 
@@ -54,7 +56,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
   return (
     <div dir="rtl" className="relative h-full w-full overflow-hidden bg-app">
       {/* خلفية الطور — طبقة جديدة بتتلاشى فوق اللي قبلها مع كل تبديل */}
-      <div key={tour.id} className="tour-bg pointer-events-none absolute inset-0" style={{ background: tourBg(tour) }} />
+      <CityBackdrop tour={tour} />
 
       <div className="relative mx-auto flex h-full w-full max-w-[560px] flex-col gap-[var(--sp-3)] overflow-y-auto px-[var(--sp-4)] py-[var(--sp-4)]">
 
