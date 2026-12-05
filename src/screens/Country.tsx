@@ -15,6 +15,7 @@ import { sfx } from '../game/sfx';
 import { EGYPT_IMAGES, placeImageUrl } from '../game/place-images';
 import { GROUP_ORDER } from '../game/countries';
 import { extraThumbUrl } from '../game/extra-images';
+import { regionCount } from '../ui/RegionGroups';
 import { TOURS, tourOf } from '../game/tours';
 import { CityBackdrop, usePreloadCityImages } from '../ui/CityBackdrop';
 
@@ -100,7 +101,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
                   {t.icon}
                 </span>
                 <span className="w-full text-[13px] font-black leading-tight text-white">{t.nameAr}</span>
-                <span className="w-full text-[length:var(--g-fs-9-5)] font-bold leading-[1.25] text-white/70">{t.tag}</span>
+                <span className="w-full text-[length:var(--g-fs-9-5)] font-bold leading-[1.25] text-white/70">{t.tag}{t.id === 'eg' ? ` · ${regionCount(countryOf(t.id))} محافظة` : ''}</span>
                 <span className="mt-[var(--sp-1)] h-[3px] w-full rounded-full" style={{ background: `linear-gradient(90deg, ${t.a}, ${t.b})`, opacity: on ? 1 : .45 }} />
               </button>
             );

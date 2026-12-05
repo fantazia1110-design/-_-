@@ -86,7 +86,7 @@ type Props = { o: ReturnType<typeof useOnline>; say: (t: string) => void };
 /* شاشة الدخول الموحّدة قبل تسجيل الدخول: رسمة كبيرة + سطر واحد + طرق الدخول تحت بعض بنفس المقاس */
 function SignInGate({ o, icon, title, line }: { o: Props['o']; icon: OnlineIconName; title: string; line: string }) {
   return (
-    <Card className="p-5">
+    <Card className="my-auto p-5">
       <div className="flex flex-col items-center text-center">
         <span className="grid h-24 w-24 place-items-center rounded-full ring-4 ring-white/70" style={{ background: 'var(--th-head-grad)', boxShadow: '0 8px 0 var(--g-night-25)' }}>
           <OIcon name={icon} size={54} />
