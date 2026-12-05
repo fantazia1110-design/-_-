@@ -404,6 +404,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
               onSound={() => { setMuted(!muted); voice.setMuted(!muted); setM(!muted); if (muted) sfx.click(); }}
               onExit={() => setConfirmExit(true)}
               tx={tx}
+              k={k}
               toolbar={toolbar}
             onBank={() => setBank({ open: true, tile: null })}
             />

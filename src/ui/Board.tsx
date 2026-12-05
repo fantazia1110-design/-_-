@@ -217,7 +217,7 @@ export function Buildings({ level, color, dim }: { level: number; color: string;
   );
 }
 
-function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; onClick: () => void; tx: number; focus: number | null }) {
+function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: Engine; onClick: () => void; tx: number; k?: number; focus: number | null }) {
   const s = engine.s;
   /* استهداف خانة لكارت أسطوري: الخانات المؤهلة تنبض بالذهبي */
   const targeted = engine.legendTileEligible(t.i);
@@ -282,6 +282,23 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
   const shortUnit = /^مليون/.test(priceUnit) ? 'م' : /^ألف/.test(priceUnit) ? 'أ' : priceUnit;
   const photo = placeImageUrl(engine.country.id, t.i);
   const lvl = Math.max(0, Math.min(5, st.level));
+  /* العمود اليمين: من 80 بكسل عرض بلاطة وطالع يبقى فيه مكان لاسم المشتري؛ أقل من كده أفاتار + رقم المستوى */
+  /* المقاسات محسوبة بالبكسل الظاهر على الشاشة (اللوح بيتصغّر بـscale) عشان 80 بكسل يبقى 80 اللي المستخدم شايفه */
+  const kk = k || 1;
+  const vs = (px: number) => px / kk;
+  const colW = tx * 0.5;
+  const wide = tx * kk >= 80;
+  const lvlFull = `م${lvl} · ${LEVEL_NAMES[lvl]}`;
+  const lvlShort = `م${lvl}`;
+  const txtW = colW - 2;
+  const rawFull = txtW / Math.max(1, lvlFull.length * 0.7);
+  const useFull = rawFull >= vs(5);
+  const lvlText = useFull ? lvlFull : lvlShort;
+  const lvlFs = Math.min(Math.max(vs(5), useFull ? rawFull : txtW / Math.max(1, lvlShort.length * 0.7)), vs(wide ? 8.5 : 9));
+  /* مفيش صورة لاعب على البلاطة خالص: اسم المشتري نص، ولو المساحة ضيقة أول حرفين من الاسم */
+  const ownerShort = (owner?.name ?? '').slice(0, 2);
+  const ownerFs0 = Math.min(Math.max(vs(7), txtW / Math.max(1, (wide ? owner?.name ?? '' : ownerShort).length * 0.7)), vs(11.5));
+  const gapPx = vs(1);
   /* أحجام نص البلاطة: أكبر ما يمكن مع سطرين للاسم وشريط سعر بعرض البلاطة */
   const nameH = Math.max(14, Math.min(26, Math.round(TY * 0.28)));
   const priceH = Math.max(12, Math.min(20, Math.round(TY * 0.24)));
@@ -294,6 +311,12 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
   const nameFs = Math.max(5.5, Math.round(Math.max(oneLine, twoLine) * 2) / 2);
   const priceText = priceNum + shortUnit;
   const priceFs = Math.max(7, Math.round(Math.min(fitW(priceText, 1, innerW), priceH - 2, 16) * 2) / 2);
+  /* لازم محتوى عمود المشتري يدخل في ارتفاعه: لو أطول نصغّره كله بنفس النسبة */
+  const colH = TY - nameH - priceH - 5;
+  const needH = (owner ? ownerFs0 * 1.3 + gapPx : 0) + lvlFs * 1.45;
+  const fitK = needH > colH ? colH / needH : 1;
+  const ownerFs = Math.max(vs(6), ownerFs0 * fitK);
+  const lvlFs2 = Math.max(vs(4.5), lvlFs * fitK);
   /* تصميم 10 (اختيار حسام 56586542): صورة المكان كاملة على الشمال + بانيل قُطري بلون المجموعة
      على اليمين فيه الاسم والنوع والسعر، وأفاتار المشتري في دايرة فوق شمال (مكان الرقم). */
   return (
@@ -323,16 +346,19 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
         {owner && (
           <>
             <span aria-hidden className="pointer-events-none absolute" style={{ left: '50%', bottom: 0, width: 52, height: 34, transform: 'translateX(-50%)', background: `radial-gradient(ellipse at 50% 100%, ${owner.color}42, transparent 70%)` }} />
-            <img key={lvl} src={`${import.meta.env.BASE_URL}images/bldg/l${lvl}.webp`} alt="" aria-hidden draggable={false} className="pointer-events-none absolute select-none" style={{ left: '50%', bottom: 0, height: 30, transform: 'translateX(-50%)', maxWidth: 'none', animation: 'bldg-float 4.2s ease-in-out infinite', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.4))' }} />
+            {wide && <img key={lvl} src={`${import.meta.env.BASE_URL}images/bldg/l${lvl}.webp`} alt="" aria-hidden draggable={false} className="pointer-events-none absolute select-none" style={{ left: '50%', bottom: 0, height: Math.min(vs(34), TY - nameH - priceH), transform: 'translateX(-50%)', maxWidth: 'none', animation: 'bldg-float 4.2s ease-in-out infinite', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.4))' }} />}
           </>
         )}
       </span>
-      {/* العمود في النص: أفاتار المشتري + مستوى البناء */}
-      <span dir="rtl" className="absolute right-0 z-10 flex flex-col items-center justify-center" style={{ top: nameH, bottom: priceH, width: '50%', background: `linear-gradient(170deg, ${g.color}, ${g.dark})` }}>
-        {owner && (
-          <span className="shrink-0 rounded-full" style={{ lineHeight: 0, boxShadow: `0 0 0 1px ${owner.color}, 0 1px 2px rgba(0,0,0,.4)` }}><Avatar id={owner.id} color={owner.color} size={13} still /></span>
+      {/* العمود في النص: المشتري + المستوى — بانل غامق زي شريط الاسم والسعر عشان التباين يعدي AA في كل الثيمات */}
+      <span dir="rtl" className="absolute right-0 z-10 flex flex-col items-center justify-center" style={{ top: nameH, bottom: priceH, width: '50%', padding: 1, gap: vs(1), background: `linear-gradient(170deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})` }}>
+        {owner && wide && (
+          <span className="w-full truncate px-[1px] text-center font-black leading-[1.15] text-white" style={{ fontSize: ownerFs, textShadow: '0 1px 1px rgba(0,0,0,.6)' }}>{owner.name}</span>
         )}
-        <span className="max-w-full truncate font-extrabold leading-none" style={{ fontSize: fitFont(LEVEL_NAMES[lvl], (tx - 2) * 0.48, 5, 7), color: 'var(--c-white)', opacity: 0.95, textShadow: '0 1px 1px rgba(0,0,0,.45)' }}>{LEVEL_NAMES[lvl]}</span>
+        {owner && !wide && (
+          <span className="w-full truncate px-[1px] text-center font-black leading-[1.15] text-white" style={{ fontSize: ownerFs, textShadow: '0 1px 1px rgba(0,0,0,.6)' }}>{ownerShort}</span>
+        )}
+        <span className="w-full truncate text-center font-extrabold leading-none text-white" style={{ fontSize: lvlFs2, textShadow: '0 1px 1px rgba(0,0,0,.6)' }}>{lvlText}</span>
       </span>
       {/* شريط السعر بعرض البلاطة كلها — أكبر وأوضح، وخلفية غامقة ثابتة عشان التباين يعدي في كل الثيمات */}
       <span dir="rtl" className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center" style={{ height: priceH, background: `linear-gradient(90deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})`, boxShadow: `inset 0 2px 0 ${g.color}` }}>
@@ -641,7 +667,7 @@ function MatchProgress({ engine }: { engine: Engine }) {
   );
 }
 
-export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onBank }: { toolbar?: React.ReactNode; engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean; tx: number; onBank?: () => void }) {
+export function Board({ engine, onTile, onSound, onExit, muted, tx, k = 1, toolbar, onBank }: { toolbar?: React.ReactNode; engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean; tx: number; k?: number; onBank?: () => void }) {
   const { BW, BH } = boardSize(tx);
   const s = engine.s;
   /* تركيز لاعب: ضغطة على لاعب من القائمة تطفي كل البلاد وتنوّر بلاده هو بس */
@@ -697,7 +723,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
         </div>
       </div>
 
-      {engine.board.map((t) => <TileView key={t.i} t={t} engine={engine} tx={tx} focus={focus} onClick={() => {
+      {engine.board.map((t) => <TileView key={t.i} t={t} engine={engine} tx={tx} k={k} focus={focus} onClick={() => {
         const tg = engine.s.targeting;
         if (tg?.kind === 'tile' && isMine(engine, engine.s.players[tg.who])) { engine.pickTile(t.i); return; }
         onTile(t.i);
