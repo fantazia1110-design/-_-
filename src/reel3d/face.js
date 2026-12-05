@@ -26,6 +26,18 @@ function shade(hex, p) { const n = parseInt(hex.slice(1), 16); const r = (n >> 1
 /* تدرج معدني بلون الندرة (نفس فكرة التدرج الدهبي بس بلون الندرة) */
 function rarityGrad(c, F, x0, y0, x1, y1) { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, shade(F, .72)); g.addColorStop(.25, shade(F, .12)); g.addColorStop(.5, shade(F, -.52)); g.addColorStop(.72, shade(F, .38)); g.addColorStop(1, shade(F, -.22)); return g; }
 
+/* مثلث تحذير مرسوم بالمسارات (بدل الإيموجي ⚠️ اللي بيطلع مربع فاضي على أجهزة ناقصة الخط) */
+function warnTri(c, cx, cy, s) {
+  const w = s, h = s * 0.92;
+  c.save(); c.beginPath();
+  c.moveTo(cx, cy - h / 2); c.lineTo(cx + w / 2, cy + h / 2); c.lineTo(cx - w / 2, cy + h / 2); c.closePath();
+  c.fillStyle = '#fff3f4'; c.fill();
+  c.lineWidth = 2.5; c.strokeStyle = '#7a0710'; c.lineJoin = 'round'; c.stroke();
+  c.fillStyle = '#a50f1d';
+  c.beginPath(); c.moveTo(cx - 3.6, cy - h * 0.22); c.lineTo(cx + 3.6, cy - h * 0.22); c.lineTo(cx + 2.1, cy + h * 0.14); c.lineTo(cx - 2.1, cy + h * 0.14); c.closePath(); c.fill();
+  c.beginPath(); c.arc(cx, cy + h * 0.30, 3.1, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
 export function makeFrontCanvas(card, scale = TEXS, frame = null) {
   const cv = document.createElement('canvas'); cv.width = Math.round(GW * scale); cv.height = Math.round(GH * scale); const c = cv.getContext('2d'); c.scale(scale, scale);
   const R = RAR[card.r] || RAR.gold;
@@ -65,9 +77,10 @@ export function makeFrontCanvas(card, scale = TEXS, frame = null) {
 c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc, GW / 2 - 180, 446 - 180 - 12); c.shadowColor = R.a; c.shadowBlur = 40; c.shadowOffsetY = 0; c.globalAlpha = .35; c.drawImage(oc, GW / 2 - 180, 446 - 180 - 12); c.restore();
   // deck chip
   c.save(); const warnChip = card.deck === 'stamp';
-  const chipT = warnChip ? '⚠ تحذير · محكمة' : card.deck === 'legend' ? 'أسطوري' : 'إشعار';
+  const chipT = warnChip ? 'تحذير · محكمة' : card.deck === 'legend' ? 'أسطوري' : 'إشعار';
   c.font = '900 30px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const cw = c.measureText(chipT).width + (warnChip ? 92 : 70); rrect(c, GW / 2 - cw / 2, 62, cw, 52, 26);
+  const chipTw = c.measureText(chipT).width, triS = 32, triGap = 12;
+  const cw = chipTw + (warnChip ? triS + triGap + 92 : 70); rrect(c, GW / 2 - cw / 2, 62, cw, 52, 26);
   if (warnChip) {
     /* شارة تحذير: خلفية ياقوت متدرجة + إطار أحمر فاتح + شرطات تحذير على الجناب */
     const cg = c.createLinearGradient(GW / 2 - cw / 2, 62, GW / 2 + cw / 2, 114); cg.addColorStop(0, '#b0121f'); cg.addColorStop(.5, '#7a0710'); cg.addColorStop(1, '#b0121f');
@@ -75,7 +88,10 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
     c.save(); c.globalAlpha = .5; c.strokeStyle = '#ffe1e4'; c.lineWidth = 4;
     for (const sx of [-1, 1]) { const bx = GW / 2 + sx * (cw / 2 - 22); for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(bx + k * 9 - 7, 74); c.lineTo(bx + k * 9 + 5, 102); c.stroke(); } }
     c.restore();
-    c.fillStyle = '#fff3f4'; c.fillText(chipT, GW / 2, 90);
+    /* مثلث التحذير مرسوم بالمسارات (canvas مش بيعرض مكوّن SVG من React) — بديل الإيموجي */
+    const tx = GW / 2 + (triS + triGap) / 2;
+    c.fillStyle = '#fff3f4'; c.fillText(chipT, tx, 90);
+    warnTri(c, tx - chipTw / 2 - triGap - triS / 2, 90, triS);
   } else {
     c.fillStyle = '#05091acc'; c.fill(); c.strokeStyle = goldGrad(c, 0, 0, GW, 0); c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffdf80'; c.fillText(chipT, GW / 2, 90);
   }

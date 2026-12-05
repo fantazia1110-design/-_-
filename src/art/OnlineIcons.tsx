@@ -281,8 +281,19 @@ export const IconTrade = ({ size = 28, label }: IP) => (
   </Svg>
 );
 
-export type OnlineIconName = 'profile' | 'friends' | 'online' | 'room' | 'coin' | 'level' | 'crown' | 'gift' | 'tasks' | 'map' | 'users' | 'settings' | 'bot' | 'copy' | 'edit' | 'check' | 'dice' | 'hammer' | 'repeat' | 'home' | 'cash' | 'build' | 'bank' | 'trade';
-const MAP = { profile: IconProfile, friends: IconFriends, online: IconOnline, room: IconRoom, coin: IconCoin, level: IconLevel, crown: IconCrown, gift: IconGift, tasks: IconTasks, map: IconMap, users: IconUsers, settings: IconSettings, bot: IconBot, copy: IconCopy, edit: IconEdit, check: IconCheck, dice: IconDice, hammer: IconHammer, repeat: IconRepeat, home: IconHome, cash: IconCash, build: IconBuild, bank: IconBank, trade: IconTrade };
+
+/** تحذير: مثلث تحذير أحمر بعلامة تعجب — بديل الإيموجي ⚠️ اللي بيطلع مربع فاضي */
+export const IconWarn = ({ size = 28, label }: IP) => (
+  <Svg size={size} label={label}>
+    <path d="M32 9 58 55H6z" fill="#7a0710" transform="translate(0 2.5)" />
+    <path d="M32 9 58 55H6z" fill="url(#oi-cream)" stroke="#7a0710" strokeWidth="2.5" strokeLinejoin="round" />
+    <rect x="29.2" y="23.5" width="5.6" height="16" rx="2.8" fill="#c4101f" />
+    <circle cx="32" cy="45.8" r="3.3" fill="#c4101f" />
+  </Svg>
+);
+
+export type OnlineIconName = 'profile' | 'friends' | 'online' | 'room' | 'coin' | 'level' | 'crown' | 'gift' | 'tasks' | 'map' | 'users' | 'settings' | 'bot' | 'copy' | 'edit' | 'check' | 'dice' | 'hammer' | 'repeat' | 'home' | 'cash' | 'build' | 'bank' | 'trade' | 'warn';
+const MAP = { profile: IconProfile, friends: IconFriends, online: IconOnline, room: IconRoom, coin: IconCoin, level: IconLevel, crown: IconCrown, gift: IconGift, tasks: IconTasks, map: IconMap, users: IconUsers, settings: IconSettings, bot: IconBot, copy: IconCopy, edit: IconEdit, check: IconCheck, dice: IconDice, hammer: IconHammer, repeat: IconRepeat, home: IconHome, cash: IconCash, build: IconBuild, bank: IconBank, trade: IconTrade, warn: IconWarn };
 export function OIcon({ name, size, label }: { name: OnlineIconName; size?: number; label?: string }) {
   const C = MAP[name];
   return <C size={size} label={label} />;

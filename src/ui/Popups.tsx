@@ -672,7 +672,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
             <div className="pointer-events-none absolute -inset-10 z-[1] rounded-[40px]" style={{ background: 'radial-gradient(circle at 50% 50%, #ff3b4bcc, transparent 62%)', animation: 'legend-strike .5s ease-out both' }} aria-hidden />
             <div className="pointer-events-none absolute -inset-6 z-[1] rounded-[36px]" style={{ border: '2px solid #ff5a67', boxShadow: '0 0 34px 6px #c4101f88, inset 0 0 40px #c4101f55', animation: 'legend-ring 1s .1s cubic-bezier(.1,.7,.3,1) both' }} aria-hidden />
             <div className="relative z-[2] flex items-center gap-2 rounded-full px-4 py-1.5" style={{ background: 'linear-gradient(135deg,#c4101f,#6d0710)', border: '2px solid #ff9aa2', boxShadow: '0 4px 14px #c4101f77' }}>
-              <span className="text-[17px] leading-none">⚠️</span>
+              <OIcon name="warn" size={20} />
               <span className="text-[15px] font-black text-white">قرار محكمة — مش جايزة</span>
             </div>
           </>
