@@ -40,7 +40,7 @@ export async function playReveal({ canvas, cardId, deck, mode, width, height, on
     try { if (st.renderer.compileAsync) await st.renderer.compileAsync(st.scene, st.camera); } catch (e) {} // كومبايل الشيدرات قبل أول فريم (اللوحة ظاهرة تحت، مفيش شاشة تجهيز)
     try { m.frame(0); } catch (e) {} // تسخين: أول رسمة قبل بدء التوقيت عشان الكشف ميتخطاش
     const SPEED = 1.15;
-    const tEnd = m.T_REVEAL + 4.0; // ثبات أطول: الكارت يفضل مقروء ~4.5ث قبل ما يختفي
+    const tEnd = m.T_REVEAL + 1.6; // ثبات أطول: الكارت يفضل مقروء ~4.5ث قبل ما يختفي
     let t0 = performance.now(), frames = 0, slow = 0, last = t0, adapted = lowEnd, fpsAcc = 0, fpsN = 0;
     const tick = () => {
       if (dead) return;

@@ -1,7 +1,7 @@
 import { THREE, CARDS, byId, RAR, createStage, makeCard, sprite, planeSprite, Particles, softTex, hexRGB, rng, clamp, lerp, sstep, eOut3, eOut4, eBack, eIO3, eElastic } from './common.js';
 import { makeBackdrop } from './backdrop.js';
-export const DUR = 9.5;
-const TL = 1.0, TLN = 2.0, TI = 3.3;
+export const DUR = 6;
+const TL = .35, TLN = .85, TI = 1.2;
 let S, bd, stack = [], top, aura, beam, rays, ring, ring2, flashSpr, P, trail, shadow;
 /* ميلان الكارت مع لمس/سحب المستخدم بعد الكشف */
 const tiltT = { x: 0, y: 0 }, tiltC = { x: 0, y: 0 };

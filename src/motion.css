@@ -18,6 +18,9 @@
   animation: none !important;
 }
 
+/* 4) نافذة الكارت: دخول أسرع. الـpop العام بيفضل زي ما هو، وده مقصور على نافذة الكارت بس */
+div.a-pop:has(img[alt][src^="data:image/png"]) { animation-duration: .3s; }
+
 /* التاب المخفي: كل الحركات واقفة (main.tsx بيحط الكلاس) فمفيش شغل بيتراكم في الخلفية */
 html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after {
   animation-play-state: paused !important;
