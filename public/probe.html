@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>قياس أداء بنك الحظ</title>
+<style>
+  html,body{margin:0;height:100%;background:#12061f;color:#fff;font-family:Cairo,system-ui,sans-serif}
+  #stage{position:fixed;inset:0}
+  iframe{width:100%;height:100%;border:0;display:block}
+  #ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:#12061f;z-index:5}
+  h1{font-size:22px;margin:0}
+  p{margin:0;font-size:14px;color:#c9b8e8;line-height:1.7}
+  button{font:900 20px Cairo,system-ui,sans-serif;padding:16px 34px;border-radius:16px;border:0;background:linear-gradient(180deg,#ffdc5e,#ffb300);color:#4a2b00;box-shadow:0 6px 0 #b8860b}
+  #out{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0b0414f2;z-index:9;text-align:center;padding:16px}
+  #out b{font-size:30px;color:#ffd640}
+  #out span{font-size:17px;color:#fff}
+  #out small{font-size:12px;color:#9c8fbd;max-width:520px;line-height:1.6}
+  .row{font-size:18px;color:#e9e2ff}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="ui">
+  <h1>قياس أداء بنك الحظ</h1>
+  <p>لف الموبايل أفقي، واقفل أي تطبيق تاني، وبعدين دوس الزرار.<br>هيشغّل مباراة حقيقية ٣٠ ثانية ويطلعلك رقمك.</p>
+  <button id="go">ابدأ القياس</button>
+  <small id="hz" style="color:#9c8fbd"></small>
+</div>
+<div id="out">
+  <b id="o_p50">—</b><span id="o_p95"></span><span id="o_p99"></span>
+  <span id="o_max"></span><span id="o_drop"></span><span id="o_hz"></span>
+  <small id="o_note"></small>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const q = (arr, p) => arr.length ? arr[Math.min(arr.length - 1, Math.floor(p * arr.length))] : 0;
+
+/* معدل تحديث الشاشة: بنقيسه على صفحة فاضية قبل ما نشغّل اللعبة */
+async function refreshHz() {
+  const d = []; let last = 0;
+  await new Promise(res => {
+    const f = (t) => { if (last) d.push(t - last); last = t; if (d.length < 90) requestAnimationFrame(f); else res(); };
+    requestAnimationFrame(f);
+  });
+  d.sort((a, b) => a - b);
+  return Math.round(1000 / q(d, .5));
+}
+
+let HZ = 0;
+(async () => {
+  HZ = await refreshHz();
+  $('hz').textContent = 'شاشتك بتحدث ' + HZ + ' هرتز';
+})();
+const SEC = Math.max(6, +(new URLSearchParams(location.search).get('sec')) || 30);
+
+$('go').onclick = async () => {
+  $('ui').style.display = 'none';
+  const f = document.createElement('iframe');
+  f.src = './index.html';
+  f.setAttribute('allow', 'autoplay');
+  $('stage').appendChild(f);
+  await new Promise(r => { f.onload = r; setTimeout(r, 8000); });
+  await sleep(1500);
+
+  const w = f.contentWindow, doc = f.contentDocument;
+  const hz = HZ || 60; /* بنقيسها على صفحة فاضية قبل ما اللعبة تحمّل */
+
+  /* مسجّل الفريمات جوه صفحة اللعبة نفسها */
+  w.__ft = []; w.__lt = [];
+  let last = 0;
+  const loop = (t) => { if (last) w.__ft.push(t - last); last = t; w.requestAnimationFrame(loop); };
+  w.requestAnimationFrame(loop);
+  try {
+    new w.PerformanceObserver((l) => l.getEntries().forEach((e) => w.__lt.push(e.duration)))
+      .observe({ entryTypes: ['longtask'] });
+  } catch (e) {}
+
+  /* تشغيل مباراة حقيقية: نفس مسار اللاعب */
+  const click = (re) => {
+    const b = [...doc.querySelectorAll('button')].find((e) => re.test(e.textContent || '') && !e.disabled);
+    if (b) { b.click(); return true; } return false;
+  };
+  let started = false;
+  for (let i = 0; i < 60 && !started; i++) {
+    if (click(/ابدأ المباراة/)) { started = true; break; }
+    if (!click(/ابدأ بـ/)) { if (!click(/ضد الكمبيوتر/)) click(/ابدأ اللعب/); }
+    await sleep(400);
+  }
+  await sleep(2500);
+
+  /* ٣٠ ثانية مباراة شغالة */
+  const t0 = w.performance.now();
+  await sleep(SEC * 1000);
+  const ft = w.__ft.slice();
+  const lt = w.__lt.slice();
+  const s = ft.slice().sort((a, b) => a - b);
+  const p50 = +q(s, .5).toFixed(1), p95 = +q(s, .95).toFixed(1), p99 = +q(s, .99).toFixed(1), mx = +s[s.length - 1].toFixed(1);
+  const budget = 1000 / hz;
+  const dropped = s.filter((x) => x > budget * 1.6).length;
+
+  $('o_p50').textContent = 'متوسط الفريم (p50): ' + p50 + ' مللي';
+  $('o_p95').textContent = 'p95: ' + p95 + ' مللي';
+  $('o_p99').textContent = 'p99: ' + p99 + ' مللي';
+  $('o_max').textContent = 'أطول فريم: ' + mx + ' مللي';
+  $('o_drop').textContent = 'فريمات مقطوعة: ' + dropped + ' من ' + s.length;
+  $('o_hz').textContent = 'شاشتك: ' + hz + ' هرتز (ميزانية الفريم ' + budget.toFixed(1) + ' مللي)';
+  $('o_note').textContent = 'عدد الـlong tasks فوق 50 مللي: ' + lt.length +
+    (started ? '' : ' — تنبيه: ماقدرتش أبدأ المباراة تلقائيًا، الأرقام دي لشاشة تانية') +
+    ' · اتصور الشاشة دي وابعتها.';
+  $('out').style.display = 'flex';
+};
+</script>
+</body>
+</html>
