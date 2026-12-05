@@ -1,5 +1,5 @@
 import { CARDS, LEGEND_CARDS, rarityOf, RARITY_META } from '../game/data';
-import { cardFaceUrl } from '../reel3d/face.js';
+import { cardFaceUrl, COURT_VARIANTS } from '../reel3d/face.js';
 import { useFacesReady } from '../reel3d/face.js';
 
 /**
@@ -14,8 +14,10 @@ export default function CardQA() {
   const card = list[i] || list[0];
   const isLegend = deck === 'legend';
   const isCourt = deck === 'stamp';
-  const base = card ? { ...card, r: isLegend ? 'gold' : isCourt ? 'ruby' : card.r } : null;
-  const frame = !card ? null : isLegend ? RARITY_META[rarityOf(card.id)].color : isCourt ? '#C41E3A' : null;
+  const v = isCourt ? (q.get('v') || '') : '';
+  const cv = COURT_VARIANTS[v] ? v : '';
+  const base = card ? { ...card, r: isLegend ? 'gold' : isCourt ? 'ruby' : card.r, ...(cv ? { courtVar: cv } : {}) } : null;
+  const frame = !card ? null : isLegend ? RARITY_META[rarityOf(card.id)].color : isCourt ? (cv ? COURT_VARIANTS[cv].frame : '#C41E3A') : null;
   useFacesReady();
   const url = base ? cardFaceUrl(base, 2, frame) : '';
   return (

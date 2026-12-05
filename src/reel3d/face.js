@@ -59,6 +59,17 @@ export function useFacesReady() {
   return v;
 }
 
+/* تلات نسخ لكارت المحكمة: نفس التخطيط بالظبط، عيلة اللون بس هي اللي بتتغير.
+   بتتفتح من صفحة الفحص: ?p=card&deck=stamp&i=0&v=a|b|c */
+export const COURT_VARIANTS = {
+  a: { frame: '#8e1622', body: ['#1c0509', '#4e0c16', '#0b0205'], glow: '#a3142a', ring: '#c41e3a', ringStyle: 'ruby',
+       disc: ['#3a0b14', '#20060c', '#0a0205'], title: '#ffffff', ticks: '#c41e3aaa', badge: ['#c41e3a', '#5c0710'] },
+  b: { frame: '#c41e3a', body: ['#0e0508', '#24070d', '#040203'], glow: '#c41e3a', ring: '#ff3b4d', ringStyle: 'ruby',
+       disc: ['#2c0a12', '#160409', '#060103'], title: '#ffd77a', ticks: '#ff6b7aaa', badge: ['#c41e3a', '#5c0710'] },
+  c: { frame: '#5c0710', body: ['#140409', '#2c0a18', '#070104'], glow: '#7a0f22', ring: '#ffd9dd', ringStyle: 'gold',
+       disc: ['#33101c', '#1a0610', '#080205'], title: '#ffffff', ticks: '#ffd9ddaa', badge: ['#8e1622', '#3d0509'] },
+};
+
 const GW = 768, GH = 1088;
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -90,14 +101,15 @@ export function makeFrontCanvas(card, scale = TEXS, frame = null) {
   if (card && card.icon) preloadIcons(card.icon);
   const cv = document.createElement('canvas'); cv.width = Math.round(GW * scale); cv.height = Math.round(GH * scale); const c = cv.getContext('2d'); c.scale(scale, scale);
   const R = RAR[card.r] || RAR.gold;
+  const V = (card.r === 'ruby' && card.courtVar && COURT_VARIANTS[card.courtVar]) ? COURT_VARIANTS[card.courtVar] : null;
   /* R.hex رقم للثري، والتدرج محتاج نص — بنحوّله مرة واحدة */
   const RH = typeof R.hex === 'string' ? R.hex : '#' + R.hex.toString(16).padStart(6, '0');
   c.clearRect(0, 0, GW, GH);
   rrect(c, 0, 0, GW, GH, 44); c.save(); c.clip();
   // base
-  let g = c.createLinearGradient(0, 0, 0, GH); g.addColorStop(0, '#0a1128'); g.addColorStop(.45, R.b); g.addColorStop(1, '#03060f'); c.fillStyle = g; c.fillRect(0, 0, GW, GH);
+  let g = c.createLinearGradient(0, 0, 0, GH); g.addColorStop(0, V ? V.body[0] : '#0a1128'); g.addColorStop(.45, V ? V.body[1] : R.b); g.addColorStop(1, V ? V.body[2] : '#03060f'); c.fillStyle = g; c.fillRect(0, 0, GW, GH);
   // rarity glow behind art
-  g = c.createRadialGradient(GW / 2, 430, 20, GW / 2, 430, 520); g.addColorStop(0, R.a + 'dd'); g.addColorStop(.35, R.a + '55'); g.addColorStop(1, '#00000000'); c.fillStyle = g; c.fillRect(0, 0, GW, GH);
+  g = c.createRadialGradient(GW / 2, 430, 20, GW / 2, 430, 520); g.addColorStop(0, (V ? V.glow : R.a) + 'dd'); g.addColorStop(.35, (V ? V.glow : R.a) + '55'); g.addColorStop(1, '#00000000'); c.fillStyle = g; c.fillRect(0, 0, GW, GH);
   // lattice
   c.save(); c.globalAlpha = .13; c.strokeStyle = R.c; c.lineWidth = 1.5;
   for (let i = -GH; i < GW + GH; i += 46) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i + GH, GH); c.stroke(); c.beginPath(); c.moveTo(i + GH, 0); c.lineTo(i, GH); c.stroke(); }
@@ -109,17 +121,18 @@ export function makeFrontCanvas(card, scale = TEXS, frame = null) {
   // medallion
   c.save(); c.translate(GW / 2, 430);
   c.shadowColor = '#000c'; c.shadowBlur = 40; c.shadowOffsetY = 14;
-  c.beginPath(); c.arc(0, 0, 232, 0, 7); c.fillStyle = R.warn ? rarityGrad(c, RH, -200, -200, 200, 200) : goldGrad(c, -200, -200, 200, 200); c.fill();
+  c.beginPath(); c.arc(0, 0, 232, 0, 7); c.fillStyle = (V && V.ringStyle === 'gold') ? goldGrad(c, -200, -200, 200, 200) : R.warn ? rarityGrad(c, V ? V.ring : RH, -200, -200, 200, 200) : goldGrad(c, -200, -200, 200, 200); c.fill();
   c.shadowColor = 'transparent';
-  c.beginPath(); c.arc(0, 0, 214, 0, 7); c.fillStyle = R.warn ? '#3b0509' : '#0a0f20'; c.fill();
+  c.beginPath(); c.arc(0, 0, 214, 0, 7); c.fillStyle = V ? V.disc[2] : R.warn ? '#3b0509' : '#0a0f20'; c.fill();
   g = c.createRadialGradient(-40, -70, 10, 0, 0, 214);
-  if (R.warn) { g.addColorStop(0, '#fffdf8'); g.addColorStop(.55, '#f2e6d6'); g.addColorStop(1, '#cdbca9'); }
+  if (V) { g.addColorStop(0, V.disc[0]); g.addColorStop(.55, V.disc[1]); g.addColorStop(1, V.disc[2]); }
+  else if (R.warn) { g.addColorStop(0, '#fffdf8'); g.addColorStop(.55, '#f2e6d6'); g.addColorStop(1, '#cdbca9'); }
   else { g.addColorStop(0, R.a); g.addColorStop(.55, R.b); g.addColorStop(1, '#060a18'); }
   c.beginPath(); c.arc(0, 0, 204, 0, 7); c.fillStyle = g; c.fill();
   c.strokeStyle = '#ffffff44'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 196, Math.PI * 1.08, Math.PI * 1.75); c.stroke();
-  c.strokeStyle = R.warn ? rarityGrad(c, RH, 200, 200, -200, -200) : goldGrad(c, 200, 200, -200, -200); c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 178, 0, 7); c.stroke();
+  c.strokeStyle = (V && V.ringStyle === 'gold') ? goldGrad(c, 200, 200, -200, -200) : R.warn ? rarityGrad(c, V ? V.ring : RH, 200, 200, -200, -200) : goldGrad(c, 200, 200, -200, -200); c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 178, 0, 7); c.stroke();
   // ticks
-  c.strokeStyle = R.warn ? '#8c1220aa' : '#ffe49a99'; c.lineWidth = 3; for (let i = 0; i < 48; i++) { c.rotate(Math.PI * 2 / 48); c.beginPath(); c.moveTo(0, -214); c.lineTo(0, -(i % 4 === 0 ? 198 : 206)); c.stroke(); }
+  c.strokeStyle = V ? V.ticks : R.warn ? '#8c1220aa' : '#ffe49a99'; c.lineWidth = 3; for (let i = 0; i < 48; i++) { c.rotate(Math.PI * 2 / 48); c.beginPath(); c.moveTo(0, -214); c.lineTo(0, -(i % 4 === 0 ? 198 : 206)); c.stroke(); }
   c.restore();
   // emoji
   c.save(); const oc = document.createElement('canvas'); oc.width = oc.height = 360; const o = oc.getContext('2d'); o.font = '230px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(card.icon, 180, 192); o.globalCompositeOperation = 'source-atop'; const og = o.createLinearGradient(0, 40, 0, 330); og.addColorStop(0, 'rgba(255,230,170,0.10)'); og.addColorStop(1, 'rgba(10,15,40,0.45)'); o.fillStyle = og; o.fillRect(0, 0, 360, 360);
@@ -149,7 +162,7 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   c.save(); const py = 676; c.shadowColor = '#000b'; c.shadowBlur = 24; c.shadowOffsetY = 10;
   c.beginPath(); c.moveTo(60, py); c.lineTo(GW - 60, py); c.lineTo(GW - 30, py + 52); c.lineTo(GW - 60, py + 104); c.lineTo(60, py + 104); c.lineTo(30, py + 52); c.closePath();
   g = c.createLinearGradient(0, py, 0, py + 104); g.addColorStop(0, '#1b2444'); g.addColorStop(1, '#070b18'); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent';
-  c.lineWidth = 5; c.strokeStyle = R.warn ? rarityGrad(c, RH, 0, py, GW, py + 104) : goldGrad(c, 0, py, GW, py + 104); c.stroke();
+  c.lineWidth = 5; c.strokeStyle = (V && V.ringStyle === 'gold') ? goldGrad(c, 0, py, GW, py + 104) : R.warn ? rarityGrad(c, V ? V.ring : RH, 0, py, GW, py + 104) : goldGrad(c, 0, py, GW, py + 104); c.stroke();
   c.globalAlpha = .18; c.fillStyle = '#fff'; c.fillRect(60, py + 4, GW - 120, 36); c.globalAlpha = 1;
   /* العنوان بيصغّر نفسه لو عدّى عرض اللوحة — ممنوع يتقص من الجناب */
   let tf = 62; c.direction = 'rtl';
@@ -157,7 +170,8 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   c.textAlign = 'center'; c.textBaseline = 'middle';
   const tg = c.createLinearGradient(0, py + 20, 0, py + 84);
   /* كارت المحكمة: العنوان أبيض بالكامل. التدرج الأحمر القديم كان بيوصل 2.5:1 على الحامل */
-  if (R.warn) { tg.addColorStop(0, '#ffffff'); tg.addColorStop(.55, '#fffafb'); tg.addColorStop(1, '#fff2f4'); }
+  if (V) { tg.addColorStop(0, V.title); tg.addColorStop(.55, V.title); tg.addColorStop(1, V.title); }
+  else if (R.warn) { tg.addColorStop(0, '#ffffff'); tg.addColorStop(.55, '#fffafb'); tg.addColorStop(1, '#fff2f4'); }
   else { tg.addColorStop(0, '#fffef0'); tg.addColorStop(.55, '#ffdd55'); tg.addColorStop(1, '#e8a412'); } c.fillStyle = tg; c.shadowColor = '#000'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillText(card.title, GW / 2, py + 56); c.restore();
   /* الوصف: منطقة آمنة فوق شريط الديالوج (y 790..905) — الخط بيصغّر لحد ما النص كله يدخل، ومفيش قصّ أسطر أبدًا */
   c.save(); c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.shadowColor = '#000'; c.shadowBlur = 9; c.shadowOffsetY = 2;
@@ -170,7 +184,7 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   // value badge (اختياري: اللي مالوش قيمة متعرضش شارة)
   if (card.val) {
   c.save(); c.font = '900 40px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; const vw = c.measureText(card.val).width + 80;
-  rrect(c, GW / 2 - vw / 2, 986, vw, 62, 31); g = c.createLinearGradient(0, 986, 0, 1048); g.addColorStop(0, R.a); g.addColorStop(1, R.b); c.fillStyle = g; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff6'; c.stroke(); c.fillStyle = '#fff'; c.shadowColor = '#0008'; c.shadowBlur = 6; c.fillText(card.val, GW / 2, 1018); c.restore();
+  rrect(c, GW / 2 - vw / 2, 986, vw, 62, 31); g = c.createLinearGradient(0, 986, 0, 1048); g.addColorStop(0, V ? V.badge[0] : R.a); g.addColorStop(1, V ? V.badge[1] : R.b); c.fillStyle = g; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff6'; c.stroke(); c.fillStyle = '#fff'; c.shadowColor = '#0008'; c.shadowBlur = 6; c.fillText(card.val, GW / 2, 1018); c.restore();
   }
   // rarity gems top corners
   for (const sx of [1, -1]) { c.save(); c.translate(GW / 2 + sx * 250, 92); c.rotate(Math.PI / 4); const gg = c.createLinearGradient(-16, -16, 16, 16); gg.addColorStop(0, '#fff'); gg.addColorStop(.4, R.a); gg.addColorStop(1, R.b); c.fillStyle = gg; c.fillRect(-16, -16, 32, 32); c.strokeStyle = goldGrad(c, -20, -20, 20, 20); c.lineWidth = 4; c.strokeRect(-16, -16, 32, 32); c.restore(); }
@@ -190,7 +204,7 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   // corner studs
   for (const [x, y] of [[44, 44], [GW - 44, 44], [44, GH - 44], [GW - 44, GH - 44]]) { const gg = c.createRadialGradient(x - 4, y - 4, 1, x, y, 14); gg.addColorStop(0, frame ? shade(frame, .8) : '#fff'); gg.addColorStop(.5, frame ? shade(frame, .15) : '#f0c050'); gg.addColorStop(1, frame ? shade(frame, -.5) : '#6a4408'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); }
   /* تلوين موحّد: الكارت كله (أرت + إطار) بياخد هيو الندرة — نفس شكل الديالوج، لون واحد بس */
-  if (frame) { c.save(); c.globalCompositeOperation = 'hue'; c.fillStyle = frame; c.fillRect(0, 0, GW, GH); c.restore(); }
+  if (frame && !V) { c.save(); c.globalCompositeOperation = 'hue'; c.fillStyle = frame; c.fillRect(0, 0, GW, GH); c.restore(); }
   return cv;
 }
 
@@ -198,7 +212,7 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
 const _urlCache = {};
 export function cardFaceUrl(card, scale = 2, frame = null) {
   /* الكروت الأسطورية بتشارك كروت عادية في نفس الـ id، فالكاش لازم يفرّق بالديك والعنوان */
-  const key = `${card.deck || ''}:${card.id}:${card.title || ''}@${scale}@${frame || ''}`;
+  const key = `${card.deck || ''}:${card.id}:${card.title || ''}@${scale}@${frame || ''}@${card.courtVar || ''}`;
   if (!_urlCache[key]) _urlCache[key] = makeFrontCanvas(card, scale, frame).toDataURL('image/png');
   return _urlCache[key];
 }
