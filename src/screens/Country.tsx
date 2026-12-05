@@ -82,7 +82,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
                 key={t.id}
                 type="button"
                 onClick={() => { if (!on) sfx.click?.(); setCountryId(t.id); }}
-                className="tour-card pop-in relative flex min-w-0 flex-col items-center gap-[var(--sp-1)] rounded-[var(--rad-md)] px-[var(--sp-2)] py-[var(--sp-2)] text-center ring-1 transition-transform duration-200"
+                className="tour-card pop-in relative flex min-w-0 flex-col items-center gap-[var(--sp-1)] rounded-[var(--rad-md)] px-[var(--sp-2)] py-[var(--sp-2)] text-center ring-1 transition-all duration-300 ease-out"
                 style={{
                   animationDelay: `${i * 70}ms`,
                   transform: on ? 'scale(1.035)' : 'scale(1)',
