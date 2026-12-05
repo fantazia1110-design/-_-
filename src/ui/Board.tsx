@@ -325,6 +325,7 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
       className={`a-tile absolute overflow-hidden text-[var(--c-white)]${s.groupCele?.group === t.group ? ' a-cele' : ''}`}
       style={{
         ...base,
+        containIntrinsicSize: `${base.width}px ${base.height}px`,
         background: 'var(--c-cream)',
         border: `2px solid ${owner ? owner.color : g.color}`,
         boxShadow: focusStyle.boxShadow ?? (owner ? '0 2px 4px rgba(0,0,0,.3)' : 'inset 0 0 0 1px #fff9'),

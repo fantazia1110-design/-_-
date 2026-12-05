@@ -43,3 +43,11 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after {
   }
   .screen-enter { animation: none; }
 }
+
+/* 5) البورد طبقة واحدة: مجموعات الـSVG جوه اللوحة مالهاش حركة في المباراة،
+   فشيل will-change عنها عشان ما تعملش طبقات لوحدها وتبطّل الطبقة الواحدة بتاعة البورد. */
+[data-screen="match"] svg g { will-change: auto; }
+
+/* 6) كل بلاطة حاوية رسم مستقلة: تغيير بلاطة ما يعيدش رسم اللوحة كلها،
+   والبلاطات اللي بره الشاشة (لو حصل زوم أو سكرول) ما تترسمش أصلًا. */
+.a-tile { content-visibility: auto; contain: layout paint style; }
