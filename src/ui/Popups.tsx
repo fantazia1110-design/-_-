@@ -2,7 +2,7 @@ import { isMine } from '../game/seat';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import { Character, Dallal } from '../art/Characters';
-import { OIcon } from '../art/OnlineIcons';
+import { OIcon, Glyph } from '../art/OnlineIcons';
 import { dallalForCountry } from '../game/prefs';
 import { darkSurface } from '../game/palette';
 import { CornerArt, Eagle, SpecialArt } from '../art/Landmarks';
@@ -138,7 +138,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
   /* جدول الإيجارات: اسم المستوى فوق، السعر تحته، وكل عمود عنوانه متوسّط */
   const rentTable = (
     <div className="rounded-2xl border-2 bg-white px-2 py-1.5" style={{ borderColor: `${g.color}55` }}>
-      <div className="mb-1 px-1 text-[12px] font-black" style={{ color: g.dark }}>💰 هتقبض إيجار من كل لاعب يقف هنا</div>
+      <div className="mb-1 px-1 text-[12px] font-black" style={{ color: g.dark }}><Glyph name="coin" size={13} /> هتقبض إيجار من كل لاعب يقف هنا</div>
       <div className="grid grid-cols-6 gap-1">
         {LEVEL_NAMES.map((n) => (
           <div key={n} className="rounded-t-lg py-0.5 text-center text-[10.5px] font-black leading-tight text-white" style={{ background: g.dark }}>{n}</div>
@@ -250,7 +250,7 @@ export function BuildDialog({ engine }: { engine: Engine }) {
 
   const body = (
     <div className={portrait ? 'flex min-h-0 flex-1 flex-col justify-center gap-2 px-3 pb-1' : 'flex flex-col gap-2.5'}>
-      <h3 className={`font-black ${portrait ? 'text-[21px]' : 'text-[24px]'}`}>وصلت لعقارك! 🏗️</h3>
+      <h3 className={`font-black ${portrait ? 'text-[21px]' : 'text-[24px]'}`}>وصلت لعقارك! <Glyph name="build" size={18} /></h3>
       <p className="text-[13.5px] font-bold leading-snug text-[var(--c-violet)]">تبني <b className="text-[var(--c-ink)]">{LEVEL_NAMES[st.level + 1]}</b> وتزوّد الإيجار.</p>
       <div className="grid grid-cols-2 gap-2">
         <Stat label="تكلفة البناء" value={fmt(cost)} tone="warn" />
@@ -1240,7 +1240,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
             {!engine.settings.loans ? (
               <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 text-center">
                 <span className="text-[11px] font-bold leading-snug text-[var(--k-d9c8ff)]">القروض مقفولة في الماتش ده</span>
-                <Button variant="gold" onClick={() => { engine.settings.loans = true; engine.emit(); }} className="!px-3 !py-1 !text-[12px]">⚡ فعّل القروض</Button>
+                <Button variant="gold" onClick={() => { engine.settings.loans = true; engine.emit(); }} className="!px-3 !py-1 !text-[12px]"><Glyph name="bolt" size={13} /> فعّل القروض</Button>
               </div>
             ) : me.loan?.owed ? (
               <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-[var(--k-2a1206)]/85 p-2 text-center">

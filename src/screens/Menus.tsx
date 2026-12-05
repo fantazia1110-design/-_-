@@ -333,7 +333,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                     value={myName}
                     onChange={(e) => setMyName(e.target.value)}
                     placeholder="أنت"
-                    maxLength={14}
+                    maxLength={24}
                     aria-label="اسمك في اللعبة"
                     className="w-full rounded-xl bg-[var(--g-light-90)] px-2.5 py-1.5 text-[length:var(--g-fs-14)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
                   />
@@ -384,7 +384,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <div>
               <div className="mb-2 text-sm font-black">نهاية المباراة</div>
               <Seg value={endMode} set={setEndMode} opts={[['timed', 'جولات محددة'], ['open', 'مفتوحة لحد الإفلاس']]} />
-              <p className="mt-1 text-[length:var(--g-fs-11)] font-bold text-white/60">{endMode === 'open' ? 'اللعب يفضل شغال لحد ما يفضل لاعب واحد واقف 🏆' : 'أعلى صافي ثروة بعد آخر جولة يكسب'}</p>
+              <p className="mt-1 text-[length:var(--g-fs-11)] font-bold text-white/60">{endMode === 'open' ? <>اللعب يفضل شغال لحد ما يفضل لاعب واحد واقف <Glyph name="star" size={13} /></> : 'أعلى صافي ثروة بعد آخر جولة يكسب'}</p>
             </div>
             {endMode === 'timed' && (
               <div>
@@ -392,7 +392,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                 <Seg value={rounds} set={setRounds} opts={[[10, '10 جولات (سريع)'], [20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />
               </div>
             )}
-            <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">📈 الإيجار بيزيد 11% كل جولة — الدق على آخر الماتش</p>
+            <p className="text-[length:var(--g-fs-11)] font-bold text-white/60"><Glyph name="chart" size={13} /> الإيجار بيزيد 11% كل جولة — الدق على آخر الماتش</p>
             <div>
               <div className="mb-2 text-sm font-black">الرصيد الابتدائي</div>
               <Seg value={cash} set={setCash} opts={cashOpts} />
@@ -409,8 +409,9 @@ export function Setup({ mode, country, onBack, onStart }: {
           </div>
           <p className="text-center text-xs font-bold text-white/60">
             {isLocal
-              ? `${localChars.length} لاعبين على نفس الجهاز — الدور بيتبدّل تلقائيًا · اللعب بالعرض أفضل 📱↔️`
-              : `أنت + ${botCount} ${botCount === 1 ? 'بوت' : 'بوتات'} (مستوى ${BOT_LEVELS.find((b) => b.id === level)!.name}) — اللعب بالعرض أفضل 📱↔️`}
+              ? `${localChars.length} لاعبين على نفس الجهاز — الدور بيتبدّل تلقائيًا · اللعب بالعرض أفضل`
+              : `أنت + ${botCount} ${botCount === 1 ? 'بوت' : 'بوتات'} (مستوى ${BOT_LEVELS.find((b) => b.id === level)!.name}) — اللعب بالعرض أفضل`}
+            <span className="mr-1 inline-flex align-middle"><Glyph name="repeat" size={13} /></span>
           </p>
         </div>
       </div>
