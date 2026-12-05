@@ -8,7 +8,7 @@ import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, Time
 import { AutoFitText } from './AutoFit';
 import { LegendFlames } from './FireCanvas';
 export { LegendFlames };
-import { CARD_CATS, GROUPS, LEGEND_COLORS, RARITY_META, rarityOf, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum } from '../game/data';
+import { CARD_CATS, GROUPS, LEGEND_COLORS, RARITY_META, rarityOf, LEVEL_NAMES, RENT_MULT, buildCost, charOf, fmt, fmtNum, moneyFull } from '../game/data';
 import { PlacePhoto } from './PlacePhoto';
 import type { Engine } from '../game/engine';
 import { readCardAloud, stopCardReading, hasArabicVoice } from '../game/cardVoice';
@@ -144,7 +144,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
       </div>
       <div className="grid grid-cols-6 gap-1">
         {LEVEL_NAMES.map((n, i) => (
-          <div key={n} className="rounded-b-lg px-0.5 py-1 text-center text-[11.5px] font-black leading-tight text-white" style={{ background: g.color, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }}>{fmt(engine.rentAt(t.i, i))}</div>
+          <div key={n} title={`إيجار مستوى ${n}: ${moneyFull(engine.rentAt(t.i, i))}`} className="rounded-b-lg px-0.5 py-1 text-center text-[11.5px] font-black leading-tight text-white" style={{ background: g.color, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }}>{fmt(engine.rentAt(t.i, i))}</div>
         ))}
       </div>
       <div className="mt-1 px-1 text-[11px] font-bold leading-snug" style={{ color: g.dark }}>الإيجار الأساسي (أرض) {fmt(t.rent)} · ×2 لو جمعت كل المجموعة · بناء {fmt(buildCost(t))} للمستوى</div>
@@ -863,9 +863,9 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
                 <Avatar id={p.id} color={p.color} size={36} mood={s.mood[idx] ?? 'idle'} still={false} />
                 <div className="min-w-0 flex-1 leading-tight">
                   <div className="leading-[1.5] text-[16px] font-black">{p.name}{p.idx === engine.human.idx ? ' (أنت)' : ''} {p.bankrupt && '· أفلس'}</div>
-                  <div className="text-[11px] font-bold text-white/70">كاش {fmt(p.money)} · ممتلكات {fmt(engine.assets(idx))} · {engine.ownedTiles(idx).length} عقار</div>
+                  <div className="text-[11px] font-bold text-white/70" title={`كاش ${moneyFull(p.money)} · ممتلكات ${moneyFull(engine.assets(idx))} · ${engine.ownedTiles(idx).length} عقار`}>كاش {fmt(p.money)} · ممتلكات {fmt(engine.assets(idx))} · {engine.ownedTiles(idx).length} عقار</div>
                 </div>
-                <span className="flex shrink-0 items-center gap-1 text-[16px] font-black text-[var(--c-gold-soft)]"><Coin size={16} />{fmt(engine.net(idx))}</span>
+                <span title={`الثروة الصافية: ${moneyFull(engine.net(idx))}`} className="flex shrink-0 items-center gap-1 text-[16px] font-black text-[var(--c-gold-soft)]"><Coin size={16} />{fmt(engine.net(idx))}</span>
               </div>
             );
           })}
@@ -1197,7 +1197,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
         <div className="relative flex items-center gap-2 bg-gradient-to-l from-[var(--k-f2b90f)] to-[var(--k-c98a06)] px-4 py-2 shadow-[0_4px_10px_rgba(0,0,0,.4)]">
           <span className="text-[24px]">🏦</span>
           <span className="text-[19px] font-black text-white drop-shadow">بنك الحظ</span>
-          <span className="mr-auto rounded-full bg-[var(--g-light-85)] px-3 py-0.5 text-[13px] font-black text-[var(--k-3a2a00)]">رصيدك: {fmt(me.money)}</span>
+          <span title={`رصيدك: ${moneyFull(me.money)}`} className="mr-auto rounded-full bg-[var(--g-light-85)] px-3 py-0.5 text-[13px] font-black text-[var(--k-3a2a00)]">رصيدك: {fmt(me.money)}</span>
           <button onClick={onClose} aria-label="قفل" className="grid h-8 w-8 place-items-center rounded-full bg-[var(--g-light-85)] text-[16px] font-black text-[var(--k-3a2a00)] transition hover:bg-white">✕</button>
         </div>
         <div className={portrait
@@ -1208,12 +1208,12 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
             <div className="flex shrink-0 items-center justify-center gap-3 rounded-xl border border-[var(--k-f2b90f)]/60 bg-gradient-to-l from-[var(--k-3a2405)]/80 to-[var(--k-22123f)]/80 px-2 py-1.5">
               <div className="text-center leading-tight">
                 <div className="text-[10.5px] font-bold text-[var(--k-d9c8ff)]">كاش في الخزنة</div>
-                <div className="text-[17px] font-black text-[var(--k-ffdf6b)]">{fmt(me.money)}</div>
+                <div title={`الكاش: ${moneyFull(me.money)}`} className="text-[17px] font-black text-[var(--k-ffdf6b)]">{fmt(me.money)}</div>
               </div>
               <div className="h-8 w-px bg-[var(--k-f2b90f)]/40" />
               <div className="text-center leading-tight">
                 <div className="text-[10.5px] font-bold text-[var(--k-d9c8ff)]">صافي ثروتك</div>
-                <div className="text-[17px] font-black text-white">{fmt(engine.assets(me.idx))}</div>
+                <div title={`الممتلكات: ${moneyFull(engine.assets(me.idx))}`} className="text-[17px] font-black text-white">{fmt(engine.assets(me.idx))}</div>
               </div>
             </div>
             <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
