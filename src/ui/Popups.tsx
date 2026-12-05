@@ -602,7 +602,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
     const col = { good: ['var(--k-e5fbe9)', 'var(--c-green)'], bad: ['var(--k-ffe3e6)', 'var(--c-red)'], warn: ['var(--k-fff3c4)', 'var(--k-a86a00)'], info: ['var(--k-e6e9ff)', 'var(--th)'] }[ef.kind];
     return (
       <Dialog dw={830} dh={370} z={42}>
-        <div className="relative flex h-full w-full items-center gap-8 overflow-hidden rounded-[28px] px-10" dir="rtl" style={{ background: `radial-gradient(ellipse at 30% 50%, color-mix(in srgb, ${lgc} 22%, var(--k-0c0716)) 0%, var(--k-0c0716) 68%)`, border: `3px solid ${lgc}66`, boxShadow: `inset 0 0 60px rgba(0,0,0,.55)` }}>
+        <div className="relative flex h-full w-full items-center gap-8 overflow-hidden rounded-[28px] px-8" dir="rtl" style={{ background: `radial-gradient(ellipse at 30% 50%, color-mix(in srgb, ${lgc} 22%, var(--k-0c0716)) 0%, var(--k-0c0716) 68%)`, border: `3px solid ${lgc}66`, boxShadow: `inset 0 0 60px rgba(0,0,0,.55)` }}>
           {/* وميض لحظة الظهور + وميض ناري تاني مع التقديمة */}
           <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: 'var(--k-fff6d8)', animation: 'legend-strike .4s .05s ease-out both' }} />
           <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: `radial-gradient(circle at 26% 50%, ${lgc}B8, transparent 62%)`, animation: 'legend-strike .5s .4s ease-out both' }} />
@@ -612,7 +612,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           {/* حلقة طاقة واحدة */}
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-[1] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: `2px solid ${lgc}`, animation: 'legend-ring 1s .15s cubic-bezier(.1,.7,.3,1) both' }} />
           {/* الكارت بحدّه الأصلي بس — من غير إطار كبير حواليه */}
-          <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in .2s 0s cubic-bezier(.16,.84,.3,1.04) both', margin: '0 6px', willChange: 'transform, opacity' }}>
+          <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in .2s 0s cubic-bezier(.16,.84,.3,1.04) both', willChange: 'transform, opacity' }}>
             {/* ظهر الكارت الموحد: بيتقلب ويكشف الوش */}
             <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-[14px]" style={{ background: `url(${import.meta.env.BASE_URL}images/cards/back.webp) center/cover, var(--k-1a1030)`, boxShadow: `inset 0 0 0 4px ${RARITY_META[rarityOf(card.id)].color}, inset 0 0 30px #000`, animation: 'card-back-flip .22s ease-in both', backfaceVisibility: 'hidden', willChange: 'transform, opacity' }}>
 
@@ -623,28 +623,28 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
             </TiltCard>
           </div>
           {/* النصوص والأثر */}
-          <div className="relative z-[2] flex min-w-0 flex-1 flex-col items-stretch gap-3">
-            <div style={{ animation: 'legend-rise .26s .12s cubic-bezier(.2,.9,.3,1.2) both' }}>
+          <div className="relative z-[2] flex min-w-0 flex-1 flex-col items-stretch gap-0">
+            <div className="mb-2" style={{ animation: 'legend-rise .26s .12s cubic-bezier(.2,.9,.3,1.2) both' }}>
               <div className="flex items-center gap-2 text-[13px] font-black" style={{ color: lgc ?? undefined }}>
                 <span className="rounded-full px-2.5 py-0.5 text-[12px] text-white" style={{ background: `linear-gradient(135deg,${lgc},var(--c-dark3))`, boxShadow: '0 2px 8px rgba(0,0,0,.4)' }}>{RARITY_META[rarityOf(card.id)].badge} {RARITY_META[rarityOf(card.id)].name}</span>
                 <span>{p.name} سحب كارت {RARITY_META[rarityOf(card.id)].name}</span>
               </div>
               <h2 className="font-display text-[34px] font-extrabold leading-tight text-white" style={{ textShadow: `0 0 24px ${lgc}88` }}>{card.icon} {card.title}</h2>
             </div>
-            <div className="flex items-stretch gap-3 rounded-2xl px-3 py-2" style={{ background: `linear-gradient(160deg, ${col[0]}, var(--c-white))`, border: `2px solid ${col[1]}`, color: 'var(--c-ink)', boxShadow: `0 6px 18px ${col[1]}44, inset 0 0 0 1px var(--c-white)`, animation: 'legend-rise .45s .45s cubic-bezier(.2,.9,.3,1.2) both' }}>
+            <div className="mb-4 flex items-stretch gap-3 rounded-2xl p-4" style={{ background: `linear-gradient(160deg, ${col[0]}, var(--c-white))`, border: `2px solid ${col[1]}`, color: 'var(--c-ink)', boxShadow: `0 6px 18px ${col[1]}44, inset 0 0 0 1px var(--c-white)`, animation: 'legend-rise .45s .45s cubic-bezier(.2,.9,.3,1.2) both' }}>
               <div className="flex w-[104px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, var(--c-dark3))`, color: 'var(--c-white)' }}>
                 <div className="font-display text-[34px] font-extrabold leading-none" style={{ color: 'var(--k-fff3b0)', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big === '💔' ? <Glyph name="swords" size={34} /> : pn.big}</div>
                 {pn.bigUnit ? <div className="text-[14px] font-black leading-[1.3]" style={{ color: 'var(--k-fff3b0)' }}>{pn.bigUnit}</div> : null}
                 <div className="text-[11px] font-black leading-[1.4] text-white/90">{pn.bigLabel}</div>
                 {ef.amount ? <div className="mt-1 rounded-full bg-black/35 px-2 text-[12px] font-black tabular-nums text-[var(--k-fff3b0)]">{ef.sign}{fmt(ef.amount)}</div> : null}
               </div>
-              <div className="min-w-0 flex-1 text-right leading-tight">
+              <div className="min-w-0 flex-1 text-right leading-[1.6]">
                 <div className="mb-1 inline-block rounded-full px-2 py-0 text-[11.5px] font-black" style={{ background: `${col[1]}22`, color: col[1] }}>{pn.who}</div>
-                <ol className="flex flex-col gap-0.5">
+                <ol className="flex flex-col gap-2">
                   {(pn.steps ?? []).map((st, i) => (
-                    <li key={i} className="flex items-start gap-1.5 text-[12.5px] font-extrabold">
-                      <span className="mt-0 grid h-[16px] w-[16px] shrink-0 place-items-center rounded-full text-[10px] font-black text-white" style={{ background: col[1] }}>{i + 1}</span>
-                      <span>{st}</span>
+                    <li key={i} className="flex items-start gap-2 text-[12.5px] font-extrabold leading-[1.6]">
+                      <span className="mt-[3px] grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full text-[10.5px] font-black text-white" style={{ background: col[1] }}>{i + 1}</span>
+                      <span className="block flex-1 leading-[1.6]">{st}</span>
                     </li>
                   ))}
                 </ol>
