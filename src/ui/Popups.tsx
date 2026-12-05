@@ -550,7 +550,10 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
   const legend = card.deck === 'legend';
   const chance = card.deck === 'chance';
   /* وش الكارت نفسه بتاع التصميم ثلاثي الأبعاد، مرسوم بدقة عالية — التصميم القديم المسطح اتحذف نهائيًا */
-  const faceSrc = cardFaceUrl(byId(card.id, card.deck) ?? { id: card.id, deck: card.deck, icon: card.icon, title: card.title, text: card.text, val: '', r: 'gold' }, 2, legend ? RARITY_META[rarityOf(card.id)].color : null);
+  /* كارت المحكمة (stamp) بيترسم بنفس رسّام الأسطوري بس بندرة «ياقوت» حمرا */
+  const court = card.deck === 'stamp';
+  const baseDef = byId(card.id, card.deck) ?? { id: card.id, deck: card.deck, icon: card.icon, title: card.title, text: card.text, val: '', r: 'gold' };
+  const faceSrc = cardFaceUrl(court ? { ...baseDef, r: 'ruby' } : baseDef, 2, legend ? RARITY_META[rarityOf(card.id)].color : court ? '#C41E3A' : null);
   const lgc = legend ? RARITY_META[rarityOf(card.id)].color : null;
   const cat = !legend ? CARD_CATS[(card as import('../game/data').CardDef).cat] : null;
   /* القراءة الصوتية الإجبارية: الكارت يتقرا كاملًا بصوت قبل ما الزر يتفعّل */
@@ -660,8 +663,20 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
     );
   }
   return (
-    <Dialog dw={460} dh={480} z={42}>
+    <Dialog dw={court ? 500 : 460} dh={court ? 540 : 480} z={42}>
       <div className="relative flex h-full w-full flex-col items-center justify-center gap-3" dir="rtl">
+        {court && (
+          <>
+            {/* شاشة التحذير الحمرا: خلفية ياقوت + وميض عند السحب + هالة نابضة حوالين الكارت */}
+            <div className="pointer-events-none absolute -inset-10 z-0 rounded-[40px]" style={{ background: 'radial-gradient(ellipse at 50% 46%, #c4101f66 0%, #7a0710aa 42%, #12030a 78%)', animation: 'legend-glow 2.4s ease-in-out infinite' }} aria-hidden />
+            <div className="pointer-events-none absolute -inset-10 z-[1] rounded-[40px]" style={{ background: 'radial-gradient(circle at 50% 50%, #ff3b4bcc, transparent 62%)', animation: 'legend-strike .5s ease-out both' }} aria-hidden />
+            <div className="pointer-events-none absolute -inset-6 z-[1] rounded-[36px]" style={{ border: '2px solid #ff5a67', boxShadow: '0 0 34px 6px #c4101f88, inset 0 0 40px #c4101f55', animation: 'legend-ring 1s .1s cubic-bezier(.1,.7,.3,1) both' }} aria-hidden />
+            <div className="relative z-[2] flex items-center gap-2 rounded-full px-4 py-1.5" style={{ background: 'linear-gradient(135deg,#c4101f,#6d0710)', border: '2px solid #ff9aa2', boxShadow: '0 4px 14px #c4101f77' }}>
+              <span className="text-[17px] leading-none">⚠️</span>
+              <span className="text-[15px] font-black text-white">قرار محكمة — مش جايزة</span>
+            </div>
+          </>
+        )}
         {!legend && (card as import('../game/data').CardDef).cat === 'family' && Array.from({ length: 5 }, (_, i) => (
           <span key={`h${i}`} className="pointer-events-none absolute text-[16px]" style={{ left: `${32 + i * 9}%`, top: '46%', ['--hr' as any]: `${(i % 2 ? -1 : 1) * (8 + i * 5)}deg`, animation: `heart-rise 1.9s ${0.15 + i * 0.18}s ease-out both` }}><Glyph name="star" size={16} className="text-[var(--c-red)]" /></span>
         ))}
@@ -670,11 +685,11 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
         ))}
         {(() => {
           const pn = engine.cardPanel(card as import('../game/data').CardDef, s.turn);
-          const col = { good: 'var(--c-green)', bad: 'var(--c-red)', warn: 'var(--k-a86a00)', info: 'var(--th)' }[pn.kind];
+          const col = court ? '#c4101f' : { good: 'var(--c-green)', bad: 'var(--c-red)', warn: 'var(--k-a86a00)', info: 'var(--th)' }[pn.kind];
           const money = pn.bigUnit != null;
           return (
             <TiltBox className="relative w-[240px] select-none">
-              <img key={s.card!.id} src={faceSrc} alt={card.title} className="w-full rounded-[15px]" style={{ boxShadow: `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 24px rgba(0,0,0,.55)`, animation: 'flip-in .18s cubic-bezier(.2,.9,.3,1.1) both', backfaceVisibility: 'hidden', willChange: 'transform, opacity' }} draggable={false} />
+              <img key={s.card!.id} src={faceSrc} alt={card.title} className="w-full rounded-[15px]" style={{ boxShadow: court ? '0 0 0 3px #ff5a67cc, 0 0 34px 10px #c4101f88, 0 12px 26px rgba(0,0,0,.6)' : `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 24px rgba(0,0,0,.55)`, animation: 'flip-in .18s cubic-bezier(.2,.9,.3,1.1) both', backfaceVisibility: 'hidden', willChange: 'transform, opacity' }} draggable={false} />
               <div className="absolute inset-x-[8px] bottom-[8px] flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5" style={{ background: `linear-gradient(135deg, ${col}, var(--c-dark3))`, border: '1.5px solid rgba(255,255,255,.35)', boxShadow: '0 4px 12px rgba(0,0,0,.45)' }}>
                 <span className="min-w-0 flex-1 text-right text-[11.5px] font-black leading-[1.35] text-white">{pn.who}</span>
                 {money ? (

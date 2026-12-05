@@ -2283,7 +2283,9 @@ export class Engine {
       : this.drawNormalCard(deck);
     this.s.card = { card, id: this.uid++ };
     this.s.phase = 'card';
-    if (legendId) sfx.legend(); else sfx.reveal((card as CardDef).cat);
+    if (legendId) sfx.legend();
+    else if (deck === 'stamp') { sfx.reveal((card as CardDef).cat); sfx.courtWarn(); }
+    else sfx.reveal((card as CardDef).cat);
     voice.play(p.id, 'card-draw');
     this.emit();
     if (p.human) await new Promise<void>((res) => { this.res.card = res; });

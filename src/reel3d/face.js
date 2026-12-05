@@ -7,6 +7,8 @@ export const RAR = {
   epic:   { name: 'ملحمي',  a: '#b44dff', b: '#4a0fa8', c: '#e0b0ff', hex: 0xb44dff },
   red:    { name: 'عادي',   a: '#ff2d55', b: '#8f0e2e', c: '#ff9fb0', hex: 0xff2d55 },
   gold:   { name: 'أسطوري', a: '#ffca3a', b: '#9a5205', c: '#fff0a8', hex: 0xffca3a },
+  /* كارت المحكمة: نفس فخامة الأسطوري بالياقوت الأحمر، بس علامة warn بتخلي القرص عاجي فاتح والأيقونة غامقة */
+  ruby:   { name: 'تحذير', a: '#ff5a67', b: '#5c0710', c: '#ffd9dd', hex: 0xc41e3a, warn: true },
 };
 
 
@@ -27,6 +29,8 @@ function rarityGrad(c, F, x0, y0, x1, y1) { const g = c.createLinearGradient(x0,
 export function makeFrontCanvas(card, scale = TEXS, frame = null) {
   const cv = document.createElement('canvas'); cv.width = Math.round(GW * scale); cv.height = Math.round(GH * scale); const c = cv.getContext('2d'); c.scale(scale, scale);
   const R = RAR[card.r] || RAR.gold;
+  /* R.hex رقم للثري، والتدرج محتاج نص — بنحوّله مرة واحدة */
+  const RH = typeof R.hex === 'string' ? R.hex : '#' + R.hex.toString(16).padStart(6, '0');
   c.clearRect(0, 0, GW, GH);
   rrect(c, 0, 0, GW, GH, 44); c.save(); c.clip();
   // base
@@ -44,32 +48,51 @@ export function makeFrontCanvas(card, scale = TEXS, frame = null) {
   // medallion
   c.save(); c.translate(GW / 2, 430);
   c.shadowColor = '#000c'; c.shadowBlur = 40; c.shadowOffsetY = 14;
-  c.beginPath(); c.arc(0, 0, 232, 0, 7); c.fillStyle = goldGrad(c, -200, -200, 200, 200); c.fill();
+  c.beginPath(); c.arc(0, 0, 232, 0, 7); c.fillStyle = R.warn ? rarityGrad(c, RH, -200, -200, 200, 200) : goldGrad(c, -200, -200, 200, 200); c.fill();
   c.shadowColor = 'transparent';
-  c.beginPath(); c.arc(0, 0, 214, 0, 7); c.fillStyle = '#0a0f20'; c.fill();
-  g = c.createRadialGradient(-40, -70, 10, 0, 0, 214); g.addColorStop(0, R.a); g.addColorStop(.55, R.b); g.addColorStop(1, '#060a18'); c.beginPath(); c.arc(0, 0, 204, 0, 7); c.fillStyle = g; c.fill();
+  c.beginPath(); c.arc(0, 0, 214, 0, 7); c.fillStyle = R.warn ? '#3b0509' : '#0a0f20'; c.fill();
+  g = c.createRadialGradient(-40, -70, 10, 0, 0, 214);
+  if (R.warn) { g.addColorStop(0, '#fffdf8'); g.addColorStop(.55, '#f2e6d6'); g.addColorStop(1, '#cdbca9'); }
+  else { g.addColorStop(0, R.a); g.addColorStop(.55, R.b); g.addColorStop(1, '#060a18'); }
+  c.beginPath(); c.arc(0, 0, 204, 0, 7); c.fillStyle = g; c.fill();
   c.strokeStyle = '#ffffff44'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 196, Math.PI * 1.08, Math.PI * 1.75); c.stroke();
-  c.strokeStyle = goldGrad(c, 200, 200, -200, -200); c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 178, 0, 7); c.stroke();
+  c.strokeStyle = R.warn ? rarityGrad(c, RH, 200, 200, -200, -200) : goldGrad(c, 200, 200, -200, -200); c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 178, 0, 7); c.stroke();
   // ticks
-  c.strokeStyle = '#ffe49a99'; c.lineWidth = 3; for (let i = 0; i < 48; i++) { c.rotate(Math.PI * 2 / 48); c.beginPath(); c.moveTo(0, -214); c.lineTo(0, -(i % 4 === 0 ? 198 : 206)); c.stroke(); }
+  c.strokeStyle = R.warn ? '#8c1220aa' : '#ffe49a99'; c.lineWidth = 3; for (let i = 0; i < 48; i++) { c.rotate(Math.PI * 2 / 48); c.beginPath(); c.moveTo(0, -214); c.lineTo(0, -(i % 4 === 0 ? 198 : 206)); c.stroke(); }
   c.restore();
   // emoji
   c.save(); const oc = document.createElement('canvas'); oc.width = oc.height = 360; const o = oc.getContext('2d'); o.font = '230px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(card.icon, 180, 192); o.globalCompositeOperation = 'source-atop'; const og = o.createLinearGradient(0, 40, 0, 330); og.addColorStop(0, 'rgba(255,230,170,0.10)'); og.addColorStop(1, 'rgba(10,15,40,0.45)'); o.fillStyle = og; o.fillRect(0, 0, 360, 360);
 c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc, GW / 2 - 180, 446 - 180 - 12); c.shadowColor = R.a; c.shadowBlur = 40; c.shadowOffsetY = 0; c.globalAlpha = .35; c.drawImage(oc, GW / 2 - 180, 446 - 180 - 12); c.restore();
   // deck chip
-  c.save(); const chipT = card.deck === 'stamp' ? 'محكمة' : card.deck === 'legend' ? 'أسطوري' : 'إشعار'; c.font = '900 30px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const cw = c.measureText(chipT).width + 70; rrect(c, GW / 2 - cw / 2, 62, cw, 52, 26); c.fillStyle = '#05091acc'; c.fill(); c.strokeStyle = goldGrad(c, 0, 0, GW, 0); c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffdf80'; c.fillText(chipT, GW / 2, 90); c.restore();
+  c.save(); const warnChip = card.deck === 'stamp';
+  const chipT = warnChip ? '⚠ تحذير · محكمة' : card.deck === 'legend' ? 'أسطوري' : 'إشعار';
+  c.font = '900 30px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const cw = c.measureText(chipT).width + (warnChip ? 92 : 70); rrect(c, GW / 2 - cw / 2, 62, cw, 52, 26);
+  if (warnChip) {
+    /* شارة تحذير: خلفية ياقوت متدرجة + إطار أحمر فاتح + شرطات تحذير على الجناب */
+    const cg = c.createLinearGradient(GW / 2 - cw / 2, 62, GW / 2 + cw / 2, 114); cg.addColorStop(0, '#b0121f'); cg.addColorStop(.5, '#7a0710'); cg.addColorStop(1, '#b0121f');
+    c.fillStyle = cg; c.fill(); c.strokeStyle = '#ff9aa2'; c.lineWidth = 4; c.stroke();
+    c.save(); c.globalAlpha = .5; c.strokeStyle = '#ffe1e4'; c.lineWidth = 4;
+    for (const sx of [-1, 1]) { const bx = GW / 2 + sx * (cw / 2 - 22); for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(bx + k * 9 - 7, 74); c.lineTo(bx + k * 9 + 5, 102); c.stroke(); } }
+    c.restore();
+    c.fillStyle = '#fff3f4'; c.fillText(chipT, GW / 2, 90);
+  } else {
+    c.fillStyle = '#05091acc'; c.fill(); c.strokeStyle = goldGrad(c, 0, 0, GW, 0); c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffdf80'; c.fillText(chipT, GW / 2, 90);
+  }
+  c.restore();
   // plaque (اترفع شوية عشان نسيب مساحة للوصف فوق شريط الديالوج)
   c.save(); const py = 676; c.shadowColor = '#000b'; c.shadowBlur = 24; c.shadowOffsetY = 10;
   c.beginPath(); c.moveTo(60, py); c.lineTo(GW - 60, py); c.lineTo(GW - 30, py + 52); c.lineTo(GW - 60, py + 104); c.lineTo(60, py + 104); c.lineTo(30, py + 52); c.closePath();
   g = c.createLinearGradient(0, py, 0, py + 104); g.addColorStop(0, '#1b2444'); g.addColorStop(1, '#070b18'); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent';
-  c.lineWidth = 5; c.strokeStyle = goldGrad(c, 0, py, GW, py + 104); c.stroke();
+  c.lineWidth = 5; c.strokeStyle = R.warn ? rarityGrad(c, RH, 0, py, GW, py + 104) : goldGrad(c, 0, py, GW, py + 104); c.stroke();
   c.globalAlpha = .18; c.fillStyle = '#fff'; c.fillRect(60, py + 4, GW - 120, 36); c.globalAlpha = 1;
   /* العنوان بيصغّر نفسه لو عدّى عرض اللوحة — ممنوع يتقص من الجناب */
   let tf = 62; c.direction = 'rtl';
   do { c.font = `900 ${tf}px Cairo`; if (c.measureText(card.title).width <= 560 || tf <= 40) break; tf -= 3; } while (true);
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  const tg = c.createLinearGradient(0, py + 20, 0, py + 84); tg.addColorStop(0, '#fffef0'); tg.addColorStop(.55, '#ffdd55'); tg.addColorStop(1, '#e8a412'); c.fillStyle = tg; c.shadowColor = '#000'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillText(card.title, GW / 2, py + 56); c.restore();
+  const tg = c.createLinearGradient(0, py + 20, 0, py + 84);
+  if (R.warn) { tg.addColorStop(0, '#fff2f3'); tg.addColorStop(.55, '#ff8f99'); tg.addColorStop(1, '#c4101f'); }
+  else { tg.addColorStop(0, '#fffef0'); tg.addColorStop(.55, '#ffdd55'); tg.addColorStop(1, '#e8a412'); } c.fillStyle = tg; c.shadowColor = '#000'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillText(card.title, GW / 2, py + 56); c.restore();
   /* الوصف: منطقة آمنة فوق شريط الديالوج (y 790..905) — الخط بيصغّر لحد ما النص كله يدخل، ومفيش قصّ أسطر أبدًا */
   c.save(); c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.shadowColor = '#000'; c.shadowBlur = 9; c.shadowOffsetY = 2;
   const ZT = 776, ZB = 916;
