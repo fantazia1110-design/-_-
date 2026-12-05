@@ -47,7 +47,7 @@ export function Button({
 
 export function IconButton({ children, className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...rest} className={`btn-3d grid h-10 w-10 place-items-center rounded-full bg-[var(--g-white-15)] text-lg text-white ring-1 ring-white/25 backdrop-blur hover:bg-[var(--g-white-25)] ${className}`}>
+    <button {...rest} className={`btn-3d grid h-10 w-10 place-items-center rounded-full bg-[#453c76] text-lg text-white ring-1 ring-white/25 hover:bg-[#5b5386] ${className}`}>
       {children}
     </button>
   );
