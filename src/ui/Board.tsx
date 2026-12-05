@@ -1,4 +1,5 @@
 import { isMine } from '../game/seat';
+import { skinOf, mixColor } from '../game/palette';
 import { Fragment, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { BankLogo, CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
@@ -329,7 +330,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
       {/* العمود في النص: أفاتار المشتري + مستوى البناء */}
       <span dir="rtl" className="absolute right-0 z-10 flex flex-col items-center justify-center" style={{ top: nameH, bottom: priceH, width: '50%', background: `linear-gradient(170deg, ${g.color}, ${g.dark})` }}>
         {owner && (
-          <span className="shrink-0 rounded-full" style={{ lineHeight: 0, boxShadow: `0 0 0 1px ${owner.color}, 0 1px 2px rgba(0,0,0,.4)` }}><Avatar id={owner.id} size={13} still /></span>
+          <span className="shrink-0 rounded-full" style={{ lineHeight: 0, boxShadow: `0 0 0 1px ${owner.color}, 0 1px 2px rgba(0,0,0,.4)` }}><Avatar id={owner.id} color={owner.color} size={13} still /></span>
         )}
         <span className="max-w-full truncate font-extrabold leading-none" style={{ fontSize: fitFont(LEVEL_NAMES[lvl], (tx - 2) * 0.48, 5, 7), color: 'var(--c-white)', opacity: 0.95, textShadow: '0 1px 1px rgba(0,0,0,.45)' }}>{LEVEL_NAMES[lvl]}</span>
       </span>
@@ -373,7 +374,7 @@ function Tokens({ engine, tx }: { engine: Engine; tx: number }) {
           >
             <div className="relative">
               {active && <span className="absolute -inset-2 rounded-full" style={{ background: `${p.color}66`, animation: 'ring-pulse 1.2s ease-in-out infinite' }} />}
-              <Avatar id={p.id} size={42} ring={p.color} mood={s.mood[p.idx] ?? 'idle'} still={(s.mood[p.idx] ?? 'idle') === 'idle'} />
+              <Avatar id={p.id} color={p.color} size={42} mood={s.mood[p.idx] ?? 'idle'} still={(s.mood[p.idx] ?? 'idle') === 'idle'} />
               <span className="absolute left-1/2 top-full -mt-0.5 h-0 w-0 -translate-x-1/2" style={{ borderLeft: '7px solid transparent', borderRight: '7px solid transparent', borderTop: `10px solid ${p.color}` }} />
             </div>
           </div>
@@ -439,70 +440,69 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
         const targetable = !!tg && tg.kind === 'opponent' && idx !== tg.who && !p.bankrupt;
         const owned = engine.ownedTiles(idx);
         const assets = engine.assets(idx);
-        const c = { ...charOf(p.id), color: p.color };
+        const c = { ...charOf(p.id), ...skinOf(p.color), color: p.color };
         const mood = s.mood[idx] ?? 'idle';
         const role = p.human ? (p.label ?? 'أنت') : (p.label ?? 'كمبيوتر');
         const focused = focus === idx;
         const many = rank.length >= 4;
         const dense = rank.length >= 4;
+        /* 4 لاعبين: الخلايا واسعة فالكارت والنصوص بتتكبّر وتتوزع بالتساوي؛ من 5 لـ 8: مضغوط بس مقروء */
+        const big = rank.length === 4;
         return (
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
             title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
-            className={`relative ${dense ? 'flex h-full min-h-0 flex-col justify-center overflow-hidden px-2' : 'px-2.5'} rounded-[18px] ${rank.length >= 4 ? 'py-0' : 'py-1'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
-            style={{ background: targetable ? 'var(--c-white)' : active || focused ? 'var(--c-white)' : `linear-gradient(180deg, rgba(255,255,255,.92), ${c.light}99)`, border: `3px solid ${targetable ? 'var(--k-f5a300)' : focused ? c.color : active ? c.color : `${c.color}66`}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25), inset 0 0 0 1.5px rgba(255,255,255,.95)` : `0 3px 0 ${c.color}44, inset 0 0 0 1.5px rgba(255,255,255,.95)`, animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
+            className={`th-keep relative ${dense ? `flex h-full min-h-0 flex-col ${big ? 'justify-evenly px-3.5 py-2' : 'justify-center px-2'} overflow-hidden` : 'px-2.5'} rounded-[18px] ${rank.length >= 4 ? (big ? '' : 'py-0') : 'py-1'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
+            style={{ background: 'var(--c-white)', border: `3px solid ${targetable ? 'var(--k-f5a300)' : c.color}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `inset -7px 0 0 ${c.color}, 0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `inset -7px 0 0 ${c.color}, 0 0 0 4px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : `inset -7px 0 0 ${c.color}, 0 3px 0 ${c.dark}`, animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
-            <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-2">
+            <div className={`grid grid-cols-[auto_auto_minmax(0,1fr)] items-center ${big ? 'gap-x-3' : 'gap-x-2'}`}>
               {/* دائرة المركز — بلون اللاعب */}
               <span
                 title={`المركز ${r + 1}`}
-                className={`grid ${dense ? 'h-[24px] w-[24px] text-[13px]' : 'h-[30px] w-[30px] text-[15px]'} shrink-0 place-items-center rounded-full font-black leading-none text-white`}
+                className={`grid ${big ? 'h-[34px] w-[34px] text-[18px]' : dense ? 'h-[24px] w-[24px] text-[13px]' : 'h-[30px] w-[30px] text-[15px]'} shrink-0 place-items-center rounded-full font-black leading-none`}
                 style={{
-                  background: `linear-gradient(180deg, ${c.light}, ${c.color})`,
+                  background: c.deep, color: '#FFFFFF', border: `3px solid ${c.color}`,
                   boxShadow: r === 0 ? '0 0 0 2px var(--c-white), 0 0 0 4px #F5A30088, 0 2px 5px rgba(0,0,0,.3)' : '0 0 0 2px var(--c-white), 0 2px 5px rgba(0,0,0,.28)',
-                  textShadow: '0 1px 2px rgba(0,0,0,.35)',
+                  
                 }}
               >{r + 1}</span>
 
-              <Avatar id={p.id} size={dense ? 34 : rank.length >= 4 ? 34 : 40} mood={mood} still={mood === 'idle'} />
+              <Avatar id={p.id} color={p.color} size={big ? 54 : dense ? 34 : 40} mood={mood} still={mood === 'idle'} />
 
               <div className="flex min-w-0 items-center gap-1">
-                <AutoFitText text={p.name} max={dense ? 19 : 20} min={11} className="min-w-0 flex-1 font-black leading-[1.2] text-[var(--c-ink)]" />
-                {r === 0 && !p.bankrupt && <span title="المتصدّر" className="shrink-0 text-[13px] leading-none">👑</span>}
-                {p.inJail && <span title="محبوس في السجن" className="shrink-0 text-[12px] leading-none">⛓️</span>}
-                {(p.jailFree ?? 0) > 0 && <span title="كارت خروج من السجن" className="shrink-0 text-[12px] leading-none">🗝️</span>}
-                {p.skip > 0 && <span title="موقوف دور" className="shrink-0 text-[12px] leading-none">⏳</span>}
-                {(p.frozen ?? 0) > 0 && <span title="مجمّد: ممنوع شراء وبناء وتداول لحد نهاية الجولة" className="shrink-0 text-[12px] leading-none">🧊</span>}
-                {(p.immune ?? 0) > 0 && <span title="حصانة ملكية: لا إيجارات ولا ضرائب عليه الجولة دي" className="shrink-0 text-[12px] leading-none">🛡️</span>}
-                {(p.rentFreeze ?? 0) > 0 && <span title="تجميد إيجار: محدش يحصل إيجار منه الجولة دي" className="shrink-0 text-[12px] leading-none">🧾</span>}
-                {(p.held ?? []).length > 0 && isMine(engine, p) && <span title={`في جيبه ${(p.held ?? []).length} كارت أسطوري`} className="shrink-0 text-[12px] leading-none">🃏</span>}
-                {p.seizeTo && <span title={`إيجاراته مصادَرة لـ ${s.players[p.seizeTo.to]?.name} الجولة دي`} className="shrink-0 text-[12px] leading-none">🏴</span>}
-                {p.court && <span title={`تحت المحكمة: دين ${fmt(p.court.amount)} · فاضل ${p.court.left} جولة`} className="shrink-0 text-[12px] leading-none">⚖️</span>}
+                <AutoFitText text={p.name} max={big ? 28 : dense ? 19 : 20} min={11} className="min-w-0 flex-1 font-black leading-[1.2] text-[var(--c-ink)]" />
+                {r === 0 && !p.bankrupt && <span title="المتصدّر" className={`shrink-0 ${big ? 'text-[18px]' : 'text-[13px]'} leading-none`}>👑</span>}
+                {p.inJail && <span title="محبوس في السجن" className={`shrink-0 ${big ? 'text-[17px]' : 'text-[12px]'} leading-none`}>⛓️</span>}
+                {(p.jailFree ?? 0) > 0 && <span title="كارت خروج من السجن" className={`shrink-0 ${big ? 'text-[17px]' : 'text-[12px]'} leading-none`}>🗝️</span>}
+                {p.skip > 0 && <span title="موقوف دور" className={`shrink-0 ${big ? 'text-[17px]' : 'text-[12px]'} leading-none`}>⏳</span>}
+                {(p.frozen ?? 0) > 0 && <span title="مجمّد: ممنوع شراء وبناء وتداول لحد نهاية الجولة" className={`shrink-0 ${big ? 'text-[17px]' : 'text-[12px]'} leading-none`}>🧊</span>}
+                {(p.immune ?? 0) > 0 && <span title="حصانة ملكية: لا إيجارات ولا ضرائب عليه الجولة دي" className={`shrink-0 ${big ? 'text-[17px]' : 'text-[12px]'} leading-none`}>🛡️</span>}
+                {(p.rentFreeze ?? 0) > 0 && <span title="تجميد إيجار: محدش يحصل إيجار منه الجولة دي" className={`shrink-0 ${big ? 'text-[17px]' : 'text-[12px]'} leading-none`}>🧾</span>}
+                {(p.held ?? []).length > 0 && isMine(engine, p) && <span title={`في جيبه ${(p.held ?? []).length} كارت أسطوري`} className={`shrink-0 ${big ? 'text-[17px]' : 'text-[12px]'} leading-none`}>🃏</span>}
+                {p.seizeTo && <span title={`إيجاراته مصادَرة لـ ${s.players[p.seizeTo.to]?.name} الجولة دي`} className={`shrink-0 ${big ? 'text-[17px]' : 'text-[12px]'} leading-none`}>🏴</span>}
+                {p.court && <span title={`تحت المحكمة: دين ${fmt(p.court.amount)} · فاضل ${p.court.left} جولة`} className={`shrink-0 ${big ? 'text-[17px]' : 'text-[12px]'} leading-none`}>⚖️</span>}
               </div>
 
             </div>
 
             {/* صناديق الأرقام (طلب حسام 56520678): كاش (الأهم والأكبر) · ثروة · بلاد — في 4 لاعبين تتحول لسطر واحد مدمج عشان كل الكروت تدخل */}
-            <div className={`${many ? 'mt-0.5' : 'mt-1'} grid ${dense ? 'grid-cols-[1.45fr_1fr_1fr] gap-1' : 'grid-cols-[1.7fr_1fr_1fr] gap-1.5'}`}>
-              <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center ${many ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5'} rounded-xl text-white`} style={{ background: 'linear-gradient(180deg,var(--k-2ea35f),var(--k-1c7a44))', boxShadow: '0 2px 0 var(--k-14532d), 0 4px 8px rgba(20,83,45,.35)' }}>
-                <Coin size={many ? 15 : 22} />
-                <div className={`${many ? 'flex items-baseline gap-1' : 'leading-tight'}`}>
-                  <div className="text-[10px] font-bold opacity-90">كاش</div>
-                  <div className={`${dense ? 'text-[15px]' : many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}><CountMoney value={p.money} fmtFn={fmtShort} /></div>
-                </div>
+            <div className={`${many ? (big ? '' : 'mt-0.5') : 'mt-1'} grid ${big ? 'grid-cols-[1.5fr_1fr_1fr] gap-2' : dense ? 'grid-cols-[1.45fr_1fr_1fr] gap-1' : 'grid-cols-[1.7fr_1fr_1fr] gap-1.5'}`}>
+              <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: '#0F6B3A', boxShadow: '0 2px 0 #08381e' }}>
+                <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />كاش</div>
+                <div className={`${big ? 'text-[22px]' : dense ? 'text-[15px]' : 'text-[20px]'} font-black tabular-nums leading-none`}><CountMoney value={p.money} fmtFn={fmtShort} /></div>
               </div>
-              <div title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-0.5' : 'flex-col py-0.5 leading-tight'}`} style={{ background: 'linear-gradient(180deg,var(--th-light),var(--c-violet2))', boxShadow: '0 2px 0 var(--th-deep), 0 4px 8px rgba(59,31,166,.35)' }}>
-                <div className="text-[10px] font-bold opacity-90">الثروة</div>
-                <div className={`flex items-center gap-0.5 ${dense ? 'text-[16px]' : many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}><Coin size={many ? 14 : 18} />{fmtShort(engine.net(idx))}</div>
+              <div title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: '#4A22C4', boxShadow: '0 2px 0 #2a1470' }}>
+                <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />الثروة</div>
+                <div className={`${big ? 'text-[22px]' : dense ? 'text-[15px]' : 'text-[20px]'} font-black tabular-nums leading-none`}>{fmtShort(engine.net(idx))}</div>
               </div>
-              <div title={`معاه ${owned.length} بلد`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-0.5' : 'flex-col py-0.5 leading-tight'}`} style={{ background: c.color, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }}>
-                <div className="flex items-center gap-0.5 text-[10px] font-bold opacity-90"><HouseIcon />بلاد</div>
-                <div className={`${dense ? 'text-[16px]' : many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}>{owned.length}</div>
+              <div title={`معاه ${owned.length} بلد`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: c.deep, color: '#FFFFFF', boxShadow: `inset 0 0 0 2px ${c.color}` }}>
+                <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><HouseIcon size={big ? 14 : 12} />بلاد</div>
+                <div className={`${big ? 'text-[22px]' : dense ? 'text-[15px]' : 'text-[20px]'} font-black tabular-nums leading-none`}>{owned.length}</div>
               </div>
             </div>
 
             {/* سطر المعلومات: الدور · قيمة العقارات · شرائط المجموعات — مع 4 لاعبين يختفي سطر العقارات توفيرًا للمساحة */}
-            <div className={`${many ? 'mt-0.5' : 'mt-1'} flex items-center gap-1.5 whitespace-nowrap text-[13.5px] font-black`}>
-              <span title={`الدور: ${role}`} className="shrink-0 rounded-lg bg-[var(--k-efeaff)] px-1.5 py-0.5 text-[var(--c-violet2)]">{role}</span>
+            <div className={`${many ? (big ? '' : 'mt-0.5') : 'mt-1'} flex items-center gap-1.5 whitespace-nowrap ${big ? 'text-[16px]' : 'text-[13.5px]'} font-black`}>
+              <span title={`الدور: ${role}`} className="shrink-0 rounded-lg px-1.5 py-0.5" style={{ background: c.light, color: c.inkOnLight }}>{role}</span>
               {!many && (
                 <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[var(--k-eef0f8)] px-1.5 py-0.5 text-[var(--k-4a4670)]">
                   <HouseIcon /><span className="tabular-nums">{fmtShort(assets)}</span>
@@ -510,9 +510,9 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
               )}
               <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden">
                 {owned.length === 0
-                  ? <span className={`${dense ? 'text-[11px]' : 'text-[9px]'} font-bold text-[var(--k-b9b0d8)]`}>لسه من غير عقارات</span>
-                  : owned.slice(0, 10).map((k) => <i key={k} className="block h-[7px] w-[10px] shrink-0 rounded-[2px]" style={{ background: GROUPS[engine.board[k].group!].color }} />)}
-                {owned.length > 10 && <span className="shrink-0 text-[9px] font-black text-[var(--k-8a7fbb)]">+{owned.length - 10}</span>}
+                  ? <span className={`${big ? 'text-[14px]' : dense ? 'text-[11px]' : 'text-[9px]'} font-bold text-[#5a5280]`}>لسه من غير عقارات</span>
+                  : owned.slice(0, 10).map((k) => <i key={k} className={`block ${big ? 'h-[11px] w-[15px]' : 'h-[7px] w-[10px]'} shrink-0 rounded-[2px]`} style={{ background: GROUPS[engine.board[k].group!].color }} />)}
+                {owned.length > 10 && <span className={`shrink-0 ${big ? 'text-[13px]' : 'text-[9px]'} font-black text-[#5a5280]`}>+{owned.length - 10}</span>}
               </div>
             </div>
 
@@ -531,14 +531,14 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
 function TurnCard({ engine, compact = false }: { engine: Engine; compact?: boolean }) {
   const s = engine.s;
   const p = s.players[s.turn];
-  const c = { ...charOf(p.id), color: p.color };
+  const c = { ...charOf(p.id), ...skinOf(p.color), color: p.color };
   const mine = engine.isLocalTurn && s.phase === 'awaitRoll';
   const status =
     s.phase === 'rolling' ? 'بيرمي النرد…' : s.phase === 'moving' ? 'بيتحرك…' : s.phase === 'decision' ? 'بيفكر في القرار…' :
     s.phase === 'auction' ? '🔨 المزاد شغال!' : s.phase === 'card' ? '🃏 سحب بطاقة' : s.phase === 'over' ? 'خلصت اللعبة' : p.human ? 'جاهز…' : 'بيجهز لدوره…';
   const total = s.dice ? s.dice[0] + s.dice[1] : 0;
   return (
-    <div dir="rtl" className={`relative overflow-hidden rounded-[28px] ${compact ? 'p-2.5' : 'p-4'} text-white shadow-[0_8px_0_var(--k-2a1470),0_14px_24px_rgba(40,10,120,.4)]`} style={{ background: 'linear-gradient(135deg,var(--c-violet2),var(--k-4a22c4) 60%,var(--k-3a1aa0))' }}>
+    <div dir="rtl" className={`th-keep relative overflow-hidden rounded-[28px] ${compact ? 'p-2.5' : 'p-4'} text-white shadow-[0_8px_0_var(--k-2a1470),0_14px_24px_rgba(40,10,120,.4)]`} style={{ background: `linear-gradient(135deg, ${c.deep}, ${mixColor(c.color, '#000000', 0.74)})`, border: `3px solid ${c.color}` }}>
       <span className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
       <div className={`relative flex items-center ${compact ? 'gap-3' : 'gap-4'}`}>
         <div className="relative shrink-0" style={{ width: compact ? 68 : 104, height: compact ? 68 : 104 }}>
@@ -548,13 +548,13 @@ function TurnCard({ engine, compact = false }: { engine: Engine; compact?: boole
           </div>
         </div>
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="text-[15px] font-bold text-white/75">الدور على</div>
+          <div className="text-[15px] font-bold text-white">الدور على</div>
           <AutoFitText text={p.name} max={compact ? 28 : 38} min={16} weight={800} className="font-display font-extrabold leading-none" />
           <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[var(--c-gold-soft)]"><Coin size={19} />{fmt(p.money)}</div>
         </div>
         <div className="flex flex-col items-center gap-1">
           <div className="flex items-center gap-2" dir="ltr">
-            {s.dice ? <><MiniDie value={s.dice[0]} size={compact ? 38 : 52} /><MiniDie value={s.dice[1]} size={compact ? 38 : 52} /></> : <><span className={`grid ${compact ? "h-[38px] w-[38px]" : "h-[52px] w-[52px]"} place-items-center rounded-xl bg-white/15 text-[26px] font-black`}>?</span><span className={`grid ${compact ? "h-[38px] w-[38px]" : "h-[52px] w-[52px]"} place-items-center rounded-xl bg-white/15 text-[26px] font-black`}>?</span></>}
+            {s.dice ? <><MiniDie value={s.dice[0]} size={compact ? 38 : 52} /><MiniDie value={s.dice[1]} size={compact ? 38 : 52} /></> : <><span className={`grid ${compact ? "h-[38px] w-[38px]" : "h-[52px] w-[52px]"} place-items-center rounded-xl bg-black/25 text-[26px] font-black`}>?</span><span className={`grid ${compact ? "h-[38px] w-[38px]" : "h-[52px] w-[52px]"} place-items-center rounded-xl bg-black/25 text-[26px] font-black`}>?</span></>}
           </div>
           <div className="text-[22px] font-black text-[var(--c-gold-soft)]">{s.dice ? `= ${total}` : mine ? 'ارمي!' : '…'}</div>
         </div>
@@ -627,7 +627,7 @@ function MatchProgress({ engine }: { engine: Engine }) {
   const round = Math.min(s.round, s.total);
   const pct = Math.max(0, Math.min(100, (round / s.total) * 100));
   return (
-    <div dir="rtl" data-testid="match-progress" className="shrink-0 rounded-2xl border-[3px] border-white px-3 pb-2 pt-1.5 text-white shadow-[0_4px_0_var(--k-2a1470),0_8px_14px_rgba(40,10,120,.3)]" style={{ background: 'linear-gradient(135deg,var(--c-violet2),var(--k-4a22c4) 55%,var(--k-3a1aa0))' }}>
+    <div dir="rtl" data-testid="match-progress" className="shrink-0 rounded-2xl border-[3px] border-white px-3 pb-2 pt-1.5 text-white shadow-[0_4px_0_var(--k-2a1470),0_8px_14px_rgba(40,10,120,.3)]" style={{ background: 'linear-gradient(135deg,var(--k-2a1470),var(--k-3a1aa0))' }}>
       <div className="mb-1 flex items-center gap-2 leading-none">
         <span className="text-[14px] font-black">تقدّم المباراة</span>
         <span className="rounded-full bg-white/18 px-2 py-0.5 text-[12px] font-black tabular-nums ring-1 ring-white/30">الجولة {round} من {s.total}</span>
@@ -675,7 +675,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
           <div dir="rtl" className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/85 px-3 py-2 shadow-[0_3px_0_var(--k-cdbff0)]">
             <FlagBadge id={engine.country.id} size={26} title={`علم ${engine.country.nameAr}`} />
             <span className="text-[16px] font-black text-[var(--c-panel2)]">{engine.country.nameAr}</span>
-            <span className="rounded-full bg-[var(--c-violet2)] px-2 py-0.5 text-[11px] font-black text-white">{engine.country.currency.symbol} {engine.country.currency.nameAr}</span>
+            <span className="rounded-full bg-[var(--k-3a1aa0)] px-2 py-0.5 text-[11px] font-black text-white">{engine.country.currency.symbol} {engine.country.currency.nameAr}</span>
             <span className="flex-1" />
             {toolbar}
           </div>

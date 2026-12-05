@@ -1,5 +1,5 @@
 import { ColorSwatches } from '../ui/ColorSwatches';
-import { assignColors } from '../game/palette';
+import { assignColors, skinOf, mixColor } from '../game/palette';
 import { useEffect, useState } from 'react';
 import { OIcon } from '../art/OnlineIcons';
 import { Character, Dallal } from '../art/Characters';
@@ -228,15 +228,23 @@ export function Setup({ mode, country, onBack, onStart }: {
             <div className="grid grid-cols-2 gap-4 pt-2">
               {localChars.map((id, i) => {
                 const c = CHARS.find((x) => x.id === id)!;
+                /* لون اللاعب الفعلي: اللي اختاره من الدوائر، وإلا لون شخصيته — الخلفية بتتبعه فورًا */
+                const pc = localColors[i] ?? c.color;
+                const sk = skinOf(pc);
+                const bgTo = mixColor(pc, '#000000', 0.18);
                 return (
                   <button
-                    key={i} onClick={() => cycleSeat(i)}
-                    className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white"
-                    style={{ background: `linear-gradient(160deg, ${c.color}, ${c.dark})`, boxShadow: `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` }}
+                    key={i} onClick={() => cycleSeat(i)} data-testid={`seat-${i}`}
+                    className="btn-3d th-keep relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4"
+                    style={{ background: `linear-gradient(160deg, ${pc}, ${bgTo})`, boxShadow: `0 0 0 4px var(--c-white), 0 8px 0 ${sk.dark}` }}
                   >
                     <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">لاعب {i + 1}</span>
                     <Character id={c.id} mood="cheer" size={80} />
-                    <span className="font-display text-xl font-extrabold">{names[i]?.trim() || c.name}</span>
+                    {/* شريط الاسم: لون اللاعب الغامق + أبيض — نفس ستايل كارت اللاعب في اللوحة، وتباينه عالي على كل الألوان */}
+                    <span className="mt-1 flex w-full flex-col items-center rounded-2xl px-2 py-1" style={{ background: sk.deep, boxShadow: `inset 0 0 0 2px ${pc}` }}>
+                    <span className="font-display text-xl font-extrabold text-white">{names[i]?.trim() || c.name}</span>
+                    <span className="text-[length:var(--g-fs-11)] font-bold text-white/85">↻ اضغط لتغيير الشخصية</span>
+                    </span>
                     <input
                       value={names[i] ?? ''}
                       onClick={(e) => e.stopPropagation()}
@@ -246,9 +254,8 @@ export function Setup({ mode, country, onBack, onStart }: {
                       aria-label={`اسم لاعب ${i + 1}`}
                       className="w-full max-w-[150px] rounded-xl bg-white/90 px-2 py-1 text-center text-[length:var(--g-fs-13)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
                     />
-                    <span className="text-[length:var(--g-fs-11)] font-bold text-white/85">↻ اضغط لتغيير الشخصية</span>
-                    <span className="mt-1 block w-full rounded-2xl bg-black/20 p-2" onClick={(e) => e.stopPropagation()}>
-                      <ColorSwatches label={`لون لاعب ${i + 1}`} value={localColors[i] ?? c.color} taken={localChars.map((cid, k) => (k === i ? undefined : localColors[k] ?? CHARS.find((x) => x.id === cid)?.color))} onChange={(hex) => setLocalColors((prev) => { const n = [...prev]; n[i] = hex; return n; })} />
+                    <span className="mt-1 block w-full rounded-2xl p-2" style={{ background: '#1B1340' }} onClick={(e) => e.stopPropagation()}>
+                      <ColorSwatches label={`لون لاعب ${i + 1}`} value={pc} taken={localChars.map((cid, k) => (k === i ? undefined : localColors[k] ?? CHARS.find((x) => x.id === cid)?.color))} onChange={(hex) => setLocalColors((prev) => { const n = [...prev]; n[i] = hex; return n; })} />
                     </span>
                   </button>
                 );
@@ -265,13 +272,18 @@ export function Setup({ mode, country, onBack, onStart }: {
               <div className="grid grid-cols-2 gap-4 pt-2 landscape:grid-cols-4 sm:grid-cols-4">
                 {CHARS.map((c, i) => {
                   const on = c.id === sel;
+                  const bc = on ? (myColor ?? c.color) : c.color;
+                  const bto = mixColor(bc, '#000000', 0.18);
+                  const bsk = skinOf(bc);
                   return (
-                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition" style={{ animationDelay: `${i * 55}ms`, background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'var(--g-white-08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` : '0 0 0 1.5px var(--g-white-20)', transform: on ? 'translateY(-4px)' : undefined }}>
+                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d th-keep relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 transition" data-testid={on ? 'seat-selected' : undefined} style={{ animationDelay: `${i * 55}ms`, color: '#FFFFFF', background: on ? `linear-gradient(160deg, ${bc}, ${bto})` : 'var(--g-white-08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${bsk.dark}` : '0 0 0 1.5px var(--g-white-20)', transform: on ? 'translateY(-4px)' : undefined }}>
                       {on && <span className="a-ring pointer-events-none absolute inset-0 rounded-3xl" style={{ boxShadow: `0 0 0 3px ${tour.glow}` }} aria-hidden />}
                       {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>}
                       <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
-                      <span className="font-display text-xl font-extrabold">{on && myName.trim() ? myName.trim() : c.name}</span>
-                      <span className="text-[length:var(--g-fs-11)] font-bold leading-tight text-white/80">{c.bio}</span>
+                      <span className="mt-1 flex w-full flex-col items-center rounded-2xl px-2 py-1" style={{ background: on ? bsk.deep : 'transparent', boxShadow: on ? `inset 0 0 0 2px ${bc}` : undefined }}>
+                        <span className="font-display text-xl font-extrabold">{on && myName.trim() ? myName.trim() : c.name}</span>
+                        <span className="text-[length:var(--g-fs-11)] font-bold leading-tight text-white/85">{c.bio}</span>
+                      </span>
                     </button>
                   );
                 })}

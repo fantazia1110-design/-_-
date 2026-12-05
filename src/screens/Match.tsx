@@ -1,4 +1,5 @@
 import { isMine } from '../game/seat';
+import { skinOf } from '../game/palette';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { RemoteEngine, diffSfx } from '../game/remote';
 import type { RemoteAction } from '../game/engine';
@@ -429,8 +430,8 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       {/* مكان واحد ثابت لكل الإشعارات: وسط اللوحة الوسطى، فوق الرسمة، من غير ما يغطي أي بلاطة أو زرار */}
       <div className="pointer-events-none absolute left-[66.8%] top-[24%] z-[36] flex w-[min(43%,520px)] -translate-x-1/2 flex-col items-center gap-2" dir="rtl">
         {banner && !modalOpen && (
-          <div key={s.banner!.id} className="a-slide-down flex items-center gap-2.5 rounded-2xl px-4 py-1.5 text-white shadow-xl ring-[3px] ring-white/80" style={{ background: `linear-gradient(135deg, ${banner.color}, var(--k-3a1aa0))` }}>
-            <Avatar id={banner.id} size={34} ring="var(--c-white)" />
+          <div key={s.banner!.id} className="a-slide-down th-keep flex items-center gap-2.5 rounded-2xl px-4 py-1.5 text-white shadow-xl ring-[3px] ring-white/80" style={{ background: `linear-gradient(135deg, ${skinOf(banner.color).dark}, ${skinOf(banner.color).deep})`, color: skinOf(banner.color).inkOnDeep }}>
+            <Avatar id={banner.id} color={banner.color} size={34} />
             <span className="font-display text-[22px] font-extrabold leading-tight">
               {isMine(engine, banner) ? (banner.label && banner.label !== 'أنت' && banner.label !== banner.name ? `${banner.label}: ` : 'دورك يا ') : 'دور '}{banner.name}!
             </span>

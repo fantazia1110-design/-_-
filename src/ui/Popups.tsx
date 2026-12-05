@@ -35,7 +35,7 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
       style={{ background: `radial-gradient(ellipse at 50% 65%, ${pc.color} 0%, ${pc.dark} 38%, color-mix(in srgb, ${pc.dark} 30%, var(--c-black)) 75%, var(--k-0c0520) 110%)`, ['--sw' as string]: `${w}px`, ['--sh' as string]: `${h}px` } as CSSProperties}
     >
       <div className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/12 px-4 py-1.5 ring-1 ring-white/25 backdrop-blur" dir="rtl">
-        <Avatar id={p.id} size={38} ring={p.color} />
+        <Avatar id={p.id} color={p.color} size={38} ring={p.color} />
         <div className="leading-tight">
           <div className="text-lg font-black">{p.name}</div>
           <div className="text-xs font-bold text-[var(--c-gold-soft)]">سيولة {fmt(p.money)}</div>
@@ -357,7 +357,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
 
             {over ? (
               <div className="relative flex h-[84px] items-center gap-3 rounded-2xl px-4 text-white shadow-[0_5px_0_rgba(0,0,0,.25)]" style={{ background: sold ? 'linear-gradient(180deg,var(--k-1f9a46),var(--k-157a36))' : 'linear-gradient(180deg,var(--k-9b8fd6),var(--k-6a5cb0))' }}>
-                {sold && bidder ? <span className="grid h-[58px] w-[58px] place-items-center rounded-full bg-white"><Avatar id={bidder.id} size={50} /></span> : <span className="text-[42px]">🤷</span>}
+                {sold && bidder ? <span className="grid h-[58px] w-[58px] place-items-center rounded-full bg-white"><Avatar id={bidder.id} color={bidder.color} size={50} /></span> : <span className="text-[42px]">🤷</span>}
                 <div className="leading-tight">
                   <div className="text-[26px] font-black">{sold && bidder ? `${t.name} ل${bidder.name}` : 'محدش اشترى'}</div>
                   <div className="text-[14px] font-extrabold opacity-90">{sold ? `اتباعت بـ ${fmt(a.bid)} · الفلوس للبنك` : 'العقار فضل مع البنك'}</div>
@@ -372,7 +372,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                 {bidder && bd ? (
                   <div key={bidder.idx + '-' + a.bids} className="a-pop flex items-center gap-2">
                     <div className="text-right leading-tight"><div className="text-[12px] font-bold text-[var(--c-violet)]">صاحب العرض</div><div className="text-[20px] font-black" style={{ color: bd.dark }}>{bidder.name}</div></div>
-                    <Avatar id={bidder.id} size={52} mood="cheer" still={false} />
+                    <Avatar id={bidder.id} color={bidder.color} size={52} mood="cheer" still={false} />
                   </div>
                 ) : <span className="text-[34px] a-float-sm">🔨</span>}
               </div>
@@ -390,7 +390,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                         key={h.idx} onClick={() => setWho(h.idx)}
                         className={`btn-3d flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11.5px] font-black ${h.idx === me.idx ? 'bg-[var(--th)] text-white' : 'bg-white text-[var(--c-ink)] ring-1 ring-[var(--k-d9cff2)]'}`}
                       >
-                        <Avatar id={h.id} size={18} />{h.label ?? h.name}
+                        <Avatar id={h.id} color={h.color} size={18} />{h.label ?? h.name}
                       </button>
                     ))}
                   </div>
@@ -420,7 +420,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
                 const out = a.withdrawn[p.idx];
                 return (
                   <div key={p.idx} className={`flex items-center gap-1.5 rounded-xl px-1.5 py-1 transition ${top ? 'bg-[var(--k-fff0b0)] ring-2 ring-[var(--c-gold-deep2)]' : 'bg-white ring-1 ring-[var(--c-lav)]'} ${out ? 'opacity-45 grayscale' : ''}`}>
-                    <Avatar id={p.id} size={short ? 22 : 30} />
+                    <Avatar id={p.id} color={p.color} size={short ? 22 : 30} />
                     <div className="min-w-0 leading-tight">
                       <AutoFitText text={`${p.name}${p.idx === engine.human.idx ? (p.label && p.label !== 'أنت' ? ` (${p.label})` : ' (أنت)') : ''}`} max={short ? 11 : 13} min={8.5} className="font-black" />
                       {!short && <div className="truncate text-[11px] font-bold text-[var(--c-violet)]">{top ? `أعلى مزايدة` : out ? 'انسحب' : 'بيزايد'}</div>}
@@ -774,7 +774,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
               <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 ring-1" style={{ borderColor: `${color}55`, boxShadow: `inset 0 0 0 1.5px ${color}44` }}>
                 {owner ? (
                   <>
-                    <Avatar id={owner.id} size={34} />
+                    <Avatar id={owner.id} color={owner.color} size={34} />
                     <div className="leading-tight">
                       <div className="text-[11.5px] font-bold text-[var(--c-violet)]">المالك</div>
                       <div className="text-[16px] font-black">{owner.name} · {LEVEL_NAMES[prop.level]}</div>
@@ -860,7 +860,7 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
             return (
               <div key={idx} className="a-slide-up flex shrink-0 items-center gap-2.5 rounded-2xl bg-white/10 px-3 py-1 ring-1 ring-white/15" style={{ animationDelay: `${r * 140}ms`, ...(r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px var(--c-gold2)' } : {}) }}>
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-[16px] font-black text-[var(--c-ink)]">{r + 1}</span>
-                <Avatar id={p.id} size={36} mood={s.mood[idx] ?? 'idle'} still={false} />
+                <Avatar id={p.id} color={p.color} size={36} mood={s.mood[idx] ?? 'idle'} still={false} />
                 <div className="min-w-0 flex-1 leading-tight">
                   <div className="leading-[1.5] text-[16px] font-black">{p.name}{p.idx === engine.human.idx ? ' (أنت)' : ''} {p.bankrupt && '· أفلس'}</div>
                   <div className="text-[11px] font-bold text-white/70">كاش {fmt(p.money)} · ممتلكات {fmt(engine.assets(idx))} · {engine.ownedTiles(idx).length} عقار</div>
@@ -1006,14 +1006,14 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
       <Dialog dw={720} dh={470} z={41}>
         <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] p-4 text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
           <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_var(--th-deep)]">✕</button>
-          <h2 className="flex items-center gap-2 font-display text-[24px] font-extrabold"><Avatar id={pc.id} size={34} />🤝 تفاوض مع {pc.name}</h2>
+          <h2 className="flex items-center gap-2 font-display text-[24px] font-extrabold"><Avatar id={pc.id} color={pc.color} size={34} />🤝 تفاوض مع {pc.name}</h2>
           <div ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }} className="flex flex-1 flex-col gap-2 overflow-y-auto rounded-2xl bg-white/60 p-2">
             {t.thread.map((m, i) => {
               const mineMsg = m.from === me.idx; const who = engine.s.players[m.from];
               const col = m.kind === 'accept' ? 'var(--c-green)' : m.kind === 'reject' ? 'var(--c-red)' : 'var(--th)';
               return (
                 <div key={i} className={`flex items-start gap-2 ${mineMsg ? '' : 'flex-row-reverse'}`}>
-                  <Avatar id={who.id} size={34} />
+                  <Avatar id={who.id} color={who.color} size={34} />
                   <div className="max-w-[78%] flex-1 rounded-2xl border-2 bg-white px-3 py-1.5" style={{ borderColor: col }}>
                     <div className="text-[12px] font-black" style={{ color: col }}>{mineMsg ? 'إنت' : who.name}{m.kind === 'counter' ? ' · عرض مضاد' : m.kind === 'offer' ? ' · عرض' : m.kind === 'accept' ? ' · موافقة' : ' · رفض'}</div>
                     {m.line && <div className="text-[15px] font-black">{m.line}</div>}
@@ -1023,7 +1023,7 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
               );
             })}
             {t.thinking && (
-              <div className="flex flex-row-reverse items-center gap-2"><Avatar id={pc.id} size={34} /><div className="rounded-2xl bg-[var(--k-e6e9ff)] px-3 py-1.5 text-[15px] font-black text-[var(--th)] a-float">{pc.name} بتفكر<span className="animate-pulse">...</span> 🤔</div></div>
+              <div className="flex flex-row-reverse items-center gap-2"><Avatar id={pc.id} color={pc.color} size={34} /><div className="rounded-2xl bg-[var(--k-e6e9ff)] px-3 py-1.5 text-[15px] font-black text-[var(--th)] a-float">{pc.name} بتفكر<span className="animate-pulse">...</span> 🤔</div></div>
             )}
             {t.done && <div className={`rounded-xl px-3 py-1.5 text-center text-[16px] font-black ${t.done === 'accepted' ? 'bg-[var(--k-e5fbe9)] text-[var(--c-green)]' : 'bg-[var(--k-ffe3e6)] text-[var(--c-red)]'}`}>{t.done === 'accepted' ? 'الصفقة تمت ✅' : 'الصفقة اترفضت'}</div>}
           </div>
@@ -1054,7 +1054,7 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
             {rest.map((p) => (
               <button key={p.idx} disabled={!!t || p.bankrupt} onClick={() => { setTo(p.idx); setWant([]); setWantCash(0); }}
                 className={`flex items-center gap-1.5 rounded-full border-2 py-0.5 pl-2.5 pr-1 text-[14px] font-black transition ${to === p.idx ? 'border-[var(--th)] bg-[var(--k-e6e9ff)] shadow-[0_2px_0_var(--th)]' : 'border-[var(--k-d9d0f3)] bg-white'} ${p.bankrupt ? 'opacity-50' : ''}`}>
-                <Avatar id={p.id} size={30} />{p.name}{p.bankrupt && <span className="text-[11px] text-[var(--c-red)]">أفلس</span>}
+                <Avatar id={p.id} color={p.color} size={30} />{p.name}{p.bankrupt && <span className="text-[11px] text-[var(--c-red)]">أفلس</span>}
               </button>
             ))}
           </div>

@@ -1,4 +1,4 @@
-import { PALETTE, sameColor } from '../game/palette';
+import { PALETTE, sameColor, inkFor } from '../game/palette';
 import { sfx } from '../game/sfx';
 
 /** اختيار لون اللاعب: نفس المكوّن في كل الأنماط. الألوان اللي واخدها لاعب تاني مقفولة. */
@@ -15,7 +15,7 @@ export function ColorSwatches({ value, onChange, taken = [], disabled, label = '
               disabled={disabled || used} onClick={(e) => { e.stopPropagation(); sfx.click(); onChange(c.hex); }}
               className="relative h-7 w-7 rounded-full transition disabled:cursor-not-allowed"
               style={{ background: c.hex, boxShadow: on ? '0 0 0 3px #fff, 0 0 0 5px rgba(0,0,0,.35)' : 'inset 0 0 0 2px rgba(255,255,255,.35)', opacity: used ? 0.25 : 1, transform: on ? 'scale(1.12)' : undefined }}>
-              {on && <span className="absolute inset-0 grid place-items-center text-[13px] font-black text-white drop-shadow-[0_1px_1px_rgba(0,0,0,.6)]">✓</span>}
+              {on && <span className="absolute inset-0 grid place-items-center text-[13px] font-black" style={{ color: inkFor(c.hex) }}>✓</span>}
             </button>
           );
         })}

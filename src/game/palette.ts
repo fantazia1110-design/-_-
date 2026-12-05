@@ -20,3 +20,32 @@ export function assignColors(seats: { id: string; color?: string }[]): string[] 
   return out as string[];
 }
 export const sameColor = same;
+
+/* ---------- ألوان اللاعب: مصدر واحد لكل الشاشات (الخلفية والحدود والنص) + حساب التباين ---------- */
+const toRgb = (h: string): [number, number, number] => { const x = h.replace('#', ''); const f = x.length === 3 ? x.split('').map((d) => d + d).join('') : x; return [parseInt(f.slice(0, 2), 16), parseInt(f.slice(2, 4), 16), parseInt(f.slice(4, 6), 16)]; };
+const toHex = (c: number[]) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+/** مزج لونين: t=0 → a، t=1 → b */
+export const mixColor = (a: string, b: string, t: number) => { const x = toRgb(a), y = toRgb(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
+export const lumOf = (hex: string) => { const [r, g, b] = toRgb(hex).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+export const contrastOf = (a: string, b: string) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+export const INK = '#1B1340';
+/** أنسب لون نص (أبيض أو داكن) فوق خلفية أو أكتر — بيختار الأعلى تباينًا في أسوأ نقطة */
+export function inkFor(...bgs: string[]): string {
+  const w = Math.min(...bgs.map((b) => contrastOf('#FFFFFF', b)));
+  const d = Math.min(...bgs.map((b) => contrastOf(INK, b)));
+  return w >= d ? '#FFFFFF' : INK;
+}
+/** يقرّب لون نص من الأسود (أو الأبيض) لحد ما يوصل لتباين 4.5 على الخلفية دي */
+export function legibleOn(fg: string, bg: string, min = 4.5): string {
+  const toward = lumOf(bg) > 0.4 ? '#000000' : '#FFFFFF';
+  let c = fg;
+  for (let i = 0; i < 20 && contrastOf(c, bg) < min; i++) c = mixColor(c, toward, 0.12);
+  return c;
+}
+/** «جلد» اللاعب: كل شاشة بتاخد منه نفس الألوان من لون اللاعب الحالي (اللي اختاره أو لون شخصيته) */
+export function skinOf(color: string) {
+  const dark = mixColor(color, '#000000', 0.32);
+  const deep = mixColor(color, '#000000', 0.58);
+  const light = mixColor(color, '#FFFFFF', 0.84);
+  return { color, dark, deep, light, ink: inkFor(color), inkOnLight: legibleOn(mixColor(color, '#000000', 0.45), light), inkOnDeep: inkFor(deep) };
+}

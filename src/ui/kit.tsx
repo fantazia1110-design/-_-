@@ -1,3 +1,4 @@
+import { skinOf } from '../game/palette';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { Portrait } from '../art/Portrait';
@@ -86,8 +87,9 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
 }
 
 /* ---------------- Avatars & badges ---------------- */
-export function Avatar({ id, size = 40, ring, mood = 'idle', still = true, className = '' }: { id: CharId; size?: number; ring?: string; mood?: Mood; still?: boolean; className?: string }) {
-  const c = CHARS.find((x) => x.id === id)!;
+export function Avatar({ id, size = 40, ring, color, mood = 'idle', still = true, className = '' }: { id: CharId; size?: number; ring?: string; /** لون اللاعب في المباراة (لو اتغيّر عن لون الشخصية) — بيحدد الخلفية والحلقة بنفس الشكل في كل مكان */ color?: string; mood?: Mood; still?: boolean; className?: string }) {
+  const base = CHARS.find((x) => x.id === id)!;
+  const c = color ? { ...base, color, light: skinOf(color).light } : base;
   return (
     <span
       className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full ${className}`}
