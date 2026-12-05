@@ -669,7 +669,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           const money = pn.bigUnit != null;
           return (
             <TiltBox className="relative w-[240px] select-none">
-              <img key={s.card!.id} src={faceSrc} alt={card.title} className="w-full rounded-[var(--g-r-15)]" style={{ boxShadow: `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 24px var(--g-black-055)`, animation: 'flip-in .5s cubic-bezier(.2,.9,.3,1.1) both' }} draggable={false} />
+              <img key={s.card!.id} src={faceSrc} alt={card.title} className="w-full rounded-[var(--g-r-15)]" style={{ boxShadow: `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 24px var(--g-black-055)`, animation: 'flip-in .3s cubic-bezier(.2,.9,.3,1.1) both' }} draggable={false} />
               <div className="absolute inset-x-[8px] bottom-[8px] flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5" style={{ background: `linear-gradient(135deg, ${col}, var(--c-dark3))`, border: '1.5px solid var(--g-white-35)', boxShadow: '0 4px 12px var(--g-black-45)' }}>
                 <span className="min-w-0 flex-1 text-right text-[length:var(--g-fs-11-5)] font-black leading-[1.35] text-white">{pn.who}</span>
                 {money ? (

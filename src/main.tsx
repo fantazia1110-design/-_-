@@ -57,6 +57,34 @@ if (import.meta.env.PROD) {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
 }
 
+
+/* لوحة قياس الأداء: تفتح بـ ?perf=1 — بتقيس فريمات المتصفح الحقيقية على جهاز المستخدم
+   وبتظهر FPS وp50 وp95 وأطول فريم. مفيش أي تأثير على اللعب وهي مقفولة افتراضيًا. */
+if (typeof location !== 'undefined' && /(^|[?&])perf=1(&|$)/.test(location.search)) {
+  const box = document.createElement('div');
+  box.id = 'perf-hud';
+  box.style.cssText = 'position:fixed;top:6px;left:6px;z-index:99998;background:rgba(8,3,24,.88);color:#fff;font:800 12px/1.35 Cairo,monospace;padding:6px 9px;border-radius:10px;border:1px solid #ffffff44;pointer-events:none;direction:ltr;white-space:pre;text-align:left';
+  box.textContent = 'perf: warming up…';
+  const mount = () => document.body.appendChild(box);
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  let last = 0; const deltas: number[] = [];
+  const tick = (t: number) => {
+    if (last) { deltas.push(t - last); if (deltas.length > 240) deltas.shift(); }
+    last = t;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  setInterval(() => {
+    if (deltas.length < 10) return;
+    const s = [...deltas].sort((a, b) => a - b);
+    const q = (p: number) => s[Math.min(s.length - 1, Math.floor(p * s.length))];
+    const avg = s.reduce((a, b) => a + b, 0) / s.length;
+    const fps = Math.round(1000 / avg);
+    const over = s.filter((x) => x > 20).length;
+    box.textContent = `FPS ${fps}\np50 ${q(.5).toFixed(1)} ms\np95 ${q(.95).toFixed(1)} ms\nmax ${s[s.length - 1].toFixed(0)} ms\n>20ms ${over}/${s.length}`;
+  }, 500);
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
