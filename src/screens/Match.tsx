@@ -169,7 +169,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
   ];
 
   return (
-    <div dir="rtl" className="relative flex h-full flex-col bg-[var(--k-241a5e)]/95 backdrop-blur-sm">
+    <div dir="rtl" className="relative flex h-full flex-col bg-[var(--k-241a5e)]">
       <div className="flex items-center justify-between px-3 pt-2.5 pb-1">
         <span className="font-display text-[17px] font-extrabold text-white">المعلومات</span>
         <button onClick={onClose} aria-label="إغلاق" className="grid h-7 w-7 place-items-center rounded-full bg-white/15 text-[15px] font-black text-white">✕</button>
@@ -473,7 +473,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       )}
 
       {remote?.opponentGone && s.phase !== 'over' && (
-        <div className="a-fade absolute inset-0 z-[95] grid place-items-center bg-[var(--k-0c0520)]/80 backdrop-blur-sm" dir="rtl">
+        <div className="a-fade absolute inset-0 z-[95] grid place-items-center bg-[var(--k-0c0520)]/92" dir="rtl">
           <div className="a-pop flex w-[min(380px,90%)] flex-col items-center gap-3 rounded-[30px] border-[5px] border-[var(--c-gold2)] bg-gradient-to-b from-[var(--k-4a22c4)] to-[var(--k-2a1180)] p-6 text-center text-white">
             <div className="text-[56px] leading-none">🚪</div>
             <h3 className="font-display text-[28px] font-extrabold">الخصم خرج من المباراة</h3>
@@ -484,7 +484,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       )}
 
       {s.paused && !prefsOpen && !userWin && (
-        <div className="pause-ui a-fade absolute inset-0 z-[90] grid place-items-center bg-[var(--k-0c0520)]/80 backdrop-blur-sm" dir="rtl">
+        <div className="pause-ui a-fade absolute inset-0 z-[90] grid place-items-center bg-[var(--k-0c0520)]/92" dir="rtl">
           <div className="a-pop flex w-[min(380px,90%)] flex-col items-center gap-3 rounded-[30px] border-[5px] border-[var(--c-gold2)] bg-gradient-to-b from-[var(--k-4a22c4)] to-[var(--k-2a1180)] p-6 text-center text-white shadow-[0_10px_0_rgba(0,0,0,.4)]">
             <div className="text-[56px] leading-none">⏸</div>
             <h3 className="font-display text-[30px] font-extrabold">اللعبة متوقفة</h3>

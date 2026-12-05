@@ -34,7 +34,7 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
       className="a-fade absolute inset-0 z-[35] overflow-hidden"
       style={{ background: `radial-gradient(ellipse at 50% 65%, ${pc.color} 0%, ${pc.dark} 38%, color-mix(in srgb, ${pc.dark} 30%, var(--c-black)) 75%, var(--k-0c0520) 110%)`, ['--sw' as string]: `${w}px`, ['--sh' as string]: `${h}px` } as CSSProperties}
     >
-      <div className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/12 px-4 py-1.5 ring-1 ring-white/25 backdrop-blur" dir="rtl">
+      <div className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/12 px-4 py-1.5 ring-1 ring-white/25" dir="rtl">
         <Avatar id={p.id} color={p.color} size={38} ring={p.color} />
         <div className="leading-tight">
           <div className="text-lg font-black">{p.name}</div>
@@ -85,7 +85,7 @@ function PortraitDialog({ children, maxH = 600, fit = true }: { children: ReactN
   const [on, setOn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   return (
-    <div className={`${on ? 'a-fade ' : ''}absolute inset-0`} style={{ zIndex: 40, background: 'rgba(14,5,38,.72)', backdropFilter: 'blur(3px)', opacity: on ? 1 : 0 }}>
+    <div className={`${on ? 'a-fade ' : ''}absolute inset-0`} style={{ zIndex: 40, background: 'rgba(14,5,38,.86)', opacity: on ? 1 : 0 }}>
       <div style={{ position: 'absolute', left: '50%', top: '50%', width: cw, ...(fit ? { maxHeight: ch } : { height: ch }), transform: 'translate(-50%,-50%) rotate(-90deg)' }}>
         <div className={`${on ? 'a-pop ' : ''}${fit ? '' : 'h-full '}w-full`} style={fit ? { maxHeight: ch, display: 'flex', flexDirection: 'column' } : undefined}>{children}</div>
       </div>
@@ -1167,7 +1167,7 @@ const BANK_STAFF = {
 
 function BankStation({ staff, children, scroll }: { staff: (typeof BANK_STAFF)[keyof typeof BANK_STAFF]; children: ReactNode; scroll?: boolean }) {
   return (
-    <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border-2 border-[var(--k-b58300)]/80 bg-[var(--k-160b33)]/88 shadow-[0_6px_0_rgba(181,131,0,.55),0_14px_24px_rgba(0,0,0,.45)] backdrop-blur-[2px]">
+    <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border-2 border-[var(--k-b58300)]/80 bg-[var(--k-160b33)] shadow-[0_6px_0_rgba(181,131,0,.55),0_14px_24px_rgba(0,0,0,.45)] ">
       <div className="flex shrink-0 items-center gap-2 border-b border-[var(--k-b58300)]/50 bg-gradient-to-l from-[var(--k-2a1754)]/90 to-[var(--k-1a0d3d)]/90 px-2 py-1">
         <img src={bankImg(staff.img)} alt={staff.name} className="h-9 w-9 shrink-0 rounded-full border-2 border-[var(--k-f2b90f)] object-cover shadow-[0_3px_8px_rgba(0,0,0,.6)]" />
         <div className="min-w-0 leading-tight">

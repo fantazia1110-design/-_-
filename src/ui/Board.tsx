@@ -304,7 +304,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
         ...base,
         background: 'var(--c-cream)',
         border: `2px solid ${owner ? owner.color : g.color}`,
-        boxShadow: focusStyle.boxShadow ?? (owner ? '0 2px 4px rgba(0,0,0,.3)' : `0 0 10px 1px ${g.color}44, inset 0 0 0 1px #fff9`),
+        boxShadow: focusStyle.boxShadow ?? (owner ? '0 2px 4px rgba(0,0,0,.3)' : 'inset 0 0 0 1px #fff9'),
         ...focusStyle,
       }}
       title={`${t.name}${owner ? ' — ' + owner.name : ''} · ${LEVEL_NAMES[lvl]} · ${price}`}
@@ -648,7 +648,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
   const [focus, setFocus] = useState<number | null>(null);
   useEffect(() => { if (focus !== null && (s.players[focus]?.bankrupt || !s.players[focus])) setFocus(null); }, [focus, s.players]);
   return (
-    <div dir="ltr" className="relative overflow-hidden rounded-[34px]" style={{ width: BW, height: BH, background: 'var(--k-f3eeff)', boxShadow: '0 0 0 6px var(--c-white), 0 0 0 10px var(--k-2b1b7a), 0 20px 50px rgba(0,0,0,.5)' }}>
+    <div dir="ltr" className="relative overflow-hidden rounded-[34px]" style={{ width: BW, height: BH, background: 'var(--k-f3eeff)', contain: 'layout paint style', willChange: 'transform', boxShadow: '0 0 0 6px var(--c-white), 0 0 0 10px var(--k-2b1b7a), 0 20px 50px rgba(0,0,0,.5)' }}>
       {/* map-like street texture */}
       <svg className="absolute inset-0" width={BW} height={BH} aria-hidden>
         <defs>
