@@ -81,6 +81,18 @@ function fitFont(text: string, usable: number, min = 9, max = 15): number {
 /** سعر العقار/الإيجار: يصغر تلقائيًا لو النص طويل */
 const priceFont = (text: string) => (text.length > 16 ? 10.5 : text.length > 13 ? 11 : 12);
 
+/** تغميق لون hex بنسبة k (0..1) — لتغميق خلفية اسم البلاطة عشان النص يعدي التباين */
+function mixHex(hex: string, to: string, k: number): string {
+  const p = (h: string) => {
+    const t = h.replace('#', '');
+    const v = t.length === 3 ? t.split('').map((c) => c + c).join('') : t;
+    return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
+  };
+  const a = p(hex), b = p(to);
+  const c = a.map((x, i) => Math.round(x + (b[i] - x) * k));
+  return `#${c.map((x) => x.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /* مباني ثلاثية الأبعاد (أيزومترك بمنظور 3/4) على الخانة — كل مبنى له واجهة وجانب وسقف بظلال،
    وبتتدرج مع المستوى: م1 بيت · م2 بيتين · م3 عمارة · م4 فندق بنجمة · م5 برج بتاج */
 
@@ -269,6 +281,18 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
   const shortUnit = /^مليون/.test(priceUnit) ? 'م' : /^ألف/.test(priceUnit) ? 'أ' : priceUnit;
   const photo = placeImageUrl(engine.country.id, t.i);
   const lvl = Math.max(0, Math.min(5, st.level));
+  /* أحجام نص البلاطة: أكبر ما يمكن مع سطرين للاسم وشريط سعر بعرض البلاطة */
+  const nameH = Math.max(14, Math.min(26, Math.round(TY * 0.28)));
+  const priceH = Math.max(12, Math.min(20, Math.round(TY * 0.24)));
+  const innerW = tx - TILE_INSET * 2;
+  const perChar = 0.62;
+  const fitW = (txt: string, lines: number, w: number) => (w - 6) / Math.max(3, Math.ceil(txt.length / lines)) / perChar;
+  /* الاسم: بنجرب سطر واحد وسطرين وناخد الأكبر اللي بيدخل فعلًا (عرض + ارتفاع) */
+  const oneLine = Math.min(fitW(t.name, 1, innerW), nameH - 7, 15);
+  const twoLine = Math.min(fitW(t.name, 2, innerW), (nameH - 4) / 2.1, 11);
+  const nameFs = Math.max(5.5, Math.round(Math.max(oneLine, twoLine) * 2) / 2);
+  const priceText = priceNum + shortUnit;
+  const priceFs = Math.max(7, Math.round(Math.min(fitW(priceText, 1, innerW), priceH - 2, 16) * 2) / 2);
   /* تصميم 10 (اختيار حسام 56586542): صورة المكان كاملة على الشمال + بانيل قُطري بلون المجموعة
      على اليمين فيه الاسم والنوع والسعر، وأفاتار المشتري في دايرة فوق شمال (مكان الرقم). */
   return (
@@ -284,14 +308,14 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
       }}
       title={`${t.name}${owner ? ' — ' + owner.name : ''} · ${LEVEL_NAMES[lvl]} · ${price}`}
     >
-      {/* شريط الاسم بعرض البلاطة كلها (تعديل حسام 56611216: مساحة أكبر للنص تحت) */}
-      <span dir="rtl" className="absolute inset-x-0 top-0 z-10 flex items-center justify-center" style={{ height: 12, background: `linear-gradient(90deg, ${g.dark}, ${g.color})` }}>
-        <span className="max-w-full truncate px-0.5 font-black leading-[1.05]" style={{ fontSize: fitFont(t.name, tx - 8, 6, 8.6), textShadow: '0 1px 1px rgba(0,0,0,.5)' }}>{t.name}</span>
+      {/* شريط الاسم: أعرض مساحة ممكنة، سطرين لو احتاج، وخلفية غامقة من لون المجموعة عشان النص يبان */}
+      <span dir="rtl" className="absolute inset-x-0 top-0 z-10 flex items-center justify-center" style={{ height: nameH, overflow: 'hidden', background: `linear-gradient(90deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})`, boxShadow: `inset 0 -2px 0 ${g.color}` }}>
+        <span className="w-full break-words px-[1px] text-center font-black leading-[1.02]" style={{ fontSize: nameFs, textShadow: '0 1px 1px rgba(0,0,0,.75)' }}>{t.name}</span>
       </span>
       {/* الصورة كاملة (مش مقصوصة) على الشمال */}
-      <span className="absolute bottom-0 left-0 top-[12px] block" style={{ width: '50%', opacity: st.mortgaged ? 0.5 : 1, filter: st.mortgaged ? 'grayscale(.7)' : undefined }}>
+      <span className="absolute bottom-0 left-0 block" style={{ top: nameH, bottom: priceH, width: '50%', opacity: st.mortgaged ? 0.5 : 1, filter: st.mortgaged ? 'grayscale(.7)' : undefined }}>
         {photo ? (
-          <PlacePhoto countryId={engine.country.id} tile={t.i} lazy boxRatio={(0.5 * (tx - 2)) / (TY - 14)} className="absolute inset-0 h-full w-full select-none" />
+          <PlacePhoto countryId={engine.country.id} tile={t.i} lazy boxRatio={(0.5 * (tx - 2)) / Math.max(12, TY - nameH - priceH)} className="absolute inset-0 h-full w-full select-none" />
         ) : (
           <PropertyArt tile={t.i} className="absolute left-1/2 top-1/2 h-[26px] w-[26px] -translate-x-1/2 -translate-y-1/2" />
         )}
@@ -302,16 +326,19 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
           </>
         )}
       </span>
-      {/* العمود في النص: الشخصية فوق، تحتها السعر كبير، تحتها النوع — كله متوسّط */}
-      <span dir="rtl" className="absolute bottom-0 right-0 top-[12px] z-10 flex flex-col items-center justify-center" style={{ width: '50%', background: `linear-gradient(170deg, ${g.color}, ${g.dark})` }}>
+      {/* العمود في النص: أفاتار المشتري + مستوى البناء */}
+      <span dir="rtl" className="absolute right-0 z-10 flex flex-col items-center justify-center" style={{ top: nameH, bottom: priceH, width: '50%', background: `linear-gradient(170deg, ${g.color}, ${g.dark})` }}>
         {owner && (
           <span className="shrink-0 rounded-full" style={{ lineHeight: 0, boxShadow: `0 0 0 1px ${owner.color}, 0 1px 2px rgba(0,0,0,.4)` }}><Avatar id={owner.id} size={13} still /></span>
         )}
-        <span className="flex flex-nowrap items-baseline justify-center whitespace-nowrap leading-none" style={{ gap: 0.5, whiteSpace: 'nowrap' }}>
-          <span className="font-black" style={{ fontSize: Math.min(priceFont(price), fitFont(priceNum + shortUnit, (tx - 2) * 0.48, 8, 15)), color: 'var(--c-gold-soft)', textShadow: '0 1px 2px rgba(0,0,0,.6)' }}>{priceNum}</span>
-          <span className="font-black" style={{ fontSize: Math.min(9, Math.min(priceFont(price), fitFont(priceNum + shortUnit, (tx - 2) * 0.48, 8, 15)) * 0.62), color: '#fff', textShadow: '0 1px 1px rgba(0,0,0,.55)' }}>{shortUnit}</span>
-        </span>
         <span className="max-w-full truncate font-extrabold leading-none" style={{ fontSize: fitFont(LEVEL_NAMES[lvl], (tx - 2) * 0.48, 5, 7), color: 'var(--c-white)', opacity: 0.95, textShadow: '0 1px 1px rgba(0,0,0,.45)' }}>{LEVEL_NAMES[lvl]}</span>
+      </span>
+      {/* شريط السعر بعرض البلاطة كلها — أكبر وأوضح، وخلفية غامقة ثابتة عشان التباين يعدي في كل الثيمات */}
+      <span dir="rtl" className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center" style={{ height: priceH, background: '#120826', boxShadow: `inset 0 2px 0 ${g.color}` }}>
+        <span className="flex items-baseline justify-center whitespace-nowrap leading-none" style={{ gap: 1 }}>
+          <span className="font-black" style={{ fontSize: priceFs, color: 'var(--c-gold-soft)', fontVariantNumeric: 'tabular-nums', textShadow: '0 1px 2px rgba(0,0,0,.8)' }}>{priceNum}</span>
+          <span className="font-black" style={{ fontSize: Math.max(6, Math.round(priceFs * 0.62 * 2) / 2), color: '#ffffff', textShadow: '0 1px 1px rgba(0,0,0,.75)' }}>{shortUnit}</span>
+        </span>
       </span>
       {st.debt && <span className="absolute bottom-0.5 right-1 z-10 text-[11px]">⏳</span>}
       {st.mortgaged && <span className="absolute bottom-0.5 left-1 z-10 text-[11px]">🏦</span>}
