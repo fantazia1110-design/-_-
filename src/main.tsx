@@ -29,9 +29,17 @@ if (import.meta.env.PROD) {
       const t = await r.text();
       if (t.length > 1000 && !t.includes(__BUILD_ID__)) {
         shown = true;
+        /* شريط رفيع تحت الشاشة: المسرح بيقصر 26px فمفيش أي حاجة بتتغطى،
+           والعنوان والكروت والأزرار كلها بتفضل ظاهرة وقابلة للضغط */
+        document.documentElement.classList.add("upd-open");
+        const st = document.createElement("style");
+        st.textContent = "#root > div { bottom: 26px !important; }";
+        document.head.appendChild(st);
         const b = document.createElement("button");
-        b.textContent = "🔄 فيه تحديث جديد للعبة — اضغط هنا";
-        b.style.cssText = "position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#7c3aed;color:#fff;font:800 14px Cairo,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #fff;box-shadow:0 4px 16px #0008";
+        b.type = "button";
+        b.textContent = "🔄 فيه تحديث جديد للعبة — اضغط للتحديث";
+        b.setAttribute("aria-label", "فيه تحديث جديد للعبة، اضغط للتحديث");
+        b.style.cssText = "position:fixed;left:0;right:0;bottom:0;height:26px;z-index:99999;background:#7c3aed;color:#fff;font:800 12px Cairo,sans-serif;padding:0 10px;border:0;border-top:2px solid #fff;box-shadow:0 -2px 12px #0006;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
         b.onclick = async () => {
           try { const ks = await caches.keys(); await Promise.all(ks.filter((k) => k.startsWith("beh-shell")).map((k) => caches.delete(k))); } catch { /* ignore */ }
           location.replace(`${location.pathname}?_v=${Date.now()}`);
