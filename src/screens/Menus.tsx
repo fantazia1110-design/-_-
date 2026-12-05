@@ -172,7 +172,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
             {Array.from({ length: 4 }, (_, k) => CHARS[(Math.floor(tick / 4) * 4 + k) % CHARS.length]).map((c, i) => (
               <div key={c.id} className="flex flex-col items-center">
                 <Character id={c.id} mood={MOODS[(tick + i * 2) % MOODS.length]} size={short ? 48 : 84} />
-                <span className="mt-1 whitespace-nowrap rounded-full px-2 text-[13px] font-black landscape:text-[15px]" style={{ background: c.color, color: textOn(c.color) }}>{c.name}</span>
+                <span className="mt-1 whitespace-nowrap rounded-full px-2 font-display text-[14px] font-extrabold landscape:text-[16px]" style={{ background: c.color, color: textOn(c.color) }}>{c.name}</span>
               </div>
             ))}
           </div>
