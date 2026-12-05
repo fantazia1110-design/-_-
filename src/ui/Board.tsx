@@ -423,7 +423,11 @@ function Tokens({ engine, tx }: { engine: Engine; tx: number }) {
             key={p.idx}
             className="pointer-events-none absolute z-20"
             style={{
-              left: t.col * tx + tx / 2 + ox, top: t.row * TY + TY / 2 + oy + 10, transition: 'left .25s linear, top .25s linear',
+              /* الحركة بـtranslate بدل left/top: left/top بيعملوا layout للبورد كله كل فريم،
+                 وtranslate بيتعمل في الكومبوزيتور. الأنيميشن بيفضل ماسك الـtransform (التوسيط) زي ما هو. */
+              left: 0, top: 0,
+              translate: `${t.col * tx + tx / 2 + ox}px ${t.row * TY + TY / 2 + oy + 10}px`,
+              transition: 'translate .25s linear',
               transform: 'translate(-50%,-62%)',
               animation: moving ? 'token-hop .26s ease-in-out infinite' : active ? 'token-idle 1.2s ease-in-out infinite' : undefined,
               zIndex: active ? 25 : 20,

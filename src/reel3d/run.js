@@ -6,6 +6,9 @@ import { sfx } from '../game/sfx';
 const MODS = { deck: () => import('./deck.js') };
 
 /* طابور تفكيك المشاهد: واحد في المرة، وبعد ما العنصر يتشال من الشاشة */
+/* قرار خفض الجودة بيتاخد بعد ما الكشف يخلص، مش في نص الحركة:
+   تغيير حجم الرندر تارجت في نص الأنيميشن بيعمل هيتش مضمون. فالقرار بيتطبق من الكشف اللي بعده. */
+let perfDowngrade = false;
 const disposeQueue = [];
 let disposeTimer = null, disposeBusy = false, disposeHooked = false;
 function drainDispose() {
@@ -60,8 +63,8 @@ export async function playReveal({ canvas, cardId, deck, mode, width, height, on
     const winner = (deck ? LIVE.find((c) => c.id === cardId && c.deck === deck) : null) ?? LIVE.find((c) => c.id === cardId);
     if (!winner) throw new Error('nocard');
     const pool = LIVE.filter((c) => c.deck === winner.deck && c.id !== winner.id);
-    const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
-    const dpr = Math.min(window.devicePixelRatio || 1, lowEnd ? 1 : 1.5);
+    const lowEnd = perfDowngrade || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+    const dpr = perfDowngrade ? 1 : Math.min(window.devicePixelRatio || 1, lowEnd ? 1 : 1.5);
     await loadFonts(LIVE.map((c) => c.icon).join(''));
     const m = await MODS[mode]();
     /* ميلان الكارت مع اللمس/السحب بعد الكشف + وشوشة خفيفة (مقيّدة بزمن) */
@@ -88,7 +91,7 @@ export async function playReveal({ canvas, cardId, deck, mode, width, height, on
       if (dead) return;
       const now = performance.now(); const dt = now - last; last = now;
       if (++frames > 8 && dt > 55) slow++;
-      if (!adapted && frames > 10) { fpsAcc += dt; fpsN++; if (fpsN >= 35) { if (fpsAcc / fpsN > 22) { adapted = true; try { st && st.adapt && st.adapt(); } catch (e) {} } fpsAcc = 0; fpsN = 0; } } // وضع أداء تلقائي تحت ~45fps
+      if (!adapted && frames > 10) { fpsAcc += dt; fpsN++; if (fpsN >= 35) { if (fpsAcc / fpsN > 22) { adapted = true; perfDowngrade = true; } fpsAcc = 0; fpsN = 0; } } // وضع أداء تلقائي تحت ~45fps
       if (frames === 40 && slow > 24 && !localStorage.getItem('reel_noslow')) return end(false);   // جهاز بطيء: نتخطى الكشف
       const t = ((now - t0) / 1000) * SPEED;
       m.frame(Math.min(t, m.DUR - .01));
