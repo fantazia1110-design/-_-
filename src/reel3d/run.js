@@ -3,8 +3,9 @@ import { loadFonts } from './common.js';
 import { LIVE } from './cards.js';
 import { sfx } from '../game/sfx';
 
-const MODS = { strip: () => import('./strip.js'), deck: () => import('./deck.js') };
-export const modeOf = (cat) => (cat === 'money' || cat === 'bills' || cat === 'move' ? 'strip' : 'deck');
+const MODS = { deck: () => import('./deck.js') };
+/* الشريط اتشال بقرار المستخدم (١٢/٥): كل الكروت بتتفتح بالكومة */
+export const modeOf = () => 'deck';
 
 /* يشغّل كشف الكارت ثلاثي الأبعاد. onEnd بتتنادى مرة واحدة (انتهى / تخطّي / فشل). */
 export async function playReveal({ canvas, cardId, deck, mode, width, height, onEnd, onFirstFrame }) {
