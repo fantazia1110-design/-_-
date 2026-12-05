@@ -672,7 +672,6 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
           }} />
         </div>
         <div className="flex flex-1 flex-col gap-3">
-          <MatchProgress engine={engine} />
           <div dir="rtl" className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/85 px-3 py-2 shadow-[0_3px_0_var(--k-cdbff0)]">
             <FlagBadge id={engine.country.id} size={26} title={`علم ${engine.country.nameAr}`} />
             <span className="text-[16px] font-black text-[var(--c-panel2)]">{engine.country.nameAr}</span>
@@ -680,6 +679,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
             <span className="flex-1" />
             {toolbar}
           </div>
+          <MatchProgress engine={engine} />
           <div className="relative min-h-0 flex-1 overflow-hidden rounded-[22px] border-[4px] border-white shadow-[0_6px_0_var(--k-cdbff0),0_12px_20px_rgba(60,30,140,.25)]">
             <CityIllustration className="h-full w-full" />
             <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-1">
