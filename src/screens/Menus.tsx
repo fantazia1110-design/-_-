@@ -245,7 +245,7 @@ export function Setup({ mode, country, onBack, onStart }: {
           {isLocal ? (
             <>
             <div className="flex items-center justify-end pt-1">
-              <button onClick={randomChars} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-white/20"><Glyph name="dice" size={15} /> شخصية عشوائية</button>
+              <button onClick={randomChars} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-white/20"><Glyph name="shuffle" size={15} /> شخصية عشوائية</button>
             </div>
             <div className="grid grid-cols-2 gap-4 pt-2">
               {localChars.map((id, i) => {
@@ -293,7 +293,7 @@ export function Setup({ mode, country, onBack, onStart }: {
           ) : (
             <>
               <div className="flex items-center justify-end">
-                <button onClick={randomChar} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-white/20"><Glyph name="dice" size={15} /> شخصية عشوائية</button>
+                <button onClick={randomChar} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-white/20"><Glyph name="shuffle" size={15} /> شخصية عشوائية</button>
               </div>
               <div className="grid grid-cols-2 gap-4 pt-2 landscape:grid-cols-4 sm:grid-cols-4">
                 {CHARS.map((c, i) => {

@@ -633,7 +633,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
             </div>
             <div className="flex items-stretch gap-3 rounded-2xl px-3 py-2" style={{ background: `linear-gradient(160deg, ${col[0]}, var(--c-white))`, border: `2px solid ${col[1]}`, color: 'var(--c-ink)', boxShadow: `0 6px 18px ${col[1]}44, inset 0 0 0 1px var(--c-white)`, animation: 'legend-rise .45s .45s cubic-bezier(.2,.9,.3,1.2) both' }}>
               <div className="flex w-[104px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center" style={{ background: `linear-gradient(160deg, ${col[1]}, var(--c-dark3))`, color: 'var(--c-white)' }}>
-                <div className="font-display text-[34px] font-extrabold leading-none" style={{ color: 'var(--k-fff3b0)', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big}</div>
+                <div className="font-display text-[34px] font-extrabold leading-none" style={{ color: 'var(--k-fff3b0)', textShadow: '0 2px 0 rgba(0,0,0,.35)' }}>{pn.big === '💔' ? <Glyph name="swords" size={34} /> : pn.big}</div>
                 {pn.bigUnit ? <div className="text-[14px] font-black leading-[1.3]" style={{ color: 'var(--k-fff3b0)' }}>{pn.bigUnit}</div> : null}
                 <div className="text-[11px] font-black leading-[1.4] text-white/90">{pn.bigLabel}</div>
                 {ef.amount ? <div className="mt-1 rounded-full bg-black/35 px-2 text-[12px] font-black tabular-nums text-[var(--k-fff3b0)]">{ef.sign}{fmt(ef.amount)}</div> : null}

@@ -308,7 +308,7 @@ export type GlyphName =
   | 'volume' | 'sliders' | 'bell' | 'city' | 'dice' | 'receipt' | 'chart' | 'coin'
   | 'handshake' | 'shield' | 'bolt' | 'gamepad' | 'hammer' | 'home' | 'repeat'
   | 'cash' | 'build' | 'trade' | 'map' | 'users' | 'bot' | 'globe' | 'book' | 'gear'
-  | 'sound' | 'music' | 'close' | 'check' | 'pin' | 'star' | 'clock' | 'lock' | 'search';
+  | 'sound' | 'music' | 'close' | 'check' | 'pin' | 'star' | 'clock' | 'lock' | 'search' | 'swords' | 'shuffle';
 
 const G: Record<GlyphName, ReactNode> = {
   volume: <><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" /><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>,
@@ -337,6 +337,8 @@ const G: Record<GlyphName, ReactNode> = {
   globe: <><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" strokeWidth="1.6" /></>,
   book: <><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z" /><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z" /></>,
   gear: <><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 2.5l1.6 2.6 3-.5.6 3 2.8 1.3-1.4 2.7 1.4 2.7-2.8 1.3-.6 3-3-.5L12 21.5l-1.6-2.6-3 .5-.6-3-2.8-1.3 1.4-2.7-1.4-2.7 2.8-1.3.6-3 3 .5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></>,
+  swords: <><path d="M10 52 44 16" stroke="#7a0710" strokeWidth="9" strokeLinecap="round" fill="none" /><path d="M10 52 44 16" stroke="#f0b429" strokeWidth="5" strokeLinecap="round" fill="none" /><path d="M54 52 20 16" stroke="#7a0710" strokeWidth="9" strokeLinecap="round" fill="none" /><path d="M54 52 20 16" stroke="#f0b429" strokeWidth="5" strokeLinecap="round" fill="none" /><circle cx="32" cy="34" r="3.6" fill="#c4101f" /></>,
+  shuffle: <><path d="M4 8h4l12 8h6" fill="none" stroke="#0e6fb8" strokeWidth="2.8" strokeLinecap="round" /><path d="M4 16h4l12-8h6" fill="none" stroke="#f0b429" strokeWidth="2.8" strokeLinecap="round" /><path d="M22 4l4 4-4 4" fill="none" stroke="#0e6fb8" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /><path d="M22 12l4 4-4 4" fill="none" stroke="#f0b429" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></>,
   close: <><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></>,
   check: <><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></>,
   pin: <><path d="M12 2.5a6.5 6.5 0 0 1 6.5 6.5c0 4.8-6.5 12.5-6.5 12.5S5.5 13.8 5.5 9A6.5 6.5 0 0 1 12 2.5z" /><circle cx="12" cy="9" r="2.4" fill="#00000055" /></>,
