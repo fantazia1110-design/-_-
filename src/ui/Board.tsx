@@ -334,7 +334,7 @@ function TileView({ t, engine, onClick, tx, focus }: { t: Tile; engine: Engine; 
         <span className="max-w-full truncate font-extrabold leading-none" style={{ fontSize: fitFont(LEVEL_NAMES[lvl], (tx - 2) * 0.48, 5, 7), color: 'var(--c-white)', opacity: 0.95, textShadow: '0 1px 1px rgba(0,0,0,.45)' }}>{LEVEL_NAMES[lvl]}</span>
       </span>
       {/* شريط السعر بعرض البلاطة كلها — أكبر وأوضح، وخلفية غامقة ثابتة عشان التباين يعدي في كل الثيمات */}
-      <span dir="rtl" className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center" style={{ height: priceH, background: '#120826', boxShadow: `inset 0 2px 0 ${g.color}` }}>
+      <span dir="rtl" className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center" style={{ height: priceH, background: `linear-gradient(90deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})`, boxShadow: `inset 0 2px 0 ${g.color}` }}>
         <span className="flex items-baseline justify-center whitespace-nowrap leading-none" style={{ gap: 1 }}>
           <span className="font-black" style={{ fontSize: priceFs, color: 'var(--c-gold-soft)', fontVariantNumeric: 'tabular-nums', textShadow: '0 1px 2px rgba(0,0,0,.8)' }}>{priceNum}</span>
           <span className="font-black" style={{ fontSize: Math.max(6, Math.round(priceFs * 0.62 * 2) / 2), color: '#ffffff', textShadow: '0 1px 1px rgba(0,0,0,.75)' }}>{shortUnit}</span>
