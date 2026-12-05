@@ -1,8 +1,8 @@
 /**
- * شاشة اختيار الطور — كروت متحركة + شرح قصير + خلفية بتتغيّر مع كل طور.
+ * شاشة اختيار الطور: كروت متحركة + شرح قصير + خلفية بتتغيّر مع كل طور.
  * =====================================================================
- * · الأطوار من `TOURS` (مصر / الجيزة / القاهرة / إسكندرية) — كل طور كارت متحرك
- * · كل كارت فيه: رمز بلون الطور، الاسم، سطر تعريفي — والكارت المختار بيتكبّر وبيتوهّج
+ * · الأطوار من `TOURS` (مصر / الجيزة / القاهرة / إسكندرية)، كل طور كارت متحرك
+ * · كل كارت فيه: رمز بلون الطور، الاسم، سطر تعريفي، والكارت المختار بيتكبّر وبيتوهّج
  * · تحت الكروت: شرح الطور المختار + عدد الوحدات + زر البدء
  * · خلفية الشاشة كلها بتتبدّل بلون الطور المختار (طبقة بتتلاشى فوق القديمة)
  * · معاينة المحافظات موجودة زي ما هي لكن مقفولة افتراضيًا (زرار «شوف المحافظات»)
@@ -51,12 +51,12 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
   const tour = tourOf(countryId);
   const country = countryOf(tour.id);
 
-  /* المعالم ليست وحدات إدارية — تُستبعد من قائمة المحافظات */
+  /* المعالم ليست وحدات إدارية، تُستبعد من قائمة المحافظات */
   const regions = [...country.places, ...country.extra].filter((p) => p.type !== 'landmark');
 
   return (
     <div dir="rtl" className="relative h-full w-full overflow-hidden bg-app">
-      {/* خلفية الطور — طبقة جديدة بتتلاشى فوق اللي قبلها مع كل تبديل */}
+      {/* خلفية الطور: طبقة جديدة بتتلاشى فوق اللي قبلها مع كل تبديل */}
       <CityBackdrop tour={tour} />
 
       <div className="relative mx-auto flex h-full w-full max-w-[560px] flex-col gap-[var(--sp-3)] overflow-y-auto px-[var(--sp-4)] py-[var(--sp-4)]">
@@ -64,12 +64,12 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
         {/* العنوان */}
         <div className="flex shrink-0 items-center gap-[var(--sp-2)]">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
-          <div className="flex min-w-0 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col">
             <h2 className="font-display text-[22px] font-extrabold leading-none text-[var(--c-gold)] sm:text-[28px]">
               اختار الطور
             </h2>
             <span className="mt-[var(--sp-1)] text-[11px] font-bold leading-tight text-white/65">
-              كل طور خريطة وأسعاره — بص على الشرح قبل ما تبدأ
+              كل طور وأسعاره. بص قبل ما تبدأ
             </span>
           </div>
         </div>
@@ -101,7 +101,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
                   {t.icon}
                 </span>
                 <span className="w-full text-[13px] font-black leading-tight text-white">{t.nameAr}</span>
-                <span className="w-full text-[length:var(--g-fs-9-5)] font-bold leading-[1.25] text-white/70">{t.tag}{t.id === 'eg' ? ` · ${regionCount(countryOf(t.id))} محافظة` : ''}</span>
+                <span className="w-full text-[length:var(--g-fs-12)] font-bold leading-[1.25] text-white/70">{t.tag}{t.id === 'eg' ? ` · ${regionCount(countryOf(t.id))} محافظة` : ''}</span>
                 <span className="mt-[var(--sp-1)] h-[3px] w-full rounded-full" style={{ background: `linear-gradient(90deg, ${t.a}, ${t.b})`, opacity: on ? 1 : .45 }} />
               </button>
             );
