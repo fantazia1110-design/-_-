@@ -313,13 +313,13 @@ export function Setup({ mode, country, onBack, onStart }: {
             {isLocal ? (
               <div>
                 <div className="mb-2 text-sm font-black">عدد اللاعبين</div>
-                <Seg value={pCount} set={setPlayers} opts={[[2, '2 لاعبين'], [3, '3 لاعبين'], [4, '4 لاعبين']]} />
+                <Seg value={pCount} set={setPlayers} opts={[[2, '2 لاعبين'], [3, '3 لاعبين'], [4, '4 لاعبين'], [5, '5 لاعبين'], [6, '6 لاعبين'], [7, '7 لاعبين'], [8, '8 لاعبين']]} />
               </div>
             ) : (
               <>
                 <div>
                   <div className="mb-2 text-sm font-black">عدد لاعبي الكمبيوتر</div>
-                  <Seg value={botCount} set={(n) => { sfx.click(); setBotCount(n); }} opts={[[1, 'بوت 1'], [2, 'بوت 2'], [3, 'بوت 3']]} />
+                  <Seg value={botCount} set={(n) => { sfx.click(); setBotCount(n); }} opts={[[1, 'بوت 1'], [2, 'بوت 2'], [3, 'بوت 3'], [4, 'بوت 4'], [5, 'بوت 5'], [6, 'بوت 6'], [7, 'بوت 7']]} />
                 </div>
                 <div>
                   <div className="mb-2 text-sm font-black">مستوى الذكاء</div>

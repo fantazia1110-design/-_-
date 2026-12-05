@@ -322,7 +322,7 @@ export class Engine {
     this.step = this.country.economy.step;
     this.scale = this.country.economy.startingBalance / 15_000_000;
 
-    const seats = settings.seats && settings.seats.length >= 2 ? settings.seats.slice(0, 4) : null;
+    const seats = settings.seats && settings.seats.length >= 2 ? settings.seats.slice(0, 8) : null;
     let players: Player[];
     if (seats) {
       const used = new Set<CharId>();
@@ -366,7 +366,7 @@ export class Engine {
 
   /** استعادة مباراة محفوظة على نفس الدولة واللوحة */
   private restore(r: MatchSave) {
-    const sameSize = Array.isArray(r.players) && r.players.length >= 2 && r.players.length <= 4;
+    const sameSize = Array.isArray(r.players) && r.players.length >= 2 && r.players.length <= 8;
     if (sameSize) {
       this.s.players = r.players.map((p, idx) => ({
         idx, id: p.id, name: p.name, color: p.color, human: !!p.human,

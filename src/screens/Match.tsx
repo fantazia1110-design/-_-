@@ -5,7 +5,7 @@ import type { RemoteAction } from '../game/engine';
 import type { State as EngineState } from '../game/engine';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
-import { Board, boardSize, tileWidthFor } from '../ui/Board';
+import { Board, MyCardsDialog, boardSize, tileWidthFor } from '../ui/Board';
 import { AuctionDialog, BuildDialog, BuyDialog, CardDialog, DiceOverlay, InspectDialog, JailDialog, ResultsDialog, TradeDialog, TradeOfferDialog , BankDialog, LegendFlames } from '../ui/Popups';
 import { Avatar, Coin, Toasts, useStage } from '../ui/kit';
 import { AutoFitText } from '../ui/AutoFit';
@@ -316,6 +316,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
   const prefsPaused = useRef(false);
   const [jailHidden, setJailHidden] = useState(false);
   const [tradeOpen, setTradeOpen] = useState(false);
+  const [cardsOpen, setCardsOpen] = useState(false);
   const [bank, setBank] = useState<{ open: boolean; tile: number | null }>({ open: false, tile: null });
   useEffect(() => { if (s.popup?.type !== 'jail') setJailHidden(false); }, [s.popup?.type]);
   const [full, setFull] = useState(!!document.fullscreenElement);
@@ -354,22 +355,27 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
 
   /* أي نافذة بيفتحها اللاعب (تداول قبل الإرسال، بنك/رهن، تفاصيل عقار، قائمة، خروج) توقّف اللعبة كلها وتكمّل عند الإغلاق.
      نوافذ سير اللعب (شراء، مزاد، كروت، نرد) والتفاوض الجاري مع البوت بتشتغل عادي. */
-  const userWin = !modalOpen && !s.trade && (tradeOpen || bank.open || inspect !== null || drawer || prefsOpen || confirmExit);
+  const userWin = !modalOpen && !s.trade && (tradeOpen || cardsOpen || bank.open || inspect !== null || drawer || prefsOpen || confirmExit);
   const winPaused = useRef(false);
   useEffect(() => {
     if (userWin && !winPaused.current) winPaused.current = engine.quietPause();
     else if (!userWin && winPaused.current) { winPaused.current = false; engine.resume(); }
   }, [userWin]); // eslint-disable-line react-hooks/exhaustive-deps
-  const hideBar = modalOpen || tradeOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit || bank.open;
+  const hideBar = modalOpen || tradeOpen || cardsOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit || bank.open;
   const toolbar = (() => {
     const base = 'relative after:absolute after:-inset-x-1 after:-inset-y-5 after:content-[\'\'] flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[var(--k-d9cff2)] bg-[var(--k-f3f0ff)] px-3 text-[13px] font-black text-[var(--c-panel2)] shadow-[0_3px_0_var(--k-cdbff0)] transition-colors hover:bg-white active:translate-y-[1px] active:shadow-none disabled:opacity-45';
     const ic = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
     const mine = engine.ownedTiles(engine.human.idx).length;
+    const heldN = (engine.human.held ?? []).length;
     return (
-      <div dir="rtl" className={`flex items-center gap-2 ${hideBar ? 'pointer-events-none invisible' : ''}`}>
+      <div dir="rtl" className={`flex flex-wrap items-center gap-2 ${hideBar ? 'pointer-events-none invisible' : ''}`}>
         <button disabled={!engine.canManage || tradeOpen || (!!remote && !remote.host)} onClick={() => setTradeOpen(true)} title="تداول مع لاعب (قبل رمي النرد)"
           className={`${base} !border-[var(--k-4a22c4)] !bg-gradient-to-b !from-[var(--k-8a63ff)] !to-[var(--c-violet2)] !text-white !shadow-[0_2px_0_var(--k-3b1ca0)]`}>
           <svg {...ic}><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" /></svg>تداول
+        </button>
+        <button onClick={() => setCardsOpen(true)} data-testid="my-cards-btn" title="كروتي: كروت اللاعب الحالي الأسطورية بس" className={base}>
+          <svg {...ic}><rect x="5" y="3" width="12" height="17" rx="2.5" /><path d="M9 7h4M9 11h4" /><path d="M19 7v12a2 2 0 0 1-2 2" /></svg>كروتي
+          {heldN > 0 && <span className="grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[var(--c-gold)] px-0.5 text-[9px] font-black leading-none text-[var(--c-brown)]">{heldN}</span>}
         </button>
         <button onClick={() => setDrawer(true)} title="لاعبك · عقاراتي · الأحداث" className={base}>
           <svg {...ic}><path d="M4 6h16M4 12h16M4 18h16" /></svg>القائمة
@@ -433,6 +439,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
         {!s.showDice && !s.card && <Toasts items={s.toasts} compact={h < 500} />}
       </div>
       {s.showDice && <DiceOverlay engine={engine} />}
+      {cardsOpen && !modalOpen && <MyCardsDialog engine={engine} onClose={() => setCardsOpen(false)} />}
       {s.popup?.type === 'buy' && (iAct ? <BuyDialog engine={engine} /> : <WaitTurn what="قرار شراء" name={turnName} />)}
       {s.popup?.type === 'trade' && <TradeOfferDialog engine={engine} />}
       {(tradeOpen || s.trade) && !s.popup && (!remote || remote.host) && <TradeDialog engine={engine} onClose={() => setTradeOpen(false)} />}

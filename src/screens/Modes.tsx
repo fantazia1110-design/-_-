@@ -143,7 +143,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             characters={['mona', 'karim']}
             tint={['var(--k-2aa86a)', 'var(--k-127a45)']}
             badge={{ text: 'أوفلاين', tone: 'ok' }}
-            bullets={['من 2 إلى 4 لاعبين', 'أدوار متتابعة على نفس الشاشة', 'اسم وشخصية صاحب الدور ظاهرين']}
+            bullets={['من 2 إلى 8 لاعبين', 'أدوار متتابعة على نفس الشاشة', 'اسم وشخصية صاحب الدور ظاهرين']}
             onPick={onPick}
             delay={180}
           />

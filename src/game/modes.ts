@@ -67,18 +67,18 @@ export const LEVEL_NAME: Record<BotLevel, string> = { easy: 'سهل', medium: '�
 
 /* ------------------------------- المقاعد ------------------------------- */
 
-/** لاعبو الكمبيوتر: بشر واحد + عدد بوتات من 1 إلى 3 */
+/** لاعبو الكمبيوتر: بشر واحد + عدد بوتات من 1 إلى 7 */
 export function botSeats(humanId: CharId, botCount: number, level: BotLevel, all: CharId[]): SeatConfig[] {
-  const others = all.filter((c) => c !== humanId).slice(0, Math.max(1, Math.min(3, botCount)));
+  const others = all.filter((c) => c !== humanId).slice(0, Math.max(1, Math.min(7, botCount)));
   return [
     { id: humanId, kind: 'human', label: 'أنت' },
     ...others.map((id, i) => ({ id, kind: 'bot' as const, level, label: `كمبيوتر ${i + 1}` })),
   ];
 }
 
-/** اللعب المحلي: من 2 إلى 4 لاعبين على نفس الجهاز */
+/** اللعب المحلي: من 2 إلى 8 لاعبين على نفس الجهاز */
 export function localSeats(count: number, all: CharId[]): SeatConfig[] {
-  const n = Math.max(2, Math.min(4, count));
+  const n = Math.max(2, Math.min(8, count));
   return all.slice(0, n).map((id, i) => ({ id, kind: 'human' as const, label: `لاعب ${i + 1}` }));
 }
 

@@ -432,7 +432,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
   const rank = engine.ranking();
   const tg = s.targeting;
   return (
-    <div className={`scroll-y flex min-h-0 flex-col overflow-y-auto ${rank.length >= 4 ? 'gap-0.5' : 'gap-1.5'}`}>
+    <div data-testid="standings" className={rank.length >= 5 ? 'grid min-h-0 flex-1 grid-cols-2 gap-1.5 overflow-hidden' : `scroll-y flex min-h-0 flex-col overflow-y-auto ${rank.length >= 4 ? 'gap-0.5' : 'gap-1.5'}`} style={rank.length >= 5 ? { gridTemplateRows: `repeat(${Math.ceil(rank.length / 2)}, minmax(0, 1fr))` } : undefined}>
       {rank.map((idx, r) => {
         const p = s.players[idx];
         const active = s.turn === idx && s.phase !== 'over';
@@ -444,17 +444,18 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
         const role = p.human ? (p.label ?? 'أنت') : (p.label ?? 'كمبيوتر');
         const focused = focus === idx;
         const many = rank.length >= 4;
+        const dense = rank.length >= 5;
         return (
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
             title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
-            className={`relative rounded-2xl px-2.5 ${rank.length >= 4 ? 'py-0' : 'py-1'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
+            className={`relative ${dense ? 'flex h-full min-h-0 flex-col justify-center overflow-hidden px-2' : 'px-2.5'} rounded-2xl ${rank.length >= 4 ? 'py-0' : 'py-1'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
             style={{ background: targetable ? 'var(--c-white)' : active || focused ? 'var(--c-white)' : 'rgba(255,255,255,.72)', border: `3px solid ${targetable ? 'var(--k-f5a300)' : focused ? c.color : active ? c.color : 'transparent'}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)', animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
             <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-2">
               {/* دائرة المركز — بلون اللاعب */}
               <span
                 title={`المركز ${r + 1}`}
-                className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-[15px] font-black leading-none text-white"
+                className={`grid ${dense ? 'h-[24px] w-[24px] text-[13px]' : 'h-[30px] w-[30px] text-[15px]'} shrink-0 place-items-center rounded-full font-black leading-none text-white`}
                 style={{
                   background: `linear-gradient(180deg, ${c.light}, ${c.color})`,
                   boxShadow: r === 0 ? '0 0 0 2px var(--c-white), 0 0 0 4px #F5A30088, 0 2px 5px rgba(0,0,0,.3)' : '0 0 0 2px var(--c-white), 0 2px 5px rgba(0,0,0,.28)',
@@ -462,10 +463,10 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 }}
               >{r + 1}</span>
 
-              <Avatar id={p.id} size={rank.length >= 4 ? 34 : 40} mood={mood} still={mood === 'idle'} />
+              <Avatar id={p.id} size={dense ? 34 : rank.length >= 4 ? 34 : 40} mood={mood} still={mood === 'idle'} />
 
               <div className="flex min-w-0 items-center gap-1">
-                <AutoFitText text={p.name} max={20} min={12} className="min-w-0 flex-1 font-black leading-[1.2] text-[var(--c-ink)]" />
+                <AutoFitText text={p.name} max={dense ? 19 : 20} min={11} className="min-w-0 flex-1 font-black leading-[1.2] text-[var(--c-ink)]" />
                 {r === 0 && !p.bankrupt && <span title="المتصدّر" className="shrink-0 text-[13px] leading-none">👑</span>}
                 {p.inJail && <span title="محبوس في السجن" className="shrink-0 text-[12px] leading-none">⛓️</span>}
                 {(p.jailFree ?? 0) > 0 && <span title="كارت خروج من السجن" className="shrink-0 text-[12px] leading-none">🗝️</span>}
@@ -481,21 +482,21 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
             </div>
 
             {/* صناديق الأرقام (طلب حسام 56520678): كاش (الأهم والأكبر) · ثروة · بلاد — في 4 لاعبين تتحول لسطر واحد مدمج عشان كل الكروت تدخل */}
-            <div className={`${many ? 'mt-0.5' : 'mt-1'} grid grid-cols-[1.7fr_1fr_1fr] gap-1.5`}>
+            <div className={`${many ? 'mt-0.5' : 'mt-1'} grid ${dense ? 'grid-cols-[1.45fr_1fr_1fr] gap-1' : 'grid-cols-[1.7fr_1fr_1fr] gap-1.5'}`}>
               <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center ${many ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5'} rounded-xl text-white`} style={{ background: 'linear-gradient(180deg,var(--k-2ea35f),var(--k-1c7a44))', boxShadow: '0 2px 0 var(--k-14532d), 0 4px 8px rgba(20,83,45,.35)' }}>
                 <Coin size={many ? 15 : 22} />
                 <div className={`${many ? 'flex items-baseline gap-1' : 'leading-tight'}`}>
                   <div className="text-[10px] font-bold opacity-90">كاش</div>
-                  <div className={`${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}><CountMoney value={p.money} fmtFn={fmtShort} /></div>
+                  <div className={`${dense ? 'text-[15px]' : many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}><CountMoney value={p.money} fmtFn={fmtShort} /></div>
                 </div>
               </div>
               <div title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-0.5' : 'flex-col py-0.5 leading-tight'}`} style={{ background: 'linear-gradient(180deg,var(--th-light),var(--c-violet2))', boxShadow: '0 2px 0 var(--th-deep), 0 4px 8px rgba(59,31,166,.35)' }}>
                 <div className="text-[10px] font-bold opacity-90">الثروة</div>
-                <div className={`flex items-center gap-0.5 ${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}><Coin size={many ? 14 : 18} />{fmtShort(engine.net(idx))}</div>
+                <div className={`flex items-center gap-0.5 ${dense ? 'text-[16px]' : many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}><Coin size={many ? 14 : 18} />{fmtShort(engine.net(idx))}</div>
               </div>
               <div title={`معاه ${owned.length} بلد`} className={`flex items-center justify-center rounded-xl px-1.5 text-white ${many ? 'flex-row gap-1 py-0.5' : 'flex-col py-0.5 leading-tight'}`} style={{ background: c.color, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }}>
                 <div className="flex items-center gap-0.5 text-[10px] font-bold opacity-90"><HouseIcon />بلاد</div>
-                <div className={`${many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}>{owned.length}</div>
+                <div className={`${dense ? 'text-[16px]' : many ? 'text-[16px]' : 'text-[20px]'} font-black tabular-nums leading-[1.1]`}>{owned.length}</div>
               </div>
             </div>
 
@@ -509,7 +510,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
               )}
               <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden">
                 {owned.length === 0
-                  ? <span className="text-[9px] font-bold text-[var(--k-b9b0d8)]">لسه من غير عقارات</span>
+                  ? <span className={`${dense ? 'text-[11px]' : 'text-[9px]'} font-bold text-[var(--k-b9b0d8)]`}>لسه من غير عقارات</span>
                   : owned.slice(0, 10).map((k) => <i key={k} className="block h-[7px] w-[10px] shrink-0 rounded-[2px]" style={{ background: GROUPS[engine.board[k].group!].color }} />)}
                 {owned.length > 10 && <span className="shrink-0 text-[9px] font-black text-[var(--k-8a7fbb)]">+{owned.length - 10}</span>}
               </div>
@@ -527,7 +528,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
   );
 }
 
-function TurnCard({ engine }: { engine: Engine }) {
+function TurnCard({ engine, compact = false }: { engine: Engine; compact?: boolean }) {
   const s = engine.s;
   const p = s.players[s.turn];
   const c = { ...charOf(p.id), color: p.color };
@@ -537,71 +538,75 @@ function TurnCard({ engine }: { engine: Engine }) {
     s.phase === 'auction' ? '🔨 المزاد شغال!' : s.phase === 'card' ? '🃏 سحب بطاقة' : s.phase === 'over' ? 'خلصت اللعبة' : p.human ? 'جاهز…' : 'بيجهز لدوره…';
   const total = s.dice ? s.dice[0] + s.dice[1] : 0;
   return (
-    <div dir="rtl" className="relative overflow-hidden rounded-[28px] p-4 text-white shadow-[0_8px_0_var(--k-2a1470),0_14px_24px_rgba(40,10,120,.4)]" style={{ background: 'linear-gradient(135deg,var(--c-violet2),var(--k-4a22c4) 60%,var(--k-3a1aa0))' }}>
+    <div dir="rtl" className={`relative overflow-hidden rounded-[28px] ${compact ? 'p-2.5' : 'p-4'} text-white shadow-[0_8px_0_var(--k-2a1470),0_14px_24px_rgba(40,10,120,.4)]`} style={{ background: 'linear-gradient(135deg,var(--c-violet2),var(--k-4a22c4) 60%,var(--k-3a1aa0))' }}>
       <span className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
-      <div className="relative flex items-center gap-4">
-        <div className="relative shrink-0" style={{ width: 104, height: 104 }}>
+      <div className={`relative flex items-center ${compact ? 'gap-3' : 'gap-4'}`}>
+        <div className="relative shrink-0" style={{ width: compact ? 68 : 104, height: compact ? 68 : 104 }}>
           <span className="absolute inset-0 rounded-full" style={{ background: `radial-gradient(circle, ${c.color}, ${c.dark})`, boxShadow: '0 0 0 4px var(--c-white)' }} />
           <div className="absolute inset-0 grid place-items-end justify-center overflow-hidden rounded-full">
-            <Character id={p.id} mood={s.mood[p.idx] ?? 'idle'} size={96} />
+            <Character id={p.id} mood={s.mood[p.idx] ?? 'idle'} size={compact ? 62 : 96} />
           </div>
         </div>
         <div className="min-w-0 flex-1 leading-tight">
           <div className="text-[15px] font-bold text-white/75">الدور على</div>
-          <AutoFitText text={p.name} max={38} min={18} weight={800} className="font-display font-extrabold leading-none" />
+          <AutoFitText text={p.name} max={compact ? 28 : 38} min={16} weight={800} className="font-display font-extrabold leading-none" />
           <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[var(--c-gold-soft)]"><Coin size={19} />{fmt(p.money)}</div>
         </div>
         <div className="flex flex-col items-center gap-1">
           <div className="flex items-center gap-2" dir="ltr">
-            {s.dice ? <><MiniDie value={s.dice[0]} size={52} /><MiniDie value={s.dice[1]} size={52} /></> : <><span className="grid h-[52px] w-[52px] place-items-center rounded-xl bg-white/15 text-[26px] font-black">?</span><span className="grid h-[52px] w-[52px] place-items-center rounded-xl bg-white/15 text-[26px] font-black">?</span></>}
+            {s.dice ? <><MiniDie value={s.dice[0]} size={compact ? 38 : 52} /><MiniDie value={s.dice[1]} size={compact ? 38 : 52} /></> : <><span className={`grid ${compact ? "h-[38px] w-[38px]" : "h-[52px] w-[52px]"} place-items-center rounded-xl bg-white/15 text-[26px] font-black`}>?</span><span className={`grid ${compact ? "h-[38px] w-[38px]" : "h-[52px] w-[52px]"} place-items-center rounded-xl bg-white/15 text-[26px] font-black`}>?</span></>}
           </div>
           <div className="text-[22px] font-black text-[var(--c-gold-soft)]">{s.dice ? `= ${total}` : mine ? 'ارمي!' : '…'}</div>
         </div>
       </div>
-      <div className="relative mt-3">
+      <div className={`relative ${compact ? 'mt-2' : 'mt-3'}`}>
         {mine ? (
-          <button onClick={() => engine.roll()} className="btn-3d shine a-glow relative w-full overflow-hidden rounded-2xl bg-gradient-to-b from-[var(--k-ffdc5e)] to-[var(--k-ffb300)] py-2.5 text-[26px] font-black text-[var(--c-brown)]">
+          <button onClick={() => engine.roll()} className={`btn-3d shine a-glow relative w-full overflow-hidden rounded-2xl bg-gradient-to-b from-[var(--k-ffdc5e)] to-[var(--k-ffb300)] ${compact ? "py-1 text-[22px]" : "py-2.5 text-[26px]"} font-black text-[var(--c-brown)]`}>
             <span className="relative z-10 inline-flex items-center justify-center gap-2"><svg width="30" height="30" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="var(--c-white)" stroke="var(--c-brown)" strokeWidth="2"/><circle cx="8" cy="8" r="2" fill="var(--c-brown)"/><circle cx="16" cy="16" r="2" fill="var(--c-brown)"/><circle cx="12" cy="12" r="2" fill="var(--c-brown)"/><circle cx="16" cy="8" r="2" fill="var(--c-brown)"/><circle cx="8" cy="16" r="2" fill="var(--c-brown)"/></svg>ارمي النرد</span>
           </button>
         ) : (
-          <div className="w-full rounded-2xl bg-black/25 py-2.5 text-center text-[22px] font-extrabold text-white/90">{status}</div>
+          <div className={`w-full rounded-2xl bg-black/25 ${compact ? "py-1.5 text-[18px]" : "py-2.5 text-[22px]"} text-center font-extrabold text-white/90`}>{status}</div>
         )}
       </div>
     </div>
   );
 }
 
-/* جيب الكروت الأسطورية: مكان ثابت ظاهر في نص اللوحة — دوس العب في دورك */
-function HeldCardsPanel({ engine }: { engine: Engine }) {
+/* نافذة «كروتي»: كروت اللاعب صاحب الجهاز بس (engine.human = اللاعب الحالي محليًا، ومقعدي أنا أونلاين) */
+export function MyCardsDialog({ engine, onClose }: { engine: Engine; onClose: () => void }) {
   const s = engine.s;
   const me = engine.human;
   const held = (me.held ?? []).map((id) => LEGEND_CARDS.find((l) => l.id === id)!).filter(Boolean);
   const canPlay = engine.isLocalTurn && s.phase === 'awaitRoll' && s.players[s.turn]?.idx === me.idx;
   return (
-    <div dir="rtl" className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[22px] border-[4px] border-white bg-gradient-to-b from-[var(--k-2a1b66)] to-[var(--k-1c1147)] shadow-[0_6px_0_var(--k-cdbff0),0_12px_20px_rgba(60,30,140,.25)]">
-      <div className="flex shrink-0 items-center gap-1.5 px-3 py-1">
-        <span className="text-[16px]">🃏</span>
-        <span className="text-[14px] font-black text-[var(--c-gold)]">كروتي الأسطورية</span>
-        {held.length > 0 && <span className="rounded-full bg-[#ffd23f33] px-2 py-0.5 text-[11px] font-black text-[var(--c-gold-soft)] ring-1 ring-[#ffd23f66]">{held.length}</span>}
-        {!canPlay && held.length > 0 && <span className="mr-auto text-[10.5px] font-bold text-white/60">تلعبها في دورك قبل رمي النرد</span>}
-      </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center gap-3 overflow-x-auto px-2.5 pb-1.5 pt-1">
-        {held.length === 0 && (
-          <div className="grid h-full w-full place-items-center rounded-xl bg-white/6 px-2 text-center text-[11.5px] font-bold leading-relaxed text-white/55">مفيش كروت محفوظة دلوقتي. الكروت اللي بتكسبها من الخانات بتتخزن هنا وتلعبها وقت ما تحب في دورك.</div>
-        )}
-        {held.map((l) => {
-          const face = cardFaceUrl(byId(l.id, 'legend') ?? { id: l.id, deck: 'legend', icon: l.icon, title: l.title, text: l.text, val: '', r: 'gold' }, 2, RARITY_META[rarityOf(l.id)].color);
-          return (
-            <div key={l.id} className="relative h-full min-h-0 shrink-0" style={{ aspectRatio: '768/1088' }} title={`${l.title}: ${l.text}`}>
-              <img src={face} alt={l.title} className="absolute inset-x-0 bottom-[24px] top-0 w-full rounded-[7px] object-cover shadow-[0_3px_10px_rgba(0,0,0,.55)] ring-1 ring-white/25" />
-              <button disabled={!canPlay} onClick={() => engine.playHeld(l.id)}
-                className="btn-3d absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-gradient-to-b from-[var(--k-ffdc5e)] to-[var(--k-ffb300)] px-3 py-0.5 text-[12px] font-black text-[var(--c-brown)]"
-                style={canPlay ? undefined : { opacity: .45, filter: 'grayscale(.5)' }}>
-                العب ▶
-              </button>
-            </div>
-          );
-        })}
+    <div dir="rtl" className="absolute inset-0 z-50 grid place-items-center bg-black/55" data-testid="my-cards-dialog" onClick={onClose}>
+      <div onClick={(e) => e.stopPropagation()} className="flex max-h-[88%] w-[min(760px,92%)] flex-col overflow-hidden rounded-[26px] border-[4px] border-white bg-gradient-to-b from-[var(--k-2a1b66)] to-[var(--k-1c1147)] shadow-[0_10px_0_var(--k-cdbff0),0_20px_40px_rgba(0,0,0,.5)]">
+        <div className="flex shrink-0 items-center gap-2 px-4 py-2.5">
+          <span className="text-[20px]">🃏</span>
+          <span className="text-[20px] font-black text-[var(--c-gold)]">كروتي</span>
+          <span className="rounded-full bg-[#ffd23f33] px-2.5 py-0.5 text-[13px] font-black text-[var(--c-gold-soft)] ring-1 ring-[#ffd23f66]">{held.length}</span>
+          <span className="mr-2 text-[13px] font-bold text-white/70">كروت {me.name} بس — محدش غيرك بيشوفها</span>
+          <button onClick={onClose} aria-label="إغلاق" className="btn-3d mr-auto grid h-9 w-9 place-items-center rounded-full bg-[var(--c-red)] text-[18px] font-black text-white">✕</button>
+        </div>
+        <div className="flex min-h-0 flex-1 flex-wrap items-center justify-center gap-4 overflow-y-auto px-4 pb-4 pt-1">
+          {held.length === 0 && (
+            <div className="grid w-full place-items-center rounded-xl bg-white/8 px-4 py-10 text-center text-[16px] font-bold leading-relaxed text-white/70">مفيش كروت محفوظة دلوقتي. الكروت اللي بتكسبها من الخانات بتتخزن هنا وتلعبها في دورك قبل رمي النرد.</div>
+          )}
+          {held.map((l) => {
+            const face = cardFaceUrl(byId(l.id, 'legend') ?? { id: l.id, deck: 'legend', icon: l.icon, title: l.title, text: l.text, val: '', r: 'gold' }, 2, RARITY_META[rarityOf(l.id)].color);
+            return (
+              <div key={l.id} className="flex w-[170px] shrink-0 flex-col items-center gap-2" title={`${l.title}: ${l.text}`}>
+                <img src={face} alt={l.title} className="w-full rounded-[9px] object-cover shadow-[0_3px_10px_rgba(0,0,0,.55)] ring-1 ring-white/25" style={{ aspectRatio: '768/1088' }} />
+                <button disabled={!canPlay} onClick={() => { engine.playHeld(l.id); onClose(); }}
+                  className="btn-3d whitespace-nowrap rounded-xl bg-gradient-to-b from-[var(--k-ffdc5e)] to-[var(--k-ffb300)] px-5 py-1 text-[15px] font-black text-[var(--c-brown)]"
+                  style={canPlay ? undefined : { opacity: .45, filter: 'grayscale(.5)' }}>
+                  العب ▶
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        {held.length > 0 && !canPlay && <div className="shrink-0 bg-black/25 px-4 py-1.5 text-center text-[13px] font-bold text-white/75">تلعب الكرت في دورك قبل رمي النرد</div>}
       </div>
     </div>
   );
@@ -629,8 +634,8 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
 
       {/* centre HUD */}
       <div className="absolute flex gap-5 p-5" style={{ left: tx, top: TY, width: BW - 2 * tx, height: BH - 2 * TY }}>
-        <div className={`flex min-h-0 w-[470px] flex-col ${engine.s.players.length >= 4 ? 'gap-2' : 'gap-4'}`}>
-          <TurnCard engine={engine} />
+        <div className={`flex min-h-0 flex-col ${engine.s.players.length >= 5 ? 'w-[540px] shrink-0 gap-2' : engine.s.players.length >= 4 ? 'w-[470px] gap-2' : 'w-[470px] gap-4'}`}>
+          <TurnCard engine={engine} compact={engine.s.players.length >= 5} />
           <Standings engine={engine} focus={focus} onFocus={(i) => {
             const tg = engine.s.targeting;
             if (tg && tg.kind === 'opponent' && isMine(engine, engine.s.players[tg.who]) && i !== tg.who && !engine.s.players[i].bankrupt) { engine.pickTarget(i); return; }
@@ -638,7 +643,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
           }} />
         </div>
         <div className="flex flex-1 flex-col gap-3">
-          <div dir="rtl" className="flex items-center gap-2 rounded-2xl bg-white/85 px-3 py-2 shadow-[0_3px_0_var(--k-cdbff0)]">
+          <div dir="rtl" className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/85 px-3 py-2 shadow-[0_3px_0_var(--k-cdbff0)]">
             <FlagBadge id={engine.country.id} size={26} title={`علم ${engine.country.nameAr}`} />
             <span className="text-[16px] font-black text-[var(--c-panel2)]">{engine.country.nameAr}</span>
             <span className="rounded-full bg-[var(--c-violet2)] px-2 py-0.5 text-[11px] font-black text-white">{engine.country.currency.symbol} {engine.country.currency.nameAr}</span>
@@ -654,7 +659,6 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
               {engine.endless ? `الجولة ${s.round} · مفتوحة` : `الجولة ${Math.min(s.round, s.total)} من ${s.total}`}
             </span>
           </div>
-          <HeldCardsPanel engine={engine} />
           <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-[0_3px_0_var(--k-cdbff0)]">
             {engine.endless ? (
               <div className="flex-1 text-[13px] font-black text-[var(--c-panel2)]">مباراة مفتوحة — تخلص لما يفضل لاعب واحد واقف 🏆</div>

@@ -17,7 +17,7 @@ for(const T of THEMES){
     const png=PNG.sync.read(fs.readFileSync(file));const S=2;const rows=[];
     for(const it of rects){
       const [x,y,w,h]=it.r;const X=Math.round(x*S)+5,Wd=Math.round(w*S)-10;
-      const Yb=Math.round((y+h-7)*S),Yt=Math.round((y+h-16)*S);const px=[];
+      const Yb=Math.round((y+h-4)*S),Yt=Math.round((y+h-11)*S);const px=[];
       for(let yy=Yt;yy<Yb;yy++)for(let xx=X;xx<X+Wd;xx++){const i=(yy*png.width+xx)<<2;px.push([png.data[i],png.data[i+1],png.data[i+2]]);}
       if(px.length<30)continue;
       const sorted=[...px].sort((a,b)=>lum(...a)-lum(...b));
