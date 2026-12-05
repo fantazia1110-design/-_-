@@ -102,7 +102,7 @@ function Row({
       <div className="flex min-w-0 items-center gap-2.5">
         <span
           className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[length:var(--g-fs-15)]"
-          style={{ background: `${tint}22`, boxShadow: `inset 0 0 0 1.5px ${tint}44` }}
+          style={{ background: `color-mix(in srgb, ${tint} 15%, transparent)`, boxShadow: `inset 0 0 0 1.5px color-mix(in srgb, ${tint} 34%, transparent)`, color: tint }}
           aria-hidden
         >
           {icon}

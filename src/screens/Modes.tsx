@@ -109,7 +109,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             characters={['karim', 'mona']}
             tint={['var(--k-3f7cf0)', 'var(--k-1b3fa0)']}
             badge={{ text: 'غرف بكود', tone: 'ok' }}
-            bullets={['غرفة بكود فريد 6 حروف', '2 – 4 لاعبين + بوتات للفراغ', 'مزامنة النرد والفلوس والعقارات']}
+            bullets={['غرفة بكود فريد 6 حروف', 'من 2 لـ4 لاعبين + بوتات للفراغ', 'مزامنة النرد والفلوس والعقارات']}
             onPick={onPick}
             delay={0}
           />
