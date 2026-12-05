@@ -720,6 +720,8 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, k = 1, toolb
   const s = engine.s;
   /* تركيز لاعب: ضغطة على لاعب من القائمة تطفي كل البلاد وتنوّر بلاده هو بس */
   const [focus, setFocus] = useState<number | null>(null);
+  /* زرار الصوت: مقاس اللوحة اللي بيدّي 36 بكسل على الشاشة عند معامل التكبير k */
+  const soundHit = Math.max(48, Math.ceil(36 / (k || 1)));
   useEffect(() => { if (focus !== null && (s.players[focus]?.bankrupt || !s.players[focus])) setFocus(null); }, [focus, s.players]);
   return (
     <div dir="ltr" className="relative overflow-hidden rounded-[34px]" style={{ width: BW, height: BH, background: 'var(--k-f3eeff)', contain: 'layout paint style', willChange: 'transform', boxShadow: '0 0 0 6px var(--c-white), 0 0 0 10px var(--k-2b1b7a), 0 20px 50px rgba(0,0,0,.5)' }}>
@@ -765,7 +767,14 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, k = 1, toolb
           </div>
           <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-[var(--g-light-80)] p-3 shadow-[0_3px_0_var(--k-cdbff0)]">
             <span className="flex-1" />
+            <div className="relative h-12 w-12 shrink-0">
             <IconButton onClick={onSound} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'} title={muted ? 'الصوت مقفول، اضغط للتشغيل' : 'الصوت شغال، اضغط للكتم'} className="!h-12 !w-12 !bg-[var(--c-violet2)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="var(--c-white)"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
+            {/* مساحة لمس 36 بكسل على الشاشة على الأقل: طبقة شفافة بتتوسّع بمقاس اللوحة حسب معامل التكبير k،
+                ومزحوفة بعيد عن زرار الخروج عشان ما تسرقش ضغطاته. شكل الزرار نفسه ما اتغيرش. */}
+            <button type="button" aria-hidden="true" tabIndex={-1} onClick={onSound}
+              className="absolute left-1/2 top-1/2 cursor-pointer rounded-full"
+              style={{ width: soundHit, height: soundHit, transform: `translate(calc(-50% + ${(soundHit - 48) / 2}px), -50%)`, background: 'transparent', border: 0, padding: 0, zIndex: 2 }} />
+            </div>
             <IconButton onClick={onExit} aria-label="خروج" className="!h-12 !w-12 !bg-[var(--c-red)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></IconButton>
           </div>
         </div>

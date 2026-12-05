@@ -50,4 +50,4 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after {
 
 /* 6) كل بلاطة حاوية رسم مستقلة: تغيير بلاطة ما يعيدش رسم اللوحة كلها،
    والبلاطات اللي بره الشاشة (لو حصل زوم أو سكرول) ما تترسمش أصلًا. */
-.a-tile { content-visibility: auto; contain: layout paint style; }
+.a-tile { contain: layout paint style; }
