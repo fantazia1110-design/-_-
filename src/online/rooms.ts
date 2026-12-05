@@ -3,7 +3,7 @@ import { db } from './firebase';
 import type { PlayerProfile } from './types';
 import { freeColor, charColor, sameColor } from '../game/palette';
 
-export interface RoomPlayer { uid: string; name: string; photoURL: string; charId: string; ready: boolean; isBot?: boolean; level: number; /** لون اللاعب (hex) — فريد جوه الغرفة */ color?: string; }
+export interface RoomPlayer { uid: string; name: string; photoURL: string; charId: string; ready: boolean; isBot?: boolean; level: number; /** لون اللاعب (hex)، فريد جوه الغرفة */ color?: string; }
 /** إعدادات المباراة اللي صاحب الغرفة بيختارها: الطور (الدولة/المنطقة)، الجولات، الرصيد، التقسيط، المزادات، شكل النهاية. */
 export interface RoomCfg { countryId: string; rounds: number; endMode: 'timed' | 'open'; startCash: number; installments: boolean; auctions: boolean; }
 export interface OnlineRoomDoc {
@@ -128,7 +128,7 @@ export async function quickMatch(me: PlayerProfile, charId: string, mk: CreateOp
     .filter((r) => isOpen(r) && r.hostId !== me.uid && !r.players.some((p) => p.uid === me.uid))
     .sort((a, b) => b.players.length - a.players.length);
   for (const r of cands) {
-    try { await joinRoom(me, r.code, charId, true); return { code: r.code, created: false }; } catch { /* اتملت أو اتحجزت الشخصية — الغرفة اللي بعدها */ }
+    try { await joinRoom(me, r.code, charId, true); return { code: r.code, created: false }; } catch { /* اتملت أو اتحجزت الشخصية، الغرفة اللي بعدها */ }
   }
   return { code: await createRoom(me, charId, [], { ...mk, public: true }), created: true };
 }
@@ -205,7 +205,7 @@ export function pushState(code: string, stateJson: string, version: number) {
       await setDoc(doc(d, 'rooms', code, 'state', 'current'), { json: q.json, version: q.version, ts: serverTimestamp() });
       pushFails.delete(code);
     } catch {
-      // ممكن يكون اتسحب منه المضيفية (الـ Rules بترفض) أو الشبكة واقعة — نهدّي الإيقاع ونستنى
+      // ممكن يكون اتسحب منه المضيفية (الـ Rules بترفض) أو الشبكة واقعة، نهدّي الإيقاع ونستنى
       pushFails.set(code, (pushFails.get(code) ?? 0) + 1);
       lastPush.set(code, Date.now() - MIN_PUSH_GAP_MS + Math.min(MAX_PUSH_GAP_MS, MIN_PUSH_GAP_MS * 2 ** (pushFails.get(code) ?? 1)));
     }
@@ -283,7 +283,7 @@ export function watchHostStale(code: string, cb: (stale: boolean) => void, ms: n
 }
 
 /** يستلم المضيفية (الـ Rules بترفض لو نبض المضيف الأصلي لسه حي). Transaction عشان واحد بس ياخدها.
- *  يحاول تاني كل شوية لو فشل — ممكن تكون محاولة بدري على نافذة السيرفر أو شبكة لحظية. */
+ *  يحاول تاني كل شوية لو فشل، ممكن تكون محاولة بدري على نافذة السيرفر أو شبكة لحظية. */
 export async function claimHost(code: string, uid: string, expectedHost: string): Promise<boolean> {
   const d = need();
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -300,9 +300,9 @@ export async function claimHost(code: string, uid: string, expectedHost: string)
         return true;
       });
       if (ok) return true;
-      return false; // حد تاني سبق — مفيش فايدة من إعادة المحاولة
+      return false; // حد تاني سبق، مفيش فايدة من إعادة المحاولة
     } catch {
-      // رفض من الـ Rules (نبض المضيف لسه جوه النافذة) أو مشكلة شبكة — نحاول تاني بعد شوية
+      // رفض من الـ Rules (نبض المضيف لسه جوه النافذة) أو مشكلة شبكة، نحاول تاني بعد شوية
       await new Promise((r) => setTimeout(r, 5000));
     }
   }

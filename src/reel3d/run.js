@@ -15,7 +15,7 @@ export async function playReveal({ canvas, cardId, deck, mode, width, height, on
   try {
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
     if (!gl) throw new Error('nogl');
-    /* في كروت أسطورية بتشارك كروت عادية في نفس الـ id — الديك بيفرّق بينهم */
+    /* في كروت أسطورية بتشارك كروت عادية في نفس الـ id، الديك بيفرّق بينهم */
     const winner = (deck ? LIVE.find((c) => c.id === cardId && c.deck === deck) : null) ?? LIVE.find((c) => c.id === cardId);
     if (!winner) throw new Error('nocard');
     const pool = LIVE.filter((c) => c.deck === winner.deck && c.id !== winner.id);

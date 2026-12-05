@@ -6,7 +6,7 @@ export const PALETTE: { hex: string; name: string }[] = [
   { hex: '#8A4BE0', name: 'بنفسجي' }, { hex: '#F08A3F', name: 'برتقالي' }, { hex: '#F063B8', name: 'وردي' }, { hex: '#20B8C4', name: 'تركواز' },
   { hex: '#9BD43A', name: 'ليموني' }, { hex: '#8B5A2B', name: 'بني' }, { hex: '#5B6B8C', name: 'رمادي' }, { hex: '#2B2B35', name: 'أسود' },
 ];
-/** ترتيب عرض شبكة الألوان (4×3) بتدرّج من الأحمر للأسود — العرض بس، ومنطق الألوان نفسه ما اتغيرش */
+/** ترتيب عرض شبكة الألوان (4×3) بتدرّج من الأحمر للأسود، العرض بس، ومنطق الألوان نفسه ما اتغيرش */
 export const PALETTE_GRID = ['#EF3E4A', '#F08A3F', '#F5B700', '#9BD43A', '#22B455', '#20B8C4', '#3B82F6', '#8A4BE0', '#F063B8', '#8B5A2B', '#5B6B8C', '#2B2B35'];
 export const paletteGrid = () => {
   const out = PALETTE_GRID.map((h) => PALETTE.find((p) => p.hex.toLowerCase() === h.toLowerCase())).filter(Boolean) as { hex: string; name: string }[];
@@ -42,7 +42,7 @@ export function darkSurface(color: string, min = 4.5): string {
   for (let i = 0; i < 40 && contrastOf('#FFFFFF', c) < min; i++) c = mixColor(c, '#000000', 0.05);
   return c;
 }
-/** أنسب لون نص (أبيض أو داكن) فوق خلفية أو أكتر — بيختار الأعلى تباينًا في أسوأ نقطة */
+/** أنسب لون نص (أبيض أو داكن) فوق خلفية أو أكتر، بيختار الأعلى تباينًا في أسوأ نقطة */
 export function inkFor(...bgs: string[]): string {
   const w = Math.min(...bgs.map((b) => contrastOf('#FFFFFF', b)));
   const d = Math.min(...bgs.map((b) => contrastOf(INK, b)));

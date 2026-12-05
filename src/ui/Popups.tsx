@@ -69,11 +69,11 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
 }
 
 /* ============================ BUY ============================ */
-/* شاشة شراء العقار — إصلاحات حسام (57264401 + 57265526):
+/* شاشة شراء العقار، إصلاحات حسام (57264401 + 57265526):
    · حواف الكارت وزرار الإغلاق بلون المحافظة نفسه (مش بنفسجي ثابت)
    · سعر واحد كبير واضح، والرصيد بعد الشراء أصغر وبعنوان صريح
    · جدول الإيجارات: عنوان كل عمود (المستوى) فوق القيمة، متوسّط
-   · الأزرار مثبّتة تحت ومفيش قص — والمحتوى اللي في النص بيتسكرول جوّه الكارت
+   · الأزرار مثبّتة تحت ومفيش قص، والمحتوى اللي في النص بيتسكرول جوّه الكارت
    · على الموبايل الطولي الكارت بيلفّ ويقف طولي (مش بالعرض)
    · «بالتقسيط» و«سيبها للمزاد» الاتنين أصفر */
 /* اللعبة كلها عرضي من جوه (المسرح 844x390 بيتلف على الموبايل الطولي): النوافذ دايمًا بتصميم عرضي
@@ -317,10 +317,10 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
   const a = s.auction!;
   const t = engine.board[a.tile];
   /* مسرح قصير (موبايل مدوّر): عناصر المزاد الأربعة (أزرار الزيادة وبطاقات اللاعبين) 2×2
-     بدل صف واحد طويل — في عرض التليفون كانت بتظهر متفرقة/تحت بعض */
+     بدل صف واحد طويل، في عرض التليفون كانت بتظهر متفرقة/تحت بعض */
   const short = useStage().h < 500;
   const humans = engine.humans;
-  // في اللعب المحلي أكتر من لاعب بشري بيزايدوا من نفس الشاشة — بنختار مين بيزايد الآن
+  // في اللعب المحلي أكتر من لاعب بشري بيزايدوا من نفس الشاشة، بنختار مين بيزايد الآن
   const [who, setWho] = useState(() => engine.human.idx);
   const activeSeat = s.players[who];
   const me = engine.mode !== 'online' && activeSeat && activeSeat.human ? activeSeat : engine.human;
@@ -418,7 +418,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
               <Button variant="gold" size="md" onClick={() => engine.skipAuctionResult()} className="w-full !py-2.5 !text-xl">متابعة ◀</Button>
             )}
 
-            {/* الأربع شخصيات في صف واحد بجوار بعض حتى على الموبايل — نسخة مدمجة (أفاتار + اسم مختصر) على المسارح القصيرة */}
+            {/* الأربع شخصيات في صف واحد بجوار بعض حتى على الموبايل، نسخة مدمجة (أفاتار + اسم مختصر) على المسارح القصيرة */}
             <div className="grid grid-cols-4 gap-1.5">
               {s.players.map((p) => {
                 const top = a.bidder === p.idx;
@@ -538,7 +538,7 @@ function FireAura() {
 function SpecNote({ name, heard }: { name: string; heard: boolean }) {
   return (
     <div dir="rtl" className="rounded-2xl bg-[var(--g-white-12)] px-4 py-2 text-center text-[15px] font-black text-white/90 ring-1 ring-white/25">
-      {heard ? `${name} بيكمل دوره…` : `${name} سحب كارت — بيتقرا للكل`}
+      {heard ? `${name} بيكمل دوره…` : `${name} سحب كارت، بيتقرا للكل`}
     </div>
   );
 }
@@ -549,7 +549,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
   const p = s.players[s.turn];
   const legend = card.deck === 'legend';
   const chance = card.deck === 'chance';
-  /* وش الكارت نفسه بتاع التصميم ثلاثي الأبعاد، مرسوم بدقة عالية — التصميم القديم المسطح اتحذف نهائيًا */
+  /* وش الكارت نفسه بتاع التصميم ثلاثي الأبعاد، مرسوم بدقة عالية، التصميم القديم المسطح اتحذف نهائيًا */
   /* كارت المحكمة (stamp) بيترسم بنفس رسّام الأسطوري بس بندرة «ياقوت» حمرا */
   const court = card.deck === 'stamp';
   const baseDef = byId(card.id, card.deck) ?? { id: card.id, deck: card.deck, icon: card.icon, title: card.title, text: card.text, val: '', r: 'gold' };
@@ -611,7 +611,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-0 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, ${lgc}38, transparent 64%)`, animation: 'legend-glow 2.6s ease-in-out infinite' }} />
           {/* حلقة طاقة واحدة */}
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-[1] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: `2px solid ${lgc}`, animation: 'legend-ring 1s .15s cubic-bezier(.1,.7,.3,1) both' }} />
-          {/* الكارت بحدّه الأصلي بس — من غير إطار كبير حواليه */}
+          {/* الكارت بحدّه الأصلي بس، من غير إطار كبير حواليه */}
           <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in .2s 0s cubic-bezier(.16,.84,.3,1.04) both', willChange: 'transform, opacity' }}>
             {/* ظهر الكارت الموحد: بيتقلب ويكشف الوش */}
             <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-[14px]" style={{ background: `url(${import.meta.env.BASE_URL}images/cards/back.webp) center/cover, var(--k-1a1030)`, boxShadow: `inset 0 0 0 4px ${RARITY_META[rarityOf(card.id)].color}, inset 0 0 30px #000`, animation: 'card-back-flip .22s ease-in both', backfaceVisibility: 'hidden', willChange: 'transform, opacity' }}>
@@ -673,7 +673,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
             <div className="pointer-events-none absolute -inset-6 z-[1] rounded-[36px]" style={{ border: '2px solid #ff5a67', boxShadow: '0 0 34px 6px #c4101f88, inset 0 0 40px #c4101f55', animation: 'legend-ring 1s .1s cubic-bezier(.1,.7,.3,1) both' }} aria-hidden />
             <div className="relative z-[2] flex items-center gap-2 rounded-full px-4 py-1.5" style={{ background: 'linear-gradient(135deg,#c4101f,#6d0710)', border: '2px solid #ff9aa2', boxShadow: '0 4px 14px #c4101f77' }}>
               <OIcon name="warn" size={20} />
-              <span className="text-[15px] font-black text-white">قرار محكمة — مش جايزة</span>
+              <span className="text-[15px] font-black text-white">قرار محكمة، مش جايزة</span>
             </div>
           </>
         )}
@@ -714,7 +714,7 @@ const SPECIAL_TEXT: Record<string, string> = {
   start: 'كل ما تعدّي من هنا بتقبض المرتب، ولو وقفت بالظبط على البداية تاخد بونص إضافي. وبتتحصل أقساط عقاراتك هنا كمان.',
   chance: 'اسحب بطاقة إشعار: ممكن تكسب فلوس، تدفع فاتورة، أو تتحرك فجأة على اللوحة.',
   stamp: 'المحكمة: قرارات رسمية ممكن تفيدك بمكافأة أو تكلفك رسوم وغرامات.',
-  mixed: 'ممكن تطلعلك بطاقة إشعار أو محكمة — الحظ هو اللي يحدد!',
+  mixed: 'ممكن تطلعلك بطاقة إشعار أو محكمة، الحظ هو اللي يحدد!',
   disaster: 'كارثة على الطريق! بتدفع 6% من كاشك.',
   jail: 'السجن: لو وقفت على البلاطة بتتحبس جولة (بتفوّت دورك الجاي) وبتقبض إيجار وتبني عادي. وفيه حبس كامل بييجي من 3 دبل ورا بعض أو كارت «اذهب إلى السجن حالًا»، وبتخرج منه بدفع الكفالة أو كارت خروج أو دبل. وانت محبوس بتخرج بـ: دفع الكفالة، أو كارت خروج (من المحكمة)، أو رمي دبل. بعد 3 محاولات فاشلة بتدفع الكفالة غصب عنك. وانت محبوس بتقبض إيجار وتبني وتزايد عادي.',
   monorail: 'ركبت المترو! بتتقدم من 3 لـ 8 خانات مجاناً وتنفّذ الخانة اللي توصلها.',
@@ -841,13 +841,13 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
                 <Button variant="green" onClick={() => { if (engine.buildNow(tile)) onClose(); }} disabled={engine.human.money < cost} className="w-full !py-2"><Gx n="build" /> ابنِ {LEVEL_NAMES[prop.level + 1]} بـ {fmt(cost)}</Button>
               ) : null}
               {!canBuild && owner && isMine(engine, owner) && !prop.mortgaged && prop.level < RENT_MULT.length - 1 && t.group && (() => {
-                /* سبب منع البناء — نفس شروط engine.canBuild بالظبط، بس مكتوب للاعب */
+                /* سبب منع البناء، نفس شروط engine.canBuild بالظبط، بس مكتوب للاعب */
                 const grp = engine.groupTiles(t.group);
                 const missing = grp.filter((g) => (s.props[g.i]?.owner ?? null) !== owner.idx).length;
                 const mortgaged = grp.some((g) => s.props[g.i]?.mortgaged);
                 const lowest = Math.min(...grp.map((g) => s.props[g.i]?.level ?? 0));
                 const why = missing
-                  ? `محتاج كل بلاد «${engine.groupName(t.group)}» الأول — ناقصك ${missing}`
+                  ? `محتاج كل بلاد «${engine.groupName(t.group)}» الأول، ناقصك ${missing}`
                   : mortgaged
                     ? `فك رهن بلاد «${engine.groupName(t.group)}» الأول`
                     : prop.level > lowest
@@ -1100,13 +1100,13 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
             <span className="text-[15px] text-[var(--c-violet)]"><Glyph name="shield" size={15} /></span>
             {engine.areAllied(me.idx, to) ? (
               <>
-                <span className="text-[13px] font-black text-[var(--k-12803a)]">متحالف مع {partner.name} — مفيش إيجار بينكم</span>
+                <span className="text-[13px] font-black text-[var(--k-12803a)]">متحالف مع {partner.name}، مفيش إيجار بينكم</span>
                 <span className="mr-auto" />
                 <Button variant="white" size="xs" onClick={() => engine.breakAlliance(me.idx, to)}>فض التحالف</Button>
               </>
             ) : (
               <>
-                <span className="text-[13px] font-black text-[var(--c-violet)]">مفيش تحالف مع {partner.name} — التحالف بيلغي الإيجار بينكم</span>
+                <span className="text-[13px] font-black text-[var(--c-violet)]">مفيش تحالف مع {partner.name}، التحالف بيلغي الإيجار بينكم</span>
                 <span className="mr-auto" />
                 <Button variant="primary" size="xs" onClick={() => engine.proposeAlliance(me.idx, to)}>اعرض تحالف</Button>
               </>
@@ -1254,8 +1254,8 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
             <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
               {s.ledger.length === 0 && <div className="rounded-xl bg-[var(--g-white-10)] px-2 py-2 text-center text-[11.5px] font-bold text-[var(--k-d9c8ff)]">لسه مفيش عمليات مسجلة</div>}
               {s.ledger.slice(0, 12).map((en) => {
-                const from = en.from === null ? 'البنك' : s.players[en.from]?.name ?? '—';
-                const to = en.to === null ? 'البنك' : s.players[en.to]?.name ?? '—';
+                const from = en.from === null ? 'البنك' : s.players[en.from]?.name ?? '-';
+                const to = en.to === null ? 'البنك' : s.players[en.to]?.name ?? '-';
                 const mineIn = en.to === me.idx; const mineOut = en.from === me.idx;
                 return (
                   <div key={en.id} className="flex items-center gap-1.5 rounded-xl bg-[var(--g-light-92)] px-2 py-1 text-[11.5px] font-bold text-[var(--c-ink)] shadow-[0_2px_4px_rgba(0,0,0,.35)]">
@@ -1268,7 +1268,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
               })}
             </div>
           </BankStation>
-          {/* القروض — مختصر: زرار واحد بس عشان الكارت ما يقصّش على 844×390 */}
+          {/* القروض، مختصر: زرار واحد بس عشان الكارت ما يقصّش على 844×390 */}
           <BankStation staff={BANK_STAFF.loans}>
             {!engine.settings.loans ? (
               <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 text-center">

@@ -123,7 +123,7 @@ export const RENT_RATIO = 0.12;
 export const SALARY_RATIO = 0.30;
 /** فايدة القرض لكل لفة (٪ من المستحق) */
 export const LOAN_INTEREST_PCT = 10;
-/** تصاعد الإيجار الافتراضي كل جولة (٪ تراكمي) — 9 يعني ×1.09 كل جولة */
+/** تصاعد الإيجار الافتراضي كل جولة (٪ تراكمي)، 9 يعني ×1.09 كل جولة */
 export const RENT_GROWTH_PCT = 9;
 /** ضريبة الإيجار الافتراضية (٪ من الإيجار تروح للبنك) */
 export const RENT_TAX_PCT = 2;
@@ -174,12 +174,12 @@ export function money(n: number, o: { full?: boolean; unit?: 'word' | 'letter' }
   if (a >= 1000) return r2(a / 1000) >= 1000 ? w(a / 1_000_000, 'مليون', 'م') : w(a / 1000, 'ألف', 'أ');
   return sign + grouped(Math.round(a));
 }
-/** القيمة الكاملة للتلميح (title) — أرقام لاتينية بفاصل آلاف وكسر عشري */
+/** القيمة الكاملة للتلميح (title)، أرقام لاتينية بفاصل آلاف وكسر عشري */
 export const moneyFull = (n: number) => money(n, { full: true });
 export const fmt = (n: number) => money(n);
 export const fmtNum = (n: number) => moneyFull(n);
 export const fmtShort = (n: number) => money(n, { unit: 'letter' }).replace(' ', '');
-/** يفصل الرقم عن وحدة الكلمة الكاملة: 1.05 مليون → { num:'1.05', unit:'مليون' } — للأرقام الصغيرة unit فاضي */
+/** يفصل الرقم عن وحدة الكلمة الكاملة: 1.05 مليون → { num:'1.05', unit:'مليون' }، للأرقام الصغيرة unit فاضي */
 export function moneyParts(n: number): { num: string; unit: string } {
   const s = money(n);
   const i = s.lastIndexOf(' ');
@@ -199,7 +199,7 @@ export type CardFx =
   | { t: 'jailfree' }
   | { t: 'propTax'; v: number };
 
-/** فئات الكروت العادية — اللون حسب الفئة (العيلة = بنفسجي) */
+/** فئات الكروت العادية، اللون حسب الفئة (العيلة = بنفسجي) */
 export type CardCat = 'family' | 'money' | 'home' | 'bills' | 'health' | 'move';
 export const CARD_CATS: Record<CardCat, { name: string; color: string; bright: string; deep: string }> = {
   family: { name: 'العيلة', color: '#8b5cff', bright: '#c4b0ff', deep: '#2a0a5e' },
@@ -256,7 +256,7 @@ export const CARDS: CardDef[] = [
   { id: 'c30', deck: 'chance', cat: 'money', icon: '🤝', title: 'عمولة وساطة', text: 'جمعت بين بائع ومشتري وخدت عمولتك: +450 ألف.', fx: { t: 'gain', v: 450_000 } },
 
   /* ==== توسعة الـ 100 كارت عادي (c31-c70) ==== */
-  /* العيلة — بنفسجي */
+  /* العيلة، بنفسجي */
   { id: 'c31', deck: 'chance', cat: 'family', icon: '💍', title: 'خطوبة ابنك', text: 'جهّزت الشبكة والقاعة: 450 ألف.', fx: { t: 'pay', v: 450_000 } },
   { id: 'c32', deck: 'chance', cat: 'family', icon: '💐', title: 'عيد الأم', text: 'هدية لست الحبايب: 150 ألف.', fx: { t: 'pay', v: 150_000 } },
   { id: 'c33', deck: 'chance', cat: 'family', icon: '🌙', title: 'عزومة رمضان', text: 'العيلة كلها عندك على الإفطار: 300 ألف.', fx: { t: 'pay', v: 300_000 } },
@@ -267,7 +267,7 @@ export const CARDS: CardDef[] = [
   { id: 'c38', deck: 'chance', cat: 'family', icon: '🎈', title: 'عيد ميلاد ابنك', text: 'تورتة وبلالين وهدايا: 300 ألف.', fx: { t: 'pay', v: 300_000 } },
   { id: 'c39', deck: 'chance', cat: 'family', icon: '🏖️', title: 'رحلة العيلة', text: 'يوم على البحر مع العيلة: 450 ألف.', fx: { t: 'pay', v: 450_000 } },
   { id: 'c40', deck: 'chance', cat: 'family', icon: '👩‍👧', title: 'خالتك رجعت الدين', text: 'فلوسك اللي عند خالتك رجعت أخيرًا: +150 ألف.', fx: { t: 'gain', v: 150_000 } },
-  /* فلوس وشغل — أخضر */
+  /* فلوس وشغل، أخضر */
   { id: 'c41', deck: 'chance', cat: 'money', icon: '🎉', title: 'بونص نهاية السنة', text: 'الشركة وزعت الأرباح: +750 ألف.', fx: { t: 'gain', v: 750_000 } },
   { id: 'c42', deck: 'chance', cat: 'money', icon: '☕', title: 'مشروعك كسب', text: 'كشك القهوة اللي فتحته بيدخل كويس: +600 ألف.', fx: { t: 'gain', v: 600_000 } },
   { id: 'c43', deck: 'chance', cat: 'money', icon: '🎯', title: 'قسمة الغنيمة', text: 'صفقة كسبت وشركاءك فيها: كل لاعب يديك 150 ألف.', fx: { t: 'collectAll', v: 150_000 } },
@@ -278,7 +278,7 @@ export const CARDS: CardDef[] = [
   { id: 'c48', deck: 'chance', cat: 'money', icon: '🌾', title: 'محصول السنة', text: 'محصول السنة اللي فاتت اتقبض: +600 ألف.', fx: { t: 'gain', v: 600_000 } },
   { id: 'c49', deck: 'chance', cat: 'money', icon: '🎓', title: 'كورس أونلاين', text: 'بعت كورسك على المنصة: +300 ألف.', fx: { t: 'gain', v: 300_000 } },
   { id: 'c50', deck: 'chance', cat: 'money', icon: '📲', title: 'سحب المحفظة', text: 'كسبت في سحب المحفظة الإلكترونية: +150 ألف.', fx: { t: 'gain', v: 150_000 } },
-  /* البيت — أزرق */
+  /* البيت، أزرق */
   { id: 'c51', deck: 'chance', cat: 'home', icon: '🧊', title: 'تلاجة جديدة', text: 'التلاجة فصلت خالص: 450 ألف.', fx: { t: 'pay', v: 450_000 } },
   { id: 'c52', deck: 'chance', cat: 'home', icon: '🎨', title: 'دهان الشقة', text: 'نقاشة ودهانات ومعجون: 300 ألف.', fx: { t: 'pay', v: 300_000 } },
   { id: 'c53', deck: 'chance', cat: 'home', icon: '🛋️', title: 'فرش الصالة', text: 'كنب جديد للصالة: 450 ألف.', fx: { t: 'pay', v: 450_000 } },
@@ -287,14 +287,14 @@ export const CARDS: CardDef[] = [
   { id: 'c56', deck: 'chance', cat: 'home', icon: '🌊', title: 'الغسالة غرقت البيت', text: 'موتور الغسالة فجر المياه: 300 ألف.', fx: { t: 'pay', v: 300_000 } },
   { id: 'c57', deck: 'chance', cat: 'home', icon: '😴', title: 'غفوة القيلولة', text: 'غفوت على نفسك وسط اليوم: هتفوّت دورك الجاي.', fx: { t: 'skip' } },
   { id: 'c58', deck: 'chance', cat: 'move', icon: '🚌', title: 'أتوبيس النقل', text: 'سبت عربيتك وركبت الأتوبيس: ارجع خطوتين.', fx: { t: 'move', v: -2 } },
-  /* فواتير وغرامات — أحمر */
+  /* فواتير وغرامات، أحمر */
   { id: 'c59', deck: 'chance', cat: 'bills', icon: '🚰', title: 'فاتورة المياه', text: 'عداد المياه اتلفت الشهر ده: 150 ألف.', fx: { t: 'pay', v: 150_000 } },
   { id: 'c60', deck: 'chance', cat: 'bills', icon: '🔥', title: 'فاتورة الغاز', text: 'الغاز الطبيعي زاد: 150 ألف.', fx: { t: 'pay', v: 150_000 } },
   { id: 'c61', deck: 'chance', cat: 'bills', icon: '🅿️', title: 'مخالفة ركن', text: 'ركنت في الممنوع: 150 ألف.', fx: { t: 'pay', v: 150_000 } },
   { id: 'c62', deck: 'chance', cat: 'bills', icon: '🌐', title: 'فاتورة النت', text: 'باقة النت الأرضي اتجددت: 150 ألف.', fx: { t: 'pay', v: 150_000 } },
   { id: 'c63', deck: 'chance', cat: 'bills', icon: '🏟️', title: 'تجديد النادي', text: 'اشتراك النادي السنوي: 450 ألف.', fx: { t: 'pay', v: 450_000 } },
   { id: 'c64', deck: 'chance', cat: 'bills', icon: '⏰', title: 'غرامة تأخير', text: 'اتأخرت في قسط: غرامة 150 ألف.', fx: { t: 'pay', v: 150_000 } },
-  /* الصحة — وردي */
+  /* الصحة، وردي */
   { id: 'c65', deck: 'chance', cat: 'health', icon: '🏥', title: 'كشف شامل', text: 'تحاليل وأشعة تطمنك: 300 ألف.', fx: { t: 'pay', v: 300_000 } },
   { id: 'c66', deck: 'chance', cat: 'health', icon: '👓', title: 'نظارة جديدة', text: 'نظرك ضعف شوية: 150 ألف.', fx: { t: 'pay', v: 150_000 } },
   { id: 'c67', deck: 'chance', cat: 'health', icon: '🦴', title: 'علاج طبيعي', text: 'رقبتك شدّت: جلسات علاج طبيعي 150 ألف.', fx: { t: 'pay', v: 150_000 } },
@@ -350,7 +350,7 @@ export const CARDS: CardDef[] = [
   { id: 's24', deck: 'stamp', cat: 'bills', icon: '🧯', title: 'رسوم السلامة', text: 'اشتراك الحماية المدنية للمحل: 150 ألف.', fx: { t: 'pay', v: 150_000 } },
   { id: 's25', deck: 'stamp', cat: 'bills', icon: '🛃', title: 'إفراج جمركي', text: 'رسوم الإفراج عن شحنتك: 450 ألف.', fx: { t: 'pay', v: 450_000 } },
   { id: 's26', deck: 'stamp', cat: 'money', icon: '📮', title: 'حوالة بريدية', text: 'حوالة وصلتلك من بره: +300 ألف.', fx: { t: 'gain', v: 300_000 } },
-  { id: 's27', deck: 'stamp', cat: 'home', icon: '🎫', title: 'قرعة الإسكان', text: 'كسبت وحدة بالقرعة — جدية الحجز: 300 ألف.', fx: { t: 'pay', v: 300_000 } },
+  { id: 's27', deck: 'stamp', cat: 'home', icon: '🎫', title: 'قرعة الإسكان', text: 'كسبت وحدة بالقرعة، جدية الحجز: 300 ألف.', fx: { t: 'pay', v: 300_000 } },
   { id: 's28', deck: 'stamp', cat: 'money', icon: '🧾', title: 'استرداد جمارك', text: 'رجعتلك رسوم اتدفعت بالزيادة: +300 ألف.', fx: { t: 'gain', v: 300_000 } },
   { id: 's29', deck: 'stamp', cat: 'money', icon: '🔍', title: 'معاينة مدعومة', text: 'معاينة مشروع مدعومة وفّرت عليك: +150 ألف.', fx: { t: 'gain', v: 150_000 } },
   { id: 's30', deck: 'stamp', cat: 'money', icon: '⚖️', title: 'ختم المحكمة الذهبي', text: 'ورقة رسمية نادرة من المحكمة: +750 ألف.', fx: { t: 'gain', v: 750_000 } },
@@ -472,7 +472,7 @@ export const LEGEND_CARDS: LegendDef[] = [
   /* المجموعة الثالثة: العقارات والاستحواذ */
   { id: 'L11', deck: 'legend', group: 'estate', icon: '🎁', title: 'ميراث مفاجئ', text: 'عقار عشوائي غير مملوك وغير مرهون هدية من البنك.', fx: { t: 'inherit' } },
   { id: 'L12', deck: 'legend', group: 'estate', icon: '🔨', title: 'مزاد إجباري', text: 'اطرح عقار منافس مؤهل في مزاد عام. المالك يحتفظ به لو مفيش بيع صحيح.', fx: { t: 'forceAuction' } },
-  { id: 'L13', deck: 'legend', group: 'estate', icon: '🗝️', title: 'مفتاح الاستحواذ', text: 'قدّم عرض شراء بالسعر الأساسي لعقار منافس — وللمالك القبول أو الرفض.', fx: { t: 'buyOffer' } },
+  { id: 'L13', deck: 'legend', group: 'estate', icon: '🗝️', title: 'مفتاح الاستحواذ', text: 'قدّم عرض شراء بالسعر الأساسي لعقار منافس، وللمالك القبول أو الرفض.', fx: { t: 'buyOffer' } },
   { id: 'L14', deck: 'legend', group: 'estate', icon: '🔥', title: 'حريق العقارات', text: 'كارثة عقارية على منافس: صيانة = 3% من رأس المال عن كل مستوى تطوير عنده.', fx: { t: 'estateFire', startPctPerLevel: 3 } },
   /* المجموعة الرابعة: الحماية والنجاة (محتفظ بها) */
   { id: 'L15', deck: 'legend', group: 'shield', icon: '🛡️', title: 'الحصانة الملكية', text: 'حصانة من الإيجارات والضرائب المؤهلة جولتين كاملتين. لا تشمل ديونًا سابقة.', fx: { t: 'royalImmunity', rounds: 2 }, holdable: true },
@@ -482,7 +482,7 @@ export const LEGEND_CARDS: LegendDef[] = [
   { id: 'L18', deck: 'legend', group: 'chaos', icon: '🧲', title: 'انتقال إجباري', text: 'انقل منافسًا لخانة تختارها على اللوحة، وقواعد الخانة تتطبق طبيعي.', fx: { t: 'forceMove' } },
   { id: 'L19', deck: 'legend', group: 'chaos', icon: '🎲', title: 'النرد الذهبي', text: 'دور إضافي فوري واحد. ممنوع تلعبه جوه دور إضافي.', fx: { t: 'goldenDice' }, holdable: true },
   { id: 'L20', deck: 'legend', group: 'wealth', icon: '🎩', title: 'قعدة الباشا', text: 'البنك يكرمك بمكافأة استثنائية = 5 مرتبات كاملة.', fx: { t: 'bankBonus', salaryMult: 5 } },
-  /* المجموعة السادسة: كروت 2027 الجديدة — حسام فوّضنا اختيار التعريفات (تيليجرام 55757531): «اختاروا الصح» */
+  /* المجموعة السادسة: كروت 2027 الجديدة، حسام فوّضنا اختيار التعريفات (تيليجرام 55757531): «اختاروا الصح» */
   { id: 'L21', deck: 'legend', group: 'attack', icon: '🦅', title: 'عين الصقر', text: 'اكشف أسماء الكروت الأسطورية اللي في جيب منافس تختاره.', fx: { t: 'revealHand' }, holdable: true },
   { id: 'L22', deck: 'legend', group: 'shield', icon: '🕊️', title: 'ختم النجاة', text: 'سدد نصف قرضك دلوقتي، والباقي يتجمّد بلا فوايد لفتين.', fx: { t: 'debtGrace', dueRounds: 2 }, holdable: true },
   { id: 'L23', deck: 'legend', group: 'chaos', icon: '🎭', title: 'الكارت المجهول', text: 'أثر مخفي عشوائي من 8 (4 في صالحك و4 ضدك) بيتكشف لحظة اللعب.', fx: { t: 'mystery' }, holdable: true },
@@ -494,7 +494,7 @@ export const LEGEND_CARDS: LegendDef[] = [
   /* دفعة 1: الدروع والثروة (c01-c20 من cards50) */
   { id: 'c01', deck: 'legend', group: 'shield', icon: '🛡️', title: 'درع المرايا', text: 'اتسلّح: أول كارت عدائي يتوجّه ليك يتلاشى تمامًا، والدرع يتكسر.', fx: { t: 'armShield' }, holdable: true },
   { id: 'c02', deck: 'legend', group: 'shield', icon: '🐍', title: 'انتقام الكوبرا', text: 'اتسلّح: أول كارت عدائي ضدك يرتد على مهاجمه بنفس الأثر.', fx: { t: 'armCobra' }, holdable: true },
-  { id: 'c03', deck: 'legend', group: 'shield', icon: '🃏', title: 'القدر المقلوب', text: 'اتسلّح: أول كارت فلوس ضدك ينقلب — المهاجم هو اللي يدفع بدلك.', fx: { t: 'armFate' }, holdable: true },
+  { id: 'c03', deck: 'legend', group: 'shield', icon: '🃏', title: 'القدر المقلوب', text: 'اتسلّح: أول كارت فلوس ضدك ينقلب، المهاجم هو اللي يدفع بدلك.', fx: { t: 'armFate' }, holdable: true },
   { id: 'c05', deck: 'legend', group: 'shield', icon: '🔮', title: 'حرز الحماية', text: 'اتسلّح: أول إيجار تدفعه بعدها يتنصّف تلقائيًا.', fx: { t: 'armRentHalf' }, holdable: true },
   { id: 'c07', deck: 'legend', group: 'shield', icon: '⬛', title: 'الدرع الأسود', text: 'اتسلّح: تلغي أول هجوم عليك والمهاجم يدفع 5% من كاشه غرامة للبنك.', fx: { t: 'armBlack' }, holdable: true },
   { id: 'c08', deck: 'legend', group: 'shield', icon: '✨', title: 'الرد الذهبي', text: 'اتسلّح: أول غرامة فلوس ضدك ترتد على المهاجم بقيمة مضاعفة.', fx: { t: 'armGold' }, holdable: true },
@@ -528,7 +528,7 @@ export const LEGEND_CARDS: LegendDef[] = [
   { id: 'c47', deck: 'legend', group: 'attack', icon: '🕸️', title: 'لعنة التاج', text: 'قيد على متصدر المباراة: ممنوع شراء وبناء وتداول جولة كاملة.', fx: { t: 'curseLeader', rounds: 1 }, holdable: true },
   { id: 'c48', deck: 'legend', group: 'shield', icon: '💛', title: 'تاج الملك', text: 'إيرادات إيجاراتك +20% جولتين، والكروت الأسطورية العادية (نادر/ملحمي) لا تصيبك.', fx: { t: 'royalCrown', pct: 20, rounds: 2 }, holdable: true },
   { id: 'c49', deck: 'legend', group: 'attack', icon: '🐉', title: 'غضب التنين', text: 'تخصم 10% من رصيد منافس تختاره وتاخد نص المبلغ لنفسك. لا يظهر إلا بعد زيارة التنين الملكي.', fx: { t: 'dragonWrath', pct: 10, keepShare: 0.5 }, holdable: true },
-  { id: 'c50', deck: 'legend', group: 'chaos', icon: '👑', title: 'الزعيم: التنين الملكي', text: 'حدث عالمي نادر: الإيجارات مضاعفة، والبيع والتداول متوقفان، والحصانات معطّلة — جولة كاملة.', fx: { t: 'royalDragon', rounds: 1 } },
+  { id: 'c50', deck: 'legend', group: 'chaos', icon: '👑', title: 'الزعيم: التنين الملكي', text: 'حدث عالمي نادر: الإيجارات مضاعفة، والبيع والتداول متوقفان، والحصانات معطّلة، جولة كاملة.', fx: { t: 'royalDragon', rounds: 1 } },
 ];
 
 /** درجات الندرة: تؤثر على الشكل والصوت فقط (مفيش تغيير في القواعد) */
@@ -555,7 +555,7 @@ export const RARITY_META: Record<Rarity, { name: string; badge: string; color: s
 };
 export const rarityOf = (id: string): Rarity => LEGEND_RARITY[id] ?? 'legendary';
 
-/** اللون الداخلي لكل كارت أسطوري — التصميم الأسود الفاخر ثابت، واللون بيميّز كل كارت */
+/** اللون الداخلي لكل كارت أسطوري، التصميم الأسود الفاخر ثابت، واللون بيميّز كل كارت */
 export const LEGEND_COLORS: Record<string, string> = {
   L1: '#E9C25B', L2: '#4ade80', L3: '#f87171', L4: '#a78bfa', L5: '#fb923c',
   L6: '#67e8f9', L7: '#fb7185', L8: '#cbd5e1', L9: '#fbbf24', L10: '#818cf8',
@@ -569,7 +569,7 @@ export const LEGEND_COLORS: Record<string, string> = {
 };
 
 /** الكروت المفعّلة حاليًا في كومة السحب (الفورية أولًا؛ المستهدفة والمحتفظ بها تتفعّل مع واجهتها) */
-/* التصميم القديم للكروت الأسطورية (webp المسطّح) اتحذف — الكروت كلها بتترسم بالتصميم ثلاثي الأبعاد */
+/* التصميم القديم للكروت الأسطورية (webp المسطّح) اتحذف، الكروت كلها بتترسم بالتصميم ثلاثي الأبعاد */
 
 /* الكروت المتقاعدة من السحب (خطة الـ 50): الكود باقٍ للحفظ والتوافق لكنها خارج الكومة */
 export const LEGEND_RETIRED: ReadonlySet<string> = new Set(['L3', 'L5', 'L6', 'L7', 'L8', 'L10', 'L14', 'L17']);

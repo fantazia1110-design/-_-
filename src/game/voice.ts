@@ -1,5 +1,5 @@
 /* =========================================================================
-   نظام أصوات الشخصيات — Character voice playback (v2)
+   نظام أصوات الشخصيات، Character voice playback (v2)
    -------------------------------------------------------------------------
    يشغّل ملفات WAV محلية فقط (بلا أي اتصال خارجي وقت اللعب):
        public/audio/characters/<charId>/<event>[-2|-3].wav
@@ -46,7 +46,7 @@ const REPEAT_COOLDOWN_MS = 5000;
 /** نافذة كتم تكرار نفس الطلب (إعادة رسم React / حدث مكرر) */
 const DEDUPE_MS = 1200;
 /**
- * مهلة إضافية لعيّنة «بداية الدور» — تمنع أي تشغيل مزدوج (إعادة تركيب، استئناف سريع،
+ * مهلة إضافية لعيّنة «بداية الدور»، تمنع أي تشغيل مزدوج (إعادة تركيب، استئناف سريع،
  * إعادة رسم) لنفس الشخصية، بينما لا تؤثر على جولة كاملة (‏4 لاعبين تستغرق أضعافها).
  */
 const TURN_START_COOLDOWN_MS = 6000;
@@ -62,7 +62,7 @@ interface Queued { path: string; priority: number; key: string; file: string; at
 
 const isBrowser = () => typeof window !== 'undefined' && typeof Audio !== 'undefined';
 
-/** يبني رابطًا نسبيًا لملف داخل public — يعمل مع أي base path (dev أو GitHub Pages) */
+/** يبني رابطًا نسبيًا لملف داخل public، يعمل مع أي base path (dev أو GitHub Pages) */
 function asset(relPath: string): string {
   const clean = relPath.replace(/^\/+/, '');
   if (typeof document !== 'undefined' && typeof document.baseURI === 'string' && document.baseURI) {
@@ -320,7 +320,7 @@ class VoiceManager {
     /* بداية الدور وخروج السجن رجعوا (قرار حسام 54823598)؛ الرفض فضل ساكت */
     if (event === 'refuse') return false;
 
-    /* قرار حسام: أحداث اتلغت (رمي النرد، القسط، الراتب، رفض الشراء، عقار حد تاني، تحصيل الإيجار — اللي بيدفع بس هو اللي بيتكلم) */
+    /* قرار حسام: أحداث اتلغت (رمي النرد، القسط، الراتب، رفض الشراء، عقار حد تاني، تحصيل الإيجار، اللي بيدفع بس هو اللي بيتكلم) */
     if (SILENT_EVENTS.has(event)) return false;
     /* الشخصية بتتكلم حوالي مرة من كل 3 (ماعدا الفوز والإفلاس) */
     if (!this.gateBypass && !ALWAYS_SPEAK.has(event) && Math.random() >= 1 / 3) return false;
@@ -367,7 +367,7 @@ class VoiceManager {
     return false;
   }
 
-  /** راجل المزاد — صوت مستقل تمامًا عن اللاعبين */
+  /** راجل المزاد، صوت مستقل تمامًا عن اللاعبين */
   playAuction(event: AuctionEvent, region?: string): boolean {
     if (!isBrowser()) return false;
     if (this.muted || this.volume <= 0) return false;

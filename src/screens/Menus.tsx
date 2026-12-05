@@ -28,7 +28,7 @@ function HowTo({ onClose }: { onClose: () => void }) {
   const mob = st.w < 560;
   const [open, setOpen] = useState<number[]>([0]);
   const toggle = (i: number) => setOpen((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i]));
-  /* ظل سفلي لما يكون فيه محتوى تحت السكرول — عشان يبان إن فيه باقي */
+  /* ظل سفلي لما يكون فيه محتوى تحت السكرول، عشان يبان إن فيه باقي */
   const listRef = useRef<HTMLDivElement | null>(null);
   const [more, setMore] = useState(false);
   const syncMore = () => { const el = listRef.current; if (!el) return; setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 6); };
@@ -182,7 +182,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
         <div className={`flex w-full max-w-[460px] flex-col items-center text-center landscape:w-[44%] ${short ? 'gap-2.5' : 'gap-3.5'}`}>
           <h1 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_4px_0_var(--k-7a1fb3)] ${short ? 'text-[length:var(--g-fs-42)]' : 'text-[length:var(--g-fs-56)] sm:text-[length:var(--g-fs-72)]'}`}>بنك الحظ</h1>
           <p className={`font-extrabold text-white/85 ${short ? 'text-[length:var(--g-fs-12-5)] leading-tight' : 'text-base sm:text-lg'}`}>العب مع أصحابك واسترجع الذكريات</p>
-          {/* الواجهة: 4 شخصيات بس في كل مرة — بتتبدل بالدور كل شوية وسط الـ20 */}
+          {/* الواجهة: 4 شخصيات بس في كل مرة، بتتبدل بالدور كل شوية وسط الـ20 */}
           <div className="flex items-end justify-center gap-3 sm:gap-5">
             {Array.from({ length: 4 }, (_, k) => CHARS[(Math.floor(tick / 4) * 4 + k) % CHARS.length]).map((c, i) => (
               <div key={c.id} className="flex flex-col items-center">
@@ -196,7 +196,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
               <Button variant="green" size={short ? 'md' : 'lg'} onClick={() => { sfx.click(); onContinue(); }} className="w-full">
                 <span className="inline-flex items-center gap-2">
                   <FlagBadge id={saveInfo.countryId} size={20} title={`علم ${saveInfo.nameAr}`} />
-                  كمّل مباراة {saveInfo.nameAr} — جولة {saveInfo.round}/{saveInfo.total}
+                  كمّل مباراة {saveInfo.nameAr}، جولة {saveInfo.round}/{saveInfo.total}
                 </span>
               </Button>
               {onNewSave && (
@@ -322,9 +322,9 @@ export function Setup({ mode, country, onBack, onStart }: {
   });
 
   const Seg = <T extends number | string>({ value, set, opts }: { value: T; set: (n: T) => void; opts: [T, string][] }) => (
-    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0,1fr))` }}>
+    <div className="flex flex-wrap gap-2">
       {opts.map(([v, l]) => (
-        <button key={v} onClick={() => { sfx.click(); set(v); }} className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-[var(--g-white-15)] text-white ring-1 ring-white/20'}`}>{l}</button>
+        <button key={v} onClick={() => { sfx.click(); set(v); }} className={`btn-3d min-w-fit flex-1 whitespace-nowrap rounded-xl px-2 py-2 text-sm font-black ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-[var(--g-white-15)] text-white ring-1 ring-white/20'}`}>{l}</button>
       ))}
     </div>
   );
@@ -338,7 +338,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
             <div className="min-w-0">
               <h2 className="font-display text-[length:var(--g-fs-32)] font-extrabold leading-none text-[var(--c-gold)]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
-              <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته — الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر — اختار شخصيتك ومستوى المنافس'}</p>
+              <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته، الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر، اختار شخصيتك ومستوى المنافس'}</p>
               <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--g-white-12)] px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ring-1 ring-white/15" style={{ color: tour.glow }}>
                 <Glyph name="map" size={18} className="inline-block align-[-3px]" /> {tour.nameAr}
               </span>
@@ -353,7 +353,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <div className="grid grid-cols-2 gap-4 pt-2">
               {localChars.map((id, i) => {
                 const c = CHARS.find((x) => x.id === id)!;
-                /* لون اللاعب الفعلي: اللي اختاره من الدوائر، وإلا لون شخصيته — الخلفية بتتبعه فورًا */
+                /* لون اللاعب الفعلي: اللي اختاره من الدوائر، وإلا لون شخصيته، الخلفية بتتبعه فورًا */
                 const pc = localColors[i] ?? c.color;
                 const sk = skinOf(pc);
                 const bgTo = mixColor(pc, '#000000', 0.18);
@@ -365,7 +365,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                   >
                     <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">لاعب {i + 1}</span>
                     <Character id={c.id} mood="cheer" size={80} />
-                    {/* شريط الاسم: لون اللاعب الغامق + أبيض — نفس ستايل كارت اللاعب في اللوحة، وتباينه عالي على كل الألوان */}
+                    {/* شريط الاسم: لون اللاعب الغامق + أبيض، نفس ستايل كارت اللاعب في اللوحة، وتباينه عالي على كل الألوان */}
                     <span className="mt-1 flex w-full flex-col items-center rounded-2xl px-2 py-1" style={{ background: sk.deep, boxShadow: `inset 0 0 0 2px ${pc}` }}>
                     <span className="font-display text-xl font-extrabold text-white">{names[i]?.trim() || c.name}</span>
                     <span className="text-[length:var(--g-fs-11)] font-bold text-white/85">↻ اضغط لتغيير الشخصية</span>
@@ -495,7 +495,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                 <Seg value={rounds} set={setRounds} opts={[[10, '10 جولات (سريع)'], [20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />
               </div>
             )}
-            <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">الإيجار بيزيد 11% كل جولة — الدق على آخر الماتش</p>
+            <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">الإيجار بيزيد 11% كل جولة، الدق على آخر الماتش</p>
             <div>
               <div className="mb-2 text-sm font-black">الرصيد الابتدائي</div>
               <Seg value={cash} set={setCash} opts={cashOpts} />
@@ -512,8 +512,8 @@ export function Setup({ mode, country, onBack, onStart }: {
           </div>
           <p className="text-center text-xs font-bold text-white/60">
             {isLocal
-              ? `${localChars.length} لاعبين على نفس الجهاز — الدور بيتبدّل تلقائيًا · اللعب بالعرض أفضل`
-              : `أنت + ${botCount} ${botCount === 1 ? 'بوت' : 'بوتات'} (مستوى ${BOT_LEVELS.find((b) => b.id === level)!.name}) — اللعب بالعرض أفضل`}
+              ? `${localChars.length} لاعبين على نفس الجهاز، الدور بيتبدّل تلقائيًا · اللعب بالعرض أفضل`
+              : `أنت + ${botCount} ${botCount === 1 ? 'بوت' : 'بوتات'} (مستوى ${BOT_LEVELS.find((b) => b.id === level)!.name})، اللعب بالعرض أفضل`}
           </p>
         </div>
       </div>

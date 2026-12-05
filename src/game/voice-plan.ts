@@ -1,5 +1,5 @@
 /* =========================================================================
-   مخطط الأصوات — طبقة نقية (بلا DOM وبلا شبكة)
+   مخطط الأصوات، طبقة نقية (بلا DOM وبلا شبكة)
    -------------------------------------------------------------------------
    وظيفتها الوحيدة: تحويل «حدث اللعبة» إلى مسار ملف صوتي + أولوية تشغيل،
    مع سلسلة بدائل (fallback) عند عدم وجود الملف.
@@ -20,7 +20,7 @@ export type VoiceEvent =
   | 'card-draw' | 'salary' | 'doubles' | 'installment' | 'sell-to-bank'
   /* حظ حلو + وحش في حدث واحد (قرار حسام) */
   | 'luck'
-  /* عمليات البنك والاتفاقات — ملفاتها وصلت في دفعة الأصوات الكاملة */
+  /* عمليات البنك والاتفاقات، ملفاتها وصلت في دفعة الأصوات الكاملة */
   | 'mortgage' | 'loan' | 'court' | 'alliance';
 
 export const VOICE_EVENTS: VoiceEvent[] = [
@@ -28,7 +28,7 @@ export const VOICE_EVENTS: VoiceEvent[] = [
   'pay-rent', 'collect-rent', 'auction-enter', 'auction-win', 'auction-lose',
   'jail-in', 'jail-out', 'bankruptcy', 'victory',
   'tax', 'reward', 'build', 'insufficient', 'owned-other',
-  /* الأحداث الخمسة الجديدة — بلا ملفات صوتية حتى الآن، والكود يجرّب البديل */
+  /* الأحداث الخمسة الجديدة، بلا ملفات صوتية حتى الآن، والكود يجرّب البديل */
   'card-draw', 'salary', 'doubles', 'installment', 'sell-to-bank',
   /* عمليات البنك والاتفاقات */
   'mortgage', 'loan', 'court', 'alliance',
@@ -57,7 +57,7 @@ export const VOICE_EVENT_AR: Record<VoiceEvent, string> = {
   'owned-other': 'الوقوف على عقار لاعب آخر',
   'card-draw': 'سحب بطاقة (حظ/دمغة)',
   salary: 'استلام الراتب عند المرور بالبداية',
-  doubles: 'دبل النرد — دور إضافي',
+  doubles: 'دبل النرد، دور إضافي',
   installment: 'سداد قسط العقار',
   'sell-to-bank': 'بيع عقار للبنك لسداد دين',
   mortgage: 'رهن عقار',
@@ -83,8 +83,8 @@ export const AUCTION_EVENT_AR: Record<AuctionEvent, string> = {
   'open-bid': 'طلب أول سعر',
   'raise-bid': 'طلب زيادة السعر',
   'no-bids': 'لا يوجد مزايدات',
-  'going-once': 'العد التنازلي — مرة أولى',
-  'going-twice': 'العد التنازلي — مرة ثانية',
+  'going-once': 'العد التنازلي، مرة أولى',
+  'going-twice': 'العد التنازلي، مرة ثانية',
   sold: 'إعلان البيع والفائز',
   'round-start': 'استعداد دورة المزاد',
   'passed-in': 'انتهاء المزاد دون بيع',
@@ -288,7 +288,7 @@ export function pickVariant(candidates: string[], lastUsedIdx: number, rnd: () =
 }
 
 /* ------------------------------- خطة المرحلة ------------------------------- */
-/** عناصر المرحلة التجريبية الأولى — ملفات مستقلة تمامًا عن المكتبة الحالية */
+/** عناصر المرحلة التجريبية الأولى، ملفات مستقلة تمامًا عن المكتبة الحالية */
 export interface StageClip {
   id: string;
   kind: 'char' | 'auction' | 'place';
@@ -318,7 +318,7 @@ export const STAGE1: StageClip[] = [
   {
     id: 's4-place-eg-1', kind: 'place', path: placePath('eg', '1'),
     speaker: 'المعلّق', voice: 'Zephyr (صوت مستقل)', line: 'القاهرة… محافظة، في مصر!',
-    trigger: 'الوقوف على الخانة 1 في مصر (القاهرة — موجودة فعلًا في بيانات اللعبة)',
+    trigger: 'الوقوف على الخانة 1 في مصر (القاهرة، موجودة فعلًا في بيانات اللعبة)',
   },
   {
     id: 's5-layla-pay-rent', kind: 'char', path: charPath('layla', 'pay-rent'),

@@ -1,4 +1,4 @@
-/* ==================== بنك الحظ 2027 — المجموعة الأسطورية 50 (المرحلة 0) ====================
+/* ==================== بنك الحظ 2027، المجموعة الأسطورية 50 (المرحلة 0) ====================
    تعريف مركزي للكروت الخمسين + جداول الندرة والقيم. لا يغيّر أي سلوك حالي:
    المحرك لسه شغال بـ LEGEND_CARDS في data.ts، والملف ده مرجع التنفيذ للمراحل الجاية.
 
@@ -9,11 +9,11 @@
      الورقة السوداء L8، محكمة الطوارئ L10، حريق العقارات L14، عودة من الإفلاس L17
    · التنين الملكي: فحص مستقل 0.5% في بداية الجولة، بعد الجولة 10 فقط، مرة واحدة في الماتش،
      وبشرط 3 لاعبين أحياء على الأقل. «غضب التنين» (49) لا يدخل الكومة إلا بعد وقوع الحدث.
-   · الشكل: قالب الكانفس الحالي + أيقونات، بإطار مميز لكل ندرة — مفيش صور مولّدة.
+   · الشكل: قالب الكانفس الحالي + أيقونات، بإطار مميز لكل ندرة، مفيش صور مولّدة.
    · التخزين: 5 كروت عادية + 1 أسطوري. السحب يحط الكارت في المخزون ولا ينفّذ تلقائيًا.
    · الأصوات الموجودة فقط (ممنوع لمس sfx.ts أو توليد أصوات).
 
-   مراجع القيم المالية (نفس أساس data.ts الموثق — ممنوع مبالغ مخترعة):
+   مراجع القيم المالية (نفس أساس data.ts الموثق، ممنوع مبالغ مخترعة):
    · % من كاش اللاعب وقت التنفيذ (أساس: كارثة الدائري 6%)
    · % من رأس المال الابتدائي (أساس: كفالة السجن 4%، بونص البداية 2%، الضريبة العقارية 1%)
    · وحدة المرتب = economy.salary (أساس: كروت المكاسب الموجودة ≈ مرتب)
@@ -39,7 +39,7 @@ export const RARITY50_WEIGHT: Record<Exclude<Rarity50, 'secret'>, number> = { ra
 
 /* ---------- قواعد الظهور والتخزين ---------- */
 export const DRAW50 = {
-  /** فرصة السحب الأسطوري عند نقطة سحب مؤهلة (بدل 6% الحالية — تُثبّت بعد المحاكاة) */
+  /** فرصة السحب الأسطوري عند نقطة سحب مؤهلة (بدل 6% الحالية، تُثبّت بعد المحاكاة) */
   chance: 0.20,
   /** التنين الملكي: احتمال مستقل في بداية الجولة */
   dragonChance: 0.005,
@@ -55,9 +55,9 @@ export type Card50Timing =
   | 'ownTurn'   // يتستخدم في دور صاحبه (قبل/بعد الرمية في طور الدور)
   | 'reaction'  // رد فعل لحظي عند هجوم أو مطالبة مالية أو خسارة
   | 'armed'     // يتسلّح في الدور ويبقى أثره لمدة (عداد واضح)
-  | 'event';    // حدث عالمي — لا يُحمل ولا يدخل الكومة
+  | 'event';    // حدث عالمي، لا يُحمل ولا يدخل الكومة
 
-/* ---------- التأثيرات (كل المبالغ نسب/مضاعفات مرتب — تتحل وقت التنفيذ من اقتصاد البلد) ---------- */
+/* ---------- التأثيرات (كل المبالغ نسب/مضاعفات مرتب، تتحل وقت التنفيذ من اقتصاد البلد) ---------- */
 export type Card50Fx =
   // المجموعة 1: الدفاع والانتقام (الاعتراض يعمل قبل تطبيق الأثر، بلا دوران لانهائي)
   | { t: 'mirrorShield' }                                              // 1 يلغي أول هجوم ثم يتحطم
@@ -124,7 +124,7 @@ export interface Card50Def {
   desc: string;              // الوصف المطبوع على الكارت
   timing: Card50Timing;
   holdable: boolean;         // كل الكروت تدخل المخزون؛ الحدث العالمي فقط لا
-  needsTarget: boolean;      // يحتاج اختيار منافس/خانة — يخضع لفحص أهلية الهدف قبل التنفيذ
+  needsTarget: boolean;      // يحتاج اختيار منافس/خانة، يخضع لفحص أهلية الهدف قبل التنفيذ
   interceptor?: boolean;     // يعمل داخل نظام الاعتراض قبل تطبيق الأثر
   gatedByDragon?: boolean;   // لا يدخل الكومة إلا بعد وقوع حدث التنين الملكي
   proposed?: boolean;        // تعريف مقترح بانتظار اعتماد حسام قبل كتابة كوده
@@ -134,7 +134,7 @@ export interface Card50Def {
 
 /* ---------- الكروت الخمسون (القائمة المعتمدة هي المرجع) ---------- */
 export const CARDS50: Card50Def[] = [
-  // ——— المجموعة 1: الدفاع والانتقام ———
+  // === المجموعة 1: الدفاع والانتقام ===
   { n: 1, id: 'c01', name: 'درع المرايا', rarity: 'epic', group: 1, desc: 'يلغي أول هجوم عليك ثم يتحطم.', timing: 'reaction', holdable: true, needsTarget: false, interceptor: true, fx: { t: 'mirrorShield' } },
   { n: 2, id: 'c02', name: 'انتقام الكوبرا', rarity: 'legendary', group: 1, desc: 'يعكس أول هجوم مؤهل على صاحبه.', timing: 'reaction', holdable: true, needsTarget: false, interceptor: true, fx: { t: 'cobraRevenge' } },
   { n: 3, id: 'c03', name: 'القدر المقلوب', rarity: 'legendary', group: 1, desc: 'يعكس نتيجة كارت مالي قبل تنفيذه.', timing: 'reaction', holdable: true, needsTarget: false, interceptor: true, fx: { t: 'fateReversal' } },
@@ -145,7 +145,7 @@ export const CARDS50: Card50Def[] = [
   { n: 8, id: 'c08', name: 'لعنة المرتد', rarity: 'legendary', group: 1, desc: 'تعيد أثر عقوبة مالية إلى مصدرها.', timing: 'reaction', holdable: true, needsTarget: false, interceptor: true, fx: { t: 'reflectFine' } },
   { n: 9, id: 'c09', name: 'ختم النجاة', rarity: 'rare', group: 1, desc: 'فرصة إضافية لتسوية دين مستحق: النصف الآن والباقي بعد جولتين بلا فوائد.', timing: 'reaction', holdable: true, needsTarget: false, proposed: true, fx: { t: 'debtGrace', dueRounds: 2 } },
   { n: 10, id: 'c10', name: 'حصن الفراعنة', rarity: 'epic', group: 1, desc: 'يحميك من استهداف العقارات لجولة كاملة.', timing: 'armed', holdable: true, needsTarget: false, fx: { t: 'estateFortress', rounds: 1 } },
-  // ——— المجموعة 2: المخاطرة والثروة ———
+  // === المجموعة 2: المخاطرة والثروة ===
   { n: 11, id: 'c11', name: 'التضحية الذهبية', rarity: 'epic', group: 2, desc: 'تتنازل عن 10% من رصيدك مقابل دور إضافي وتخفيض الإيجار الذي تدفعه 50% لجولة.', timing: 'ownTurn', holdable: true, needsTarget: false, fx: { t: 'goldenSacrifice', cashPct: 10, rentCutPct: 50, rounds: 1 } },
   { n: 12, id: 'c12', name: 'الكارت المزدوج', rarity: 'epic', group: 2, desc: 'تحصل على تأثيرين إيجابيين عشوائيين.', timing: 'ownTurn', holdable: true, needsTarget: false, fx: { t: 'doubleDraw' } },
   { n: 13, id: 'c13', name: 'الكارت المجهول', rarity: 'legendary', group: 2, desc: 'تأثير مخفي عشوائي من 8 (4 إيجابية و4 سلبية) يتكشف عند الاستخدام فقط.', timing: 'ownTurn', holdable: true, needsTarget: false, proposed: true, fx: { t: 'mystery' } },
@@ -156,7 +156,7 @@ export const CARDS50: Card50Def[] = [
   { n: 18, id: 'c18', name: 'انقلاب الثروة', rarity: 'legendary', group: 2, desc: 'تحصل على 20% من رصيد أغنى منافس.', timing: 'ownTurn', holdable: true, needsTarget: false, legacyId: 'L1', fx: { t: 'richTax', pct: 20 } },
   { n: 19, id: 'c19', name: 'تاج الأرباح', rarity: 'epic', group: 2, desc: 'تزيد إيراداتك المؤهلة 15% لجولتين.', timing: 'ownTurn', holdable: true, needsTarget: false, fx: { t: 'revenueBoost', pct: 15, rounds: 2 } },
   { n: 20, id: 'c20', name: 'ضريبة الملوك', rarity: 'legendary', group: 2, desc: 'تختار منافسًا يدفع مساهمة للبنك = 12% من كاشه.', timing: 'ownTurn', holdable: true, needsTarget: true, legacyId: 'L10', fx: { t: 'courtFine', pct: 12 } },
-  // ——— المجموعة 3: الحركة والتحكم ———
+  // === المجموعة 3: الحركة والتحكم ===
   { n: 21, id: 'c21', name: 'سرقة الدور', rarity: 'legendary', group: 3, desc: 'تحصل على دور اللاعب التالي بدلًا منه، وفق شروط السجن.', timing: 'ownTurn', holdable: true, needsTarget: false, fx: { t: 'stealTurn' } },
   { n: 22, id: 'c22', name: 'عكس الاتجاه', rarity: 'epic', group: 3, desc: 'يعكس اتجاه الحركة لجولة.', timing: 'ownTurn', holdable: true, needsTarget: false, fx: { t: 'reverseDirection', rounds: 1 } },
   { n: 23, id: 'c23', name: 'الرياح العكسية', rarity: 'rare', group: 3, desc: 'تعيد منافسًا تختاره ثلاث خانات.', timing: 'ownTurn', holdable: true, needsTarget: true, fx: { t: 'pushBack', tiles: 3 } },
@@ -167,7 +167,7 @@ export const CARDS50: Card50Def[] = [
   { n: 28, id: 'c28', name: 'تجميد الزمن', rarity: 'legendary', group: 3, desc: 'توقف دور لاعب مؤهل مرة واحدة.', timing: 'ownTurn', holdable: true, needsTarget: true, fx: { t: 'skipTurn' } },
   { n: 29, id: 'c29', name: 'الممر السري', rarity: 'rare', group: 3, desc: 'تنتقل إلى أقرب عقار غير مملوك مؤهل.', timing: 'ownTurn', holdable: true, needsTarget: false, fx: { t: 'secretPassage' } },
   { n: 30, id: 'c30', name: 'العاصفة الكبرى', rarity: 'epic', group: 3, desc: 'كل اللاعبين يتحركون للأمام 1-6 خانات (برمية موحدة لكل لاعب) وتتطبق قواعد الخانة عدا السحب.', timing: 'ownTurn', holdable: true, needsTarget: false, fx: { t: 'storm', minTiles: 1, maxTiles: 6 } },
-  // ——— المجموعة 4: التحالفات والعقارات والاقتصاد ———
+  // === المجموعة 4: التحالفات والعقارات والاقتصاد ===
   { n: 31, id: 'c31', name: 'حلف الفراعنة', rarity: 'epic', group: 4, desc: 'تحالف جولتين؛ لا إيجار بين الحليفين وتقاسم مكافآت البنك المؤهلة.', timing: 'ownTurn', holdable: true, needsTarget: true, fx: { t: 'alliance', rounds: 2 } },
   { n: 32, id: 'c32', name: 'انقلاب السوق المصري', rarity: 'legendary', group: 4, desc: 'تضاعف الإيجارات لجولة، والبنك يتحمل أول إيجار مستحق عليك.', timing: 'ownTurn', holdable: true, needsTarget: false, fx: { t: 'rentDouble', rounds: 1, coverFirstRent: true } },
   { n: 33, id: 'c33', name: 'مدد الخير', rarity: 'rare', group: 4, desc: 'قرض بلا فوائد = مرتب كامل، يسدد خلال 3 جولات.', timing: 'ownTurn', holdable: true, needsTarget: false, fx: { t: 'freeLoan', salaryMult: 1, dueRounds: 3 } },
@@ -178,7 +178,7 @@ export const CARDS50: Card50Def[] = [
   { n: 38, id: 'c38', name: 'انهيار العقارات', rarity: 'dark', group: 4, desc: 'تخفض إيرادات الإيجار المؤهلة 30% لجولة (على الجميع عدا صاحب الكارت).', timing: 'ownTurn', holdable: true, needsTarget: false, fx: { t: 'rentCutGlobal', pct: 30, rounds: 1 } },
   { n: 39, id: 'c39', name: 'مشروع العاصمة', rarity: 'legendary', group: 4, desc: 'مستوى بناء مجاني واحد على عقار مؤهل تملكه.', timing: 'ownTurn', holdable: true, needsTarget: false, proposed: true, fx: { t: 'freeBuild', levels: 1 } },
   { n: 40, id: 'c40', name: 'سوق التحالفات', rarity: 'epic', group: 4, desc: 'اتفاق تجاري مؤقت بموافقة الطرفين: إيجار مخفّض 50% بينكما لجولتين.', timing: 'ownTurn', holdable: true, needsTarget: true, proposed: true, fx: { t: 'tradePact', rounds: 2 } },
-  // ——— المجموعة 5: الأساطير والظلام ———
+  // === المجموعة 5: الأساطير والظلام ===
   { n: 41, id: 'c41', name: 'غضب الكوبرا', rarity: 'legendary', group: 5, desc: 'يعاقب لاعبًا استهدفك سابقًا بغرامة 10% من كاشه.', timing: 'ownTurn', holdable: true, needsTarget: true, fx: { t: 'retaliate', pct: 10 } },
   { n: 42, id: 'c42', name: 'لعنة المقبرة', rarity: 'dark', group: 5, desc: 'تجميد اقتصادي على منافس: ممنوع شراء وبناء وتداول جولة كاملة.', timing: 'ownTurn', holdable: true, needsTarget: true, legacyId: 'L6', fx: { t: 'freeze', rounds: 1 } },
   { n: 43, id: 'c43', name: 'بوابة العالم الآخر', rarity: 'legendary', group: 5, desc: 'تنقل لاعبًا إلى خانة عشوائية مؤهلة.', timing: 'ownTurn', holdable: true, needsTarget: true, fx: { t: 'randomTeleport' } },
@@ -192,7 +192,7 @@ export const CARDS50: Card50Def[] = [
 ];
 
 /* ---------- خريطة الكروت القديمة (LEGEND_CARDS) ---------- */
-/** الـ8 الخارجون من السحب نهائيًا (فورية كلها، مفيش محفوظات للترحيل) — الكود يبقى لكن لا يُسحب */
+/** الـ8 الخارجون من السحب نهائيًا (فورية كلها، مفيش محفوظات للترحيل)، الكود يبقى لكن لا يُسحب */
 export const RETIRED_LEGACY_IDS: ReadonlySet<string> = new Set(['L3', 'L5', 'L6', 'L7', 'L8', 'L10', 'L14', 'L17']);
 /** المقابل الجديد للكروت القديمة الباقية داخل الـ50 */
 export const LEGACY_TO_50: Record<string, string> = {
@@ -206,7 +206,7 @@ export const cards50Stats = () => {
   return { total: CARDS50.length, by, matchesDist: (Object.keys(by) as Rarity50[]).every((r) => by[r] === CARDS50_DIST[r]) };
 };
 
-/** حل مبلغ مبني على المرتب لوحدة الاقتصاد الحالية — نفس roundTo(step) بتاع المحرك */
+/** حل مبلغ مبني على المرتب لوحدة الاقتصاد الحالية، نفس roundTo(step) بتاع المحرك */
 export const salaryAmount = (mult: number, salary: number, step: number) => Math.round((salary * mult) / step) * step;
 
 /** مخزون اللاعب: عادي = نادر+ملحمي (حد 5)، أسطوري = أسطوري+مظلم (حد 1) */

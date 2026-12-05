@@ -3,7 +3,7 @@ import { THEMES, getTheme, setTheme, subscribeTheme } from './themes';
 import type { ThemeId } from './themes';
 import { sfx } from '../game/sfx';
 
-/** قسم «شكل اللعبة» في الإعدادات — بنفس ستايل باقي الأقسام */
+/** قسم «شكل اللعبة» في الإعدادات، بنفس ستايل باقي الأقسام */
 export function ThemeSection() {
   const [cur, setCur] = useState<ThemeId>(getTheme);
   useEffect(() => subscribeTheme(() => setCur(getTheme())), []);

@@ -25,7 +25,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     const base = document.baseURI.endsWith("/") ? document.baseURI : `${document.baseURI}/`;
     navigator.serviceWorker
       .register(new URL("sw.js", base).href, { scope: new URL(".", base).pathname })
-      .catch(() => { /* بعض المتصفحات/بيئات الـAPK تمنع SW — اللعبة تعمل عادي */ });
+      .catch(() => { /* بعض المتصفحات/بيئات الـAPK تمنع SW، اللعبة تعمل عادي */ });
   });
 }
 
@@ -48,7 +48,7 @@ if (import.meta.env.PROD) {
         document.head.appendChild(st);
         const b = document.createElement("button");
         b.type = "button";
-        b.textContent = "🔄 فيه تحديث جديد للعبة — اضغط للتحديث";
+        b.textContent = "🔄 فيه تحديث جديد للعبة، اضغط للتحديث";
         b.setAttribute("aria-label", "فيه تحديث جديد للعبة، اضغط للتحديث");
         b.style.cssText = "position:fixed;left:0;right:0;bottom:0;height:26px;z-index:99999;background:#7c3aed;color:#fff;font:800 12px Cairo,sans-serif;padding:0 10px;border:0;border-top:2px solid #fff;box-shadow:0 -2px 12px #0006;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
         b.onclick = async () => {
@@ -64,7 +64,7 @@ if (import.meta.env.PROD) {
 }
 
 
-/* لوحة قياس الأداء: تفتح بـ ?perf=1 — بتقيس فريمات المتصفح الحقيقية على جهاز المستخدم
+/* لوحة قياس الأداء: تفتح بـ ?perf=1، بتقيس فريمات المتصفح الحقيقية على جهاز المستخدم
    وبتظهر FPS وp50 وp95 وأطول فريم. مفيش أي تأثير على اللعب وهي مقفولة افتراضيًا. */
 if (typeof location !== 'undefined' && (/(^|[?&])perf=1(&|$)/.test(location.search) || location.hash === '#perf')) {
   const box = document.createElement('div');

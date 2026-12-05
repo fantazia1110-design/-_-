@@ -87,7 +87,7 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
 }
 
 /* ---------------- Avatars & badges ---------------- */
-export function Avatar({ id, size = 40, ring, color, mood = 'idle', still = true, className = '' }: { id: CharId; size?: number; ring?: string; /** لون اللاعب في المباراة (لو اتغيّر عن لون الشخصية) — بيحدد الخلفية والحلقة بنفس الشكل في كل مكان */ color?: string; mood?: Mood; still?: boolean; className?: string }) {
+export function Avatar({ id, size = 40, ring, color, mood = 'idle', still = true, className = '' }: { id: CharId; size?: number; ring?: string; /** لون اللاعب في المباراة (لو اتغيّر عن لون الشخصية)، بيحدد الخلفية والحلقة بنفس الشكل في كل مكان */ color?: string; mood?: Mood; still?: boolean; className?: string }) {
   const base = CHARS.find((x) => x.id === id)!;
   const c = color ? { ...base, color, light: skinOf(color).light } : base;
   return (
@@ -325,7 +325,7 @@ export function Confetti({ count = 70 }: { count?: number }) {
 }
 
 /* ---------------- Dialog (scaled to always fit) ---------------- */
-/** يضمن إن أول فريم مرسوم للنوافذ/الإشعارات يكون بالفعل جوه أنيميشن الدخول —
+/** يضمن إن أول فريم مرسوم للنوافذ/الإشعارات يكون بالفعل جوه أنيميشن الدخول -
  *  بدونه بتظهر فريم واحدة بالمحتوى بدون تحويل (جليتش لحظة فتح النافذة). */
 function useRafMounted() {
   const [on, setOn] = useState(false);

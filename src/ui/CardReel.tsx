@@ -1,5 +1,5 @@
 /**
- * CardReel — شاشة سحب الكارت المستقلة.
+ * CardReel، شاشة سحب الكارت المستقلة.
  * شريط كروت كتير بيعدي بسرعة جدًا ومبلور، كارت ورا كارت،
  * وبيبطئ في الآخر لحد ما الكارت المسحوب يقف في النص ويلمع.
  */
@@ -38,7 +38,7 @@ export function CardReel({ card, onDone }: { card: CardDef; onDone: () => void }
     const pool = shuffle(CARDS.filter((c) => c.deck === card.deck && c.id !== card.id));
     const arr: CardDef[] = [];
     for (let i = 0; i < N; i++) arr.push(pool[i % pool.length]);
-    arr[TARGET] = card; // المسحوب في نص الشريط — كروت على يمينه وشماله
+    arr[TARGET] = card; // المسحوب في نص الشريط، كروت على يمينه وشماله
     return arr;
   }, [card]);
   const [go, setGo] = useState(false);
@@ -57,7 +57,7 @@ export function CardReel({ card, onDone }: { card: CardDef; onDone: () => void }
       <div className="absolute left-1/2 top-[12%] -translate-x-1/2 rounded-full bg-black/35 px-6 py-1.5 text-lg font-black text-white ring-1 ring-white/20 a-pop" dir="rtl">
         {chance ? 'سحب إشعار…' : 'المحكمة بتلف…'}
       </div>
-      {/* الشريط السريع المبلور — كروت كتير ورا بعض */}
+      {/* الشريط السريع المبلور، كروت كتير ورا بعض */}
       <div
         className="absolute left-0 top-1/2 flex"
         style={{

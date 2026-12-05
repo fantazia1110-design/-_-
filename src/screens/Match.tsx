@@ -125,7 +125,7 @@ export function Match({ settings, onExit, onRestart, onGameOver, remote }: { set
   return <MatchView engine={engine} onExit={onExit} onRestart={onRestart} remote={remote} />;
 }
 
-/* لوحة منسدلة: لاعبك · عقاراتي · الأحداث — تُفتح عند الطلب فقط،
+/* لوحة منسدلة: لاعبك · عقاراتي · الأحداث، تُفتح عند الطلب فقط،
    فيأخذ اللوح كل المساحة المتاحة بدل أن تزاحمه لوحة جانبية ثابتة. */
 
 
@@ -233,7 +233,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
                       </span>
                     </span>
                     <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[9.5px] font-black text-white" style={{ background: col }}>
-                      {s.props[k].level > 0 ? '★'.repeat(Math.min(s.props[k].level, 5)) : '—'}
+                      {s.props[k].level > 0 ? '★'.repeat(Math.min(s.props[k].level, 5)) : '-'}
                     </span>
                   </button>
                 );
@@ -291,7 +291,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
         return (
           <div className="a-fade absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/90 p-3" onClick={() => setOpenCard(null)}>
             <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={face} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} hueDeg={RARITY_META[rarityOf(lc.id)].hue - 35} /><div className="pointer-events-none absolute inset-0 rounded-2xl" style={{ background: col, mixBlendMode: 'hue' }} /></div>
-            <div className="max-w-full text-center text-[14px] font-bold leading-snug text-white" dir="rtl"><span className="font-display text-[18px] font-extrabold" style={{ color: col }}>{lc.title}</span> — {lc.text}</div>
+            <div className="max-w-full text-center text-[14px] font-bold leading-snug text-white" dir="rtl"><span className="font-display text-[18px] font-extrabold" style={{ color: col }}>{lc.title}</span>، {lc.text}</div>
             <button className="rounded-full bg-white px-5 py-1 text-[13px] font-black text-[var(--c-panel2)]">رجوع ✕</button>
           </div>
         );
@@ -304,7 +304,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const { w, h } = useStage();
   const s = engine.s;
-  /* أونلاين: حوارات الدور تفاعلية بس في دور مقعدي — غير كده شاشة انتظار */
+  /* أونلاين: حوارات الدور تفاعلية بس في دور مقعدي، غير كده شاشة انتظار */
   const iAct = !remote || s.players[s.turn]?.idx === remote.seat;
   const turnName = s.players[s.turn]?.name ?? '';
   const [inspect, setInspect] = useState<number | null>(null);
@@ -330,7 +330,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
-    } catch { /* المتصفح قد يرفض — نتجاهل بهدوء */ }
+    } catch { /* المتصفح قد يرفض، نتجاهل بهدوء */ }
   };
 
   /* اللوح يأخذ كل المساحة: لا لوحة جانبية ثابتة (صاحب الدور/عقاراتي/الأحداث

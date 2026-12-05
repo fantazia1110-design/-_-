@@ -93,12 +93,12 @@ export function makeCard(card, opts = {}) {
     _edgeRar = {};
     _backTex = tex(makeBackCanvas());
   }
-  /* وش الكارت الفائز دايمًا بدقة كاملة (scale 1.5) حتى في وضع الأداء — التخفيض على كروت الشريط بس */
+  /* وش الكارت الفائز دايمًا بدقة كاملة (scale 1.5) حتى في وضع الأداء، التخفيض على كروت الشريط بس */
   const ts = opts.texScale ?? texScale();
-  /* إطار الكارت ثلاثي الأبعاد بلون الندرة (نفس لون الديالوج) — الكروت العادية تفضل دهبي */
+  /* إطار الكارت ثلاثي الأبعاد بلون الندرة (نفس لون الديالوج)، الكروت العادية تفضل دهبي */
   const rcol = card.deck === 'legend' ? RARITY_META[rarityOf(card.id)].color : null;
   const ft = (_ftc[`${card.id}@${ts}`] ||= tex(makeFrontCanvas(card, ts, rcol)));
-  const front = new THREE.MeshPhysicalMaterial({ map: ft, color: 0x000000, roughness: .7, metalness: 0, clearcoat: 0, envMapIntensity: 0, specularIntensity: 0, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 1.0, toneMapped: false }); /* وش الكارت: صفر انعكاس بيئة — الانعكاس كان بيرمي حجاب رمادي بيبهت الألوان الغامقة */
+  const front = new THREE.MeshPhysicalMaterial({ map: ft, color: 0x000000, roughness: .7, metalness: 0, clearcoat: 0, envMapIntensity: 0, specularIntensity: 0, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 1.0, toneMapped: false }); /* وش الكارت: صفر انعكاس بيئة، الانعكاس كان بيرمي حجاب رمادي بيبهت الألوان الغامقة */
   const edgeMat = rcol ? ((_edgeRar[rcol] ||= new THREE.MeshStandardMaterial({ color: new THREE.Color(rcol), metalness: 1, roughness: .3, envMapIntensity: .8 }))) : _edgeMat;
   const body = new THREE.Mesh(_geo, [front, edgeMat]); g.add(body);
   const backMat = new THREE.MeshPhysicalMaterial({ map: _backTex, color: 0x141414, roughness: .5, metalness: 0, clearcoat: 1, clearcoatRoughness: .12, envMapIntensity: .4, emissive: 0xffffff, emissiveMap: _backTex, emissiveIntensity: .8 });
@@ -186,7 +186,7 @@ export function createStage({ canvas, width, height, dpr = 1, exposure = 1.0, lo
   VIEW.W = width * dpr; VIEW.H = height * dpr;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowEnd, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(dpr); renderer.setSize(width, height, false);
-  renderer.toneMapping = THREE.NoToneMapping; // الألوان تطلع زي ما اترسمت بالظبط — مفيش غسيل
+  renderer.toneMapping = THREE.NoToneMapping; // الألوان تطلع زي ما اترسمت بالظبط، مفيش غسيل
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
   const asp = width / height;

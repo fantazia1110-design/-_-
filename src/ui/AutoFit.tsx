@@ -31,7 +31,7 @@ export function AutoFitText({ text, max = 20, min = 11, weight = 900, className,
       setFit((prev) => (prev.fs === fs && prev.wrap === wrap ? prev : { fs, wrap }));
     };
     compute();
-    /* إعادة قياس بعد ما الخطوط والليّاوت يستقروا — القياس الأول بييجي أحيانًا قبل تحميل الخط فيطلع أكبر من اللازم */
+    /* إعادة قياس بعد ما الخطوط والليّاوت يستقروا، القياس الأول بييجي أحيانًا قبل تحميل الخط فيطلع أكبر من اللازم */
     const raf = requestAnimationFrame(compute);
     const t1 = setTimeout(compute, 120);
     let alive = true;

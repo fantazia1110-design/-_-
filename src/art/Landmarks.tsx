@@ -713,7 +713,7 @@ export function CityIllustration({ className = '' }: { className?: string }) {
   );
 }
 
-/* شعار «بنك الحظ» — مستقل عن الرسمة عشان مايتقصش */
+/* شعار «بنك الحظ»، مستقل عن الرسمة عشان مايتقصش */
 export function BankLogo({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 -16 240 116" className={className} preserveAspectRatio="xMidYMid meet" role="img" aria-label="بنك الحظ">
@@ -731,7 +731,7 @@ export function BankLogo({ className = '' }: { className?: string }) {
   );
 }
 
-/* مبنى البنك على خريطة اللوحة — قابل للضغط لفتح شاشة البنك */
+/* مبنى البنك على خريطة اللوحة، قابل للضغط لفتح شاشة البنك */
 export function BankBuilding({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 120 100" className={className} preserveAspectRatio="xMidYMax meet" role="img" aria-label="البنك">

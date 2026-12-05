@@ -39,9 +39,9 @@ function CountMoney({ value, fmtFn }: { value: number; fmtFn: (n: number) => str
   }, [value]);
   return <>{fmtFn(shown)}</>;
 }
-/** رقم الكارت في وضع 4 لاعبين: الرقم فوق والوحدة الكاملة تحت (مليون/ألف/مليار) — نفس الصيغة للتلاتة بدون قص أو لفّ */
+/** رقم الكارت في وضع 4 لاعبين: الرقم فوق والوحدة الكاملة تحت (مليون/ألف/مليار)، نفس الصيغة للتلاتة بدون قص أو لفّ */
 function MoneyStack({ parts, big, dense }: { parts: { num: string; unit: string }; big: boolean; dense: boolean }) {
-  /* 8 لاعبين: الكارت قصير (65 بكسل) فالتكديس الرأسي كان بيطلع برة الصندوق — سطر واحد بالكلمة الكاملة */
+  /* 8 لاعبين: الكارت قصير (65 بكسل) فالتكديس الرأسي كان بيطلع برة الصندوق، سطر واحد بالكلمة الكاملة */
   if (dense) return (
     <div className="flex items-baseline justify-center gap-[2px] whitespace-nowrap font-black tabular-nums leading-none">
       <span className="text-[12.5px] leading-none">{parts.num}</span>
@@ -98,7 +98,7 @@ function fitFont(text: string, usable: number, min = 9, max = 15): number {
 /** سعر العقار/الإيجار: يصغر تلقائيًا لو النص طويل */
 const priceFont = (text: string) => (text.length > 16 ? 10.5 : text.length > 13 ? 11 : 12);
 
-/** تغميق لون hex بنسبة k (0..1) — لتغميق خلفية اسم البلاطة عشان النص يعدي التباين */
+/** تغميق لون hex بنسبة k (0..1)، لتغميق خلفية اسم البلاطة عشان النص يعدي التباين */
 function mixHex(hex: string, to: string, k: number): string {
   const p = (h: string) => {
     const t = h.replace('#', '');
@@ -110,7 +110,7 @@ function mixHex(hex: string, to: string, k: number): string {
   return `#${c.map((x) => x.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/* مباني ثلاثية الأبعاد (أيزومترك بمنظور 3/4) على الخانة — كل مبنى له واجهة وجانب وسقف بظلال،
+/* مباني ثلاثية الأبعاد (أيزومترك بمنظور 3/4) على الخانة، كل مبنى له واجهة وجانب وسقف بظلال،
    وبتتدرج مع المستوى: م1 بيت · م2 بيتين · م3 عمارة · م4 فندق بنجمة · م5 برج بتاج */
 
 /* صندوق بمنظور 3/4: واجهة + جانب + سطح بثلاث درجات ظل */
@@ -361,7 +361,7 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
         boxShadow: focusStyle.boxShadow ?? (owner ? '0 2px 4px rgba(0,0,0,.3)' : 'inset 0 0 0 1px #fff9'),
         ...focusStyle,
       }}
-      title={`${t.name}${owner ? ' — ' + owner.name : ''} · ${LEVEL_NAMES[lvl]} · ${price}`}
+      title={`${t.name}${owner ? '، ' + owner.name : ''} · ${LEVEL_NAMES[lvl]} · ${price}`}
     >
       {/* شريط الاسم: أعرض مساحة ممكنة، سطرين لو احتاج، وخلفية غامقة من لون المجموعة عشان النص يبان */}
       <span dir="rtl" className="absolute inset-x-0 top-0 z-10 flex items-center justify-center" style={{ height: nameH, paddingTop: pad, paddingBottom: pad, overflow: 'hidden', background: `linear-gradient(90deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})`, boxShadow: `inset 0 -2px 0 ${g.color}` }}>
@@ -384,14 +384,14 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
           </>
         )}
       </span>
-      {/* العمود في النص: المشتري + المستوى — بانل غامق زي شريط الاسم والسعر عشان التباين يعدي AA في كل الثيمات */}
+      {/* العمود في النص: المشتري + المستوى، بانل غامق زي شريط الاسم والسعر عشان التباين يعدي AA في كل الثيمات */}
       <span dir="rtl" className="absolute right-0 z-10 flex flex-col items-center justify-center" style={{ top: nameH, bottom: priceH, width: `${panelW * 100}%`, padding: pad, gap: pad, background: `linear-gradient(170deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})` }}>
         {owner && (
           <span className="w-full break-words px-[1px] text-center font-black text-white" style={{ fontSize: ownerFs, lineHeight: `${Math.round(ownerFs * LH)}px`, height: Math.round(ownerFs * LH) * nameLines, flex: '0 0 auto', display: '-webkit-box', WebkitLineClamp: nameLines, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere', textShadow: '0 1px 1px rgba(0,0,0,.6)' }}>{owner.name}</span>
         )}
 
       </span>
-      {/* شريط السعر بعرض البلاطة كلها — أكبر وأوضح، وخلفية غامقة ثابتة عشان التباين يعدي في كل الثيمات */}
+      {/* شريط السعر بعرض البلاطة كلها، أكبر وأوضح، وخلفية غامقة ثابتة عشان التباين يعدي في كل الثيمات */}
       <span dir="rtl" className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center" style={{ height: priceH, paddingTop: pad, paddingBottom: pad, background: `linear-gradient(90deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})`, boxShadow: `inset 0 2px 0 ${g.color}` }}>
         <span className="flex items-baseline justify-center whitespace-nowrap" style={{ gap: 1, lineHeight: LH }}>
           <span className="font-black" style={{ fontSize: priceFs, color: 'var(--c-gold-soft)', fontVariantNumeric: 'tabular-nums', textShadow: '0 1px 2px rgba(0,0,0,.8)' }}>{priceNum}</span>
@@ -512,7 +512,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
             style={{ gap: big ? 7 : 2, background: 'var(--c-white)', border: `3px solid ${targetable ? 'var(--k-f5a300)' : c.color}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `inset -7px 0 0 ${c.color}, 0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `inset -7px 0 0 ${c.color}, 0 0 0 4px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : `inset -7px 0 0 ${c.color}, 0 3px 0 ${c.dark}`, animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
             <div className={`grid grid-cols-[auto_auto_minmax(0,1fr)] items-center ${big ? 'gap-x-3' : 'gap-x-2'}`}>
-              {/* دائرة المركز — بلون اللاعب */}
+              {/* دائرة المركز، بلون اللاعب */}
               <span
                 title={`المركز ${r + 1}`}
                 className={`grid ${big ? 'h-[30px] w-[30px] text-[17px]' : dense ? 'h-[22px] w-[22px] text-[12px]' : 'h-[28px] w-[28px] text-[14px]'} shrink-0 place-items-center rounded-full font-black leading-none`}
@@ -552,7 +552,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
 
             </div>
 
-            {/* صناديق الأرقام (طلب حسام 56520678): كاش (الأهم والأكبر) · ثروة · بلاد — في 4 لاعبين تتحول لسطر واحد مدمج عشان كل الكروت تدخل */}
+            {/* صناديق الأرقام (طلب حسام 56520678): كاش (الأهم والأكبر) · ثروة · بلاد، في 4 لاعبين تتحول لسطر واحد مدمج عشان كل الكروت تدخل */}
             <div className={`grid ${big ? 'grid-cols-3 gap-2' : dense ? 'grid-cols-3 gap-1' : 'grid-cols-3 gap-1.5'}`}>
               <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: '#0F6B3A', boxShadow: '0 2px 0 #08381e' }}>
                 <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />{!dense && 'كاش'}</div>
@@ -572,7 +572,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
               </div>
             </div>
 
-            {/* سطر المعلومات: الدور · قيمة العقارات · شرائط المجموعات — مع 4 لاعبين يختفي سطر العقارات توفيرًا للمساحة */}
+            {/* سطر المعلومات: الدور · قيمة العقارات · شرائط المجموعات، مع 4 لاعبين يختفي سطر العقارات توفيرًا للمساحة */}
             <div className={`flex items-center gap-1.5 whitespace-nowrap ${big ? 'text-[16px]' : 'text-[11px]'} font-black`}>
 {role !== p.name && (
                 <span title={`الدور: ${role}`} className="shrink-0 rounded-lg px-1.5 py-0.5" style={{ background: c.light, color: c.inkOnLight }}>{role}</span>
@@ -659,7 +659,7 @@ export function MyCardsDialog({ engine, onClose }: { engine: Engine; onClose: ()
           <span className="text-[20px]">🃏</span>
           <span className="text-[20px] font-black text-[var(--c-gold)]">كروتي</span>
           <span className="rounded-full bg-[#ffd23f33] px-2.5 py-0.5 text-[13px] font-black text-[var(--c-gold-soft)] ring-1 ring-[#ffd23f66]">{held.length}</span>
-          <span className="mr-2 text-[13px] font-bold text-white/70">كروت {me.name} بس — محدش غيرك بيشوفها</span>
+          <span className="mr-2 text-[13px] font-bold text-white/70">كروت {me.name} بس، محدش غيرك بيشوفها</span>
           <button onClick={onClose} aria-label="إغلاق" className="btn-3d mr-auto grid h-9 w-9 place-items-center rounded-full bg-[var(--c-red)] text-[18px] font-black text-white">✕</button>
         </div>
         <div className="flex min-h-0 flex-1 flex-wrap items-center justify-center gap-4 overflow-y-auto px-4 pb-4 pt-1">
@@ -765,7 +765,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, k = 1, toolb
           </div>
           <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-[var(--g-light-80)] p-3 shadow-[0_3px_0_var(--k-cdbff0)]">
             <span className="flex-1" />
-            <IconButton onClick={onSound} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'} title={muted ? 'الصوت مقفول — اضغط للتشغيل' : 'الصوت شغال — اضغط للكتم'} className="!h-12 !w-12 !bg-[var(--c-violet2)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="var(--c-white)"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
+            <IconButton onClick={onSound} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'} title={muted ? 'الصوت مقفول، اضغط للتشغيل' : 'الصوت شغال، اضغط للكتم'} className="!h-12 !w-12 !bg-[var(--c-violet2)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="var(--c-white)"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
             <IconButton onClick={onExit} aria-label="خروج" className="!h-12 !w-12 !bg-[var(--c-red)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></IconButton>
           </div>
         </div>
@@ -781,7 +781,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, k = 1, toolb
           dir="rtl"
           className="absolute left-1/2 top-2 z-40 -translate-x-1/2 rounded-full px-4 py-1 text-[15px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.4)] ring-2 ring-white"
           style={{ background: 'linear-gradient(180deg,var(--k-f7b733),var(--k-e8890c))', animation: 'target-pulse 1s ease-in-out infinite' }}
-        >🎯 {s.targeting!.kind === 'tile' ? `اختار خانة على اللوحة — «${LEGEND_CARDS.find((c) => c.id === s.targeting!.cardId)?.title ?? 'الأسطوري'}»` : `اختار منافسًا لكارت «${LEGEND_CARDS.find((c) => c.id === s.targeting!.cardId)?.title ?? 'الأسطوري'}»`}</div>
+        >🎯 {s.targeting!.kind === 'tile' ? `اختار خانة على اللوحة، «${LEGEND_CARDS.find((c) => c.id === s.targeting!.cardId)?.title ?? 'الأسطوري'}»` : `اختار منافسًا لكارت «${LEGEND_CARDS.find((c) => c.id === s.targeting!.cardId)?.title ?? 'الأسطوري'}»`}</div>
       )}
       {focus !== null && !s.targeting && (
         <button

@@ -50,7 +50,7 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
   const { count } = voice.libraryState();
 
   const sub = muted
-    ? 'مكتومة — اضغط للتشغيل'
+    ? 'مكتومة، اضغط للتشغيل'
     : count > 0
       ? `مفعّلة · ${volume}% · ${count} جملة`
       : `مفعّلة · ${volume}%`;

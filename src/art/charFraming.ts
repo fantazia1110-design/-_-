@@ -4,7 +4,7 @@
    side = طول ضلع مربع القص، cx/cy = مركز الوش. */
 export interface Frame { w: number; h: number; side: number; cx: number; cy: number }
 
-/** نسبة ارتفاع الوش من مربع القص — كل الشخصيات على نفس النسبة */
+/** نسبة ارتفاع الوش من مربع القص، كل الشخصيات على نفس النسبة */
 export const FACE_HEAD_RATIO = 0.58;
 
 export const CHAR_FRAME: Record<string, Frame> = {

@@ -20,11 +20,11 @@ export interface Settings {
   installments: boolean;
   auctions: boolean;
   startCash: number;
-  /** مهلة المحكمة بالجولات قبل الإفلاس التلقائي — الافتراضي 2 */
+  /** مهلة المحكمة بالجولات قبل الإفلاس التلقائي، الافتراضي 2 */
   courtGrace?: number;
-  /** نمط النهاية: جولات محددة (أعلى صافي ثروة يكسب) أو مفتوح حتى الإفلاس — الافتراضي timed */
+  /** نمط النهاية: جولات محددة (أعلى صافي ثروة يكسب) أو مفتوح حتى الإفلاس، الافتراضي timed */
   endMode?: 'timed' | 'open';
-  /** نمط اللعب — افتراضيًا "ضد الكمبيوتر" للحفاظ على السلوك القديم */
+  /** نمط اللعب، افتراضيًا "ضد الكمبيوتر" للحفاظ على السلوك القديم */
   mode?: GameMode;
   /** مقاعد اللاعبين (2 إلى 4). لو مش موجودة يتم استخدام الوضع القديم: أنت + 3 بوتات */
   seats?: SeatConfig[];
@@ -32,19 +32,19 @@ export interface Settings {
   botLevel?: BotLevel;
   /** كود الغرفة في نمط الأونلاين */
   roomCode?: string;
-  /** الدولة المختارة (معرّف من src/game/countries.ts) — الافتراضي مصر */
+  /** الدولة المختارة (معرّف من src/game/countries.ts)، الافتراضي مصر */
   countryId?: string;
   /** استئناف مباراة محفوظة */
   resume?: MatchSave | null;
-  /** الأحداث الاقتصادية بين الجولات — الافتراضي شغال */
+  /** الأحداث الاقتصادية بين الجولات، الافتراضي شغال */
   events?: boolean;
-  /** ضريبة إيجار متغيرة (حسب الحدث) — الافتراضي شغال، والأساس RENT_TAX_PCT */
+  /** ضريبة إيجار متغيرة (حسب الحدث)، الافتراضي شغال، والأساس RENT_TAX_PCT */
   rentTax?: boolean;
-  /** القروض بضمان عقار — الافتراضي شغال (قرض واحد، فايدة LOAN_INTEREST_PCT% كل لفة) */
+  /** القروض بضمان عقار، الافتراضي شغال (قرض واحد، فايدة LOAN_INTEREST_PCT% كل لفة) */
   loans?: boolean;
-  /** التحالفات بين اللاعبين — الافتراضي مقفول */
+  /** التحالفات بين اللاعبين، الافتراضي مقفول */
   alliances?: boolean;
-  /** تصاعد الإيجار: نسبة زيادة تراكمية كل جولة (مثلا 7 = الإيجار ×1.07 كل جولة) — الافتراضي RENT_GROWTH_PCT */
+  /** تصاعد الإيجار: نسبة زيادة تراكمية كل جولة (مثلا 7 = الإيجار ×1.07 كل جولة)، الافتراضي RENT_GROWTH_PCT */
   rentGrowthPct?: number;
 }
 export interface Player {
@@ -64,7 +64,7 @@ export interface Player {
   jailFree?: number;
   /** مجمّد بكارت «تجميد الثروة»: جولات متبقية بلا شراء ولا بناء ولا تداول ولا مزاد (الإيجار وتسوية الديون شغالين) */
   frozen?: number;
-  /** تحت «مصادرة الأرباح»: إيجارات عقاراته تروح للاعب `to` — العداد ينقص مع كل جولة جديدة */
+  /** تحت «مصادرة الأرباح»: إيجارات عقاراته تروح للاعب `to`، العداد ينقص مع كل جولة جديدة */
   seizeTo?: { to: number; left: number };
   /** «الحصانة الملكية»: جولات متبقية بلا إيجارات ولا ضرائب مؤهلة */
   immune?: number;
@@ -80,7 +80,7 @@ export interface Player {
   reverseNext?: boolean;
   /** «ختم النجاة»: لفات تجميد فايدة القرض المتبقية */
   loanGrace?: number;
-  /** كروت الدفاع المسلّحة (c01-c08): أرقام الكروت المفعّلة — بتتستهلك عند أول هجوم مؤهل */
+  /** كروت الدفاع المسلّحة (c01-c08): أرقام الكروت المفعّلة، بتتستهلك عند أول هجوم مؤهل */
   armed?: string[];
   /** «صفقة الشيطان»: جولات متبقية من خصم 4% من الكاش */
   devilDue?: number;
@@ -137,7 +137,7 @@ export type Popup = { type: 'buy'; tile: number; deadline: number } | { type: 'b
 export type Phase = 'idle' | 'awaitRoll' | 'rolling' | 'moving' | 'landing' | 'decision' | 'auction' | 'card' | 'over';
 export type BuyChoice = 'cash' | 'install' | 'auction' | 'close' | 'timeout';
 export type JailChoice = 'pay' | 'card' | 'roll';
-/** أكشن لاعب عن بُعد (مزامنة الأونلاين — مضيف موثوق). المضيف يتحقق من الدور/الملكية قبل التنفيذ */
+/** أكشن لاعب عن بُعد (مزامنة الأونلاين، مضيف موثوق). المضيف يتحقق من الدور/الملكية قبل التنفيذ */
 export type RemoteAction =
   | { type: 'roll' }
   | { type: 'buy' } | { type: 'install' } | { type: 'declineBuy' } | { type: 'chooseAuction' }
@@ -172,7 +172,7 @@ export interface State {
   trade: TradeThread | null;
   auction: AuctionState | null;
   card: { card: CardDef | LegendDef; id: number } | null;
-  /** كارت أسطوري بيستنى صاحبه يختار هدفًا: منافس (القائمة) أو خانة على اللوحة — عابر، لا يُحفظ */
+  /** كارت أسطوري بيستنى صاحبه يختار هدفًا: منافس (القائمة) أو خانة على اللوحة، عابر، لا يُحفظ */
   targeting: { id: number; cardId: string; who: number; kind: 'opponent' | 'tile'; victim?: number } | null;
   /** كومة الكروت الأسطورية المخلوطة (بدون إرجاع) + آخر كارت اتسحب لمنع التكرار المتتالي */
   legendBag: string[];
@@ -193,9 +193,9 @@ export interface State {
   event: { id: number; icon: string; title: string; text: string; kind: 'good' | 'bad' | 'info' } | null;
   /** دفتر المعاملات: كل عملية فلوس/ملكية (الأحدث أولًا) */
   ledger: SavedLedgerEntry[];
-  /** ضريبة الإيجار الحالية بالنسبة المئوية (2-8) — بتتغير مع كل حدث اقتصادي */
+  /** ضريبة الإيجار الحالية بالنسبة المئوية (2-8)، بتتغير مع كل حدث اقتصادي */
   rentTaxRate: number;
-  /** التحالفات النشطة: أزواج فهارس لاعبين [أصغر، أكبر] — مفيش إيجار بينهم */
+  /** التحالفات النشطة: أزواج فهارس لاعبين [أصغر، أكبر]، مفيش إيجار بينهم */
   alliances: number[][];
   /** اتفاقات «سوق التحالفات»: إيجار مخفّض 50% بين الطرفين لعدد جولات */
   pacts: { a: number; b: number; left: number }[];
@@ -209,7 +209,7 @@ export interface State {
   rentCut: { pct: number; left: number; exempt: number } | null;
   /** تحالفات «حلف الفراعنة» المؤقتة: بلا إيجار بين الطرفين لعدد جولات */
   allyExp: { a: number; b: number; left: number }[];
-  /** «الزعيم: التنين الملكي»: جولات متبقية — إيجارات مضاعفة، بيع وتداول موقوفان، حصانات معطّلة */
+  /** «الزعيم: التنين الملكي»: جولات متبقية، إيجارات مضاعفة، بيع وتداول موقوفان، حصانات معطّلة */
   dragon: { left: number } | null;
   /** زار التنين المباراة دي بالفعل (مرة واحدة في الماتش + بيفتح كارت «غضب التنين» في الكومة) */
   dragonHappened: boolean;
@@ -303,14 +303,14 @@ export class Engine {
   } = {};
   private moodTimers: Record<number, number> = {};
   private auctionTimer: ReturnType<typeof setInterval> | null = null;
-  /** من هم داخل الحجز/الزحمة الآن — لتشغيل صوت الخروج عند الخروج الفعلي فقط (لا يُحفظ) */
+  /** من هم داخل الحجز/الزحمة الآن، لتشغيل صوت الخروج عند الخروج الفعلي فقط (لا يُحفظ) */
   private jailed = new Set<number>();
-  /** معرّفات الكروت اللي اتطبقت فعلًا — بتمنع تطبيق نفس الكارت مرتين */
+  /** معرّفات الكروت اللي اتطبقت فعلًا، بتمنع تطبيق نفس الكارت مرتين */
   private appliedCards = new Set<number>();
-  /** من زايد فعلًا في المزاد الحالي — جملة الخسارة لهؤلاء فقط (لا يُحفظ) */
+  /** من زايد فعلًا في المزاد الحالي، جملة الخسارة لهؤلاء فقط (لا يُحفظ) */
   private auctionBidders = new Set<number>();
   private decisionTimer: number | null = null;
-  /** آخر جولة عرض فيها كل بوت تداول — وعروض اترفضت (عشان مايكررش) */
+  /** آخر جولة عرض فيها كل بوت تداول، وعروض اترفضت (عشان مايكررش) */
   private tradeLast = new Map<number, number>();
   private tradeRefused = new Map<string, number>();
 
@@ -478,7 +478,7 @@ export class Engine {
     saveMatch(this.snapshot());
   }
 
-  /** لقطة الحالة الكاملة للمزامنة الأونلاين (JSON نقي بلا دوال — تُبث للضيوف) */
+  /** لقطة الحالة الكاملة للمزامنة الأونلاين (JSON نقي بلا دوال، تُبث للضيوف) */
   syncSnapshot(): State {
     return JSON.parse(JSON.stringify(this.s)) as State;
   }
@@ -605,7 +605,7 @@ export class Engine {
   }
   /**
    * اللاعب البشري صاحب الدور الحالي (للّعب المحلي بأكثر من لاعب).
-   * لو الدور على بوت، بيرجع أول لاعب بشري — وبكده كل واجهات اللعبة تفضل شغالة.
+   * لو الدور على بوت، بيرجع أول لاعب بشري، وبكده كل واجهات اللعبة تفضل شغالة.
    */
   /** قفل مقعد (أونلاين): «أنا» = مقعدي بس، والأكشنات المحلية لدوري بس */
   private seatLock?: number;
@@ -638,7 +638,7 @@ export class Engine {
   private money(v: number) { return Math.max(this.step, roundTo(v * this.scale, this.step)); }
 
   private deferredToasts: [string, ToastItem['kind'], NoticeCard | undefined][] = [];
-  /* الإشعارات متتأجل طول ما النرد بينزل أو كارت مكشوف — مفيش توست يتداخل مع العرض */
+  /* الإشعارات متتأجل طول ما النرد بينزل أو كارت مكشوف، مفيش توست يتداخل مع العرض */
   private flushDeferredToasts() { const dq = this.deferredToasts; this.deferredToasts = []; dq.forEach(([t, k, c]) => this.toast(t, k, c)); }
   toast(text: string, kind: ToastItem['kind'] = 'info', card?: NoticeCard) {
     if (this.s.showDice || this.s.card) { this.deferredToasts.push([text, kind, card]); return; }
@@ -658,7 +658,7 @@ export class Engine {
   private pop(pid: number, amount: number) {
     const id = this.uid++;
     this.s.pops = [...this.s.pops, { id, pid, tile: this.P(pid).pos, amount }];
-    /* صوت المكسب/الخصم لكل حركة فلوس اتشال — الصوت بقى للحاجات المهمة بس */
+    /* صوت المكسب/الخصم لكل حركة فلوس اتشال، الصوت بقى للحاجات المهمة بس */
     this.later(() => { this.s.pops = this.s.pops.filter((p) => p.id !== id); this.emit(); }, 2100);
     this.emit();
   }
@@ -668,7 +668,7 @@ export class Engine {
     this.later(() => { this.s.fx = this.s.fx.filter((f) => f.id !== id); this.emit(); }, 1200);
     this.emit();
   }
-  /** لو البلاطة دي كمّلت مجموعة لون كاملة للاعب: احتفال مبهِر — شرارة على كل بلاطة + نبض ذهبي + فانفار + تسجيل */
+  /** لو البلاطة دي كمّلت مجموعة لون كاملة للاعب: احتفال مبهِر، شرارة على كل بلاطة + نبض ذهبي + فانفار + تسجيل */
   private checkGroupCele(idx: number, tileIdx: number) {
     const t = this.board[tileIdx];
     if (!t.group || !this.ownsGroup(idx, t)) return;
@@ -679,7 +679,7 @@ export class Engine {
     this.mood(idx, 'cheer', 4200);
     sfx.win();
     const gname = this.groupName(t.group);
-    this.toast(`${p.name} كمّل مجموعة «${gname}» كلها ⚡👑`, 'good', { icon: '👑', title: 'مجموعة كاملة!', reason: `كل عقارات «${gname}» بقت ملك ${p.name} — الإيجار الأساسي فيها ×2`, who: p.name });
+    this.toast(`${p.name} كمّل مجموعة «${gname}» كلها ⚡👑`, 'good', { icon: '👑', title: 'مجموعة كاملة!', reason: `كل عقارات «${gname}» بقت ملك ${p.name}، الإيجار الأساسي فيها ×2`, who: p.name });
     this.emit();
   }
 
@@ -781,7 +781,7 @@ export class Engine {
       return 'rejected';
     }
     this.s.alliances.push([Math.min(from, to), Math.max(from, to)]);
-    this.toast(`تحالف جديد: ${a.name} و${b.name} بقوا حلفاء — مفيش إيجار بينهم 🛡️`, 'good', { icon: '🛡️', title: 'تحالف جديد', reason: `${a.name} + ${b.name}: مفيش إيجار بينهم لحد ما التحالف يتفض`, who: a.name });
+    this.toast(`تحالف جديد: ${a.name} و${b.name} بقوا حلفاء، مفيش إيجار بينهم 🛡️`, 'good', { icon: '🛡️', title: 'تحالف جديد', reason: `${a.name} + ${b.name}: مفيش إيجار بينهم لحد ما التحالف يتفض`, who: a.name });
     this.persist();
     this.emit();
     return 'formed';
@@ -796,7 +796,7 @@ export class Engine {
     return true;
   }
   sellBuilding(tile: number): boolean {
-    if (this.s.dragon) { this.toast('التنين الملكي في المدينة 🐉 — البيع متوقف لنهاية الجولة', 'warn'); return false; }
+    if (this.s.dragon) { this.toast('التنين الملكي في المدينة 🐉، البيع متوقف لنهاية الجولة', 'warn'); return false; }
     const st = this.s.props[tile];
     if (!st || st.owner === null || !this.canSellBuilding(st.owner, tile)) return false;
     const t = this.board[tile];
@@ -895,7 +895,7 @@ export class Engine {
         this.toast(`${p.name} باع مبنى في ${t.name} للبنك بـ ${fmt(val)} عشان يسدد ديونه`, 'warn', { icon: '🏚️', title: 'بيع مبنى لسداد دين', reason: `مبنى في ${t.name}`, amount: val, sign: '+', who: p.name });
         continue;
       }
-      /* 2) رهن عقار للبنك بـ 50% من سعره (الأرخص الأول) — الملكية بتفضل للاعب */
+      /* 2) رهن عقار للبنك بـ 50% من سعره (الأرخص الأول)، الملكية بتفضل للاعب */
       const owned = this.ownedTiles(idx).filter((k) => !this.s.props[k].mortgaged)
         .sort((a, b) => this.board[a].price - this.board[b].price);
       if (!owned.length) break;
@@ -940,8 +940,8 @@ export class Engine {
     if (own.buildings > 0) tips.push(`بيع مبنى وتجيب ${fmt(own.buildings)}`);
     const graceText = grace === 1 ? 'جولة واحدة' : `${grace} جولات`;
     const reason = tips.length
-      ? `محتاج ${fmt(p.court.amount)} ${who} خلال ${graceText}: ${tips.join(' · ')} — سدّد قبل نهاية المهلة، ولو ما سددتش البنك هيبيع ويرهن بالنيابة عنك وبعدين إفلاس`
-      : `محتاج ${fmt(p.court.amount)} ${who} خلال ${graceText} — مفيش عقار تتبيع أو تترهن، فسدّد من الكاش أو اتفق مع الدائن`;
+      ? `محتاج ${fmt(p.court.amount)} ${who} خلال ${graceText}: ${tips.join(' · ')}، سدّد قبل نهاية المهلة، ولو ما سددتش البنك هيبيع ويرهن بالنيابة عنك وبعدين إفلاس`
+      : `محتاج ${fmt(p.court.amount)} ${who} خلال ${graceText}، مفيش عقار تتبيع أو تترهن، فسدّد من الكاش أو اتفق مع الدائن`;
     this.toast(`⚖️ ${p.name} تحت المحكمة: عليه ${fmt(p.court.amount)} ${who} ومعاه ${graceText} يسدد وإلا هيفلس`, 'bad', { icon: '⚖️', title: 'محكمة', reason, amount: p.court.amount, sign: '-', who: p.name });
     voice.play(p.id, 'court');
     this.mood(idx, 'sad');
@@ -985,7 +985,7 @@ export class Engine {
     /* تذكير كل دور: الدين، فاضل كام، واللي يقدر يرهنه أو يبيعه */
     const own = this.selfLiquidAssets(idx);
     const canRaise = own.mortgage + own.buildings;
-    const hint = canRaise > 0 ? `تقدر تجيب ${fmt(canRaise)} برهن أو بيع أصولك` : 'مفيش أصول تتبيع — سدّد من الكاش';
+    const hint = canRaise > 0 ? `تقدر تجيب ${fmt(canRaise)} برهن أو بيع أصولك` : 'مفيش أصول تتبيع، سدّد من الكاش';
     this.toast(`⚖️ ${p.name} لسه تحت المحكمة: فاضل ${c.left === 1 ? 'جولة واحدة' : `${c.left} جولات`} يسدد ${fmt(c.amount)}`, 'warn', { icon: '⚖️', title: 'تذكير محكمة', reason: `الدين ${fmt(c.amount)} · معاك ${fmt(p.money)} · ${hint}`, amount: c.amount, sign: '-', who: p.name });
     this.persist(); this.emit();
     return true;
@@ -1016,7 +1016,7 @@ export class Engine {
     sfx.bankrupt();
     this.toast(`${p.name} أفلس وخرج من اللعبة! 💔`, 'bad', { icon: '💔', title: 'إفلاس', reason: 'خرج من اللعبة', who: p.name });
   }
-  /** مزادات البنك المعلّقة بعد الإفلاس — عقار عقار بين الأدوار */
+  /** مزادات البنك المعلّقة بعد الإفلاس، عقار عقار بين الأدوار */
   private async drainBankAuctions() {
     while (this.alive && this.bankAuctionQ.length && this.s.phase !== 'over') {
       const k = this.bankAuctionQ[0];
@@ -1037,7 +1037,7 @@ export class Engine {
       if (p.seizeTo && p.seizeTo.left > 0) {
         p.seizeTo.left--;
         if (p.seizeTo.left <= 0) {
-          this.toast(`انتهت مصادرة أرباح ${p.name} — إيجاراته رجعت ليه 🏴`, 'info');
+          this.toast(`انتهت مصادرة أرباح ${p.name}، إيجاراته رجعت ليه 🏴`, 'info');
           p.seizeTo = undefined;
         }
       }
@@ -1056,7 +1056,7 @@ export class Engine {
         if (loss > 0) {
           p.money -= loss; this.pop(p.idx, -loss);
           this.book('كارت أسطوري', p.idx, null, loss, 'صفقة الشيطان: قسط 4% من الكاش');
-          this.toast(`صفقة الشيطان 😈: ${p.name} دفع للبنك ${fmt(loss)} (4% من كاشه)`, 'bad', { icon: '😈', title: 'صفقة الشيطان', reason: `قسط جولة — متبقّي ${p.devilDue}`, amount: loss, sign: '-', who: p.name });
+          this.toast(`صفقة الشيطان 😈: ${p.name} دفع للبنك ${fmt(loss)} (4% من كاشه)`, 'bad', { icon: '😈', title: 'صفقة الشيطان', reason: `قسط جولة، متبقّي ${p.devilDue}`, amount: loss, sign: '-', who: p.name });
         }
         if (p.devilDue <= 0) { p.devilDue = undefined; this.toast(`انتهت أقساط صفقة الشيطان عن ${p.name} 😈`, 'info'); }
       }
@@ -1071,14 +1071,14 @@ export class Engine {
       }
       if (p.crown && p.crown.left > 0) {
         p.crown.left--;
-        if (p.crown.left <= 0) { this.toast(`انتهى تاج الملك عن ${p.name} — إيجاراته رجعت طبيعي 💛`, 'info'); p.crown = null; }
+        if (p.crown.left <= 0) { this.toast(`انتهى تاج الملك عن ${p.name}، إيجاراته رجعت طبيعي 💛`, 'info'); p.crown = null; }
       }
       /* تاج الأرباح: مدة الـ +15% على الإيجارات */
       if (p.rentBoost && p.rentBoost > 0) {
         p.rentBoost--;
-        if (p.rentBoost <= 0) { this.toast(`انتهى تاج الأرباح عن ${p.name} — إيجاراته رجعت طبيعي 👑`, 'info'); p.rentBoost = undefined; }
+        if (p.rentBoost <= 0) { this.toast(`انتهى تاج الأرباح عن ${p.name}، إيجاراته رجعت طبيعي 👑`, 'info'); p.rentBoost = undefined; }
       }
-      /* مدد الخير: القرض بلا فوايد يتسدد تلقائيًا آخر المدة — والعجز يتحول لقرض عادي */
+      /* مدد الخير: القرض بلا فوايد يتسدد تلقائيًا آخر المدة، والعجز يتحول لقرض عادي */
       if (!p.bankrupt && p.freeLoan && p.freeLoan.left > 0) {
         p.freeLoan.left--;
         if (p.freeLoan.left <= 0) {
@@ -1088,7 +1088,7 @@ export class Engine {
           if (pay > 0) { p.money -= pay; this.pop(p.idx, -pay); }
           const rest = due - pay;
           if (rest > 0) p.loan = { owed: (p.loan?.owed ?? 0) + rest };
-          this.book('سداد مدد الخير', p.idx, null, pay, rest > 0 ? `سداد جزئي — الباقي ${fmt(rest)} قرض عادي` : 'سداد كامل');
+          this.book('سداد مدد الخير', p.idx, null, pay, rest > 0 ? `سداد جزئي، الباقي ${fmt(rest)} قرض عادي` : 'سداد كامل');
           this.toast(rest > 0
             ? `مدد الخير 🌙: ${p.name} سدد ${fmt(pay)} والباقي ${fmt(rest)} اتحوّل لقرض عادي`
             : `مدد الخير 🌙: ${p.name} سدد القرض كاملًا ${fmt(pay)}`, rest > 0 ? 'warn' : 'info', { icon: '🌙', title: 'مدد الخير', reason: 'استحقاق القرض بلا الفوايد', amount: pay, sign: '-', who: p.name });
@@ -1098,38 +1098,38 @@ export class Engine {
     /* نيزك الفراعنة: جولة واحدة وينتهي */
     if (this.s.meteor > 0) {
       this.s.meteor--;
-      if (this.s.meteor <= 0) this.toast('انتهى أثر نيزك الفراعنة — الإيجارات والبناء رجعوا طبيعي 🌠', 'info');
+      if (this.s.meteor <= 0) this.toast('انتهى أثر نيزك الفراعنة، الإيجارات والبناء رجعوا طبيعي 🌠', 'info');
     }
     /* اتفاقات سوق التحالفات: تنتهي بعد مدتها */
     for (const q of this.s.pacts) q.left--;
     this.s.pacts.filter((q) => q.left <= 0).forEach((q) =>
-      this.toast(`انتهى اتفاق سوق التحالفات بين ${this.P(q.a).name} و${this.P(q.b).name} — الإيجار بينهم رجع كامل 🤝`, 'info'));
+      this.toast(`انتهى اتفاق سوق التحالفات بين ${this.P(q.a).name} و${this.P(q.b).name}، الإيجار بينهم رجع كامل 🤝`, 'info'));
     this.s.pacts = this.s.pacts.filter((q) => q.left > 0);
     /* عكس الاتجاه / انقلاب السوق / انهيار العقارات / حلف الفراعنة: عدّادات الجولات */
     if (this.s.reverseDir > 0) {
       this.s.reverseDir--;
-      if (this.s.reverseDir <= 0) this.toast('عكس الاتجاه انتهى — الحركة رجعت طبيعي 🔃', 'info');
+      if (this.s.reverseDir <= 0) this.toast('عكس الاتجاه انتهى، الحركة رجعت طبيعي 🔃', 'info');
     }
     if (this.s.rentDouble > 0) {
       this.s.rentDouble--;
-      if (this.s.rentDouble <= 0) this.toast('انتهى انقلاب السوق المصري — الإيجارات رجعت طبيعي 📈', 'info');
+      if (this.s.rentDouble <= 0) this.toast('انتهى انقلاب السوق المصري، الإيجارات رجعت طبيعي 📈', 'info');
     }
     if (this.s.rentCut) {
       this.s.rentCut.left--;
-      if (this.s.rentCut.left <= 0) { this.toast('انتهى انهيار العقارات — الإيجارات رجعت طبيعي 🏚️', 'info'); this.s.rentCut = null; }
+      if (this.s.rentCut.left <= 0) { this.toast('انتهى انهيار العقارات، الإيجارات رجعت طبيعي 🏚️', 'info'); this.s.rentCut = null; }
     }
     for (const q of this.s.allyExp) q.left--;
     this.s.allyExp.filter((q) => q.left <= 0).forEach((q) =>
-      this.toast(`انتهى حلف الفراعنة بين ${this.P(q.a).name} و${this.P(q.b).name} — الإيجار بينهم رجع 🤝`, 'info'));
+      this.toast(`انتهى حلف الفراعنة بين ${this.P(q.a).name} و${this.P(q.b).name}، الإيجار بينهم رجع 🤝`, 'info'));
     this.s.allyExp = this.s.allyExp.filter((q) => q.left > 0);
-    /* الزعيم: التنين الملكي — حدث عالمي نادر مرة واحدة في الماتش (سحب مستقل بداية الجولة) */
+    /* الزعيم: التنين الملكي، حدث عالمي نادر مرة واحدة في الماتش (سحب مستقل بداية الجولة) */
     if (this.s.dragon) {
       this.s.dragon.left--;
-      if (this.s.dragon.left <= 0) { this.s.dragon = null; this.toast('التنين الملكي غادر المدينة 🐉 — الإيجارات والبيع والتداول والحصانات رجعت طبيعي', 'info'); }
+      if (this.s.dragon.left <= 0) { this.s.dragon = null; this.toast('التنين الملكي غادر المدينة 🐉، الإيجارات والبيع والتداول والحصانات رجعت طبيعي', 'info'); }
     } else if (!this.s.dragonHappened && this.s.round > 10 && this.aliveCount() >= 3 && Math.random() < 0.005) {
       this.s.dragonHappened = true;
       this.s.dragon = { left: 1 };
-      this.toast('👑🐉 الزعيم: التنين الملكي نزل المدينة! جولة كاملة: الإيجارات مضاعفة، والبيع والتداول متوقفان، والحصانات معطّلة', 'warn', { icon: '🐉', title: 'الزعيم: التنين الملكي', reason: 'حدث عالمي نادر — جولة كاملة بقواعد التنين، وكارت «غضب التنين» دخل الكومة' });
+      this.toast('👑🐉 الزعيم: التنين الملكي نزل المدينة! جولة كاملة: الإيجارات مضاعفة، والبيع والتداول متوقفان، والحصانات معطّلة', 'warn', { icon: '🐉', title: 'الزعيم: التنين الملكي', reason: 'حدث عالمي نادر، جولة كاملة بقواعد التنين، وكارت «غضب التنين» دخل الكومة' });
     }
   }
 
@@ -1244,7 +1244,7 @@ export class Engine {
     if (card.fx.t === 'teleportChoice') return i !== this.P(tg.who).pos;
     return false;
   }
-  /** اختيار خانة هدف (بعد اختيار المنافس لو محتاج) — البوت يحسم، واللاعب يضغط على اللوحة */
+  /** اختيار خانة هدف (بعد اختيار المنافس لو محتاج)، البوت يحسم، واللاعب يضغط على اللوحة */
   private async pickLegendTile(idx: number, card: LegendDef, victim?: number): Promise<number | null> {
     const botPick = (): number | null => {
       if (card.fx.t === 'forceMove') return this.board.find((t) => t.kind === 'jail')?.i ?? null;
@@ -1295,7 +1295,7 @@ export class Engine {
     return this.resolveTileTarget(tg.who, tile);
   }
   private legendCancel(idx: number, card: LegendDef, why: string) {
-    this.toast(`${card.title}: ${why} — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: `تعذر التنفيذ: ${why}`, who: this.P(idx).name });
+    this.toast(`${card.title}: ${why}، اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: `تعذر التنفيذ: ${why}`, who: this.P(idx).name });
   }
 
   /* ---------- main loop ---------- */
@@ -1327,7 +1327,7 @@ export class Engine {
     const st = this.s.props[k]; const t = this.board[k];
     if (!st || st.owner === null || t.kind !== 'prop') return false;
     if (this.P(st.owner).bankrupt) return false;
-    if (st.debt || st.mortgaged) return false; // عقار عليه أقساط أو مرهون مش قابل للتداول — لازم يتصفّى الأول
+    if (st.debt || st.mortgaged) return false; // عقار عليه أقساط أو مرهون مش قابل للتداول، لازم يتصفّى الأول
     return !t.group || this.groupTiles(t.group).every((g) => (this.s.props[g.i]?.level ?? 0) === 0);
   }
   /** سبب إن العقار مش قابل للتداول (للعرض للاعب) */
@@ -1384,7 +1384,7 @@ export class Engine {
   }
   private executeTrade(o: TradeOffer) {
     const a = this.P(o.from); const b = this.P(o.to);
-    /* منع غش: الصفقة ذرّية — نراجع كل الشروط قبل أي تغيير، ولو شرط واحد اتكسر تتلغي كاملة */
+    /* منع غش: الصفقة ذرّية، نراجع كل الشروط قبل أي تغيير، ولو شرط واحد اتكسر تتلغي كاملة */
     const owns = (who: number, ks: number[]) => ks.every((k) => this.s.props[k]?.owner === who);
     if (a.bankrupt || b.bankrupt || !owns(o.from, o.give) || !owns(o.to, o.want)
       || a.money < o.giveCash || b.money < o.wantCash) {
@@ -1407,7 +1407,7 @@ export class Engine {
   }
   /** اقتراح صفقة. لو الطرف التاني بوت بيرد فورًا، لو بشري بتظهر له نافذة قبول/رفض */
   proposeTrade(o: TradeOffer): TradeResult {
-    if (this.s.dragon) { this.toast('التنين الملكي في المدينة 🐉 — التداول متوقف لنهاية الجولة', 'warn'); return 'invalid'; }
+    if (this.s.dragon) { this.toast('التنين الملكي في المدينة 🐉، التداول متوقف لنهاية الجولة', 'warn'); return 'invalid'; }
     if (!this.validTrade(o)) return 'invalid';
     if ((this.P(o.from).frozen ?? 0) > 0 || (this.P(o.to).frozen ?? 0) > 0) return 'invalid'; // تجميد الثروة: ممنوع تداول
     const to = this.P(o.to);
@@ -1691,21 +1691,21 @@ export class Engine {
     const tip = cand.length
       ? `ارهن «${this.board[cand[0]].name}» وخد ${fmt(this.mortgageValue(cand[0]))} (اضغط على العقار على اللوحة واختار رهن)`
       : loan > 0
-        ? `مفيش عقار ترهنه دلوقتي — تقدر تقترض لحد ${fmt(loan)} بضمان عقاراتك`
+        ? `مفيش عقار ترهنه دلوقتي، تقدر تقترض لحد ${fmt(loan)} بضمان عقاراتك`
         : 'مفيش أصول تتصرف: بيع مبنى أو اتفق على صفقة تداول';
-    this.toast(`⚠️ كاشك قليل (${fmt(p.money)}) — قربت من المحكمة`, 'warn', { icon: '⚠️', title: 'تحذير كاش قليل', reason: tip });
+    this.toast(`⚠️ كاشك قليل (${fmt(p.money)})، قربت من المحكمة`, 'warn', { icon: '⚠️', title: 'تحذير كاش قليل', reason: tip });
   }
-  /* تذكير واحد مختصر لكل حاجة في البنك (قرض · رهن · أقساط · ضريبة) — كل جولتين */
+  /* تذكير واحد مختصر لكل حاجة في البنك (قرض · رهن · أقساط · ضريبة)، كل جولتين */
   private lastBankReminderRound = -9;
   private bankReminder(p: Player) {
     if (!p.human || p.bankrupt || p.court) return;
     if (this.s.round - this.lastBankReminderRound < 2) return;
     const parts: string[] = [];
-    if (p.loan?.owed) parts.push(`قرضك ${fmt(p.loan.owed)} (فايدة ${LOAN_INTEREST_PCT}% كل لفة) — «سدّد» بيسدده كامل`);
+    if (p.loan?.owed) parts.push(`قرضك ${fmt(p.loan.owed)} (فايدة ${LOAN_INTEREST_PCT}% كل لفة)، «سدّد» بيسدده كامل`);
     const mortgaged = this.ownedTiles(p.idx).filter((k) => this.s.props[k].mortgaged);
     if (mortgaged.length) {
       const cost = mortgaged.reduce((sum, k) => sum + this.unmortgageCost(k), 0);
-      parts.push(`${mortgaged.length} عقار مرهون (الإيجار عليهم واقف) — فك الرهن بـ ${fmt(cost)}`);
+      parts.push(`${mortgaged.length} عقار مرهون (الإيجار عليهم واقف)، فك الرهن بـ ${fmt(cost)}`);
     }
     const debts = this.ownedTiles(p.idx).filter((k) => this.s.props[k].debt);
     if (debts.length) {
@@ -1727,7 +1727,7 @@ export class Engine {
     this.emit();
     /* خرج من الحجز فعليًا (انتهت مدة التفويت) → صوت الخروج الآن فقط */
     if (p.skip === 0 && !p.inJail && this.jailed.delete(idx)) voice.play(p.id, 'jail-out');
-    /* المحكمة الآلية: سداد أو عدّ تنازلي أو إفلاس — من غير أي تدخل */
+    /* المحكمة الآلية: سداد أو عدّ تنازلي أو إفلاس، من غير أي تدخل */
     if (!this.courtCheck(idx)) return;
     voice.play(p.id, 'turn-start');
     this.later(() => { this.s.banner = null; this.emit(); }, 1500);
@@ -1736,7 +1736,7 @@ export class Engine {
     await this.wait(700);
     if (p.skip > 0) {
       p.skip--;
-      voice.play(p.id, 'bad-luck'); // لسه عالق — مش صوت خروج
+      voice.play(p.id, 'bad-luck'); // لسه عالق، مش صوت خروج
       this.toast(`${p.name} عالق في زحمة الدائري ويفوّت دوره ⏳`, 'warn');
       this.mood(idx, 'sad');
       await this.wait(1500);
@@ -1964,7 +1964,7 @@ export class Engine {
     const p = this.P(idx);
     if (!p.reverseNext) return steps;
     p.reverseNext = undefined;
-    this.toast(`الطريق المظلم! ${p.name} بيتحرك ${steps} خانات لورا 🌑`, 'warn', { icon: '🌑', title: 'الطريق المظلم', reason: 'حركة معكوسة لرمية واحدة — وقواعد الخانة اللي هيقف عليها تتطبق طبيعي', who: p.name });
+    this.toast(`الطريق المظلم! ${p.name} بيتحرك ${steps} خانات لورا 🌑`, 'warn', { icon: '🌑', title: 'الطريق المظلم', reason: 'حركة معكوسة لرمية واحدة، وقواعد الخانة اللي هيقف عليها تتطبق طبيعي', who: p.name });
     this.mood(idx, 'sad');
     return -steps;
   }
@@ -2097,8 +2097,8 @@ export class Engine {
     if (st.owner === null) {
       let choice: BuyChoice;
       if (p.frozen && p.frozen > 0) {
-        /* تجميد الثروة: ممنوع شراء — العقار يفضل غير مملوك */
-        this.toast(`${p.name} مجمّد 🧊 — ممنوع يشتري ${t.name} الجولة دي`, 'warn', { icon: '🧊', title: 'تجميد الثروة', reason: 'ممنوع شراء وبناء وتداول لحد نهاية الجولة', who: p.name });
+        /* تجميد الثروة: ممنوع شراء، العقار يفضل غير مملوك */
+        this.toast(`${p.name} مجمّد 🧊، ممنوع يشتري ${t.name} الجولة دي`, 'warn', { icon: '🧊', title: 'تجميد الثروة', reason: 'ممنوع شراء وبناء وتداول لحد نهاية الجولة', who: p.name });
         this.mood(idx, 'sad');
         await this.wait(1300);
         return;
@@ -2139,7 +2139,7 @@ export class Engine {
         await this.wait(1400);
         return;
       }
-      /* الحصانة الملكية / تجميد الإيجار: لا إيجار على اللاعب ده — معطّلتان أثناء زيارة التنين الملكي */
+      /* الحصانة الملكية / تجميد الإيجار: لا إيجار على اللاعب ده، معطّلتان أثناء زيارة التنين الملكي */
       if (((p.immune ?? 0) > 0 || (p.rentFreeze ?? 0) > 0) && !this.s.dragon) {
         const why = (p.immune ?? 0) > 0 ? 'الحصانة الملكية 🛡️' : 'تجميد الإيجار 🧾';
         this.toast(`${p.name} نجا من إيجار ${t.name} (${why})`, 'good', { icon: (p.immune ?? 0) > 0 ? '🛡️' : '🧾', title: 'نجاة من الإيجار', reason: `${why}: لا إيجار على ${t.name} (اتوفّر ${fmt(this.rentOf(t.i))})`, who: p.name });
@@ -2211,7 +2211,7 @@ export class Engine {
   private purchase(idx: number, t: Tile, inst: boolean) {
     const p = this.P(idx);
     const st = this.s.props[t.i];
-    /* منع غش: الشراء ذرّي — رصيد مش كافي يعني لا خصم ولا ملكية ولا قيد */
+    /* منع غش: الشراء ذرّي، رصيد مش كافي يعني لا خصم ولا ملكية ولا قيد */
     const due = inst ? this.installmentPlan(t).down : t.price;
     if (p.money < due) { this.toast(`${p.name} رصيده مش كفاية لشراء ${t.name}`, 'warn'); return; }
     voice.play(p.id, 'buy');
@@ -2290,7 +2290,7 @@ export class Engine {
     this.emit();
     if (p.human) await new Promise<void>((res) => { this.res.card = res; });
     else {
-      /* الأسطوري: الديالوج بيأخر القراءة 1.75ث عشان مؤثر الاشتعال ياخد لحظته — البوت يستنى نفس اللحظة قبل ما يدور على القراءة */
+      /* الأسطوري: الديالوج بيأخر القراءة 1.75ث عشان مؤثر الاشتعال ياخد لحظته، البوت يستنى نفس اللحظة قبل ما يدور على القراءة */
       if (legendId) await new Promise<void>((r) => setTimeout(r, 1800));
       /* البوت برضه يستنى القراءة الصوتية للكارت تخلص (بحد أقصى 12 ثانية) عشان الكل يسمعها */
       const reading = currentCardReading();
@@ -2312,7 +2312,7 @@ export class Engine {
         p.held = [...(p.held ?? []), lc.id];
         this.persist();
         this.mood(idx, 'cheer');
-        this.toast(`${lc.title} اتحفظ في جيب ${p.name} 🃏 — يلعبه في أي دور من أدواره`, 'good', { icon: lc.icon, title: lc.title, reason: 'كارت محفوظ: العبه من زرار «كروتي» في دورك', who: p.name });
+        this.toast(`${lc.title} اتحفظ في جيب ${p.name} 🃏، يلعبه في أي دور من أدواره`, 'good', { icon: lc.icon, title: lc.title, reason: 'كارت محفوظ: العبه من زرار «كروتي» في دورك', who: p.name });
         await this.wait(1300);
       } else await this.applyLegend(idx, lc, depth);
     }
@@ -2338,7 +2338,7 @@ export class Engine {
     if (card.fx.t === 'goldenSacrifice' && p.money <= 0) { this.toast('التضحية الذهبية محتاجة كاش تدفع منه 10% ⚱️', 'warn'); return false; }
     /* شروط الكروت الجديدة قبل ما تتشال من الجيب */
     if ((card.fx.t === 'revealHand' || card.fx.t === 'darkPath' || card.fx.t === 'tradePact' || card.fx.t === 'courtFine' || card.fx.t === 'pushBack' || card.fx.t === 'royalJail' || card.fx.t === 'skipTurn' || card.fx.t === 'alliance' || card.fx.t === 'freeze' || card.fx.t === 'immunityBreaker' || card.fx.t === 'randomTeleport' || card.fx.t === 'debtAudit' || card.fx.t === 'dragonWrath' || card.fx.t === 'curseLeader') && !this.legendTargets(idx).length) { this.toast('مفيش منافس مؤهل دلوقتي', 'warn'); return false; }
-    if ((card.fx.t === 'royalImmunity' || card.fx.t === 'rentFreeze') && (p.immuneBlock ?? 0) > 0) { this.toast('حصانتك مكسورة بكاسر الحصانة — ممنوع تجديدها دلوقتي 🔨', 'warn'); return false; }
+    if ((card.fx.t === 'royalImmunity' || card.fx.t === 'rentFreeze') && (p.immuneBlock ?? 0) > 0) { this.toast('حصانتك مكسورة بكاسر الحصانة، ممنوع تجديدها دلوقتي 🔨', 'warn'); return false; }
     if (card.fx.t === 'retaliate' && !this.legendTargetsFor(idx, card).length) { this.toast('غضب الكوبرا بيشتغل على لاعب استهدفك بكارت عدائي قبل كده 🐍', 'warn'); return false; }
     if (card.fx.t === 'secretPassage' && !this.board.some((t) => t.kind === 'prop' && this.s.props[t.i]?.owner === null && !this.s.props[t.i]?.mortgaged)) { this.toast('الممر السري: مفيش عقار غير مملوك مؤهل دلوقتي 🕳️', 'warn'); return false; }
     if (card.fx.t === 'stealTurn') {
@@ -2351,7 +2351,7 @@ export class Engine {
     if (card.fx.t === 'debtGrace' && !(p.loan?.owed && p.money >= p.loan.owed / 2)) { this.toast('ختم النجاة بيشتغل لو عليك قرض وكاشك يغطّي نصّه 🕊️', 'warn'); return false; }
     if (card.fx.t === 'freeBuild' && !this.ownedTiles(idx).some((k) => this.canBuild(idx, k))) { this.toast('مفيش عقار عندك مؤهل للبناء دلوقتي 🏗️', 'warn'); return false; }
     const at = p.held!.indexOf(cardId);
-    p.held = p.held!.filter((_, i) => i !== at); // يشيل نسخة واحدة بس — ممكن نفس الكارت يتسحب مرتين
+    p.held = p.held!.filter((_, i) => i !== at); // يشيل نسخة واحدة بس، ممكن نفس الكارت يتسحب مرتين
     this.persist();
     /* كروت بتحتاج اختيار هدف (منافس أو خانة): مسار غير متزامن بعد ما الكارت يتشال */
     if (card.fx.t === 'revealHand' || card.fx.t === 'darkPath' || card.fx.t === 'tradePact' || card.fx.t === 'breakAlliance' || card.fx.t === 'freeBuild' || card.fx.t === 'courtFine'
@@ -2406,9 +2406,9 @@ export class Engine {
         break;
       case 'meteor':
         this.s.meteor = card.fx.rounds;
-        this.toast(`نيزك الفراعنة 🌠: جولة كاملة الإيجارات وتكاليف البناء -25% على الجميع`, 'warn', { icon: card.icon, title: card.title, reason: 'تخفيض جماعي مؤقت — ينتهي مع بداية الجولة الجاية', who: p.name });
+        this.toast(`نيزك الفراعنة 🌠: جولة كاملة الإيجارات وتكاليف البناء -25% على الجميع`, 'warn', { icon: card.icon, title: card.title, reason: 'تخفيض جماعي مؤقت، ينتهي مع بداية الجولة الجاية', who: p.name });
         break;
-      /* دفعة 1: الدروع المسلّحة — بتفضل فعّالة لحد ما أول هجوم مؤهل يستهلكها */
+      /* دفعة 1: الدروع المسلّحة، بتفضل فعّالة لحد ما أول هجوم مؤهل يستهلكها */
       case 'armShield': case 'armCobra': case 'armFate': case 'armRentHalf': case 'armBlack': case 'armGold': {
         p.armed = [...(p.armed ?? []).filter((x) => x !== card.id), card.id];
         const armMsg: Record<string, string> = {
@@ -2419,7 +2419,7 @@ export class Engine {
           c07: 'أول هجوم عليه يتلغى + غرامة 5% على المهاجم ⬛',
           c08: 'أول غرامة عليه ترتد مضاعفة ✨',
         };
-        this.toast(`${p.name} اتسلّح بـ «${card.title}»: ${armMsg[card.id] ?? card.text}`, 'good', { icon: card.icon, title: card.title, reason: 'تسليح دفاعي — يتفعّل تلقائيًا عند أول هجوم مؤهل', who: p.name });
+        this.toast(`${p.name} اتسلّح بـ «${card.title}»: ${armMsg[card.id] ?? card.text}`, 'good', { icon: card.icon, title: card.title, reason: 'تسليح دفاعي، يتفعّل تلقائيًا عند أول هجوم مؤهل', who: p.name });
         break;
       }
       case 'goldenSacrifice': {
@@ -2427,7 +2427,7 @@ export class Engine {
         if (pay > 0) { p.money -= pay; this.pop(idx, -pay); this.book('كارت أسطوري', idx, null, pay, `${card.title}: 10% من الكاش`); }
         p.extraTurn = true;
         p.sacrifice = true;
-        this.toast(`التضحية الذهبية ⚱️: ${p.name} دفع ${fmt(pay)} — دور إضافي فوري وأول إيجار عليه متنصّف`, 'warn', { icon: card.icon, title: card.title, reason: '10% من الكاش مقابل دور إضافي وتنصيف أول إيجار', amount: pay, sign: '-', who: p.name });
+        this.toast(`التضحية الذهبية ⚱️: ${p.name} دفع ${fmt(pay)}، دور إضافي فوري وأول إيجار عليه متنصّف`, 'warn', { icon: card.icon, title: card.title, reason: '10% من الكاش مقابل دور إضافي وتنصيف أول إيجار', amount: pay, sign: '-', who: p.name });
         break;
       }
       case 'doubleDraw': {
@@ -2446,13 +2446,13 @@ export class Engine {
         const roll = 2 + Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6);
         if (roll >= 7) {
           const rich = this.s.players.filter((o) => o.idx !== idx && !o.bankrupt).sort((a, b) => b.money - a.money)[0];
-          if (!rich) { this.toast(`${card.title} 🎰: الرمية ${roll} — بس مفيش منافس مؤهل`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name }); break; }
+          if (!rich) { this.toast(`${card.title} 🎰: الرمية ${roll}، بس مفيش منافس مؤهل`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name }); break; }
           const v = roundTo(Math.max(0, rich.money) * 0.15, this.step);
-          if (v > 0) { this.transfer(rich.idx, idx, v); this.book('كارت أسطوري', rich.idx, idx, v, `${card.title}: رمية ${roll} — 15% من كاش الأغنى`); this.mood(rich.idx, 'sad'); }
+          if (v > 0) { this.transfer(rich.idx, idx, v); this.book('كارت أسطوري', rich.idx, idx, v, `${card.title}: رمية ${roll}، 15% من كاش الأغنى`); this.mood(rich.idx, 'sad'); }
           this.toast(`القمار الملكي 🎰: ${p.name} رمى ${roll} وكسب! ${rich.name} دفع ليه ${fmt(v)} (15% من كاشه)`, 'good', { icon: card.icon, title: card.title, reason: `رمية ${roll} ≥ 7: 15% من كاش أغنى منافس`, amount: v, sign: '+', who: p.name });
         } else {
           const loss = roundTo(Math.max(0, p.money) * 0.08, this.step);
-          if (loss > 0) { p.money -= loss; this.pop(idx, -loss); this.book('كارت أسطوري', idx, null, loss, `${card.title}: رمية ${roll} — خسارة 8%`); }
+          if (loss > 0) { p.money -= loss; this.pop(idx, -loss); this.book('كارت أسطوري', idx, null, loss, `${card.title}: رمية ${roll}، خسارة 8%`); }
           this.toast(`القمار الملكي 🎰: ${p.name} رمى ${roll} وخسر ${fmt(loss)} (8% من كاشه)`, 'bad', { icon: card.icon, title: card.title, reason: `رمية ${roll} < 7: خسارة 8% من الكاش`, amount: loss, sign: '-', who: p.name });
         }
         break;
@@ -2462,13 +2462,13 @@ export class Engine {
         this.gain(idx, v);
         p.devilDue = card.fx.rounds;
         this.book('كارت أسطوري', null, idx, v, `${card.title}: 3 مرتبات مقدمًا`);
-        this.toast(`صفقة الشيطان 😈: ${p.name} خد ${fmt(v)} (3 مرتبات) — وهيدفع 4% من كاشه كل جولة ${card.fx.rounds} جولات`, 'warn', { icon: card.icon, title: card.title, reason: `3 مرتبات الآن مقابل 4% من الكاش كل جولة (${card.fx.rounds} جولات)`, amount: v, sign: '+', who: p.name });
+        this.toast(`صفقة الشيطان 😈: ${p.name} خد ${fmt(v)} (3 مرتبات)، وهيدفع 4% من كاشه كل جولة ${card.fx.rounds} جولات`, 'warn', { icon: card.icon, title: card.title, reason: `3 مرتبات الآن مقابل 4% من الكاش كل جولة (${card.fx.rounds} جولات)`, amount: v, sign: '+', who: p.name });
         break;
       }
       case 'assetBonus': {
         const n = this.ownedTiles(idx).length;
         const v = Math.min(roundTo(this.economy.salary * 0.25 * n, this.step), roundTo(this.economy.salary * 2, this.step));
-        if (v <= 0) { this.toast(`${card.title}: ${p.name} ميملكش عقارات — الكارت بلا أثر`, 'info', { icon: card.icon, title: card.title, reason: 'المكافأة بتحتاج عقارًا واحدًا على الأقل', who: p.name }); break; }
+        if (v <= 0) { this.toast(`${card.title}: ${p.name} ميملكش عقارات، الكارت بلا أثر`, 'info', { icon: card.icon, title: card.title, reason: 'المكافأة بتحتاج عقارًا واحدًا على الأقل', who: p.name }); break; }
         this.gain(idx, v);
         this.book('كارت أسطوري', null, idx, v, `${card.title}: ربع مرتب × ${n} عقار`);
         this.toast(`منجم الذهب ⛏️: ${p.name} كسب ${fmt(v)} (ربع مرتب عن كل عقار من ${n})`, 'good', { icon: card.icon, title: card.title, reason: `ربع مرتب × ${n} عقار (بحد أقصى مرتبين)`, amount: v, sign: '+', who: p.name });
@@ -2506,12 +2506,12 @@ export class Engine {
         this.gain(idx, v);
         p.freeLoan = { amount: v, left: card.fx.dueRounds };
         this.book('كارت أسطوري', null, idx, v, `${card.title}: قرض بلا فوايد`);
-        this.toast(`مدد الخير 🌙: ${p.name} خد قرض بلا فوايد ${fmt(v)} — يتسدد تلقائيًا بعد ${card.fx.dueRounds} جولات`, 'good', { icon: card.icon, title: card.title, reason: `مرتب كامل بلا فوايد — السداد بعد ${card.fx.dueRounds} جولات`, amount: v, sign: '+', who: p.name });
+        this.toast(`مدد الخير 🌙: ${p.name} خد قرض بلا فوايد ${fmt(v)}، يتسدد تلقائيًا بعد ${card.fx.dueRounds} جولات`, 'good', { icon: card.icon, title: card.title, reason: `مرتب كامل بلا فوايد، السداد بعد ${card.fx.dueRounds} جولات`, amount: v, sign: '+', who: p.name });
         break;
       }
       case 'rentCutGlobal':
         this.s.rentCut = { pct: card.fx.pct, left: card.fx.rounds, exempt: idx };
-        this.toast(`انهيار العقارات 🏚️: إيرادات الإيجار -${card.fx.pct}% على الجميع عدا ${p.name} ${card.fx.rounds === 1 ? 'جولة كاملة' : `${card.fx.rounds} جولات`}`, 'warn', { icon: card.icon, title: card.title, reason: 'تخفيض جماعي — صاحب الكارت مستثنى', who: p.name });
+        this.toast(`انهيار العقارات 🏚️: إيرادات الإيجار -${card.fx.pct}% على الجميع عدا ${p.name} ${card.fx.rounds === 1 ? 'جولة كاملة' : `${card.fx.rounds} جولات`}`, 'warn', { icon: card.icon, title: card.title, reason: 'تخفيض جماعي، صاحب الكارت مستثنى', who: p.name });
         break;
     }
     this.mood(idx, 'cheer');
@@ -2528,7 +2528,7 @@ export class Engine {
   /**
    * الدروع المسلّحة (c01-c08): تعترض كارتًا عدائيًا موجّهًا قبل تنفيذه.
    * ترجع true لو الأثر اتمنع أو اتعكس (الموقع لا ينفّذ الأثر الأصلي).
-   * آثار الاعتراض نفسها لا تتعرّض للاعتراض — بلا سلاسل لا نهائية.
+   * آثار الاعتراض نفسها لا تتعرّض للاعتراض، بلا سلاسل لا نهائية.
    * amountHint: قيمة الخصم المحسوبة (للرد المضاعفة/المقلوبة) لو متاحة.
    */
   private guardAttack(attacker: number, victim: number, card: LegendDef, amountHint?: number): boolean {
@@ -2615,7 +2615,7 @@ export class Engine {
     if (card.fx.t === 'freeBuild') {
       const tile = await this.pickLegendTile(idx, card, idx);
       if (tile !== null) this.applyFreeBuild(idx, card, tile);
-      else this.toast(`${card.title}: مفيش عقار مؤهل — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name });
+      else this.toast(`${card.title}: مفيش عقار مؤهل، اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name });
       this.emit();
       return;
     }
@@ -2624,10 +2624,10 @@ export class Engine {
       if (tile !== null) {
         p.pos = tile;
         this.emit();
-        this.toast(`بوابة الزمن ⏳: ${p.name} انتقل إلى ${this.board[tile].name}`, 'good', { icon: card.icon, title: card.title, reason: 'انتقال فوري — قواعد الخانة تتطبق طبيعي', who: p.name });
+        this.toast(`بوابة الزمن ⏳: ${p.name} انتقل إلى ${this.board[tile].name}`, 'good', { icon: card.icon, title: card.title, reason: 'انتقال فوري، قواعد الخانة تتطبق طبيعي', who: p.name });
         await this.wait(900);
         await this.resolveTile(idx, 0);
-      } else this.toast(`${card.title}: مفيش خانة مؤهلة — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name });
+      } else this.toast(`${card.title}: مفيش خانة مؤهلة، اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name });
       this.emit();
       return;
     }
@@ -2641,12 +2641,12 @@ export class Engine {
         this.toast(`الممر السري 🕳️: ${p.name} هيتحرك ${dist} خانات لأقرب عقار فاضي`, 'good', { icon: card.icon, title: card.title, reason: 'انتقال لأقرب عقار غير مملوك مؤهل', who: p.name });
         await this.moveBy(idx, dist);
         await this.resolveTile(idx, 0);
-      } else this.toast(`${card.title}: مفيش عقار فاضي — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name });
+      } else this.toast(`${card.title}: مفيش عقار فاضي، اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name });
       this.emit();
       return;
     }
     if (card.fx.t === 'storm') {
-      this.toast(`العاصفة الكبرى 🌪️: كل اللاعبين هيترموا قدّام ${card.fx.minTiles}-${card.fx.maxTiles} خانات (بلا سحب كروت)!`, 'warn', { icon: card.icon, title: card.title, reason: 'رمية موحدة لكل لاعب — قواعد الخانة تتطبق عدا السحب', who: p.name });
+      this.toast(`العاصفة الكبرى 🌪️: كل اللاعبين هيترموا قدّام ${card.fx.minTiles}-${card.fx.maxTiles} خانات (بلا سحب كروت)!`, 'warn', { icon: card.icon, title: card.title, reason: 'رمية موحدة لكل لاعب، قواعد الخانة تتطبق عدا السحب', who: p.name });
       await this.wait(1300);
       this.suppressDraw = true;
       try {
@@ -2661,22 +2661,22 @@ export class Engine {
       this.emit();
       return;
     }
-    /* لعنة التاج: هدفها تلقائي — متصدر صافي الثروة بين المنافسين */
+    /* لعنة التاج: هدفها تلقائي، متصدر صافي الثروة بين المنافسين */
     if (card.fx.t === 'curseLeader') {
       const lead = this.s.players.filter((o) => o.idx !== idx && !o.bankrupt).sort((a, b) => this.net(b.idx) - this.net(a.idx))[0];
-      if (!lead) { this.toast(`${card.title}: مفيش منافس مؤهل — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name }); this.emit(); return; }
+      if (!lead) { this.toast(`${card.title}: مفيش منافس مؤهل، اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name }); this.emit(); return; }
       lead.lastAttacker = idx;
       if (this.guardAttack(idx, lead.idx, card)) { this.persist(); this.emit(); return; }
       lead.frozen = card.fx.rounds;
       this.mood(lead.idx, 'sad');
-      this.toast(`لعنة التاج 🕸️: ${lead.name} متصدر المباراة اتقيّد — ممنوع شراء وبناء وتداول جولة كاملة`, 'good', { icon: card.icon, title: card.title, reason: `قيد على المتصدر ${lead.name}`, who: p.name });
+      this.toast(`لعنة التاج 🕸️: ${lead.name} متصدر المباراة اتقيّد، ممنوع شراء وبناء وتداول جولة كاملة`, 'good', { icon: card.icon, title: card.title, reason: `قيد على المتصدر ${lead.name}`, who: p.name });
       this.persist();
       this.emit();
       return;
     }
     const victim = await this.pickLegendTarget(idx, card);
     if (victim === null || !this.legendTargetsFor(idx, card).includes(victim)) {
-      this.toast(`${card.title}: مفيش هدف مؤهل — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name });
+      this.toast(`${card.title}: مفيش هدف مؤهل، اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name });
       this.emit();
       return;
     }
@@ -2699,7 +2699,7 @@ export class Engine {
         const names = (v.held ?? []).map((id) => LEGEND_CARDS.find((c) => c.id === id)?.title ?? id);
         this.toast(names.length
           ? `عين الصقر 🦅: جيب ${v.name} فيه: ${names.join(' · ')}`
-          : `عين الصقر 🦅: جيب ${v.name} فاضي — مفيش كروت محفوظة`, 'good', { icon: card.icon, title: card.title, reason: 'كشف أسماء كروت المنافس المحفوظة (لك إنت بس)', who: p.name });
+          : `عين الصقر 🦅: جيب ${v.name} فاضي، مفيش كروت محفوظة`, 'good', { icon: card.icon, title: card.title, reason: 'كشف أسماء كروت المنافس المحفوظة (لك إنت بس)', who: p.name });
         break;
       }
       case 'darkPath':
@@ -2718,13 +2718,13 @@ export class Engine {
         const amt = roundTo(Math.max(0, v.money) * card.fx.pct / 100, this.step);
         if (amt > 0) { this.charge(victim, amt); this.book('كارت أسطوري', victim, null, amt, `${card.title}: ${card.fx.pct}% من كاش ${v.name}`); }
         this.mood(victim, 'sad');
-        this.toast(`غضب الكوبرا 🐍: ${p.name} ردّ على ${v.name} بغرامة ${fmt(amt)} (${card.fx.pct}% من كاشه)`, 'good', { icon: card.icon, title: card.title, reason: 'عقاب لاعب استهدفك سابقًا — الغرامة للبنك', amount: amt, sign: '-', who: v.name });
+        this.toast(`غضب الكوبرا 🐍: ${p.name} ردّ على ${v.name} بغرامة ${fmt(amt)} (${card.fx.pct}% من كاشه)`, 'good', { icon: card.icon, title: card.title, reason: 'عقاب لاعب استهدفك سابقًا، الغرامة للبنك', amount: amt, sign: '-', who: v.name });
         break;
       }
       case 'freeze':
         v.frozen = card.fx.rounds;
         this.mood(victim, 'sad');
-        this.toast(`لعنة المقبرة ⚰️: ${v.name} اتجمّد — ممنوع شراء وبناء وتداول جولة كاملة`, 'good', { icon: card.icon, title: card.title, reason: `${v.name} متجمّد لحد نهاية الجولة (الإيجار وتسوية الديون شغالين)`, who: p.name });
+        this.toast(`لعنة المقبرة ⚰️: ${v.name} اتجمّد، ممنوع شراء وبناء وتداول جولة كاملة`, 'good', { icon: card.icon, title: card.title, reason: `${v.name} متجمّد لحد نهاية الجولة (الإيجار وتسوية الديون شغالين)`, who: p.name });
         break;
       case 'immunityBreaker':
         v.immune = undefined; v.rentFreeze = undefined;
@@ -2765,7 +2765,7 @@ export class Engine {
         if (amt > 0) { this.charge(victim, amt); this.book('كارت أسطوري', victim, null, amt, `${card.title}: ${card.fx.pct}% من كاش ${v.name}`); }
         if (keep > 0) { this.gain(idx, keep); this.book('كارت أسطوري', null, idx, keep, `${card.title}: نص الغنيمة`); }
         this.mood(victim, 'sad');
-        this.toast(`غضب التنين 🐉: ${v.name} خسر ${fmt(amt)} (${card.fx.pct}% من كاشه) و${p.name} خد ${fmt(keep)}`, 'good', { icon: card.icon, title: card.title, reason: `${card.fx.pct}% من كاش الهدف — نصها لصاحب الكارت والباقي للبنك`, amount: keep, sign: '+', who: p.name });
+        this.toast(`غضب التنين 🐉: ${v.name} خسر ${fmt(amt)} (${card.fx.pct}% من كاشه) و${p.name} خد ${fmt(keep)}`, 'good', { icon: card.icon, title: card.title, reason: `${card.fx.pct}% من كاش الهدف، نصها لصاحب الكارت والباقي للبنك`, amount: keep, sign: '+', who: p.name });
         break;
       }
       case 'pushBack':
@@ -2775,7 +2775,7 @@ export class Engine {
         break;
       case 'royalJail':
         this.goJail(victim);
-        this.toast(`السجن الملكي 🚔: ${p.name} حبس ${v.name} وفق قواعد اللعبة`, 'good', { icon: card.icon, title: card.title, reason: 'حبس فوري — يخرج بالقواعد العادية', who: v.name });
+        this.toast(`السجن الملكي 🚔: ${p.name} حبس ${v.name} وفق قواعد اللعبة`, 'good', { icon: card.icon, title: card.title, reason: 'حبس فوري، يخرج بالقواعد العادية', who: v.name });
         break;
       case 'skipTurn':
         v.skip = 1; this.jailed.add(victim);
@@ -2795,7 +2795,7 @@ export class Engine {
         if (existing) existing.left = card.fx.rounds;
         else this.s.allyExp.push({ a, b, left: card.fx.rounds });
         this.mood(victim, 'cheer');
-        this.toast(`حلف الفراعنة 🤝: تحالف بين ${p.name} و${v.name} ${card.fx.rounds === 2 ? 'جولتين' : `${card.fx.rounds} جولات`} — مفيش إيجار بينهم`, 'good', { icon: card.icon, title: card.title, reason: `بلا إيجار بين ${p.name} و${v.name} طوال المدة`, who: p.name });
+        this.toast(`حلف الفراعنة 🤝: تحالف بين ${p.name} و${v.name} ${card.fx.rounds === 2 ? 'جولتين' : `${card.fx.rounds} جولات`}، مفيش إيجار بينهم`, 'good', { icon: card.icon, title: card.title, reason: `بلا إيجار بين ${p.name} و${v.name} طوال المدة`, who: p.name });
         voice.play(p.id, 'alliance');
         break;
       }
@@ -2812,7 +2812,7 @@ export class Engine {
         if (existing) existing.left = card.fx.rounds;
         else this.s.pacts.push({ a, b, left: card.fx.rounds });
         this.mood(victim, 'cheer');
-        this.toast(`سوق التحالفات 🤝: اتفاق بين ${p.name} و${v.name} — الإيجار بينهم متنصّف جولتين`, 'good', { icon: card.icon, title: card.title, reason: `إيجار مخفّض 50% بين ${p.name} و${v.name} لمدة جولتين`, who: p.name });
+        this.toast(`سوق التحالفات 🤝: اتفاق بين ${p.name} و${v.name}، الإيجار بينهم متنصّف جولتين`, 'good', { icon: card.icon, title: card.title, reason: `إيجار مخفّض 50% بين ${p.name} و${v.name} لمدة جولتين`, who: p.name });
         voice.play(p.id, 'alliance');
         break;
       }
@@ -2820,7 +2820,7 @@ export class Engine {
         const pairs = this.s.alliances.filter(([a, b]) => a === victim || b === victim);
         const expPairs = this.s.allyExp.filter((q) => q.a === victim || q.b === victim);
         if (!pairs.length && !expPairs.length) {
-          this.toast(`${card.title}: ${v.name} مش في تحالف — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد تحالف على الهدف', who: p.name });
+          this.toast(`${card.title}: ${v.name} مش في تحالف، اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد تحالف على الهدف', who: p.name });
           break;
         }
         const members = new Set<number>();
@@ -2873,7 +2873,7 @@ export class Engine {
           const v = roundTo(sal / 2, this.step);
           this.gain(idx, v);
           this.book('كارت أسطوري', null, idx, v, 'الكارت المجهول: تعويض نص مرتب (مفيش عقار مؤهل)');
-          t(`مفيش عقار مؤهل للبناء — ${p.name} خد تعويض نص مرتب`, 'good', v, '+');
+          t(`مفيش عقار مؤهل للبناء، ${p.name} خد تعويض نص مرتب`, 'good', v, '+');
         }
         break;
       }
@@ -2902,7 +2902,7 @@ export class Engine {
           this.book('كارت أسطوري', idx, rich.idx, v, 'الكارت المجهول: 4% لأغنى منافس');
           this.mood(idx, 'sad');
           t(`${p.name} دفع 4% من كاشه لـ ${rich.name} (أغنى منافس) 💸`, 'bad', v, '-');
-        } else t('مفيش منافس مؤهل — عدّت على خير', 'bad');
+        } else t('مفيش منافس مؤهل، عدّت على خير', 'bad');
         break;
       }
       default:
@@ -2917,7 +2917,7 @@ export class Engine {
     const p = this.P(idx);
     const k = tile ?? this.ownedTiles(idx).filter((x) => this.canBuild(idx, x)).sort((a, b) => this.board[b].price - this.board[a].price)[0];
     if (k === undefined || k === null || !this.canBuild(idx, k)) {
-      this.toast(`${card.title}: مفيش عقار مؤهل للبناء — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد عقار مؤهل', who: p.name });
+      this.toast(`${card.title}: مفيش عقار مؤهل للبناء، اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد عقار مؤهل', who: p.name });
       return;
     }
     this.s.props[k].level++;
@@ -2929,7 +2929,7 @@ export class Engine {
     this.toast(`مشروع العاصمة 🏗️: ${p.name} بنى ${LEVEL_NAMES[this.s.props[k].level]} في ${this.board[k].name} ببلاش`, 'good', { icon: card.icon, title: card.title, reason: `مستوى بناء مجاني في ${this.board[k].name} (اتوفّر ${fmt(buildCost(this.board[k]))})`, who: p.name });
   }
 
-  /** كومتي الأحداث/الأختام: مخلوطتين بدون إرجاع — الكارت مبيتكررش لحد ما الكومة كلها تخلص */
+  /** كومتي الأحداث/الأختام: مخلوطتين بدون إرجاع، الكارت مبيتكررش لحد ما الكومة كلها تخلص */
   private cardBags: Record<'chance' | 'stamp', string[]> = { chance: [], stamp: [] };
   private drawNormalCard(deck: 'chance' | 'stamp'): CardDef {
     const pool = CARDS.filter((c) => c.deck === deck);
@@ -2971,13 +2971,13 @@ export class Engine {
     return id;
   }
 
-  /** سطر «اللي هيحصل» للكارت الأسطوري — بنفس أسلوب كروت الإشعار/الختم */
+  /** سطر «اللي هيحصل» للكارت الأسطوري، بنفس أسلوب كروت الإشعار/الختم */
   legendEffect(card: LegendDef, idx: number): { text: string; kind: 'good' | 'bad' | 'warn' | 'info'; amount?: number; sign?: '+' | '-' } {
     const p = this.P(idx);
     switch (card.fx.t) {
       case 'richTax': {
         const target = this.s.players.filter((o) => o.idx !== idx && !o.bankrupt).sort((a, b) => b.money - a.money)[0];
-        if (!target) return { text: 'مفيش منافس مؤهل — الكارت بلا أثر', kind: 'info' };
+        if (!target) return { text: 'مفيش منافس مؤهل، الكارت بلا أثر', kind: 'info' };
         const v = roundTo(Math.max(0, target.money) * card.fx.pct / 100, this.step);
         return { text: `هتاخد ${card.fx.pct}% من كاش ${target.name} (أغنى منافس)`, kind: 'good', amount: v, sign: '+' };
       }
@@ -2986,18 +2986,18 @@ export class Engine {
       case 'disasterStrike': { const v = roundTo(this.economy.salary * card.fx.salaryMult, this.step); return { text: `الكل يخسر ${card.fx.pct}% من كاشه، وإنت تاخد مكافأة من البنك`, kind: 'warn', amount: v, sign: '+' }; }
       case 'inherit': {
         const free = this.board.filter((t) => t.kind === 'prop' && this.s.props[t.i]?.owner === null && !this.s.props[t.i]?.mortgaged);
-        return free.length ? { text: 'هتاخد عقارًا عشوائيًا غير مملوك هدية من البنك', kind: 'good' } : { text: 'مفيش عقار فاضي عند البنك — هتاخد تعويض نص مرتب بدلها', kind: 'info' };
+        return free.length ? { text: 'هتاخد عقارًا عشوائيًا غير مملوك هدية من البنك', kind: 'good' } : { text: 'مفيش عقار فاضي عند البنك، هتاخد تعويض نص مرتب بدلها', kind: 'info' };
       }
       case 'swapCash': return { text: 'هتختار منافسًا تتبادل معه الكاش كاملًا', kind: 'warn' };
       case 'freeze': return { text: `هتختار منافسًا يتجمّد ${card.fx.rounds === 1 ? 'جولة كاملة' : card.fx.rounds === 2 ? 'جولتين كاملتين' : `${card.fx.rounds} جولات`}: ممنوع شراء وبناء وتداول`, kind: 'good' };
       case 'seizeRents': return { text: `هتختار منافسًا إيجارات عقاراته تروح ليك ${card.fx.rounds === 1 ? 'جولة كاملة' : card.fx.rounds === 2 ? 'جولتين كاملتين' : `${card.fx.rounds} جولات`}`, kind: 'good' };
       case 'courtFine': return { text: `هتختار منافسًا تغرمّه المحكمة ${card.fx.pct}% من كاشه للبنك`, kind: 'good' };
       case 'estateFire': return { text: `هتختار منافسًا يدفع صيانة ${card.fx.startPctPerLevel}% من رأس ماله عن كل مستوى تطوير عنده`, kind: 'good' };
-      case 'blackPaper': return { text: `هتختار منافسًا يُطالب بتسوية ${card.fx.startPct}% من رأس ماله ليك — يسدد خلال 3 جولات وإلا يفلس`, kind: 'good' };
+      case 'blackPaper': return { text: `هتختار منافسًا يُطالب بتسوية ${card.fx.startPct}% من رأس ماله ليك، يسدد خلال 3 جولات وإلا يفلس`, kind: 'good' };
       case 'duel': return { text: `هتختار منافسًا لتحدي نرد: الفائز ياخد ${card.fx.startPct}% من رأس مال الخاسر`, kind: 'warn' };
-      case 'forceMove': return { text: 'هتختار منافسًا ثم خانة على اللوحة ينتقل إليها قسرًا — وقواعد الخانة تتطبق طبيعي', kind: 'good' };
-      case 'forceAuction': return { text: 'هتختار منافسًا ثم عقارًا من عقاراته يتطرح في مزاد عام — المالك يحتفظ به لو مفيش بيع صحيح', kind: 'good' };
-      case 'buyOffer': return { text: 'هتختار منافسًا ثم عقارًا من عقاراته تقدّم عليه عرض شراء بالسعر الأساسي — وللمالك القبول أو الرفض', kind: 'warn' };
+      case 'forceMove': return { text: 'هتختار منافسًا ثم خانة على اللوحة ينتقل إليها قسرًا، وقواعد الخانة تتطبق طبيعي', kind: 'good' };
+      case 'forceAuction': return { text: 'هتختار منافسًا ثم عقارًا من عقاراته يتطرح في مزاد عام، المالك يحتفظ به لو مفيش بيع صحيح', kind: 'good' };
+      case 'buyOffer': return { text: 'هتختار منافسًا ثم عقارًا من عقاراته تقدّم عليه عرض شراء بالسعر الأساسي، وللمالك القبول أو الرفض', kind: 'warn' };
       case 'revealHand': return { text: 'هتختار منافسًا وتكشف أسماء الكروت اللي في جيبه', kind: 'good' };
       case 'debtGrace': return { text: 'هتدفع نصف قرضك دلوقتي والباقي يتجمّد بلا فوايد لفتين', kind: 'good' };
       case 'mystery': return { text: 'أثر مخفي عشوائي من 8 (4 في صالحك و4 ضدك) بيتكشف لحظة اللعب', kind: 'warn' };
@@ -3049,13 +3049,13 @@ export class Engine {
     }
   }
 
-  /** تنفيذ الكارت الأسطوري — كل عملية مالية ذرية ومتقيدة في الدفتر */
+  /** تنفيذ الكارت الأسطوري، كل عملية مالية ذرية ومتقيدة في الدفتر */
   private async applyLegend(idx: number, card: LegendDef, depth: number) {
     const p = this.P(idx);
     switch (card.fx.t) {
       case 'richTax': {
         const target = this.s.players.filter((o) => o.idx !== idx && !o.bankrupt).sort((a, b) => b.money - a.money)[0];
-        if (!target) { this.toast(`${card.title}: مفيش منافس مؤهل — اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name }); break; }
+        if (!target) { this.toast(`${card.title}: مفيش منافس مؤهل، اتلغى الأثر`, 'info', { icon: card.icon, title: card.title, reason: 'لا يوجد هدف مؤهل', who: p.name }); break; }
         const v = roundTo(Math.max(0, target.money) * card.fx.pct / 100, this.step);
         this.transfer(target.idx, idx, v);
         this.book('كارت أسطوري', target.idx, idx, v, `${card.title} (${card.fx.pct}% من كاش الأغنى)`);
@@ -3113,8 +3113,8 @@ export class Engine {
           /* بديل متوازن عند التعذر: تعويض نص مرتب */
           const v = roundTo(this.economy.salary * 0.5, this.step);
           this.gain(idx, v);
-          this.book('كارت أسطوري', null, idx, v, `${card.title} (تعذر: لا عقار متاح — تعويض نص مرتب)`);
-          this.toast(`${card.title}: مفيش عقار فاضي عند البنك — ${p.name} اخد تعويض ${fmt(v)}`, 'info', { icon: card.icon, title: card.title, reason: 'تعذر التنفيذ: لا عقارات متاحة', amount: v, sign: '+', who: p.name });
+          this.book('كارت أسطوري', null, idx, v, `${card.title} (تعذر: لا عقار متاح، تعويض نص مرتب)`);
+          this.toast(`${card.title}: مفيش عقار فاضي عند البنك، ${p.name} اخد تعويض ${fmt(v)}`, 'info', { icon: card.icon, title: card.title, reason: 'تعذر التنفيذ: لا عقارات متاحة', amount: v, sign: '+', who: p.name });
           await this.wait(1200);
           break;
         }
@@ -3133,7 +3133,7 @@ export class Engine {
       }
       case 'swapCash': {
         const t = await this.pickLegendTarget(idx, card);
-        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس أقل منك كاش — التبديل مش في صالحك'); break; }
+        if (t === null) { this.legendCancel(idx, card, 'مفيش منافس أقل منك كاش، التبديل مش في صالحك'); break; }
         const o = this.P(t);
         const mine = Math.max(0, p.money); const theirs = Math.max(0, o.money);
         p.money = theirs; o.money = mine;
@@ -3212,7 +3212,7 @@ export class Engine {
         this.persist();
         this.mood(t, 'sad'); this.mood(idx, 'cheer');
         voice.playAny(p.id, ['reward', 'good-luck']);
-        this.toast(`الورقة السوداء! على ${o.name} تسوية ${fmt(v)} لـ ${p.name} خلال 3 جولات وإلا الإفلاس 📜`, 'good', { icon: card.icon, title: card.title, reason: `مطالبة ${card.fx.startPct}% من رأس مال ${o.name} — يقدر يبيع عقارًا للبنك بإرادته`, amount: v, sign: '-', who: o.name });
+        this.toast(`الورقة السوداء! على ${o.name} تسوية ${fmt(v)} لـ ${p.name} خلال 3 جولات وإلا الإفلاس 📜`, 'good', { icon: card.icon, title: card.title, reason: `مطالبة ${card.fx.startPct}% من رأس مال ${o.name}، يقدر يبيع عقارًا للبنك بإرادته`, amount: v, sign: '-', who: o.name });
         await this.wait(1600);
         break;
       }
@@ -3236,10 +3236,10 @@ export class Engine {
           };
           const sa = await duelRoll(idx);
           const sb = await duelRoll(t);
-          if (sa === sb) { this.toast(`تعادل ${sa} — إعادة! 🎲`, 'warn'); await this.wait(900); }
+          if (sa === sb) { this.toast(`تعادل ${sa}، إعادة! 🎲`, 'warn'); await this.wait(900); }
           else winner = sa > sb ? idx : t;
         }
-        if (winner < 0) { this.legendCancel(idx, card, 'تعادلات متتالية — لا غالب'); break; }
+        if (winner < 0) { this.legendCancel(idx, card, 'تعادلات متتالية، لا غالب'); break; }
         const loser = winner === idx ? t : idx;
         const v = roundTo(Math.max(0, this.net(loser)) * card.fx.startPct / 100, this.step);
         if (v <= 0) { this.legendCancel(idx, card, 'قيمة الجائزة صفر'); break; }
@@ -3275,7 +3275,7 @@ export class Engine {
         if (tile === null || !this.board[tile]) { this.legendCancel(idx, card, 'مفيش عقار مؤهل للمزاد'); break; }
         this.mood(idx, 'cheer'); this.mood(t, 'sad');
         voice.playAny(p.id, ['reward', 'good-luck']);
-        this.toast(`${p.name} طرح ${this.board[tile].name} بتاع ${o.name} في مزاد إجباري! 🔨`, 'warn', { icon: card.icon, title: card.title, reason: `مزاد عام على ${this.board[tile].name} — ${o.name} يحتفظ به لو مفيش بيع صحيح`, who: p.name });
+        this.toast(`${p.name} طرح ${this.board[tile].name} بتاع ${o.name} في مزاد إجباري! 🔨`, 'warn', { icon: card.icon, title: card.title, reason: `مزاد عام على ${this.board[tile].name}، ${o.name} يحتفظ به لو مفيش بيع صحيح`, who: p.name });
         await this.wait(1400);
         await this.runAuction(tile, idx);
         break;
@@ -3289,7 +3289,7 @@ export class Engine {
         const price = this.board[tile].price;
         if (p.money < price) { this.legendCancel(idx, card, 'رصيدك أقل من السعر الأساسي'); break; }
         const offer: TradeOffer = { from: idx, to: t, give: [], want: [tile], giveCash: price, wantCash: 0 };
-        this.toast(`${p.name} قدّم عرض شراء لـ ${this.board[tile].name} بالسعر الأساسي ${fmt(price)} 🗝️`, 'info', { icon: card.icon, title: card.title, reason: `عرض على ${o.name}: ${fmt(price)} مقابل ${this.board[tile].name} — وللمالك القبول أو الرفض`, amount: price, sign: '-', who: p.name });
+        this.toast(`${p.name} قدّم عرض شراء لـ ${this.board[tile].name} بالسعر الأساسي ${fmt(price)} 🗝️`, 'info', { icon: card.icon, title: card.title, reason: `عرض على ${o.name}: ${fmt(price)} مقابل ${this.board[tile].name}، وللمالك القبول أو الرفض`, amount: price, sign: '-', who: p.name });
         this.s.phase = 'decision';
         this.emit();
         const r = this.proposeTrade(offer);
@@ -3325,7 +3325,7 @@ export class Engine {
       case 'propTax': { const n = this.ownedTiles(idx).length; return n ? { text: `هتدفع على ${n} عقار عندك (${fmt(v)} للعقار)`, kind: 'bad', amount: v * n, sign: '-' } : { text: 'مالكش عقارات، هتنجو من الضريبة', kind: 'good' }; }
     }
   }
-  /** لوحة تفاصيل الكارت العادي — نفس أسلوب لوحة الأسطوري بشكل مدمج */
+  /** لوحة تفاصيل الكارت العادي، نفس أسلوب لوحة الأسطوري بشكل مدمج */
   cardPanel(card: CardDef, idx: number): { kind: 'good' | 'bad' | 'warn' | 'info'; big: string; bigUnit?: string; bigLabel: string; who: string; steps: string[] } {
     const e = this.cardEffect(card, idx);
     const fx = card.fx;
@@ -3498,7 +3498,7 @@ export class Engine {
       this.checkGroupCele(w.idx, a.tile);
       this.book('مزاد', w.idx, null, a.bid, t.name);
       a.status = 'sold';
-      a.message = `${t.name} ل${w.name} — اتباعت بـ ${fmt(a.bid)} · الفلوس للبنك`;
+      a.message = `${t.name} ل${w.name}، اتباعت بـ ${fmt(a.bid)} · الفلوس للبنك`;
       sfx.bang();
       this.pop(w.idx, -a.bid);
       this.burst(a.tile, w.color);
@@ -3506,7 +3506,7 @@ export class Engine {
       this.s.players.forEach((o) => { if (o.idx !== w.idx && !o.bankrupt) this.mood(o.idx, 'sad', 2600); });
       for (const cue of auctionCues('sold')) voice.playAuction(cue, this.country.id);
       voice.play(w.id, 'auction-win');
-      /* كل من زايد فعلًا ولم يفز (وغير مفلس) يسمع جملة الخسارة — لا مجرد الحاضرين */
+      /* كل من زايد فعلًا ولم يفز (وغير مفلس) يسمع جملة الخسارة، لا مجرد الحاضرين */
       for (const o of this.s.players) if (o.idx !== w.idx && !o.bankrupt && this.auctionBidders.has(o.idx)) voice.play(o.id, 'auction-lose');
       this.auctionBidders.clear();
       this.toast(`${w.name} كسب مزاد ${t.name} بـ ${fmt(a.bid)} 🔨`, 'good', { icon: '🔨', title: 'فاز بالمزاد', reason: t.name, amount: a.bid, sign: '-', who: w.name });
@@ -3534,7 +3534,7 @@ export class Engine {
     a.timeLeft = Math.max(a.timeLeft, 7);
     a.maxTime = Math.max(a.maxTime, 15);
     for (const cue of auctionCues('bid', { first: firstBid })) voice.playAuction(cue, this.country.id);
-    /* صوت المزايدة الروتيني اتشال — المهم: صوت البيع (bang) */
+    /* صوت المزايدة الروتيني اتشال، المهم: صوت البيع (bang) */
     this.mood(idx, 'cheer', 1200);
     this.emit();
     return true;
@@ -3589,7 +3589,7 @@ export class Engine {
   mortgage(tile: number): boolean {
     const st = this.s.props[tile];
     if (!st || st.owner === null || st.mortgaged || st.level > 0) return false;
-    if (st.debt) return false; // تعارض: ممنوع رهن عقار لسه عليه أقساط للبنك — سدّد مبكرًا الأول
+    if (st.debt) return false; // تعارض: ممنوع رهن عقار لسه عليه أقساط للبنك، سدّد مبكرًا الأول
     const p = this.P(st.owner);
     const t = this.board[tile];
     if (t.group && this.groupTiles(t.group).some((g) => (this.s.props[g.i]?.level ?? 0) > 0)) return false;
@@ -3616,7 +3616,7 @@ export class Engine {
     this.pop(st.owner, -total);
     this.book('سداد مبكر', st.owner, null, total, `${this.board[tile].name} (${st.debt.left} قسط)`);
     st.debt = null;
-    this.toast(`${p.name} سدد أقساط ${this.board[tile].name} كلها مبكرًا: ${fmt(total)} 💳`, 'good', { icon: '💳', title: 'سداد مبكر', reason: `${this.board[tile].name} بقى ملكك كامل — تقدر ترهنه أو تتداوله`, amount: total, sign: '-', who: p.name });
+    this.toast(`${p.name} سدد أقساط ${this.board[tile].name} كلها مبكرًا: ${fmt(total)} 💳`, 'good', { icon: '💳', title: 'سداد مبكر', reason: `${this.board[tile].name} بقى ملكك كامل، تقدر ترهنه أو تتداوله`, amount: total, sign: '-', who: p.name });
     this.persist();
     this.emit();
     return true;

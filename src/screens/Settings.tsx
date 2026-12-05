@@ -25,7 +25,7 @@ function Level({
 }) {
   const pct = Math.round(value * 100);
   return (
-    <div className={`flex items-center gap-2 ${disabled ? 'opacity-40' : ''}`}>
+    <div className={`flex min-w-0 items-center gap-2 ${disabled ? 'opacity-40' : ''}`}>
       <input
         type="range"
         min={0}
@@ -35,14 +35,14 @@ function Level({
         disabled={disabled}
         aria-label={label}
         onChange={(e) => onChange(Number(e.target.value) / 100)}
-        className="vc-range w-[110px] cursor-pointer appearance-none disabled:cursor-not-allowed sm:w-[170px]"
+        className="vc-range w-[56px] cursor-pointer appearance-none disabled:cursor-not-allowed sm:w-[170px]"
         style={{
           /* الصفر من الشمال والامتلاء ناحية اليمين */
           direction: 'ltr',
           background: `linear-gradient(90deg,var(--c-gold) 0%,var(--c-orange) ${pct}%,var(--g-indigo-16) ${pct}%,var(--g-indigo-16) 100%)`,
         }}
       />
-      <span className="w-[38px] shrink-0 rounded-lg bg-[var(--c-panel2)]/8 py-0 text-center text-[length:var(--g-fs-11)] font-black tabular-nums text-[var(--c-panel2)]">
+      <span className="w-[34px] shrink-0 rounded-lg bg-[var(--c-panel2)]/8 py-0 text-center text-[length:var(--g-fs-11)] font-black tabular-nums text-[var(--c-panel2)]">
         {pct}%
       </span>
     </div>
@@ -50,7 +50,7 @@ function Level({
 }
 
 /**
- * مفتاح تبديل — اتجاه RTL: المقبض يبدأ يمين (مقفول) وينزلق شمال لما يتفتح،
+ * مفتاح تبديل، اتجاه RTL: المقبض يبدأ يمين (مقفول) وينزلق شمال لما يتفتح،
  * مع توهّج أخضر وحلقة داخلية وسرعة انتقال ناعمة.
  */
 function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -99,7 +99,7 @@ function Row({
 }) {
   return (
     <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-[var(--g-light-85)] px-2.5 py-2 ring-1 ring-[var(--c-panel2)]/10 transition-colors hover:bg-white">
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-[92px] flex-1 items-center gap-2.5">
         <span
           className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[length:var(--g-fs-15)]"
           style={{ background: `color-mix(in srgb, ${tint} 15%, transparent)`, boxShadow: `inset 0 0 0 1.5px color-mix(in srgb, ${tint} 34%, transparent)`, color: tint }}
@@ -108,7 +108,7 @@ function Row({
           {icon}
         </span>
         <div className="min-w-0 text-right">
-          <div className="truncate text-[length:var(--g-fs-14)] font-black leading-tight text-[var(--c-panel2)]">{title}</div>
+          <div className="text-[length:var(--g-fs-14)] font-black leading-tight text-[var(--c-panel2)]">{title}</div>
           {hint && <div className="mt-0 text-[length:var(--g-fs-11)] font-bold leading-snug text-[var(--c-panel2)]/78">{hint}</div>}
         </div>
       </div>
@@ -171,7 +171,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
 
   const testVoice = () => {
     const ok = voice.play('youssef', 'turn-start');
-    setNote(ok ? 'بيشتغل ✓ — لو مش سامع ارفع المستوى' : 'مفيش ملف صوت متاح دلوقتي');
+    setNote(ok ? 'بيشتغل ✓، لو مش سامع ارفع المستوى' : 'مفيش ملف صوت متاح دلوقتي');
   };
 
   const savedInfo = saved ? `${countryOf(saved.countryId).nameAr} · جولة ${saved.round}/${saved.total}` : null;
@@ -197,7 +197,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         {/* الصوت */}
         <Section icon={<Glyph name="volume" size={16} />} title="الصوت" tint={['var(--k-7d4bff)', 'var(--k-4a1fbf)']}>
           <VoiceToggleButton className="mb-0.5" />
-          <Row icon={<Glyph name="sliders" size={16} />} title="مستوى الصوت" hint={muted ? 'مقفول — الأصوات متوقفة' : 'مستوى ثابت لكل الجمل'} tint="var(--c-violet2)">
+          <Row icon={<Glyph name="sliders" size={16} />} title="مستوى الصوت" hint={muted ? 'مقفول، الأصوات متوقفة' : 'مستوى ثابت لكل الجمل'} tint="var(--c-violet2)">
             <Level label="مستوى أصوات الشخصيات" value={vvol / 100} disabled={muted} onChange={setVoiceVol} />
           </Row>
           <Row icon={<Glyph name="city" size={16} />} title="تعليق على الأماكن" hint="Zephyr يقول اسم المكان اللي وقفت عليه" tint="var(--k-e07b00)">

@@ -31,7 +31,7 @@ export default function CardQA() {
         <img id="new" src={url} alt={card ? card.title : 'card'} style={{ width: 360, borderRadius: 22, boxShadow: '0 24px 60px rgba(0,0,0,.6)' }} />
       </div>
       <div style={{ color: '#ffd23f', fontFamily: 'Cairo, sans-serif', fontSize: 15, fontWeight: 800 }}>
-        {deck} #{i} · {card ? card.title : '—'} · {list.length} كارت في الديك
+        {deck} #{i} · {card ? card.title : '-'} · {list.length} كارت في الديك
       </div>
     </div>
   );

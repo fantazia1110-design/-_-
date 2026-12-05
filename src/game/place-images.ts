@@ -1,9 +1,9 @@
 /* =========================================================================
-   صور خانات اللوحة — محافظات ومعالم مصر
+   صور خانات اللوحة، محافظات ومعالم مصر
    -------------------------------------------------------------------------
    مصدر البيانات الوحيد: src/game/place-images.manifest.json
    استبدال مجموعة الصور = تعديل الملف JSON + وضع ملفات PNG في
-   public/images/<folder>/ — بلا أي تعديل في كود اللعبة.
+   public/images/<folder>/، بلا أي تعديل في كود اللعبة.
 
    الملفات تُقرأ نسبيًا (بلا اتصال خارجي). الخانات التي لا صورة لها
    (السويس · سوهاج · برج القاهرة) تبقى بالرسم المتجه الافتراضي.
@@ -17,24 +17,24 @@ import manifestAlex from './place-images.alex.json';
 export interface PlaceImage {
   /** رقم الخانة على اللوحة (tile.i) */
   tile: number;
-  /** اسم المكان كما هو في بيانات اللوحة — يُستخدم للتحقق */
+  /** اسم المكان كما هو في بيانات اللوحة، يُستخدم للتحقق */
   name: string;
   /** اسم الملف داخل public/images/<countryId>/ */
   file: string;
 }
 
-/** صندوق المحتوى المرئي داخل الصورة كنِسَب (0..1) — يُحسب من قناة الشفافية */
+/** صندوق المحتوى المرئي داخل الصورة كنِسَب (0..1)، يُحسب من قناة الشفافية */
 export interface ContentRect { x: number; y: number; w: number; h: number }
 
 /** شكل سجل الصورة الواحدة في المانيفست */
 export interface PlaceImage {
   /** رقم الخانة على اللوحة (tile.i) */
   tile: number;
-  /** اسم المكان كما هو في بيانات اللوحة — يُستخدم للتحقق */
+  /** اسم المكان كما هو في بيانات اللوحة، يُستخدم للتحقق */
   name: string;
   /** اسم الملف داخل public/images/<folder>/ */
   file: string;
-  /** حدود المجسم داخل الصورة (شفافية) — تُحسب آليًا وتُستخدم لتكبير العرض */
+  /** حدود المجسم داخل الصورة (شفافية)، تُحسب آليًا وتُستخدم لتكبير العرض */
   content?: ContentRect;
 }
 
@@ -67,16 +67,16 @@ export interface PlaceImageManifest {
   images: PlaceImage[];
 }
 
-/** المانيفست الكامل — مصدر الحقيقة الوحيد لأسماء الملفات وربطها بالخانات */
+/** المانيفست الكامل، مصدر الحقيقة الوحيد لأسماء الملفات وربطها بالخانات */
 export const PLACE_MANIFEST = manifest as PlaceImageManifest;
 const REGION_MANIFESTS = [manifestGiza, manifestCairo, manifestAlex] as PlaceImageManifest[];
 
-/** صور مصر — 20 صورة فقط (لا بدائل للسويس/سوهاج/برج القاهرة) */
+/** صور مصر، 20 صورة فقط (لا بدائل للسويس/سوهاج/برج القاهرة) */
 export const EGYPT_IMAGES: PlaceImage[] = PLACE_MANIFEST.images;
 
 /**
  * اسم مجلد الصور لكل دولة داخل public/images/
- * مهم: معرّف الدولة («eg») ≠ اسم المجلد («egypt») — الخلط بينهما يجعل كل
+ * مهم: معرّف الدولة («eg») ≠ اسم المجلد («egypt»)، الخلط بينهما يجعل كل
  * الطلبات تسقط على index.html (SPA fallback) فلا تظهر أي صورة.
  */
 const FOLDERS: Record<string, string> = Object.fromEntries(
@@ -93,7 +93,7 @@ const BY_COUNTRY: Record<string, Map<number, PlaceImage>> = Object.fromEntries(
 /** صندوق الشفافية الافتراضي (الصورة كلها محتوى) */
 export const FULL_RECT: ContentRect = { x: 0, y: 0, w: 1, h: 1 };
 
-/** صندوق المحتوى لصورة خانة — الوضع الافتراضي: الصورة كلها */
+/** صندوق المحتوى لصورة خانة، الوضع الافتراضي: الصورة كلها */
 export function contentRectOf(countryId: string, tile: number): ContentRect {
   return BY_COUNTRY[countryId]?.get(tile)?.content ?? FULL_RECT;
 }
@@ -153,14 +153,14 @@ function asset(relPath: string): string {
 
 /**
  * نسخ الصورة:
- *   full  = PNG الأصلي (1147×1147 · ~1.3MB) — لا يُحمَّل تلقائيًا في الواجهة
- *   thumb = WebP 256px (~14KB)  — خانات اللوح الصغيرة
- *   mid   = WebP 512px (~50KB)  — نوافذ التفاصيل
+ *   full  = PNG الأصلي (1147×1147 · ~1.3MB)، لا يُحمَّل تلقائيًا في الواجهة
+ *   thumb = WebP 256px (~14KB) ، خانات اللوح الصغيرة
+ *   mid   = WebP 512px (~50KB) ، نوافذ التفاصيل
  * النسخ تُولَّد بـ: node scripts/make-place-thumbs.mjs
  */
 export type ImageVariant = 'full' | 'thumb' | 'mid';
 
-/** مسار الملف داخل public (بلا base) — null لو الخانة بلا صورة */
+/** مسار الملف داخل public (بلا base)، null لو الخانة بلا صورة */
 export function placeImagePath(countryId: string, tile: number, variant: ImageVariant = 'full'): string | null {
   const rec = BY_COUNTRY[countryId]?.get(tile);
   if (!rec) return null;
@@ -170,13 +170,13 @@ export function placeImagePath(countryId: string, tile: number, variant: ImageVa
   return `${folder}/${sub}/${rec.file.replace(/\.[a-z0-9]+$/i, '.webp')}`;
 }
 
-/** الرابط الجاهز لعرض الصورة — null لو لا توجد صورة */
+/** الرابط الجاهز لعرض الصورة، null لو لا توجد صورة */
 export function placeImageUrl(countryId: string, tile: number, variant: ImageVariant = 'thumb'): string | null {
   const p = placeImagePath(countryId, tile, variant);
   return p ? asset(p) : null;
 }
 
-/** صورة مجسم المترو الأيزومتريك (ركن اللوحة + نافذة التفاصيل) — WebP شفاف 512px */
+/** صورة مجسم المترو الأيزومتريك (ركن اللوحة + نافذة التفاصيل)، WebP شفاف 512px */
 export function metroImageUrl(countryId: string = 'egypt'): string {
   return asset(`images/${imageFolderOf(countryId)}/metro_island.webp`);
 }

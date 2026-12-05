@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 /* =========================================================================
-   رسّام وش الكارت (كانڤاس 2D بس، من غير ثري) — نفس الوش اللي بيترسم على
+   رسّام وش الكارت (كانڤاس 2D بس، من غير ثري)، نفس الوش اللي بيترسم على
    الكروت ثلاثية الأبعاد، وبيترسم منه صورة الكارت في الديالوج بدقة الجهاز.
    ========================================================================= */
 export const RAR = {
@@ -61,21 +61,21 @@ export function useFacesReady() {
 
 /* تلات نسخ لكارت المحكمة: نفس التخطيط بالظبط، عيلة اللون بس هي اللي بتتغير.
    بتتفتح من صفحة الفحص: ?p=card&deck=stamp&i=0&v=a|b|c */
-/* كارت المحكمة — إعادة تركيب: لون حكم واحد + رمادي/أسود محايد بس.
+/* كارت المحكمة، إعادة تركيب: لون حكم واحد + رمادي/أسود محايد بس.
    الفرق بين النسخ في التركيب والوزن، مش في اللون. */
 export const COURT_ACCENT = '#c8102e';
-/* النسخة اللي بتتشحن في اللعبة — ب (الوزن تحت الاسم + إطار شعرة) */
+/* النسخة اللي بتتشحن في اللعبة، ب (الوزن تحت الاسم + إطار شعرة) */
 export const COURT_DEFAULT = 'b';
 export const COURT_VARIANTS = {
-  /* a: خط ثقيل — إطار مزدوج تقيل + أيقونة كبيرة silhouette + خط لون جنب الاسم */
+  /* a: خط ثقيل، إطار مزدوج تقيل + أيقونة كبيرة silhouette + خط لون جنب الاسم */
   a: { frame: COURT_ACCENT, weight: 'heavy', frameLines: 2, frameW: 4, iconScale: 0.82, barRule: 6, descAlign: 'center' },
-  /* b: رفيع — إطار شعرة + الأيقونة جوه حلقة رقيقة + الاسم بخط سفلي */
+  /* b: رفيع، إطار شعرة + الأيقونة جوه حلقة رقيقة + الاسم بخط سفلي */
   b: { frame: COURT_ACCENT, weight: 'hair', frameLines: 1, frameW: 1.5, iconScale: 0.74, barRule: 0, descAlign: 'center', barUnderline: 2 },
-  /* c: مختوم — قرص لون ممتلئ والأيقونة محفورة بلون الخلفية + إطار في الأركان بس */
+  /* c: مختوم، قرص لون ممتلئ والأيقونة محفورة بلون الخلفية + إطار في الأركان بس */
   c: { frame: COURT_ACCENT, weight: 'stamp', frameLines: 0, frameW: 3, iconScale: 0.78, barRule: 0, descAlign: 'center', inverted: true },
 };
 
-/* نسخ كارت المحكمة القديمة (تلوين بس) — للمقارنة على صفحة الفحص: &legacy=1 */
+/* نسخ كارت المحكمة القديمة (تلوين بس)، للمقارنة على صفحة الفحص: &legacy=1 */
 export const COURT_VARIANTS_OLD = {
   a: { frame: '#8e1622', body: ['#1c0509', '#4e0c16', '#0b0205'], glow: '#a3142a', ring: '#c41e3a', ringStyle: 'ruby',
        disc: ['#3a0b14', '#20060c', '#0a0205'], title: '#ffffff', ticks: '#c41e3aaa', badge: ['#c41e3a', '#5c0710'] },
@@ -116,7 +116,7 @@ function warnTri(c, cx, cy, s) {
    لون واحد للحكم، والباقي رمادي/أسود محايد. مفيش أشعة ولا شبكة ولا معينات ولا شرطات ساعة. */
 const CN = { ink0: '#070709', ink1: '#0d0d10', ink2: '#141418', ink3: '#1b1b21', line: '#2b2b33', text: '#f4f4f6', dim: '#a9a9b2' };
 
-/* أرقام بعرض ثابت (tabular) — الكانفس مفيهاش font-variant-numeric، فبنرسم رقم رقم بعرض واحد */
+/* أرقام بعرض ثابت (tabular)، الكانفس مفيهاش font-variant-numeric، فبنرسم رقم رقم بعرض واحد */
 function tabWidth(c, str) {
   const save = c.font; c.font = save;
   let w = 0; const dw = Math.max(...'0123456789'.split('').map((d) => c.measureText(d).width));
@@ -200,7 +200,7 @@ export function makeCourtCanvas(card, scale = TEXS, V = COURT_VARIANTS[COURT_DEF
     c.fillStyle = '#ffb3bc'; drawTab(c, card.val, GW / 2, 992); c.restore();
   }
 
-  /* الإطار: خط اللون الرفيع بس — والباقي محايد */
+  /* الإطار: خط اللون الرفيع بس، والباقي محايد */
   c.restore();
   c.save();
   if (V.frameLines >= 1) { c.lineWidth = V.frameW; c.strokeStyle = A; rrect(c, 12, 12, GW - 24, GH - 24, 40); c.stroke(); }
@@ -217,14 +217,14 @@ export function makeCourtCanvas(card, scale = TEXS, V = COURT_VARIANTS[COURT_DEF
 }
 
 export function makeFrontCanvas(card, scale = TEXS, frame = null) {
-  /* لو الحرف لسه مش محمّل، الرسمة دي هتطلع مربع — بنطلب الحرف وبنعيد الرسم لما يوصل */
+  /* لو الحرف لسه مش محمّل، الرسمة دي هتطلع مربع، بنطلب الحرف وبنعيد الرسم لما يوصل */
   if (card && card.icon) preloadIcons(card.icon);
   const cv = document.createElement('canvas'); cv.width = Math.round(GW * scale); cv.height = Math.round(GH * scale); const c = cv.getContext('2d'); c.scale(scale, scale);
   const R = RAR[card.r] || RAR.gold;
-  /* كارت المحكمة ليه رسمة مبنية من جديد (تركيب مش تلوين) — legacy بيرجّع القديم للمقارنة بس */
+  /* كارت المحكمة ليه رسمة مبنية من جديد (تركيب مش تلوين)، legacy بيرجّع القديم للمقارنة بس */
   if (card.r === 'ruby' && !card.legacyCourt) return makeCourtCanvas(card, scale, COURT_VARIANTS[card.courtVar] || COURT_VARIANTS[COURT_DEFAULT]);
   const V = (card.r === 'ruby' && card.legacyCourt && card.courtVar && COURT_VARIANTS_OLD[card.courtVar]) ? COURT_VARIANTS_OLD[card.courtVar] : null;
-  /* R.hex رقم للثري، والتدرج محتاج نص — بنحوّله مرة واحدة */
+  /* R.hex رقم للثري، والتدرج محتاج نص، بنحوّله مرة واحدة */
   const RH = typeof R.hex === 'string' ? R.hex : '#' + R.hex.toString(16).padStart(6, '0');
   c.clearRect(0, 0, GW, GH);
   rrect(c, 0, 0, GW, GH, 44); c.save(); c.clip();
@@ -272,7 +272,7 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
     c.save(); c.globalAlpha = .5; c.strokeStyle = '#ffe1e4'; c.lineWidth = 4;
     for (const sx of [-1, 1]) { const bx = GW / 2 + sx * (cw / 2 - 22); for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(bx + k * 9 - 7, 74); c.lineTo(bx + k * 9 + 5, 102); c.stroke(); } }
     c.restore();
-    /* مثلث التحذير مرسوم بالمسارات (canvas مش بيعرض مكوّن SVG من React) — بديل الإيموجي */
+    /* مثلث التحذير مرسوم بالمسارات (canvas مش بيعرض مكوّن SVG من React)، بديل الإيموجي */
     const tx = GW / 2 + (triS + triGap) / 2;
     c.fillStyle = '#fff3f4'; c.fillText(chipT, tx, 90);
     warnTri(c, tx - chipTw / 2 - triGap - triS / 2, 90, triS);
@@ -286,7 +286,7 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   g = c.createLinearGradient(0, py, 0, py + 104); g.addColorStop(0, '#1b2444'); g.addColorStop(1, '#070b18'); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent';
   c.lineWidth = 5; c.strokeStyle = (V && V.ringStyle === 'gold') ? goldGrad(c, 0, py, GW, py + 104) : R.warn ? rarityGrad(c, V ? V.ring : RH, 0, py, GW, py + 104) : goldGrad(c, 0, py, GW, py + 104); c.stroke();
   c.globalAlpha = .18; c.fillStyle = '#fff'; c.fillRect(60, py + 4, GW - 120, 36); c.globalAlpha = 1;
-  /* العنوان بيصغّر نفسه لو عدّى عرض اللوحة — ممنوع يتقص من الجناب */
+  /* العنوان بيصغّر نفسه لو عدّى عرض اللوحة، ممنوع يتقص من الجناب */
   let tf = 62; c.direction = 'rtl';
   do { c.font = `900 ${tf}px Cairo`; if (c.measureText(card.title).width <= 560 || tf <= 40) break; tf -= 3; } while (true);
   c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -295,7 +295,7 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   if (V) { tg.addColorStop(0, V.title); tg.addColorStop(.55, V.title); tg.addColorStop(1, V.title); }
   else if (R.warn) { tg.addColorStop(0, '#ffffff'); tg.addColorStop(.55, '#fffafb'); tg.addColorStop(1, '#fff2f4'); }
   else { tg.addColorStop(0, '#fffef0'); tg.addColorStop(.55, '#ffdd55'); tg.addColorStop(1, '#e8a412'); } c.fillStyle = tg; c.shadowColor = '#000'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillText(card.title, GW / 2, py + 56); c.restore();
-  /* الوصف: منطقة آمنة فوق شريط الديالوج (y 790..905) — الخط بيصغّر لحد ما النص كله يدخل، ومفيش قصّ أسطر أبدًا */
+  /* الوصف: منطقة آمنة فوق شريط الديالوج (y 790..905)، الخط بيصغّر لحد ما النص كله يدخل، ومفيش قصّ أسطر أبدًا */
   c.save(); c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.shadowColor = '#000'; c.shadowBlur = 9; c.shadowOffsetY = 2;
   const ZT = 776, ZB = 916;
   let df = 37, lines = [];
@@ -317,7 +317,7 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   // grain
   const r = rng(card.id.length * 977 + card.icon.codePointAt(0)); c.save(); c.globalAlpha = .05; for (let i = 0; i < 5000; i++) { c.fillStyle = r() > .5 ? '#fff' : '#000'; c.fillRect(r() * GW, r() * GH, 2, 2); } c.restore();
   c.restore();
-  // frame (on top, unclipped edges) — لو فيه لون ندرة، الإطار كله يترسم بيه من غير أي دهبي
+  // frame (on top, unclipped edges)، لو فيه لون ندرة، الإطار كله يترسم بيه من غير أي دهبي
   const FG = frame ? (x0, y0, x1, y1) => rarityGrad(c, frame, x0, y0, x1, y1) : (x0, y0, x1, y1) => goldGrad(c, x0, y0, x1, y1);
   c.lineWidth = 26; c.strokeStyle = FG(0, 0, GW, GH); rrect(c, 13, 13, GW - 26, GH - 26, 36); c.stroke();
   c.lineWidth = 3; c.strokeStyle = frame ? 'rgba(255,255,255,.7)' : '#fff7c9aa'; rrect(c, 4, 4, GW - 8, GH - 8, 42); c.stroke();
@@ -325,12 +325,12 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   c.lineWidth = 2; c.strokeStyle = frame ? shade(frame, .45) + 'b3' : R.c + '99'; rrect(c, 40, 40, GW - 80, GH - 80, 20); c.stroke();
   // corner studs
   for (const [x, y] of [[44, 44], [GW - 44, 44], [44, GH - 44], [GW - 44, GH - 44]]) { const gg = c.createRadialGradient(x - 4, y - 4, 1, x, y, 14); gg.addColorStop(0, frame ? shade(frame, .8) : '#fff'); gg.addColorStop(.5, frame ? shade(frame, .15) : '#f0c050'); gg.addColorStop(1, frame ? shade(frame, -.5) : '#6a4408'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); }
-  /* تلوين موحّد: الكارت كله (أرت + إطار) بياخد هيو الندرة — نفس شكل الديالوج، لون واحد بس */
+  /* تلوين موحّد: الكارت كله (أرت + إطار) بياخد هيو الندرة، نفس شكل الديالوج، لون واحد بس */
   if (frame && !V) { c.save(); c.globalCompositeOperation = 'hue'; c.fillStyle = frame; c.fillRect(0, 0, GW, GH); c.restore(); }
   return cv;
 }
 
-/* وش الكارت كرابط صورة جاهز للعرض في الديالوج — دقة عالية ثابتة + كاش */
+/* وش الكارت كرابط صورة جاهز للعرض في الديالوج، دقة عالية ثابتة + كاش */
 const _urlCache = {};
 export function cardFaceUrl(card, scale = 2, frame = null) {
   /* الكروت الأسطورية بتشارك كروت عادية في نفس الـ id، فالكاش لازم يفرّق بالديك والعنوان */

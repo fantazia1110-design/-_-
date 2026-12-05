@@ -1,5 +1,5 @@
 /* =========================================================================
-   طبقة الشبكة للأونلاين — Multiplayer transport
+   طبقة الشبكة للأونلاين، Multiplayer transport
    -------------------------------------------------------------------------
    ملاحظة صريحة: GitHub Pages استضافة ثابتة (static hosting) ولا يمكنها
    تشغيل خادم مباريات. لذلك هذا الملف لا "ي pretending" وجود اتصال:
@@ -127,7 +127,7 @@ class WebSocketClient implements MultiplayerClient {
 
 /**
  * يُرجع عميل حقيقي فقط لو كان `VITE_MULTIPLAYER_URL` مضبوطًا.
- * غير ذلك يُرجع null — وبالتالي الواجهة لا تعرض أي حالة اتصال ناجحة.
+ * غير ذلك يُرجع null، وبالتالي الواجهة لا تعرض أي حالة اتصال ناجحة.
  */
 export function createMultiplayerClient(): MultiplayerClient | null {
   if (!isMultiplayerConfigured()) return null;

@@ -1,5 +1,5 @@
 /**
- * أعلام الدول العربية الـ22 — رسم SVG داخلي بالكامل.
+ * أعلام الدول العربية الـ22، رسم SVG داخلي بالكامل.
  * لا روابط خارجية · لا رموز ISO في الواجهة · يعمل بدون خطوط إيموجي.
  * كل علم بنسبة 3:2 داخل viewBox 60×40.
  */
@@ -35,7 +35,7 @@ const SIGNS: Record<string, ReactNode> = {
   eg: (
     <>
       {BAND(0, '#CE1126')}{BAND(13.33, '#FFFFFF')}{BAND(26.67, '#000000')}
-      {/* نسر صلاح الدين — مبسّط */}
+      {/* نسر صلاح الدين، مبسّط */}
       <path d="M30 17.2l3.4 3.2-1.3.6.9 3.2-3-1.6-3 1.6.9-3.2-1.3-.6z" fill="#C09300" />
     </>
   ),
@@ -87,7 +87,7 @@ const SIGNS: Record<string, ReactNode> = {
   sa: (
     <>
       <rect width="60" height="40" fill="#006C35" />
-      {/* الشهادتان + السيف — خطوط رمزية */}
+      {/* الشهادتان + السيف، خطوط رمزية */}
       <path d="M14 15h26M16 18.5h22M18 22h18" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" fill="none" />
       <path d="M12 28h34M40 26.4l4 1.6-4 1.6" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" fill="none" />
     </>
@@ -128,7 +128,7 @@ const SIGNS: Record<string, ReactNode> = {
       <rect x="15" y="13.34" width="45" height="13.33" fill="#CE1126" />
       <rect x="15" y="26.67" width="45" height="13.33" fill="#007A3D" />
       <rect width="15" height="40" fill="#CE1126" />
-      {/* الشعار — خنجر مبسّط */}
+      {/* الشعار، خنجر مبسّط */}
       <path d="M7.5 8l2 6-1 1-1-1.5L6.5 15l-1-1z" fill="#fff" />
       <path d="M4 18h7M3 20.5h9" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" />
     </>
@@ -151,7 +151,7 @@ const SIGNS: Record<string, ReactNode> = {
       <rect width="60" height="40" fill="#FFFFFF" />
       <rect width="60" height="10" fill="#EE161F" />
       <rect y="30" width="60" height="10" fill="#EE161F" />
-      {/* الأرزة — مبسّطة */}
+      {/* الأرزة، مبسّطة */}
       <path d="M30 11l6 9h-2.6l4 7h-4.2l2.6 5H24.2l2.6-5h-4.2l4-7H24z" fill="#007A3D" />
       <rect x="28.9" y="31" width="2.2" height="4" fill="#7A5230" />
     </>
@@ -252,7 +252,7 @@ const SIGNS: Record<string, ReactNode> = {
 
 export const FLAG_IDS = Object.keys(SIGNS);
 
-/** علم دولة — يرجع null لو المعرّف غير معروف */
+/** علم دولة، يرجع null لو المعرّف غير معروف */
 export function Flag({ id, className = '', title }: { id: string; className?: string; title?: string }) {
   const art = SIGNS[id];
   if (!art) return null;
@@ -272,7 +272,7 @@ export function Flag({ id, className = '', title }: { id: string; className?: st
   );
 }
 
-/** علم داخل إطار مستدير — الشكل المستخدم في كل الواجهة */
+/** علم داخل إطار مستدير، الشكل المستخدم في كل الواجهة */
 export function FlagBadge({ id, className = '', size = 28, title }: { id: string; className?: string; size?: number; title?: string }) {
   return (
     <span

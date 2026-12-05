@@ -12,8 +12,8 @@ import type { ConnectionState, RoomSnapshot } from '../net/multiplayer';
 import { sfx } from '../game/sfx';
 
 const STATE_TEXT: Record<ConnectionState, { text: string; color: string }> = {
-  unconfigured: { text: 'غير متصل — لا يوجد خادم', color: 'var(--c-red)' },
-  idle: { text: 'جاهز — اضغط إنشاء أو انضمام', color: 'var(--k-8a7fbb)' },
+  unconfigured: { text: 'غير متصل، لا يوجد خادم', color: 'var(--c-red)' },
+  idle: { text: 'جاهز، اضغط إنشاء أو انضمام', color: 'var(--k-8a7fbb)' },
   connecting: { text: 'بيحاول يتصل…', color: 'var(--c-gold-deep2)' },
   connected: { text: 'متصل بالخادم', color: 'var(--c-green2)' },
   error: { text: 'فشل الاتصال بالخادم', color: 'var(--c-red)' },
@@ -21,7 +21,7 @@ const STATE_TEXT: Record<ConnectionState, { text: string; color: string }> = {
 
 function Requirements({ onClose }: { onClose: () => void }) {
   const steps: [string, string][] = [
-    ['1', 'شغّل خادم WebSocket حقيقي (Node/Socket.IO أو أي خدمة Realtime) على استضافة تدعم العمليات المستمرة — مثل Render أو Railway أو Fly.io أو VPS. GitHub Pages لا تشغّل خوادم.'],
+    ['1', 'شغّل خادم WebSocket حقيقي (Node/Socket.IO أو أي خدمة Realtime) على استضافة تدعم العمليات المستمرة، مثل Render أو Railway أو Fly.io أو VPS. GitHub Pages لا تشغّل خوادم.'],
     ['2', 'الخادم يستقبل رسائلك JSON: create_room / join_room / ready / add_bot / start / action، ويرد بـ room / error / game_start / state (التعريف موجود في src/net/multiplayer.ts).'],
     ['3', 'الخادم هو المرجع الوحيد للحالة: الغرفة، الأدوار، النرد، الشراء، المزاد. لا تُحسب النتائج على العميل.'],
     ['4', 'اضبط متغير البيئة VITE_MULTIPLAYER_URL=wss://your-server.example.com  قبل البناء أو التشغيل.'],
@@ -31,7 +31,7 @@ function Requirements({ onClose }: { onClose: () => void }) {
     <Dialog dw={720} dh={470} z={60}>
       <div dir="rtl" className="flex h-full w-full flex-col rounded-[var(--g-r-30)] border-[5px] border-[var(--th)] bg-[var(--c-cream)] p-5 text-[var(--c-ink)] shadow-[0_10px_0_var(--g-night-50)]">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-[length:var(--g-fs-28)] font-extrabold">تشغيل الأونلاين — المتطلبات</h2>
+          <h2 className="font-display text-[length:var(--g-fs-28)] font-extrabold">تشغيل الأونلاين، المتطلبات</h2>
           <button onClick={onClose} className="btn-3d grid h-9 w-9 place-items-center rounded-full bg-[var(--th)] text-lg font-black text-white">✕</button>
         </div>
         <div className="scroll-y mt-2 flex flex-1 flex-col gap-2 overflow-y-auto pl-1">
@@ -133,7 +133,7 @@ export function OnlineRoom({
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-[length:var(--g-fs-32)] font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)]">اللعب أونلاين</h2>
-            <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/70">غرفة خاصة بكود — من 2 إلى 4 لاعبين</p>
+            <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/70">غرفة خاصة بكود، من 2 إلى 4 لاعبين</p>
           </div>
           <span className="rounded-full px-3 py-1 text-[length:var(--g-fs-12)] font-black text-white shadow-[0_3px_0_var(--g-black-30)]" style={{ background: state.color }}>{state.text}</span>
         </div>
@@ -146,7 +146,7 @@ export function OnlineRoom({
               <div className="min-w-0 flex-1">
                 <div className="font-display text-[length:var(--g-fs-20)] font-extrabold text-[var(--c-gold)]">اللعب الجماعي غير متاح حاليًا</div>
                 <p className="mt-0.5 text-[length:var(--g-fs-12-5)] font-extrabold leading-snug text-white/85">
-                  اللعبة منشورة على GitHub Pages (استضافة ثابتة) — لا يمكنها استضافة خادم مباريات.
+                  اللعبة منشورة على GitHub Pages (استضافة ثابتة)، لا يمكنها استضافة خادم مباريات.
                   الواجهة والبروتوكول جاهزين في الكود، لكن <b>لا يوجد اتصال حقيقي</b>، ولذلك أزرار الإنشاء والانضمام والبدء معطّلة.
                 </p>
               </div>
@@ -185,7 +185,7 @@ export function OnlineRoom({
             <Card tone="glass" className="flex flex-col gap-2 p-3">
               <div className="text-sm font-black text-white">غرفة جديدة</div>
               <Button variant="gold" size="md" disabled={!configured} onClick={createRoom} className="w-full">إنشاء غرفة خاصة</Button>
-              <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">الكود بيتم توليده على الخادم لضمان إنه فريد — مش على المتصفح.</p>
+              <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">الكود بيتم توليده على الخادم لضمان إنه فريد، مش على المتصفح.</p>
             </Card>
 
             <Card tone="glass" className="flex flex-col gap-2 p-3">
@@ -198,7 +198,7 @@ export function OnlineRoom({
                 />
                 <Button variant="green" size="md" disabled={!configured || !isValidRoomCode(joinCode)} onClick={joinRoom} className="!px-4">دخول</Button>
               </div>
-              <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">6 حروف/أرقام — من غير حروف ملتبسة (بدون O/0/I/1).</p>
+              <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">6 حروف/أرقام، من غير حروف ملتبسة (بدون O/0/I/1).</p>
             </Card>
           </div>
 
@@ -226,7 +226,7 @@ export function OnlineRoom({
                   <span className="text-[length:var(--g-fs-38)] opacity-70"><Glyph name="users" size={38} /></span>
                   <div className="text-[length:var(--g-fs-13)] font-black text-white/80">لا توجد غرفة بعد</div>
                   <p className="text-[length:var(--g-fs-11-5)] font-bold leading-snug text-white/55">
-                    {configured ? 'اعمل غرفة أو انضم بكود، وهتلاقي اللاعبين هنا بحالة الجاهزية.' : 'مافيش بيانات وهمية — اللاعبون هيظهروا هنا فقط بعد اتصال حقيقي بالخادم.'}
+                    {configured ? 'اعمل غرفة أو انضم بكود، وهتلاقي اللاعبين هنا بحالة الجاهزية.' : 'مافيش بيانات وهمية، اللاعبون هيظهروا هنا فقط بعد اتصال حقيقي بالخادم.'}
                   </p>
                 </div>
               )}
@@ -253,7 +253,7 @@ export function OnlineRoom({
               </Button>
             </div>
             <div className="text-[length:var(--g-fs-10-5)] font-bold text-white/50">
-              {!room ? 'ابدأ بعد إنشاء/الانضمام لغرفة على الخادم.' : !isHost ? 'صاحب الغرفة فقط هو اللي يبدأ.' : room.players.length < 2 ? 'محتاج لاعب تاني على الأقل.' : 'كل اللاعبين جاهزين — تقدر تبدأ.'}
+              {!room ? 'ابدأ بعد إنشاء/الانضمام لغرفة على الخادم.' : !isHost ? 'صاحب الغرفة فقط هو اللي يبدأ.' : room.players.length < 2 ? 'محتاج لاعب تاني على الأقل.' : 'كل اللاعبين جاهزين، تقدر تبدأ.'}
             </div>
           </Card>
         </div>

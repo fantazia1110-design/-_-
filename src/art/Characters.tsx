@@ -248,7 +248,7 @@ export function CharacterClassic({
 
 
 /* ---------------- المسجون (نفس ستايل شخصيات اللعبة) ---------------- */
-/** جسم + وش المسجون في مساحة 120×140 — بيتحط جوه <svg> أو <g> (زي رسمة خانة السجن) */
+/** جسم + وش المسجون في مساحة 120×140، بيتحط جوه <svg> أو <g> (زي رسمة خانة السجن) */
 export function PrisonerFigure() {
   const sk = { s: '#D9A066', d: '#BC834D' };
   const torso = 'M14 140 Q14 104 44 98 L76 98 Q106 104 106 140Z';
@@ -294,7 +294,7 @@ export function PrisonerHands({ xl = 24, xr = 96, y = 96 }: { xl?: number; xr?: 
 
 /* ---------------- Dallal (auctioneer) ---------------- */
 /**
- * الدلال — راجل المزاد بثلاث هيئات (يختار اللاعب من الإعدادات)
+ * الدلال، راجل المزاد بثلاث هيئات (يختار اللاعب من الإعدادات)
  * -------------------------------------------------------------------------
  *   saeedi : صعيدي بعمامة وجلابية وصدرية
  *   beach  : قميص مشجّر وكأنه على البحر
@@ -568,14 +568,14 @@ const CHAR3D: Record<CharId, string> = {
   karim: 'images/chars/karim.webp',
   mona: 'images/chars/mona.webp',
 };
-/** تعبيرات الوش 3D لكل شخصية — win ترث cheer و lose ترث sad، والافتراضي صورة idle */
+/** تعبيرات الوش 3D لكل شخصية، win ترث cheer و lose ترث sad، والافتراضي صورة idle */
 const CHAR3D_MOOD: Partial<Record<CharId, Partial<Record<Mood, string>>>> = {
   youssef: { cheer: 'images/chars/youssef_cheer.webp', sad: 'images/chars/youssef_sad.webp', wow: 'images/chars/youssef_wow.webp' },
   layla: { cheer: 'images/chars/layla_cheer.webp', sad: 'images/chars/layla_sad.webp', wow: 'images/chars/layla_wow.webp' },
   karim: { cheer: 'images/chars/karim_cheer.webp', sad: 'images/chars/karim_sad.webp', wow: 'images/chars/karim_wow.webp' },
   mona: { cheer: 'images/chars/mona_cheer.webp', sad: 'images/chars/mona_sad.webp', wow: 'images/chars/mona_wow.webp' },
 };
-/* التعابير المتولدة الحالية رفضها المستخدم (هوية الشخصية اتغيرت) — مقفولة لحد إعادة التوليد بقفل هوية صارم */
+/* التعابير المتولدة الحالية رفضها المستخدم (هوية الشخصية اتغيرت)، مقفولة لحد إعادة التوليد بقفل هوية صارم */
 const MOODS_LIVE = false;
 const char3dSrc = (id: CharId, mood: Mood): string => {
   const m = mood === 'win' ? 'cheer' : mood === 'lose' ? 'sad' : mood;
@@ -591,7 +591,7 @@ const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 /** مسار صورة الشخصية (نفس المصدر اللي بيستخدمه كل رسم) */
 export const charPortraitSrc = (id: CharId, mood: Mood = 'idle') => char3dSrc(id, mood);
 
-/** نفس واجهة CharacterClassic لكن بيرسم البورتريه 3D — كل الاستخدامات (أفاتار، منيو، مزاد) تترقى تلقائيًا */
+/** نفس واجهة CharacterClassic لكن بيرسم البورتريه 3D، كل الاستخدامات (أفاتار، منيو، مزاد) تترقى تلقائيًا */
 export function Character({
   id, mood = 'idle', size = 96, crop = 'bust', className = '', still = false,
 }: { id: CharId; mood?: Mood; size?: number; crop?: 'bust' | 'face'; className?: string; still?: boolean }) {
@@ -603,13 +603,13 @@ export function Character({
       style={{ width: size, height: h, overflow: crop === 'face' ? 'hidden' : 'visible' }}
       aria-label={def.name}
     >
-      {/* الحركة على الحاوية (char-wrap) — البورتريه جوه بيسيبها للحاوية عشان متتكررش */}
+      {/* الحركة على الحاوية (char-wrap)، البورتريه جوه بيسيبها للحاوية عشان متتكررش */}
       <Portrait id={id} size={size} mood={mood} still crop={crop} />
     </div>
   );
 }
 
-/** الدلال 3D بأربع هيئات (صعيدي · ساحل · بدلة · بحري) — نفس واجهة DallalClassic */
+/** الدلال 3D بأربع هيئات (صعيدي · ساحل · بدلة · بحري)، نفس واجهة DallalClassic */
 export function Dallal({ bang = false, size = 220, className = '', variant = 'saeedi' }: {
   bang?: boolean; size?: number; className?: string; variant?: DallalVariant;
 }) {

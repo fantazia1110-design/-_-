@@ -96,7 +96,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <div className="min-w-0">
             <h2 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)] ${short ? 'text-[length:var(--g-fs-30)]' : 'text-[length:var(--g-fs-38)] sm:text-[length:var(--g-fs-44)]'}`}>اختار نمط اللعب</h2>
-            <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/75 sm:text-sm">بنك الحظ 2027 — أربع طرق للعب على نفس اللوحة والقواعد</p>
+            <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/75 sm:text-sm">بنك الحظ 2027، أربع طرق للعب على نفس اللوحة والقواعد</p>
           </div>
         </div>
 
@@ -104,7 +104,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           <ModeCard
             mode="online"
             title="الغرف"
-            subtitle="غرفة خاصة بكود — العب مع أصحابك من أي مكان"
+            subtitle="غرفة خاصة بكود، العب مع أصحابك من أي مكان"
             icon={<Glyph name="globe" size={34} />}
             characters={['karim', 'mona']}
             tint={['var(--k-3f7cf0)', 'var(--k-1b3fa0)']}
@@ -116,7 +116,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           <ModeCard
             mode="quick"
             title="أونلاين"
-            subtitle="من غير كود — بندوّر لك على لاعب وتبدأ لوحدها"
+            subtitle="من غير كود، بندوّر لك على لاعب وتبدأ لوحدها"
             icon={<Glyph name="dice" size={34} />}
             characters={['youssef', 'karim']}
             tint={['var(--k-f08a3f)', 'var(--k-b4501a)']}
@@ -128,7 +128,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           <ModeCard
             mode="bots"
             title="ضد الكمبيوتر"
-            subtitle="بدون إنترنت — تحدّى ذكاء اصطناعي بثلاث مستويات"
+            subtitle="بدون إنترنت، تحدّى ذكاء اصطناعي بثلاث مستويات"
             icon={<Glyph name="bot" size={34} />}
             characters={tick % 2 ? ['layla', 'youssef'] : ['youssef', 'layla']}
             tint={['var(--k-7a4be0)', 'var(--k-4a22c4)']}
@@ -140,7 +140,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           <ModeCard
             mode="local"
             title="لاعبين على نفس الجهاز"
-            subtitle="مرّر الموبايل — كل واحد بيلعب دوره بالتبادل"
+            subtitle="مرّر الموبايل، كل واحد بيلعب دوره بالتبادل"
             icon={<Glyph name="users" size={34} />}
             characters={['mona', 'karim']}
             tint={['var(--k-2aa86a)', 'var(--k-127a45)']}

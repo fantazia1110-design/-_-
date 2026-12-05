@@ -100,7 +100,7 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, uid, isHost, mySeat]);
 
-  /* الضيوف بس اللي بيستقبلوا اللقطات — المضيف بيبث */
+  /* الضيوف بس اللي بيستقبلوا اللقطات، المضيف بيبث */
   useEffect(() => {
     if (!seatInfo || seatInfo.host) return;
     return rooms.watchState(code, (json) => {
@@ -180,7 +180,7 @@ function useViewport() {
   return vp;
 }
 
-/** إعدادات مباراة الأونلاين — بتُبنى من مقاعد الغرفة الحقيقية بعد اتصال الخادم */
+/** إعدادات مباراة الأونلاين، بتُبنى من مقاعد الغرفة الحقيقية بعد اتصال الخادم */
 const ONLINE_DEFAULTS = { rounds: 30, startCash: 15_000_000, installments: true, auctions: true, countryId: DEFAULT_COUNTRY_ID, rentGrowthPct: RENT_GROWTH_PCT };
 
 export default function App() {

@@ -1,10 +1,10 @@
 /* =========================================================================
-   قراءة الكروت بصوت عالٍ — كل كارت (عادي أو أسطوري) يتقرا كاملًا بصوت
+   قراءة الكروت بصوت عالٍ، كل كارت (عادي أو أسطوري) يتقرا كاملًا بصوت
    واللاعب ميقدرش يكمّل قبل ما القراءة تخلص، عشان كل اللاعبين تعرف الكارت.
-   - المتصفح بيقرا بالعربي (speechSynthesis) — بلا ملفات وبلا اتصال خارجي.
+   - المتصفح بيقرا بالعربي (speechSynthesis)، بلا ملفات وبلا اتصال خارجي.
    - لو القراءة الصوتية مش متاحة أو المستخدم كاتم: مهلة محسوبة من طول النص
      (نفس فكرة الإجبار، بس صامتة) عشان الكارت يتقرا بصريًا كامل.
-   - لحظة قفل الكارت القراءة بتتوقف فورًا — مفيش صوت بيفضل بعد الحدث.
+   - لحظة قفل الكارت القراءة بتتوقف فورًا، مفيش صوت بيفضل بعد الحدث.
    ========================================================================= */
 
 const VOICE_STORAGE = 'bank-elhaz-voice-v1';
@@ -41,7 +41,7 @@ function fallbackMs(text: string): number {
 let activeCancel: (() => void) | null = null;
 let activeDone: Promise<void> | null = null;
 let cardReadingActive = false;
-/** هل قراءة كارت شغالة دلوقتي — موسيقى الأسطوري بتنزل تحتها */
+/** هل قراءة كارت شغالة دلوقتي، موسيقى الأسطوري بتنزل تحتها */
 export const isCardReading = () => cardReadingActive;
 
 /* صيغة الأسطوري المعتمدة: المقدمة جوه نفس النص، من غير توقفات */
@@ -80,7 +80,7 @@ export function readCardAloud(title: string, text: string, opts?: { legend?: boo
   stopCardReading();
   speechStarted = false;
 
-  /* الأولوية للملف المسجل بصوت الراوي النهائي — نفس الصوت لكل الكروت */
+  /* الأولوية للملف المسجل بصوت الراوي النهائي، نفس الصوت لكل الكروت */
   if (opts?.id && typeof window !== 'undefined' && !voiceMuted()) {
     lastSrc = null;
     return playCardFile(opts.id).then(() => { lastSrc = 'file'; }).catch(() => {
@@ -128,7 +128,7 @@ function readCardAloudTts(title: string, text: string, opts?: { legend?: boolean
     cardReadingActive = true;
     lastSrc = 'tts';
     if (legend) {
-      /* الأسطوري (احتياطي صوت المتصفح): نفس صيغة الملف المعتمدة — مقدمة + كارت في نَفَس واحد بصوت أعمق */
+      /* الأسطوري (احتياطي صوت المتصفح): نفس صيغة الملف المعتمدة، مقدمة + كارت في نَفَس واحد بصوت أعمق */
       const say = legendFull(title, text);
       const u = mk(say, 0.92, 0.85);
       const guard = setTimeout(finish, fallbackMs(say) + 4000);
@@ -165,7 +165,7 @@ export function stopCardReading(): void {
   if (activeCancel) { const c = activeCancel; activeCancel = null; c(); }
 }
 
-/** Promise للقراءة الشغالة حاليًا (أو null) — يستعمله المحرك عشان البوت يستنى */
+/** Promise للقراءة الشغالة حاليًا (أو null)، يستعمله المحرك عشان البوت يستنى */
 export function currentCardReading(): Promise<void> | null {
   return activeDone;
 }
