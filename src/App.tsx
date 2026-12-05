@@ -278,7 +278,7 @@ export default function App() {
     <StageCtx.Provider value={stage}>
       <div ref={stageRef} style={style} className="overflow-hidden">
         {rotate && <RotateHint key={matchKey} />}
-        <div key={screen} className="h-full w-full a-fade">
+        <div key={screen} data-screen={screen} className="h-full w-full a-fade">
           {screen === 'menu' && (
             <MainMenu
               onPlay={() => setScreen('modes')}

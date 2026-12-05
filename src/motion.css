@@ -2,9 +2,19 @@
    كل شيء هنا opacity/transform بس (بتتركّب على الـGPU) ومفيش لمس للألوان ولا الأصوات ولا منطق اللعب. */
 
 /* 1) الأداء: العناصر اللي حركتها دايمة تاخد طبقة لوحدها، فالحركة ما تعيدش رسم اللوحة كلها كل فريم */
-.a-glow, .a-float, .a-float-sm, .a-ring, .a-cele, .char-idle, .eye-blink, .shine::after,
+.a-float, .a-float-sm, .a-ring, .a-cele, .char-idle, .eye-blink, .shine::after,
 [style*="token-idle"], [style*="token-hop"], [style*="ring-pulse"], [style*="target-pulse"] {
   will-change: transform;
+}
+
+/* زرار النرد: حلقة ثابتة بدل نبض box-shadow (النبض كان بيعيد رسم المنطقة حوالين الزرار كل فريم) */
+.a-glow { animation: none !important; box-shadow: 0 0 0 4px rgba(255,214,64,.55), 0 6px 0 #b8860b; }
+
+/* جوه المباراة: الحركات الزخرفية واقفة (بتفضل شغالة في القوائم والشاشات بره المباراة).
+   حركات الدور (توكن اللاعب النشط وهالته) والنرد والنوافذ ما بتتأثرش. */
+[data-screen="match"] :is(.a-float, .a-float-sm, .char-idle, .eye-blink, .a-twinkle, .a-wobble, .a-spin-slow),
+[data-screen="match"] .shine::after {
+  animation: none !important;
 }
 
 /* التاب المخفي: كل الحركات واقفة (main.tsx بيحط الكلاس) فمفيش شغل بيتراكم في الخلفية */
