@@ -66,12 +66,19 @@ if (import.meta.env.PROD) {
 
 /* لوحة قياس الأداء: تفتح بـ ?perf=1 — بتقيس فريمات المتصفح الحقيقية على جهاز المستخدم
    وبتظهر FPS وp50 وp95 وأطول فريم. مفيش أي تأثير على اللعب وهي مقفولة افتراضيًا. */
-if (typeof location !== 'undefined' && /(^|[?&])perf=1(&|$)/.test(location.search)) {
+if (typeof location !== 'undefined' && (/(^|[?&])perf=1(&|$)/.test(location.search) || location.hash === '#perf')) {
   const box = document.createElement('div');
   box.id = 'perf-hud';
   box.style.cssText = 'position:fixed;top:6px;left:6px;z-index:99998;background:rgba(8,3,24,.88);color:#fff;font:800 12px/1.35 Cairo,monospace;padding:6px 9px;border-radius:10px;border:1px solid #ffffff44;pointer-events:none;direction:ltr;white-space:pre;text-align:left';
   box.textContent = 'perf: warming up…';
-  const mount = () => document.body.appendChild(box);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = '⏱ الأداء';
+  btn.setAttribute('aria-label', 'عدّاد الأداء');
+  btn.style.cssText = 'position:fixed;top:6px;right:6px;z-index:99999;background:rgba(8,3,24,.88);color:#fff;border:1px solid #ffffff44;border-radius:10px;padding:6px 10px;font:800 11px Cairo,sans-serif;cursor:pointer';
+  let hudOn = true;
+  btn.onclick = () => { hudOn = !hudOn; box.style.display = hudOn ? 'block' : 'none'; };
+  const mount = () => { document.body.appendChild(box); document.body.appendChild(btn); };
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
   let last = 0; const deltas: number[] = [];
   const tick = (t: number) => {
@@ -80,14 +87,28 @@ if (typeof location !== 'undefined' && /(^|[?&])perf=1(&|$)/.test(location.searc
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
+  let st = { blur: 0, shadow: 0, layoutMove: 0 }; let lastSt = 0;
+  const scan = () => {
+    let blur = 0, shadow = 0, layoutMove = 0;
+    const els = document.querySelectorAll('body *');
+    for (let i = 0; i < els.length; i++) {
+      const cs = getComputedStyle(els[i] as Element);
+      if ((cs.backdropFilter && cs.backdropFilter !== 'none') || (cs.filter && cs.filter.indexOf('blur') >= 0)) blur++;
+      if (cs.boxShadow && cs.boxShadow !== 'none') shadow++;
+      if (cs.transitionProperty && /\b(left|top|right|bottom)\b/.test(cs.transitionProperty)) layoutMove++;
+    }
+    return { blur, shadow, layoutMove };
+  };
   setInterval(() => {
     if (deltas.length < 10) return;
+    const nowP = performance.now();
+    if (nowP - lastSt > 2000) { st = scan(); lastSt = nowP; }
     const s = [...deltas].sort((a, b) => a - b);
     const q = (p: number) => s[Math.min(s.length - 1, Math.floor(p * s.length))];
     const avg = s.reduce((a, b) => a + b, 0) / s.length;
     const fps = Math.round(1000 / avg);
     const over = s.filter((x) => x > 20).length;
-    box.textContent = `FPS ${fps}\np50 ${q(.5).toFixed(1)} ms\np95 ${q(.95).toFixed(1)} ms\nmax ${s[s.length - 1].toFixed(0)} ms\n>20ms ${over}/${s.length}`;
+    box.textContent = `FPS ${fps}\np50 ${q(.5).toFixed(1)} ms\np95 ${q(.95).toFixed(1)} ms\nmax ${s[s.length - 1].toFixed(0)} ms\n>20ms ${over}/${s.length}\n${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}\nblur ${st.blur}  shadow ${st.shadow}  left/top ${st.layoutMove}`;
   }, 500);
 }
 
