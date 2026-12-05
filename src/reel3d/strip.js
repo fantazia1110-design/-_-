@@ -1,7 +1,7 @@
 import { THREE, CARDS, byId, RAR, createStage, makeCard, sprite, planeSprite, Particles, softTex, hexRGB, rng, clamp, lerp, sstep, eOut3, eOut4, eBack, eIO3, eElastic } from './common.js';
 import { makeBackdrop } from './backdrop.js';
-export const DUR = 8;
-const PITCH = 1.1, T0 = .3, T1 = 1.5;
+export const DUR = 5;
+const PITCH = 1.1, T0 = .2, T1 = .95;
 let WIN = 33, N = 44;
 let S, bd, cards = [], glows = [], marker, markerTop, markerBot, P, rays, ring, ring2, flashSpr, wcard, cam0 = [0, 0, 6.3];
 /* ميلان الكارت الفائز مع لمس/سحب المستخدم بعد الكشف */

@@ -604,9 +604,9 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           {/* حلقة طاقة واحدة */}
           <div className="pointer-events-none absolute left-[26%] top-1/2 z-[1] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ border: `2px solid ${lgc}`, animation: 'legend-ring 1s .15s cubic-bezier(.1,.7,.3,1) both' }} />
           {/* الكارت بحدّه الأصلي بس — من غير إطار كبير حواليه */}
-          <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in .32s 0s cubic-bezier(.16,.84,.3,1.04) both', margin: '0 6px', willChange: 'transform, opacity' }}>
+          <div key={s.card!.id} className="relative z-[2] shrink-0" style={{ animation: 'legend-in .2s 0s cubic-bezier(.16,.84,.3,1.04) both', margin: '0 6px', willChange: 'transform, opacity' }}>
             {/* ظهر الكارت الموحد: بيتقلب ويكشف الوش */}
-            <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-[14px]" style={{ background: `url(${import.meta.env.BASE_URL}images/cards/back.webp) center/cover, var(--k-1a1030)`, boxShadow: `inset 0 0 0 4px ${RARITY_META[rarityOf(card.id)].color}, inset 0 0 30px #000`, animation: 'card-back-flip .34s ease-in both', backfaceVisibility: 'hidden', willChange: 'transform, opacity' }}>
+            <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-[14px]" style={{ background: `url(${import.meta.env.BASE_URL}images/cards/back.webp) center/cover, var(--k-1a1030)`, boxShadow: `inset 0 0 0 4px ${RARITY_META[rarityOf(card.id)].color}, inset 0 0 30px #000`, animation: 'card-back-flip .22s ease-in both', backfaceVisibility: 'hidden', willChange: 'transform, opacity' }}>
 
             </div>
             <TiltCard lgc={lgc!} txt={card.text} rarity={rarityOf(card.id)}>
@@ -616,7 +616,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           </div>
           {/* النصوص والأثر */}
           <div className="relative z-[2] flex min-w-0 flex-1 flex-col items-stretch gap-3">
-            <div style={{ animation: 'legend-rise .45s .3s cubic-bezier(.2,.9,.3,1.2) both' }}>
+            <div style={{ animation: 'legend-rise .26s .12s cubic-bezier(.2,.9,.3,1.2) both' }}>
               <div className="flex items-center gap-2 text-[13px] font-black" style={{ color: lgc ?? undefined }}>
                 <span className="rounded-full px-2.5 py-0.5 text-[12px] text-white" style={{ background: `linear-gradient(135deg,${lgc},var(--c-dark3))`, boxShadow: '0 2px 8px rgba(0,0,0,.4)' }}>{RARITY_META[rarityOf(card.id)].badge} {RARITY_META[rarityOf(card.id)].name}</span>
                 <span>{p.name} سحب كارت {RARITY_META[rarityOf(card.id)].name}</span>
@@ -642,7 +642,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
                 </ol>
               </div>
             </div>
-            <div style={{ animation: 'legend-rise .45s .6s cubic-bezier(.2,.9,.3,1.2) both' }}>
+            <div style={{ animation: 'legend-rise .26s .28s cubic-bezier(.2,.9,.3,1.2) both' }}>
               {p.human && !spectator ? (
                 <Button variant="gold" size="lg" onClick={() => { sfx.click(); engine.closeCard(); }} glow className="w-full" disabled={!heard} style={heard ? {} : { opacity: .55, filter: 'grayscale(.4)' }}>{heard ? 'تمام ✔' : '🔊 بيتقرا الكارت…'}</Button>
               ) : (
@@ -669,7 +669,7 @@ export function CardDialog({ engine, spectator = false }: { engine: Engine; spec
           const money = pn.bigUnit != null;
           return (
             <TiltBox className="relative w-[240px] select-none">
-              <img key={s.card!.id} src={faceSrc} alt={card.title} className="w-full rounded-[15px]" style={{ boxShadow: `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 24px rgba(0,0,0,.55)`, animation: 'flip-in .28s cubic-bezier(.2,.9,.3,1.1) both', backfaceVisibility: 'hidden', willChange: 'transform, opacity' }} draggable={false} />
+              <img key={s.card!.id} src={faceSrc} alt={card.title} className="w-full rounded-[15px]" style={{ boxShadow: `0 0 0 2px ${cat!.bright}44, 0 0 26px 6px ${cat!.color}55, 0 10px 24px rgba(0,0,0,.55)`, animation: 'flip-in .18s cubic-bezier(.2,.9,.3,1.1) both', backfaceVisibility: 'hidden', willChange: 'transform, opacity' }} draggable={false} />
               <div className="absolute inset-x-[8px] bottom-[8px] flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5" style={{ background: `linear-gradient(135deg, ${col}, var(--c-dark3))`, border: '1.5px solid rgba(255,255,255,.35)', boxShadow: '0 4px 12px rgba(0,0,0,.45)' }}>
                 <span className="min-w-0 flex-1 text-right text-[11.5px] font-black leading-[1.35] text-white">{pn.who}</span>
                 {money ? (
