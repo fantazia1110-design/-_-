@@ -962,7 +962,7 @@ export class Engine {
     this.book('إفلاس', idx, creditor !== null && creditor !== idx ? creditor : null, 0, creditor !== null && creditor !== idx ? `عقاراته ل${this.P(creditor).name}` : 'عقاراته للبنك');
     voice.play(p.id, 'bankruptcy');
     this.mood(idx, 'lose', 0);
-    sfx.lose();
+    sfx.bankrupt();
     this.toast(`${p.name} أفلس وخرج من اللعبة! 💔`, 'bad', { icon: '💔', title: 'إفلاس', reason: 'خرج من اللعبة', who: p.name });
   }
   /** مزادات البنك المعلّقة بعد الإفلاس — عقار عقار بين الأدوار */
@@ -3517,6 +3517,7 @@ export class Engine {
     this.book('رهن', null, st.owner, value, t.name);
     this.toast(`${p.name} رهن ${t.name} للبنك واستلم ${fmt(value)} 🏦`, 'warn', { icon: '🏦', title: 'رهن عقار', reason: `${t.name} اترهن للبنك`, amount: value, sign: '+', who: p.name });
     voice.play(p.id, 'mortgage');
+    sfx.mortgage();
     this.persist();
     this.emit();
     return true;
@@ -3550,6 +3551,7 @@ export class Engine {
     p.money -= cost;
     this.pop(st.owner, -cost);
     st.mortgaged = false;
+    sfx.unmortgage();
     this.book('فك رهن', st.owner, null, cost, t.name);
     this.toast(`${p.name} فك رهن ${t.name} بـ ${fmt(cost)} ✅`, 'good', { icon: '🔓', title: 'فك رهن', reason: `${t.name} رجع ملكك`, amount: cost, sign: '-', who: p.name });
     this.persist();

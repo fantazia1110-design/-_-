@@ -6,7 +6,6 @@ import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
 import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
 import { AutoFitText } from './AutoFit';
-import { VoiceControl } from './VoiceControl';
 import { GROUPS, LEGEND_CARDS, LEVEL_NAMES, RARITY_META, charOf, fmt, fmtShort, rarityOf } from '../game/data';
 import { cardFaceUrl } from '../reel3d/face';
 import { byId } from '../reel3d/cards';
@@ -584,7 +583,6 @@ function HeldCardsPanel({ engine }: { engine: Engine }) {
 export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onBank }: { toolbar?: React.ReactNode; engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean; tx: number; onBank?: () => void }) {
   const { BW, BH } = boardSize(tx);
   const s = engine.s;
-  const [volOpen, setVolOpen] = useState(false);
   /* تركيز لاعب: ضغطة على لاعب من القائمة تطفي كل البلاد وتنوّر بلاده هو بس */
   const [focus, setFocus] = useState<number | null>(null);
   useEffect(() => { if (focus !== null && (s.players[focus]?.bankrupt || !s.players[focus])) setFocus(null); }, [focus, s.players]);
@@ -639,21 +637,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
                 <ProgressBar value={Math.min(s.round, s.total)} max={s.total} color="var(--c-violet2)" track="var(--k-e4dcfa)" h={12} />
               </div>
             )}
-            <div className="relative">
-            <IconButton onClick={() => setVolOpen((o) => !o)} aria-label="الصوت" className="!h-12 !w-12 !bg-[var(--c-violet2)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="var(--c-white)"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
-              {volOpen && (
-                <div dir="rtl" className="absolute bottom-[58px] right-0 z-40 w-[236px] rounded-2xl border-2 border-white/25 bg-[var(--k-2b1b7a)] p-2 shadow-[0_8px_20px_rgba(0,0,0,.45)]">
-                  <div className="mb-1 text-[11px] font-black text-white/85">صوت الشخصيات</div>
-                  <VoiceControl showPreview />
-                  <button
-                    onClick={onSound}
-                    className="btn-3d mt-1 w-full rounded-lg bg-white/15 px-2 py-1 text-[10.5px] font-black text-white"
-                  >
-                    {muted ? '🔔 تشغيل المؤثرات' : '🔕 كتم المؤثرات'}
-                  </button>
-                </div>
-              )}
-            </div>
+            <IconButton onClick={onSound} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'} title={muted ? 'الصوت مقفول — اضغط للتشغيل' : 'الصوت شغال — اضغط للكتم'} className="!h-12 !w-12 !bg-[var(--c-violet2)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="var(--c-white)"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
             <IconButton onClick={onExit} aria-label="خروج" className="!h-12 !w-12 !bg-[var(--c-red)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></IconButton>
           </div>
         </div>
