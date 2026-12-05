@@ -41,9 +41,16 @@ function CountMoney({ value, fmtFn }: { value: number; fmtFn: (n: number) => str
 }
 /** رقم الكارت في وضع 4 لاعبين: الرقم فوق والوحدة الكاملة تحت (مليون/ألف/مليار) — نفس الصيغة للتلاتة بدون قص أو لفّ */
 function MoneyStack({ parts, big, dense }: { parts: { num: string; unit: string }; big: boolean; dense: boolean }) {
+  /* 8 لاعبين: الكارت قصير (65 بكسل) فالتكديس الرأسي كان بيطلع برة الصندوق — سطر واحد بالكلمة الكاملة */
+  if (dense) return (
+    <div className="flex items-baseline justify-center gap-[2px] whitespace-nowrap font-black tabular-nums leading-none">
+      <span className="text-[12.5px] leading-none">{parts.num}</span>
+      <span className="text-[9px] leading-none opacity-95">{parts.unit || '\u00a0'}</span>
+    </div>
+  );
   return (
     <div className="flex flex-col items-center justify-center whitespace-nowrap font-black tabular-nums leading-none">
-      <span className={`${big ? 'text-[18px]' : dense ? 'text-[14px]' : 'text-[16px]'} leading-none`}>{parts.num}</span>
+      <span className={`${big ? 'text-[18px]' : 'text-[16px]'} leading-none`}>{parts.num}</span>
       <span className={`${big ? 'text-[10.5px]' : 'text-[9.5px]'} mt-[2px] leading-none opacity-95`}>{parts.unit || '\u00a0'}</span>
     </div>
   );
@@ -306,11 +313,11 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
   const lvlText = useFull ? lvlFull : lvlShort;
   const lvlFs = Math.min(Math.max(vs(5), useFull ? rawFull : txtW / Math.max(1, lvlShort.length * 0.7)), vs(wide ? 8.5 : 9));
   /* مفيش صورة لاعب على البلاطة خالص: اسم المشتري نص، ولو المساحة ضيقة أول حرفين من الاسم */
-  const ownerShort = (owner?.name ?? '').slice(0, 2);
-  const ownerFs0 = Math.min(Math.max(vs(7), txtW / Math.max(1, (wide ? owner?.name ?? '' : ownerShort).length * 0.7)), vs(11.5));
+  /* البلاطة الصغيرة: الاسم بياخد عرض العمود كله (مش أول حرفين)، والمستوى بقى شارة على رسمة المبني */
+  const ownerFs0 = Math.min(Math.max(vs(7), txtW / Math.max(1, (owner?.name ?? '').length * 0.7)), vs(11.5));
   /* أحجام نص البلاطة: أكبر ما يمكن مع سطرين للاسم وشريط سعر بعرض البلاطة */
-  const nameH = Math.max(18, Math.min(34, Math.round(TY * 0.34)));
-  const priceH = Math.max(12, Math.min(20, Math.round(TY * 0.24)));
+  const nameH = Math.max(18, Math.min(30, Math.round(TY * 0.30)));
+  const priceH = Math.max(16, Math.min(28, Math.round(TY * 0.28)));
   /* تباعد موحّد: نفس الحشو من حدود البلاطة ومن كل نص للتاني */
   const pad = Math.max(2, Math.round(nameH * 0.09));
   const LH = 1.5;
@@ -323,7 +330,9 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
   const twoLine = Math.min(fitW(t.name, 2, innerW), (nameH - 2 * pad) / (2 * LH), 11);
   const nameFs = Math.max(5.5, Math.round(Math.max(oneLine, twoLine) * 2) / 2);
   /* وحدة السعر: كلمة كاملة على البلاطة الكبيرة، وحرف مختصر على الصغيرة */
-  const unitText = wide ? priceUnit : shortUnit;
+  /* الوحدة كلمة كاملة لو دخلت، والحرف المختصر بس لما المساحة متسعش */
+  /* الوحدة كلمة كاملة لو ما تصغّرش السعر تحت 12px، وإلا الحرف المختصر */
+  const unitText = wide || Math.min(fitW(priceNum + priceUnit, 1, innerW), (priceH - 2 * pad) / LH, 16) >= 12 ? priceUnit : shortUnit;
   const priceText = priceNum + unitText;
   const priceFs = Math.max(7, Math.round(Math.min(fitW(priceText, 1, innerW), (priceH - 2 * pad) / LH, 16) * 2) / 2);
   /* لازم محتوى عمود المشتري يدخل في ارتفاعه: لو أطول نصغّره كله بنفس النسبة */
@@ -359,6 +368,9 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
         ) : (
           <PropertyArt tile={t.i} className="absolute left-1/2 top-1/2 h-[26px] w-[26px] -translate-x-1/2 -translate-y-1/2" />
         )}
+        {!wide && lvl > 0 && (
+          <span aria-hidden className="pointer-events-none absolute z-10 grid place-items-center rounded-full font-black tabular-nums" style={{ right: 2, bottom: 2, width: 15, height: 15, fontSize: 9.5, lineHeight: 1, background: '#0b1020e0', color: '#fff', border: `1.5px solid ${g.color}`, boxShadow: '0 1px 2px rgba(0,0,0,.5)' }} title={LEVEL_NAMES[lvl]}>{lvl}</span>
+        )}
         {owner && (
           <>
             <span aria-hidden className="pointer-events-none absolute" style={{ left: '50%', bottom: 0, width: 52, height: 34, transform: 'translateX(-50%)', background: `radial-gradient(ellipse at 50% 100%, ${owner.color}42, transparent 70%)` }} />
@@ -368,13 +380,12 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
       </span>
       {/* العمود في النص: المشتري + المستوى — بانل غامق زي شريط الاسم والسعر عشان التباين يعدي AA في كل الثيمات */}
       <span dir="rtl" className="absolute right-0 z-10 flex flex-col items-center justify-center" style={{ top: nameH, bottom: priceH, width: '50%', padding: pad, gap: pad, background: `linear-gradient(170deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})` }}>
-        {owner && wide && (
+        {owner && (
           <span className="w-full truncate px-[1px] text-center font-black text-white" style={{ fontSize: ownerFs, lineHeight: LH, textShadow: '0 1px 1px rgba(0,0,0,.6)' }}>{owner.name}</span>
         )}
-        {owner && !wide && (
-          <span className="w-full truncate px-[1px] text-center font-black text-white" style={{ fontSize: ownerFs, lineHeight: LH, textShadow: '0 1px 1px rgba(0,0,0,.6)' }}>{ownerShort}</span>
+        {wide && (
+          <span className="w-full truncate text-center font-extrabold text-white" style={{ fontSize: lvlFs2, lineHeight: LH, textShadow: '0 1px 1px rgba(0,0,0,.6)' }}>{lvlText}</span>
         )}
-        <span className="w-full truncate text-center font-extrabold text-white" style={{ fontSize: lvlFs2, lineHeight: LH, textShadow: '0 1px 1px rgba(0,0,0,.6)' }}>{lvlText}</span>
       </span>
       {/* شريط السعر بعرض البلاطة كلها — أكبر وأوضح، وخلفية غامقة ثابتة عشان التباين يعدي في كل الثيمات */}
       <span dir="rtl" className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center" style={{ height: priceH, paddingTop: pad, paddingBottom: pad, background: `linear-gradient(90deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})`, boxShadow: `inset 0 2px 0 ${g.color}` }}>
@@ -493,8 +504,8 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
         return (
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
             title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
-            className={`th-keep relative ${dense ? 'flex h-full min-h-0 flex-col justify-center overflow-hidden' : ''} rounded-[18px] ${big ? 'px-3 py-2.5' : dense ? 'px-2 py-1.5' : 'px-2.5 py-1.5'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
-            style={{ gap: big ? 7 : 5, background: 'var(--c-white)', border: `3px solid ${targetable ? 'var(--k-f5a300)' : c.color}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `inset -7px 0 0 ${c.color}, 0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `inset -7px 0 0 ${c.color}, 0 0 0 4px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : `inset -7px 0 0 ${c.color}, 0 3px 0 ${c.dark}`, animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
+            className={`th-keep relative ${dense ? 'flex h-full min-h-0 flex-col justify-center overflow-hidden' : ''} rounded-[18px] ${big ? 'px-3 py-2.5' : dense ? 'px-2 py-0.5' : 'px-2.5 py-1.5'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
+            style={{ gap: big ? 7 : 2, background: 'var(--c-white)', border: `3px solid ${targetable ? 'var(--k-f5a300)' : c.color}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `inset -7px 0 0 ${c.color}, 0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `inset -7px 0 0 ${c.color}, 0 0 0 4px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : `inset -7px 0 0 ${c.color}, 0 3px 0 ${c.dark}`, animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
             <div className={`grid grid-cols-[auto_auto_minmax(0,1fr)] items-center ${big ? 'gap-x-3' : 'gap-x-2'}`}>
               {/* دائرة المركز — بلون اللاعب */}
@@ -512,14 +523,14 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
 
               <div className="flex min-w-0 items-center gap-1">
                 {/* الاسم: صندوق بارتفاع ثابت (سطرين × 1.5) ومتوسّط رأسياً، فاللف على سطرين مش بيزق الشارات لتحت */}
-                <span className="flex min-w-0 flex-1 items-center justify-center px-1" style={{ height: Math.round((big ? 13 : dense ? 11.5 : 12.5) * 1.5 * 2) }}>
+                <span className="flex min-w-0 flex-1 shrink-0 items-center justify-center px-1" style={{ height: Math.round((big ? 13 : dense ? 11.5 : 12.5) * (dense ? 1.3 : 1.5) * 2) }}>
                   <span
                     className="w-full font-black text-[var(--c-ink)]"
                     title={p.name}
                     style={{
                       display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
                       overflowWrap: 'anywhere', wordBreak: 'break-word', textAlign: 'center',
-                      fontSize: big ? 13 : dense ? 11.5 : 12.5, lineHeight: 1.5,
+                      fontSize: big ? 13 : dense ? 11.5 : 12.5, lineHeight: dense ? 1.3 : 1.5,
                     }}
                   >{p.name}</span>
                 </span>
@@ -540,25 +551,25 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
             {/* صناديق الأرقام (طلب حسام 56520678): كاش (الأهم والأكبر) · ثروة · بلاد — في 4 لاعبين تتحول لسطر واحد مدمج عشان كل الكروت تدخل */}
             <div className={`grid ${big ? 'grid-cols-3 gap-2' : dense ? 'grid-cols-3 gap-1' : 'grid-cols-3 gap-1.5'}`}>
               <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: '#0F6B3A', boxShadow: '0 2px 0 #08381e' }}>
-                <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />كاش</div>
+                <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />{!dense && 'كاش'}</div>
                 {many
                   ? <MoneyStack parts={moneyParts(p.money)} big={big} dense={dense} />
                   : <div className={`${big ? 'text-[19px]' : dense ? 'text-[15px]' : 'text-[17px]'} whitespace-nowrap font-black tabular-nums leading-none`}><CountMoney value={p.money} fmtFn={fmt} /></div>}
               </div>
               <div title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: '#4A22C4', boxShadow: '0 2px 0 #2a1470' }}>
-                <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />الثروة</div>
+                <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />{!dense && 'الثروة'}</div>
                 {many
                   ? <MoneyStack parts={moneyParts(engine.net(idx))} big={big} dense={dense} />
                   : <div className={`${big ? 'text-[19px]' : dense ? 'text-[15px]' : 'text-[17px]'} whitespace-nowrap font-black tabular-nums leading-none`}>{fmt(engine.net(idx))}</div>}
               </div>
               <div title={`معاه ${owned.length} بلد`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: c.deep, color: '#FFFFFF', boxShadow: `inset 0 0 0 2px ${c.color}` }}>
-                <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><HouseIcon size={big ? 14 : 12} />بلاد</div>
+                <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><HouseIcon size={big ? 14 : 12} />{!dense && 'بلاد'}</div>
                 <div className={`${big ? 'text-[19px]' : dense ? 'text-[15px]' : 'text-[17px]'} whitespace-nowrap font-black tabular-nums leading-none`}>{owned.length}</div>
               </div>
             </div>
 
             {/* سطر المعلومات: الدور · قيمة العقارات · شرائط المجموعات — مع 4 لاعبين يختفي سطر العقارات توفيرًا للمساحة */}
-            <div className={`flex items-center gap-1.5 whitespace-nowrap ${big ? 'text-[16px]' : 'text-[13.5px]'} font-black`}>
+            <div className={`flex items-center gap-1.5 whitespace-nowrap ${big ? 'text-[16px]' : 'text-[11px]'} font-black`}>
 {role !== p.name && (
                 <span title={`الدور: ${role}`} className="shrink-0 rounded-lg px-1.5 py-0.5" style={{ background: c.light, color: c.inkOnLight }}>{role}</span>
               )}
