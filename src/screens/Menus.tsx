@@ -24,33 +24,121 @@ const MOOD_AR: Record<Mood, string> = { idle: 'هادي', cheer: 'احتفال',
 
 /* ------------------------------ how to play ------------------------------ */
 function HowTo({ onClose }: { onClose: () => void }) {
-  const rules: [GlyphName, string][] = [
-    ['globe', 'ابدأ بمصر: كل لوحة محافظاتها ومدنها الحقيقية — وباقي الدول العربية جاية تباعًا.'],
-    ['dice', 'ارمي النرد وتحرّك على اللوحة. الدبل بيديك رمية تانية.'],
-    ['home', 'لو وقفت على عقار فاضي: اشتريه كاش أو بالتقسيط، أو سيبه للمزاد.'],
-    ['hammer', 'في المزاد الدلال بيبدأ من نص السعر، واللي يزوّد أكتر ياخد العقار.'],
-    ['coin', 'لو وقفت على عقار حد تاني بتدفع إيجار. اجمع عقارات نفس المنطقة الإيجار يتضاعف.'],
-    ['build', 'لما توصل لعقارك ابنِ بيت ثم عمارة ثم برج لإيجار أعلى.'],
-    ['repeat', 'كل لفة بتعدّي فيها البداية بتقبض مرتب وبتدفع أقساطك.'],
-    ['receipt', 'خانات إشعار والمحكمة بتديك بطاقات حظ مفاجئة.'],
-    ['star', 'اللي ثروته (كاش + ممتلكات) أعلى في نهاية الجولات هو الفائز.'],
+  const st = useStage();
+  const mob = st.w < 560;
+  const [open, setOpen] = useState<number[]>([0]);
+  const toggle = (i: number) => setOpen((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i]));
+  /* كل رقم هنا مقروء من كود المحرك: engine.ts + data.ts (المراجع جنب كل بند) */
+  const secs: { t: string; g: GlyphName; items: [GlyphName, string, string][] }[] = [
+    {
+      t: 'دورك', g: 'dice',
+      items: [
+        ['dice', '#a78bfa', 'ارمي زردين من 1 لـ6'],
+        ['map', '#7dd3fc', 'اتحرك بعددهم على اللوحة'],
+        ['repeat', '#a78bfa', 'دبل؟ خد رمية كمان'],
+        ['lock', '#fb7185', '3 دبل ورا بعض = السجن'],
+        ['coin', '#ffd23f', 'عدّيت البداية؟ خد 1,500,000'],
+        ['chart', '#ffd23f', 'متأخر في الترتيب؟ المرتب +25%'],
+      ],
+    },
+    {
+      t: 'البلاد والمجموعات', g: 'map',
+      items: [
+        ['map', '#7dd3fc', 'اللوحة 34 خانة'],
+        ['star', '#ffd23f', 'كل بلد ليه لون مجموعة'],
+        ['home', '#4ade80', 'ملكية كل بلاد المجموعة = الإيجار ×2'],
+        ['build', '#4ade80', 'المجموعة الكاملة تفتح البناء'],
+        ['lock', '#fb7185', 'بلد مرهونة في المجموعة؟ مفيش بناء'],
+        ['globe', '#60a5fa', 'عدد بلاد المجموعة بيختلف حسب الدولة'],
+        ['star', '#e879f9', 'بونص زيادة على الـ×2: لسه بيتحدد'],
+      ],
+    },
+    {
+      t: 'التطوير', g: 'home',
+      items: [
+        ['home', '#4ade80', '6 مستويات: أرض، بيت، عمارة، برج، فندق، مشروع'],
+        ['chart', '#4ade80', 'مضاعفات الإيجار: ×1 ×3 ×7 ×14 ×22 ×34'],
+        ['coin', '#ffd23f', 'الإيجار الأساسي 12% من سعر البلد'],
+        ['chart', '#7dd3fc', 'الإيجار بيزيد 9% كل جولة'],
+        ['build', '#4ade80', 'ابنِ بالتساوي: مفيش بيت قبل التاني'],
+        ['cash', '#ffd23f', 'بيع المبنى = 50% من تكلفته'],
+      ],
+    },
+    {
+      t: 'البنك', g: 'coin',
+      items: [
+        ['coin', '#ffd23f', 'المرتب 1,500,000 كل لفة'],
+        ['handshake', '#60a5fa', 'قرض بضمان عقار، واحد بس'],
+        ['chart', '#fb7185', 'فايدة القرض 10% كل لفة'],
+        ['shield', '#7dd3fc', 'حد القرض 50% من رهن عقاراتك الحرة'],
+        ['lock', '#e879f9', 'الرهن 50% وفك الرهن 55%'],
+        ['cash', '#ffd23f', 'الكاش مش مكفي؟ بيع مبنى أو ارهن أو اقترض'],
+        ['clock', '#fb7185', 'المحكمة: مهلة جولتين وإلا إفلاس'],
+      ],
+    },
+    {
+      t: 'المزاد', g: 'trade',
+      items: [
+        ['trade', '#a78bfa', 'بيتفتح لما تسيب البلد للمزاد'],
+        ['users', '#7dd3fc', 'أي لاعب عنده كاش يزايد'],
+        ['coin', '#ffd23f', 'الدلال يبدأ من نص السعر (بحد أدنى 50,000)'],
+        ['clock', '#a78bfa', 'كل مزايدة بتفتح 15 ثانية'],
+        ['lock', '#fb7185', 'محدش زايد؟ البلد تفضل لصاحبها أو للبنك'],
+      ],
+    },
+    {
+      t: 'المحكمة والبطاقات', g: 'hammer',
+      items: [
+        ['hammer', '#fb7185', 'المحكمة: غرامة 600,000 أو 3 محاولات زرد'],
+        ['lock', '#fb7185', 'فشلت 3 مرات؟ تدفع الغرامة وتخرج'],
+        ['receipt', '#60a5fa', 'الإشعار: بطاقة من مجموعة chance'],
+        ['hammer', '#fb7185', 'المحكمة: بطاقة من مجموعة stamp'],
+        ['star', '#e879f9', '20% من السحبات أسطورية، وبحد أقصى كارتين في اليد'],
+      ],
+    },
+    {
+      t: 'الشراء والتقسيط', g: 'receipt',
+      items: [
+        ['cash', '#ffd23f', 'كاش: تدفع سعر البلد كامل'],
+        ['receipt', '#60a5fa', 'تقسيط: مقدم 30% و4 أقساط'],
+        ['chart', '#fb7185', 'الأقساط عليها 10% زيادة'],
+        ['trade', '#a78bfa', 'مش عايز؟ سيبه للمزاد'],
+      ],
+    },
   ];
   return (
-    <Dialog dw={680} dh={420} z={60}>
-      <div dir="rtl" className="flex h-full w-full flex-col rounded-[var(--g-r-30)] border-[5px] border-[var(--th)] bg-[var(--c-cream)] p-5 text-[var(--c-ink)] shadow-[0_10px_0_var(--g-night-50)]">
+    <Dialog dw={mob ? Math.max(300, st.w - 20) : 760} dh={mob ? Math.max(430, st.h - 40) : 500} z={60}>
+      <div dir="rtl" className="flex h-full w-full flex-col overflow-hidden rounded-[var(--g-r-30)] border-2 border-[var(--c-gold)]/60 bg-[linear-gradient(180deg,#1a1233_0%,#120c26_55%,#0d0919_100%)] p-4 text-[var(--c-cream)] shadow-[0_18px_60px_rgba(0,0,0,0.55)]">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-[length:var(--g-fs-34)] font-extrabold">طريقة اللعب</h2>
-          <button onClick={onClose} className="btn-3d grid h-10 w-10 place-items-center rounded-full bg-[var(--th)] text-xl font-black text-white">✕</button>
+          <h2 className="font-display text-[length:var(--g-fs-30)] font-extrabold text-[var(--c-gold)]">طريقة اللعب</h2>
+          <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border border-[var(--c-gold)]/50 text-base font-black text-[var(--c-gold)]">✕</button>
         </div>
-        <div className="scroll-y mt-2 grid min-h-0 flex-1 grid-cols-2 gap-2 overflow-y-auto pr-1">
-          {rules.map(([i, t]) => (
-            <div key={t} className="flex items-center gap-3 rounded-2xl bg-white px-3 py-1.5 ring-1 ring-[var(--c-lav)]">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[var(--c-cream)] text-[var(--c-ink)]"><Glyph name={i} size={26} /></span>
-              <span className="text-[length:var(--g-fs-14)] font-extrabold leading-snug">{t}</span>
-            </div>
-          ))}
+        <div className="scroll-y mt-2 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pl-1">
+          {secs.map((s0, i) => {
+            const isOpen = open.includes(i);
+            return (
+              <section key={s0.t} className="shrink-0 overflow-hidden rounded-xl border border-[var(--c-gold)]/25 bg-white/[0.04]">
+                <button onClick={(ev) => { toggle(i); (ev.currentTarget.closest('section') as HTMLElement | null)?.scrollIntoView({ block: 'nearest' }); }} className="flex w-full items-center gap-2 px-2.5 py-2 text-right">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--c-gold)] font-display text-[length:var(--g-fs-15)] font-black text-[#1a1233]">{i + 1}</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 text-[var(--c-gold)]"><Glyph name={s0.g} size={16} /></span>
+                  <span className="flex-1 font-display text-[length:var(--g-fs-18)] font-extrabold text-[var(--c-gold)]">{s0.t}</span>
+                  <span className={`text-[length:var(--g-fs-12)] text-[var(--c-gold)]/70 transition-transform ${isOpen ? 'rotate-180' : ''}`}>▾</span>
+                </button>
+                {isOpen && (
+                  <ul className="flex flex-col gap-1 px-2.5 pb-2.5">
+                    {s0.items.map(([g, c, t]) => (
+                      <li key={t} className="flex items-center gap-2">
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full" style={{ background: c + '22', color: c, boxShadow: 'inset 0 0 0 1px ' + c + '55' }}><Glyph name={g} size={15} /></span>
+                        <span className="text-[length:var(--g-fs-13)] font-extrabold leading-[1.6] text-[var(--c-cream)]">{t}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
         </div>
-        <Button variant="gold" size="md" onClick={onClose} className="mt-3 w-full">فهمت، يلا نلعب!</Button>
+        <Button variant="gold" size="md" onClick={onClose} className="mt-2 w-full">تمام</Button>
       </div>
     </Dialog>
   );

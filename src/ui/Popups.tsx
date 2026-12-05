@@ -840,6 +840,21 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
               {canBuild ? (
                 <Button variant="green" onClick={() => { if (engine.buildNow(tile)) onClose(); }} disabled={engine.human.money < cost} className="w-full !py-2"><Gx n="build" /> ابنِ {LEVEL_NAMES[prop.level + 1]} بـ {fmt(cost)}</Button>
               ) : null}
+              {!canBuild && owner && isMine(engine, owner) && !prop.mortgaged && prop.level < RENT_MULT.length - 1 && t.group && (() => {
+                /* سبب منع البناء — نفس شروط engine.canBuild بالظبط، بس مكتوب للاعب */
+                const grp = engine.groupTiles(t.group);
+                const missing = grp.filter((g) => (s.props[g.i]?.owner ?? null) !== owner.idx).length;
+                const mortgaged = grp.some((g) => s.props[g.i]?.mortgaged);
+                const lowest = Math.min(...grp.map((g) => s.props[g.i]?.level ?? 0));
+                const why = missing
+                  ? `محتاج كل بلاد «${engine.groupName(t.group)}» الأول — ناقصك ${missing}`
+                  : mortgaged
+                    ? `فك رهن بلاد «${engine.groupName(t.group)}» الأول`
+                    : prop.level > lowest
+                      ? 'ابنِ بالتساوي: الترقية لازم تكون متساوية في المجموعة'
+                      : '';
+                return why ? <div className="w-full rounded-xl bg-[var(--c-white)] px-3 py-2 text-center text-[13px] font-black leading-snug text-[var(--k-4a3f86)] ring-1 ring-[var(--c-lav)]">{why}</div> : null;
+              })()}
             </>
           ) : (
             <p className="text-[16px] font-bold leading-relaxed text-[var(--k-4a3f86)]">{SPECIAL_TEXT[t.kind]}</p>
