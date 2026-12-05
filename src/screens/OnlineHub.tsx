@@ -341,7 +341,7 @@ function SettingsPanel({ max, cfg, onChange, readOnly }: { max: number; cfg: Roo
   const lock = readOnly ? 'pointer-events-none opacity-70' : '';
   return (
     <Card tone="glass" className="flex flex-col gap-5 p-5">
-      {row('عدد اللاعبين', <Seg value={max} disabled={readOnly} set={(n) => onChange(n, cfg)} opts={[[2, '2 لاعبين'], [3, '3 لاعبين'], [4, '4 لاعبين']]} />)}
+      {row('عدد اللاعبين', <Seg value={max} disabled={readOnly} set={(n) => onChange(n, cfg)} opts={[[2, '2 لاعبين'], [3, '3 لاعبين'], [4, '4 لاعبين'], [5, '5 لاعبين'], [6, '6 لاعبين'], [7, '7 لاعبين'], [8, '8 لاعبين']]} />)}
       {row('نهاية المباراة', <Seg value={cfg.endMode} disabled={readOnly} set={(m) => onChange(max, { ...cfg, endMode: m })} opts={[['timed', 'جولات محددة'], ['open', 'مفتوحة لحد الإفلاس']]} />)}
       {cfg.endMode === 'timed' && row('عدد الجولات', <Seg value={cfg.rounds} disabled={readOnly} set={(n) => onChange(max, { ...cfg, rounds: n })} opts={[[20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />)}
       {row('الرصيد الابتدائي', <Seg value={cfg.startCash} disabled={readOnly} set={(n) => onChange(max, { ...cfg, startCash: n })} opts={cash} />)}

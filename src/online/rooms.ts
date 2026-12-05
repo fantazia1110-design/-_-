@@ -30,7 +30,7 @@ export async function createRoom(me: PlayerProfile, charId: string, invited: str
     const ok = await runTransaction(d, async (tx) => {
       if ((await tx.get(ref)).exists()) return false;
       tx.set(ref, {
-        code, hostId: me.uid, maxPlayers: Math.min(4, Math.max(2, opts.maxPlayers ?? 4)), status: 'lobby', players: [asPlayer(me, charId, true)],
+        code, hostId: me.uid, maxPlayers: Math.min(8, Math.max(2, opts.maxPlayers ?? 4)), status: 'lobby', players: [asPlayer(me, charId, true)],
         seed: Math.floor(Math.random() * 2 ** 31), invited, createdAt: serverTimestamp(), hb: serverTimestamp(),
         public: !!opts.public, ...(opts.cfg ? { cfg: opts.cfg } : {}),
       });
@@ -90,7 +90,7 @@ export const setRoomColor = (code: string, uid: string, color: string) =>
 export const updateRoomSettings = (code: string, hostUid: string, patch: { maxPlayers?: number; cfg?: RoomCfg; public?: boolean }) =>
   mutate(code, (r) => {
     if (r.hostId !== hostUid || r.status !== 'lobby') return null;
-    const maxPlayers = Math.min(4, Math.max(2, r.players.length, patch.maxPlayers ?? r.maxPlayers));
+    const maxPlayers = Math.min(8, Math.max(2, r.players.length, patch.maxPlayers ?? r.maxPlayers));
     return {
       maxPlayers, ...(patch.cfg ? { cfg: patch.cfg } : {}), ...(patch.public !== undefined ? { public: patch.public } : {}),
       players: r.players.map((p) => (p.uid === hostUid || p.isBot ? p : { ...p, ready: false })),

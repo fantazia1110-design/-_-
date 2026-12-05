@@ -54,9 +54,9 @@ service cloud.firestore {
     // غرف اللعب
     match /rooms/{code} {
       allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.hostId == request.auth.uid && request.resource.data.maxPlayers <= 4;
-      // Rules لا تدعم lambda: نكتفي بحد 4 لاعبين وحالة صالحة، والمضيف الأصلي ثابت
-      allow update: if signedIn() && request.resource.data.players.size() <= 4
+      allow create: if signedIn() && request.resource.data.hostId == request.auth.uid && request.resource.data.maxPlayers <= 8;
+      // Rules لا تدعم lambda: نكتفي بحد 8 لاعبين وحالة صالحة، والمضيف الأصلي ثابت
+      allow update: if signedIn() && request.resource.data.players.size() <= 8
         && request.resource.data.code == resource.data.code
         && request.resource.data.status in ['lobby', 'playing', 'finished']
         // المضيف ثابت، إلا لو نبضه واقف أكتر من 75 ثانية: أي لاعب مسجّل ياخد المضيف لنفسه (تسليم الغرفة)
