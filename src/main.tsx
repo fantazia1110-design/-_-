@@ -3,10 +3,14 @@ import { createRoot } from "react-dom/client";
 import "./design/tokens.css";
 import "./index.css";
 import "./themes/themes.css";
+import "./motion.css";
 import { initTheme } from "./themes/themes";
 import App from "./App";
 
 initTheme();
+
+/* التاب المخفي: نوقف كل الحركات (الكلاس في motion.css) */
+document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('tab-hidden', document.hidden));
 
 /* تسجيل Service Worker: يخزّن الصور والأصوات محليًا فيُفتح اللعب فورًا
    بعد أول زيارة (وبدون إنترنت أيضًا). يعمل في البناء فقط، لا أثناء dev. */

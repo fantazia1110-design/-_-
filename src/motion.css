@@ -1,0 +1,31 @@
+/* ============ الحركة: أداء + احترام prefers-reduced-motion + انتقالات خفيفة ============
+   كل شيء هنا opacity/transform بس (بتتركّب على الـGPU) ومفيش لمس للألوان ولا الأصوات ولا منطق اللعب. */
+
+/* 1) الأداء: العناصر اللي حركتها دايمة تاخد طبقة لوحدها، فالحركة ما تعيدش رسم اللوحة كلها كل فريم */
+.a-glow, .a-float, .a-float-sm, .a-ring, .a-cele, .char-idle, .eye-blink, .shine::after,
+[style*="token-idle"], [style*="token-hop"], [style*="ring-pulse"], [style*="target-pulse"] {
+  will-change: transform;
+}
+
+/* التاب المخفي: كل الحركات واقفة (main.tsx بيحط الكلاس) فمفيش شغل بيتراكم في الخلفية */
+html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after {
+  animation-play-state: paused !important;
+}
+
+/* 2) انتقال الشاشات: ظهور ناعم (opacity بس عشان ما يعملش containing block للعناصر الثابتة) */
+@keyframes screen-in { from { opacity: 0 } to { opacity: 1 } }
+.screen-enter { animation: screen-in .22s ease-out both; }
+
+/* 3) تقليل الحركة: لو الجهاز طالب تقليل الحركة، كل شيء يوصل لحالته النهائية فورًا
+   (مدة شبه صفر عشان animationend/transitionend يفضلوا يشتغلوا) وبدون تكرار لا نهائي */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .screen-enter { animation: none; }
+}
