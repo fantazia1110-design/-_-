@@ -6,8 +6,12 @@ import "./themes/themes.css";
 import "./motion.css";
 import { initTheme } from "./themes/themes";
 import App from "./App";
+import CardQA from "./screens/CardQA";
 
 initTheme();
+
+/* صفحة فحص الكروت: ?p=card */
+const IS_CARD_QA = new URLSearchParams(location.search).get("p") === "card";
 
 /* التاب المخفي: نوقف كل الحركات (الكلاس في motion.css) */
 document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('tab-hidden', document.hidden));
@@ -85,7 +89,7 @@ if (typeof location !== 'undefined' && /(^|[?&])perf=1(&|$)/.test(location.searc
   }, 500);
 }
 
-createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById("root")!).render(IS_CARD_QA ? <CardQA /> : 
   <StrictMode>
     <App />
   </StrictMode>

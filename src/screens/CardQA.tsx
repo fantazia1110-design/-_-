@@ -1,0 +1,23 @@
+import { CARDS, LEGEND_CARDS } from '../game/data';
+import { cardFaceUrl } from '../reel3d/face.js';
+
+/**
+ * صفحة فحص الكروت (تطوير فقط): ?p=card&deck=chance|stamp|legend&i=0
+ * بترندر وش الكارت من نفس الكود اللي اللعبة بتستخدمه، من غير أي حالة لعب.
+ */
+export default function CardQA() {
+  const q = new URLSearchParams(location.search);
+  const deck = q.get('deck') || 'chance';
+  const i = Math.max(0, Number(q.get('i') || 0) | 0);
+  const list = deck === 'legend' ? LEGEND_CARDS : CARDS.filter((c) => c.deck === deck);
+  const card = list[i] || list[0];
+  const url = card ? cardFaceUrl(card, 2) : '';
+  return (
+    <div style={{ minHeight: '100vh', background: '#0b0b12', display: 'grid', placeItems: 'center', gap: 12, padding: 20 }}>
+      <img src={url} alt={card ? card.title : 'card'} style={{ width: 360, borderRadius: 22, boxShadow: '0 24px 60px rgba(0,0,0,.6)' }} />
+      <div style={{ color: '#ffd23f', fontFamily: 'Cairo, sans-serif', fontSize: 15, fontWeight: 800 }}>
+        {deck} #{i} · {card ? card.title : '—'} · {list.length} كارت في الديك
+      </div>
+    </div>
+  );
+}

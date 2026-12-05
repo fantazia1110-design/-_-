@@ -2275,7 +2275,7 @@ export class Engine {
   /* ---------- cards ---------- */
   private async drawCard(idx: number, deck: 'chance' | 'stamp', depth: number) {
     const p = this.P(idx);
-    /* نقطة سحب مؤهلة: فرصة 6% يكون الكارت أسطوريًا من المجموعة المنفصلة */
+    /* نقطة سحب مؤهلة: فرصة الكارت الأسطوري هي LEGEND_CHANCE من data.ts (حالياً 20%)، من المجموعة المنفصلة */
     const legendary = LEGEND_ENABLED.size > 0 && Math.random() < LEGEND_CHANCE;
     const legendId = legendary ? this.drawLegendId(idx) : null;
     const card: CardDef | LegendDef = legendId
