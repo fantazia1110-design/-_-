@@ -4,6 +4,38 @@ import { LIVE } from './cards.js';
 import { sfx } from '../game/sfx';
 
 const MODS = { deck: () => import('./deck.js') };
+
+/* طابور تفكيك المشاهد: واحد في المرة، وبعد ما العنصر يتشال من الشاشة */
+const disposeQueue = [];
+let disposeTimer = null, disposeBusy = false, disposeHooked = false;
+function drainDispose() {
+  if (disposeBusy) return;
+  disposeBusy = true;
+  try {
+    while (disposeQueue.length) {
+      const s = disposeQueue.shift();
+      try { s && typeof s.dispose === 'function' && s.dispose(); } catch (e) { /* مشهد اتفكك خلاص */ }
+    }
+  } finally { disposeBusy = false; }
+}
+function scheduleDispose() {
+  if (!disposeHooked && typeof window !== 'undefined') {
+    disposeHooked = true;
+    /* لو الصفحة اتقفلت أو اتنقلت، نفضّي الطابور على طول */
+    try { window.addEventListener('pagehide', drainDispose); } catch (e) {}
+  }
+  if (disposeTimer !== null) return;
+  const ric = typeof requestIdleCallback === 'function' ? requestIdleCallback : null;
+  const fire = () => { if (disposeTimer === null) return; disposeTimer = null; drainDispose(); };
+  disposeTimer = ric ? ric(fire, { timeout: 300 }) : setTimeout(fire, 0);
+  /* مهلة أمان: لو الـidle callback ما جاش، نفّذ بعد ٢٥٠ms على أي حال */
+  setTimeout(() => {
+    if (disposeTimer === null) return;
+    if (ric) { try { cancelIdleCallback(disposeTimer); } catch (e) {} } else { clearTimeout(disposeTimer); }
+    disposeTimer = null;
+    drainDispose();
+  }, 250);
+}
 /* الشريط اتشال بقرار المستخدم (١٢/٥): كل الكروت بتتفتح بالكومة */
 export const modeOf = () => 'deck';
 
@@ -11,7 +43,16 @@ export const modeOf = () => 'deck';
 export async function playReveal({ canvas, cardId, deck, mode, width, height, onEnd, onFirstFrame }) {
   let dead = false, raf = 0, st = null;
   let unTilt = () => {};
-  const end = (ok) => { if (dead) return; dead = true; unTilt(); cancelAnimationFrame(raf); try { st && st.dispose && st.dispose(); } catch (e) {} onEnd(ok); };
+  /* التفكيك بيتأجل لبعد الإزالة: st.dispose() كان بياخد ٠.٨–١.٣ ثانية واقف قبل onEnd،
+     فالكارت كان بيتأخر في الظهور بعد ما الحركة تخلص. onEnd الأول، والتفكيك في طابور واحد. */
+  const end = (ok) => {
+    if (dead) return; dead = true; unTilt(); cancelAnimationFrame(raf);
+    const stage = st;
+    onEnd(ok);
+    if (!stage || typeof stage.dispose !== 'function') return;
+    disposeQueue.push(stage);
+    scheduleDispose();
+  };
   try {
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
     if (!gl) throw new Error('nogl');
