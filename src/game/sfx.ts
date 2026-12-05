@@ -8,6 +8,8 @@ let enabled = true;
 /** لما تسجيل صوتي شغال، المؤثرات بتتخفض عشان متغطيش على الكلام */
 let ducker: () => boolean = () => false;
 export const setDucker = (f: () => boolean) => { ducker = f; };
+/** أصوات لحظة المكافأة (الأسطوري وكشف الكارت) بتتسمع كاملة مهما كان الكلام شغال */
+let noDuck = false;
 
 let held = false;
 /** مخرج رئيسي بوحدة تحكم في الصوت عشان نقدر نعمل تلاشي (fade) لكل المؤثرات مع بعض */
@@ -74,7 +76,7 @@ function tone(freq: number, dur = 0.12, type: OscillatorType = 'sine', vol = 0.0
   o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * master * (ducker() ? 0.25 : 1)), t + 0.01);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * master * (noDuck ? 1 : ducker() ? 0.25 : 1)), t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(outNode(a));
   o.start(t);
@@ -99,7 +101,7 @@ function noise(dur = 0.5, from = 400, to = 2400, vol = 0.08, delay = 0, q = 1.1)
   f.frequency.exponentialRampToValueAtTime(Math.max(40, to), t + dur);
   const g = a.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * master * (ducker() ? 0.25 : 1)), t + dur * 0.22);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * master * (noDuck ? 1 : ducker() ? 0.25 : 1)), t + dur * 0.22);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   src.connect(f).connect(g).connect(outNode(a));
   src.start(t);
@@ -275,3 +277,11 @@ export const sfx = {
     else sfx.card();
   },
 };
+
+/* لحظة المكافأة: الأسطوري وكشف الكارت مش بيتدكّوا أبدًا (خلفية الكارت وأصوات الواجهة زي ما هي) */
+const UNDUCKED = ['legend', 'reveal', 'revealMoney', 'revealBills', 'revealFamily', 'revealHome', 'revealMove', 'revealHealth'];
+const box = sfx as unknown as Record<string, (...a: unknown[]) => unknown>;
+for (const k of UNDUCKED) {
+  const f = box[k];
+  box[k] = (...a: unknown[]) => { const prev = noDuck; noDuck = true; try { return f(...a); } finally { noDuck = prev; } };
+}
