@@ -21,7 +21,7 @@ export async function playReveal({ canvas, cardId, deck, mode, width, height, on
     const pool = LIVE.filter((c) => c.deck === winner.deck && c.id !== winner.id);
     const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
     const dpr = Math.min(window.devicePixelRatio || 1, lowEnd ? 1 : 1.5);
-    await loadFonts();
+    await loadFonts(LIVE.map((c) => c.icon).join(''));
     const m = await MODS[mode]();
     /* ميلان الكارت مع اللمس/السحب بعد الكشف + وشوشة خفيفة (مقيّدة بزمن) */
     let lastSw = 0;

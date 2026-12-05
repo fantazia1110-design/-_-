@@ -41,7 +41,9 @@ export const eBack = t => { t = clamp(t); const c1 = 1.70158, c3 = c1 + 1; retur
 export const eElastic = t => { t = clamp(t); if (t === 0 || t === 1) return t; return Math.pow(2, -10 * t) * Math.sin((t * 10 - .75) * (2 * Math.PI / 3)) + 1; };
 
 export const VIEW = { W: 1080, H: 1920 };
-export async function loadFonts() { try { await Promise.all([document.fonts.load('900 30px Cairo'), document.fonts.load('600 30px Cairo'), document.fonts.load('40px "Noto Color Emoji"')]); await document.fonts.ready; } catch (e) {} }
+/* icons: حروف الإيموجي الفعلية. document.fonts.load من غير نص بيرجّع [] ومش بيحمّل
+   أي نطاق، فلازم نمرّر الحروف نفسها عشان وشوش الكروت تطلع صح من أول رسمة. */
+export async function loadFonts(icons) { try { const t = [document.fonts.load('900 30px Cairo'), document.fonts.load('600 30px Cairo')]; if (icons) t.push(document.fonts.load('230px "Noto Color Emoji"', icons)); await Promise.all(t); await document.fonts.ready; } catch (e) {} }
 
 const GW = 768, GH = 1088;
 

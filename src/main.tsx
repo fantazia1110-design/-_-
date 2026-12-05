@@ -7,6 +7,8 @@ import "./motion.css";
 import { initTheme } from "./themes/themes";
 import App from "./App";
 import CardQA from "./screens/CardQA";
+import { preloadIcons, onFacesReady } from "./reel3d/face.js";
+import { CARDS, LEGEND_CARDS } from "./game/data";
 
 initTheme();
 
@@ -89,11 +91,23 @@ if (typeof location !== 'undefined' && /(^|[?&])perf=1(&|$)/.test(location.searc
   }, 500);
 }
 
-createRoot(document.getElementById("root")!).render(IS_CARD_QA ? <CardQA /> : 
+const root = createRoot(document.getElementById("root")!);
+const tree = () => (IS_CARD_QA ? <CardQA /> :
   <StrictMode>
     <App />
   </StrictMode>
 );
+/* أول رسمة لازم تستنى حروف الإيموجي. الكانفس بيرسم فورًا ومش بيستنى الخط، فأول كارت
+   بعد فتح الصفحة كان بيطلع مربع فاضي على أي جهاز من غير خط إيموجي مدمج.
+   بننتظر تحميل حروف الكروت بمهلة قصيرة، وبعدها بنرسم أول مرة. */
+{
+  const icons = [...CARDS, ...LEGEND_CARDS].map((c) => c.icon).filter(Boolean).join("");
+  void Promise.race([preloadIcons(icons), new Promise((r) => setTimeout(r, 3000))]).then(() => {
+    root.render(tree());
+    /* شبكة أمان بس: لو حرف وصل بعد المهلة، نعيد الرسم مرة واحدة */
+    onFacesReady(() => { try { root.render(tree()); } catch { /* ignore */ } });
+  });
+}
 
 /* فتح الصوت من أول لمسة (قيد autoplay على الموبايل) */
 {

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 /* =========================================================================
    رسّام وش الكارت (كانڤاس 2D بس، من غير ثري) — نفس الوش اللي بيترسم على
    الكروت ثلاثية الأبعاد، وبيترسم منه صورة الكارت في الديالوج بدقة الجهاز.
@@ -11,6 +12,52 @@ export const RAR = {
   ruby:   { name: 'تحذير', a: '#ff5a67', b: '#5c0710', c: '#ffd9dd', hex: 0xc41e3a, warn: true },
 };
 
+
+/* ---------------------------------------------------------------------------
+   خط الإيموجي (Noto Color Emoji من Google Fonts) مقسوم على نطاقات unicode، وكل
+   نطاق بيتحمّل أول مرة بيتطلب فيها الحرف. الرسم على الكانفس مش بيستنى تحميل الخط،
+   فأول وش كارت بعد فتح الصفحة كان بيطلع مربع فاضي على أي جهاز من غير خط إيموجي
+   مدمج. هنا بنطلب الحروف نفسها، ولما توصل بنفضّي كاش الوشوش ونبلّغ الواجهة ترسم تاني.
+   --------------------------------------------------------------------------- */
+let _faceVer = 0;
+const _faceSubs = new Set();
+const _iconP = {};
+let _bumpT = 0;
+export const faceVer = () => _faceVer;
+export function onFacesReady(fn) { _faceSubs.add(fn); return () => _faceSubs.delete(fn); }
+function bumpFaces() {
+  for (const k of Object.keys(_urlCache)) delete _urlCache[k];
+  _faceVer++;
+  _faceSubs.forEach((f) => { try { f(); } catch (e) { } });
+}
+/* إعادة الرسم بتتجمّع شوية عشان لو عشرين حرف وصلوا مع بعض ميحصلش عشرين رندر */
+function scheduleBump() {
+  if (_bumpT) return;
+  _bumpT = setTimeout(() => { _bumpT = 0; bumpFaces(); }, 120);
+}
+function loadChar(ch) {
+  if (_iconP[ch]) return _iconP[ch];
+  const p = Promise.resolve()
+    .then(() => document.fonts.load('230px "Noto Color Emoji"', ch))
+    .catch(() => [])
+    .then(() => { scheduleBump(); });
+  _iconP[ch] = p;
+  return p;
+}
+/* بنطلب حروف الإيموجي الفعلية. أول ما حرف يوصل، الكاش بيتفضّى والواجهة بترسم تاني
+   بالحرف الصح بدل المربع الفاضي. */
+export function preloadIcons(text) {
+  if (!text || typeof document === 'undefined' || !document.fonts) return Promise.resolve(0);
+  const chars = [...new Set([...text])];
+  return Promise.all(chars.map(loadChar)).then(() => _faceVer);
+}
+
+/* هوك للواجهة: بيرجّع نسخة الخط وبيعيد الرندر أول ما حروف الإيموجي توصل */
+export function useFacesReady() {
+  const [v, setV] = useState(_faceVer);
+  useEffect(() => onFacesReady(() => setV(faceVer())), []);
+  return v;
+}
 
 const GW = 768, GH = 1088;
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -39,6 +86,8 @@ function warnTri(c, cx, cy, s) {
   c.restore();
 }
 export function makeFrontCanvas(card, scale = TEXS, frame = null) {
+  /* لو الحرف لسه مش محمّل، الرسمة دي هتطلع مربع — بنطلب الحرف وبنعيد الرسم لما يوصل */
+  if (card && card.icon) preloadIcons(card.icon);
   const cv = document.createElement('canvas'); cv.width = Math.round(GW * scale); cv.height = Math.round(GH * scale); const c = cv.getContext('2d'); c.scale(scale, scale);
   const R = RAR[card.r] || RAR.gold;
   /* R.hex رقم للثري، والتدرج محتاج نص — بنحوّله مرة واحدة */
