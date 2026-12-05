@@ -61,7 +61,20 @@ export function useFacesReady() {
 
 /* تلات نسخ لكارت المحكمة: نفس التخطيط بالظبط، عيلة اللون بس هي اللي بتتغير.
    بتتفتح من صفحة الفحص: ?p=card&deck=stamp&i=0&v=a|b|c */
+/* كارت المحكمة — إعادة تركيب: لون حكم واحد + رمادي/أسود محايد بس.
+   الفرق بين النسخ في التركيب والوزن، مش في اللون. */
+export const COURT_ACCENT = '#c8102e';
 export const COURT_VARIANTS = {
+  /* a: خط ثقيل — إطار مزدوج تقيل + أيقونة كبيرة silhouette + خط لون جنب الاسم */
+  a: { frame: COURT_ACCENT, weight: 'heavy', frameLines: 2, frameW: 4, iconScale: 0.82, barRule: 6, descAlign: 'center' },
+  /* b: رفيع — إطار شعرة + الأيقونة جوه حلقة رقيقة + الاسم بخط سفلي */
+  b: { frame: COURT_ACCENT, weight: 'hair', frameLines: 1, frameW: 1.5, iconScale: 0.74, barRule: 0, descAlign: 'center', barUnderline: 2 },
+  /* c: مختوم — قرص لون ممتلئ والأيقونة محفورة بلون الخلفية + إطار في الأركان بس */
+  c: { frame: COURT_ACCENT, weight: 'stamp', frameLines: 0, frameW: 3, iconScale: 0.78, barRule: 0, descAlign: 'center', inverted: true },
+};
+
+/* نسخ كارت المحكمة القديمة (تلوين بس) — للمقارنة على صفحة الفحص: &legacy=1 */
+export const COURT_VARIANTS_OLD = {
   a: { frame: '#8e1622', body: ['#1c0509', '#4e0c16', '#0b0205'], glow: '#a3142a', ring: '#c41e3a', ringStyle: 'ruby',
        disc: ['#3a0b14', '#20060c', '#0a0205'], title: '#ffffff', ticks: '#c41e3aaa', badge: ['#c41e3a', '#5c0710'] },
   b: { frame: '#c41e3a', body: ['#0e0508', '#24070d', '#040203'], glow: '#c41e3a', ring: '#ff3b4d', ringStyle: 'ruby',
@@ -96,12 +109,119 @@ function warnTri(c, cx, cy, s) {
   c.beginPath(); c.arc(cx, cy + h * 0.30, 3.1, 0, Math.PI * 2); c.fill();
   c.restore();
 }
+
+/* ============ كارت المحكمة (إعادة تركيب) ============
+   لون واحد للحكم، والباقي رمادي/أسود محايد. مفيش أشعة ولا شبكة ولا معينات ولا شرطات ساعة. */
+const CN = { ink0: '#070709', ink1: '#0d0d10', ink2: '#141418', ink3: '#1b1b21', line: '#2b2b33', text: '#f4f4f6', dim: '#a9a9b2' };
+
+/* أرقام بعرض ثابت (tabular) — الكانفس مفيهاش font-variant-numeric، فبنرسم رقم رقم بعرض واحد */
+function tabWidth(c, str) {
+  const save = c.font; c.font = save;
+  let w = 0; const dw = Math.max(...'0123456789'.split('').map((d) => c.measureText(d).width));
+  for (const ch of str) w += /[0-9]/.test(ch) ? dw : c.measureText(ch).width;
+  return w;
+}
+function drawTab(c, str, cx, y) {
+  /* الكانفس بتوصل الحروف العربية صح بس لما السطر يتكتب مرة واحدة؛
+     فالأرقام لوحدها بعرض ثابت، وأي سطر فيه كلام عربي بيتكتب كامل */
+  if (!/^[0-9+\-\u066B\u066C\s.,%٪×÷]*$/.test(str)) { c.fillText(str, cx, y); return; }
+  const dw = Math.max(...'0123456789'.split('').map((d) => c.measureText(d).width));
+  const total = tabWidth(c, str);
+  let x = cx - total / 2;
+  const prevAlign = c.textAlign; c.textAlign = 'left';
+  for (const ch of str) { const w = /[0-9]/.test(ch) ? dw : c.measureText(ch).width; c.fillText(ch, x, y); x += w; }
+  c.textAlign = prevAlign;
+}
+
+export function makeCourtCanvas(card, scale = TEXS, V = COURT_VARIANTS.a) {
+  const cv = document.createElement('canvas'); cv.width = Math.round(GW * scale); cv.height = Math.round(GH * scale);
+  const c = cv.getContext('2d'); c.scale(scale, scale);
+  const A = V.frame;
+  c.clearRect(0, 0, GW, GH);
+  rrect(c, 0, 0, GW, GH, 44); c.save(); c.clip();
+
+  /* خلفية محايدة: تدرّج واحد بس، من غير أي تكستشر */
+  let g = c.createLinearGradient(0, 0, 0, GH); g.addColorStop(0, CN.ink2); g.addColorStop(.55, CN.ink1); g.addColorStop(1, CN.ink0);
+  c.fillStyle = g; c.fillRect(0, 0, GW, GH);
+
+  /* pill علوي: عيلة اللون نفسها، من غير أيقونة صغيرة */
+  c.save(); c.font = '800 30px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const pill = 'تحذير · محكمة'; const pw = c.measureText(pill).width + 76;
+  rrect(c, GW / 2 - pw / 2, 62, pw, 52, 26); c.fillStyle = CN.ink3; c.fill();
+  c.lineWidth = 2; c.strokeStyle = A; c.stroke();
+  c.fillStyle = '#ffb3bc'; c.fillText(pill, GW / 2, 90); c.restore();
+
+  /* الميدالية: دايرتين بس */
+  const CX = GW / 2, CY = 430, R1 = 212, R2 = 194;
+  c.save();
+  c.beginPath(); c.arc(CX, CY, R1, 0, 7); c.lineWidth = V.inverted ? 5 : 4; c.strokeStyle = A; c.stroke();
+  c.beginPath(); c.arc(CX, CY, R2, 0, 7); c.fillStyle = V.inverted ? A : CN.ink2; c.fill();
+  c.lineWidth = 1.5; c.strokeStyle = V.inverted ? 'rgba(255,255,255,.35)' : CN.line; c.stroke();
+  c.restore();
+
+  /* الأيقونة: silhouette بلون الحكم (أو محفورة في النسخة المختومة) */
+  if (card.icon) {
+    const S = 420, os = document.createElement('canvas'); os.width = os.height = S; const o = os.getContext('2d');
+    o.font = '300px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.fillText(card.icon, S / 2, S / 2 + 10);
+    o.globalCompositeOperation = 'source-in'; o.fillStyle = V.inverted ? CN.ink0 : A; o.fillRect(0, 0, S, S);
+    const k = V.iconScale * 0.62;
+    c.save(); c.beginPath(); c.arc(CX, CY, R2 - 6, 0, 7); c.clip();
+    c.drawImage(os, CX - (S * k) / 2, CY - (S * k) / 2); c.restore();
+  }
+
+  /* شريط الاسم: محايد غامق بنفس نصف قطر الكارت */
+  const BW = GW - 150, BX = 75, BY = 700, BH = 112;
+  c.save(); rrect(c, BX, BY, BW, BH, 44); c.fillStyle = CN.ink3; c.fill();
+  c.lineWidth = 1.5; c.strokeStyle = CN.line; c.stroke();
+  if (V.barRule) { rrect(c, BX + 18, BY + BH / 2 - 26, V.barRule, 52, V.barRule / 2); c.fillStyle = A; c.fill(); }
+  if (V.barUnderline) { c.fillStyle = A; c.fillRect(BX + 40, BY + BH - V.barUnderline - 2, BW - 80, V.barUnderline); }
+  let tf = 58; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  do { c.font = `900 ${tf}px Cairo`; if (c.measureText(card.title).width <= BW - 90 || tf <= 34) break; tf -= 2; } while (true);
+  c.fillStyle = CN.text; c.fillText(card.title, GW / 2, BY + BH / 2 + 2); c.restore();
+
+  /* الوصف: سطرين بالكتير، من غير نقطة في الآخر، line-height ثابت */
+  c.save(); c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = CN.dim;
+  const DF = 34, LH = 51, MAXW = 600, ZT = 846, ZB = 948;
+  c.font = `700 ${DF}px Cairo`;
+  let txt = String(card.text || '').trim().replace(/[.。]+$/u, '').replace(/\s+/g, ' ');
+  let lines = wrap(c, txt, MAXW);
+  if (lines.length > 2) { lines = lines.slice(0, 2); lines[1] = lines[1].replace(/[\s،,]*$/u, '') + '…'; }
+  const y0 = ZT + (ZB - ZT - lines.length * LH) / 2 + LH / 2;
+  lines.forEach((l, i) => drawTab(c, l, GW / 2, y0 + i * LH)); c.restore();
+
+  /* شارة القيمة: محايدة بإطار اللون */
+  if (card.val) {
+    c.save(); c.font = '900 40px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const vw = tabWidth(c, card.val) + 80;
+    rrect(c, GW / 2 - vw / 2, 958, vw, 64, 32); c.fillStyle = CN.ink3; c.fill(); c.lineWidth = 2.5; c.strokeStyle = A; c.stroke();
+    c.fillStyle = '#ffb3bc'; drawTab(c, card.val, GW / 2, 992); c.restore();
+  }
+
+  /* الإطار: خط اللون الرفيع بس — والباقي محايد */
+  c.restore();
+  c.save();
+  if (V.frameLines >= 1) { c.lineWidth = V.frameW; c.strokeStyle = A; rrect(c, 12, 12, GW - 24, GH - 24, 40); c.stroke(); }
+  if (V.frameLines >= 2) { c.lineWidth = 1.5; c.strokeStyle = A + '99'; rrect(c, 24, 24, GW - 48, GH - 48, 34); c.stroke(); }
+  if (V.weight === 'stamp') {
+    /* مختوم: شرطة لون تقيلة فوق وتحت بس */
+    c.lineWidth = V.frameW + 5; c.strokeStyle = A; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(120, 12); c.lineTo(GW - 120, 12); c.stroke();
+    c.beginPath(); c.moveTo(120, GH - 12); c.lineTo(GW - 120, GH - 12); c.stroke();
+  }
+  c.lineWidth = 1; c.strokeStyle = CN.line; rrect(c, 30, 30, GW - 60, GH - 60, 32); c.stroke();
+  c.restore();
+  return cv;
+}
+
 export function makeFrontCanvas(card, scale = TEXS, frame = null) {
   /* لو الحرف لسه مش محمّل، الرسمة دي هتطلع مربع — بنطلب الحرف وبنعيد الرسم لما يوصل */
   if (card && card.icon) preloadIcons(card.icon);
   const cv = document.createElement('canvas'); cv.width = Math.round(GW * scale); cv.height = Math.round(GH * scale); const c = cv.getContext('2d'); c.scale(scale, scale);
   const R = RAR[card.r] || RAR.gold;
-  const V = (card.r === 'ruby' && card.courtVar && COURT_VARIANTS[card.courtVar]) ? COURT_VARIANTS[card.courtVar] : null;
+  /* كارت المحكمة ليه رسمة مبنية من جديد (تركيب مش تلوين) — legacy بيرجّع القديم للمقارنة بس */
+  if (card.r === 'ruby' && !card.legacyCourt) return makeCourtCanvas(card, scale, COURT_VARIANTS[card.courtVar] || COURT_VARIANTS.a);
+  const V = (card.r === 'ruby' && card.legacyCourt && card.courtVar && COURT_VARIANTS_OLD[card.courtVar]) ? COURT_VARIANTS_OLD[card.courtVar] : null;
   /* R.hex رقم للثري، والتدرج محتاج نص — بنحوّله مرة واحدة */
   const RH = typeof R.hex === 'string' ? R.hex : '#' + R.hex.toString(16).padStart(6, '0');
   c.clearRect(0, 0, GW, GH);
@@ -212,7 +332,7 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
 const _urlCache = {};
 export function cardFaceUrl(card, scale = 2, frame = null) {
   /* الكروت الأسطورية بتشارك كروت عادية في نفس الـ id، فالكاش لازم يفرّق بالديك والعنوان */
-  const key = `${card.deck || ''}:${card.id}:${card.title || ''}@${scale}@${frame || ''}@${card.courtVar || ''}`;
+  const key = `${card.deck || ''}:${card.id}:${card.title || ''}@${scale}@${frame || ''}@${card.courtVar || ''}@${card.legacyCourt ? 'old' : ''}`;
   if (!_urlCache[key]) _urlCache[key] = makeFrontCanvas(card, scale, frame).toDataURL('image/png');
   return _urlCache[key];
 }
