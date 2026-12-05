@@ -35,7 +35,7 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
       style={{ background: `radial-gradient(ellipse at 50% 65%, ${pc.color} 0%, ${pc.dark} 38%, color-mix(in srgb, ${pc.dark} 30%, var(--c-black)) 75%, var(--k-0c0520) 110%)`, ['--sw' as string]: `${w}px`, ['--sh' as string]: `${h}px` } as CSSProperties}
     >
       <div className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/12 px-4 py-1.5 ring-1 ring-white/25" dir="rtl">
-        <Avatar id={p.id} size={38} ring={p.color} />
+        <Avatar id={p.id} color={p.color} size={38} ring={p.color} />
         <div className="leading-tight">
           <div className="text-lg font-black">{p.name}</div>
           <div className="text-xs font-bold text-[var(--c-gold-soft)]">سيولة {fmt(p.money)}</div>
