@@ -73,7 +73,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
   return (
     <div className="bg-app scroll-y relative h-full w-full overflow-x-hidden" dir="rtl">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {[[8, 12], [90, 20], [20, 80], [78, 74], [50, 6]].map(([x, y], i) => <span key={i} className="a-twinkle absolute text-2xl" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.4}s` }}>✨</span>)}
+        {[[8, 12], [90, 20], [20, 80], [78, 74], [50, 6]].map(([x, y], i) => <span key={i} className="a-twinkle absolute text-2xl" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.4}s` }}><Glyph name="star" size={18} /></span>)}
       </div>
       <div className="relative mx-auto flex min-h-full max-w-[1100px] flex-col items-center justify-center gap-3 p-3 landscape:flex-row landscape:gap-8 landscape:px-8">
         <div className="relative w-full max-w-[520px] landscape:w-[48%] landscape:max-w-none">
@@ -237,7 +237,7 @@ export function Setup({ mode, country, onBack, onStart }: {
               <h2 className="font-display text-[length:var(--g-fs-32)] font-extrabold leading-none text-[var(--c-gold)]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
               <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته — الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر — اختار شخصيتك ومستوى المنافس'}</p>
               <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--g-white-12)] px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ring-1 ring-white/15" style={{ color: tour.glow }}>
-                {tour.icon} {tour.nameAr}
+                <Glyph name="map" size={18} className="inline-block align-[-3px]" /> {tour.nameAr}
               </span>
             </div>
           </div>
@@ -284,7 +284,7 @@ export function Setup({ mode, country, onBack, onStart }: {
               })}
               {Array.from({ length: 4 - localChars.length }).map((_, i) => (
                 <div key={`empty-${i}`} className="grid place-items-center rounded-3xl border-2 border-dashed border-white/25 px-2 py-6 text-center text-white/45">
-                  <span className="text-[length:var(--g-fs-26)]">🪑</span>
+                  <span className="text-[length:var(--g-fs-26)]"><Glyph name="users" size={26} /></span>
                   <span className="text-[length:var(--g-fs-11)] font-black">مقعد فاضي</span>
                 </div>
               ))}
@@ -326,7 +326,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                 </div>
               </Card>
               <Card tone="glass" className="flex items-center gap-4 p-4">
-                <span className="text-[length:var(--g-fs-20)]">✏️</span>
+                <span className="text-[length:var(--g-fs-20)]"><Glyph name="gear" size={20} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 text-sm font-black">اسمك في اللعبة</div>
                   <input
@@ -367,7 +367,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                       return (
                         <button key={b.id} onClick={() => { sfx.click(); setLevel(b.id); }} className="btn-3d flex flex-col items-center rounded-xl px-1 py-1.5 text-white"
                           style={{ background: on ? b.color : 'var(--g-white-014)', boxShadow: on ? '0 4px 0 var(--g-black-35)' : 'inset 0 0 0 1px var(--g-white-20)', color: on ? 'var(--k-2a1a00)' : 'var(--c-white)' }}>
-                          <span className="text-[length:var(--g-fs-18)] leading-none">{b.icon}</span>
+                          <span className="text-[length:var(--g-fs-18)] leading-none"><Glyph name={b.id === 'easy' ? 'star' : b.id === 'medium' ? 'users' : 'bolt'} size={18} /></span>
                           <span className="text-[length:var(--g-fs-12-5)] font-black">{b.name}</span>
                         </button>
                       );
@@ -384,7 +384,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <div>
               <div className="mb-2 text-sm font-black">نهاية المباراة</div>
               <Seg value={endMode} set={setEndMode} opts={[['timed', 'جولات محددة'], ['open', 'مفتوحة لحد الإفلاس']]} />
-              <p className="mt-1 text-[length:var(--g-fs-11)] font-bold text-white/60">{endMode === 'open' ? <>اللعب يفضل شغال لحد ما يفضل لاعب واحد واقف <Glyph name="star" size={13} /></> : 'أعلى صافي ثروة بعد آخر جولة يكسب'}</p>
+              <p className="mt-1 text-[length:var(--g-fs-11)] font-bold text-white/60">{endMode === 'open' ? 'اللعب يفضل شغال لحد ما يفضل لاعب واحد واقف' : 'أعلى صافي ثروة بعد آخر جولة يكسب'}</p>
             </div>
             {endMode === 'timed' && (
               <div>
@@ -392,7 +392,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                 <Seg value={rounds} set={setRounds} opts={[[10, '10 جولات (سريع)'], [20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />
               </div>
             )}
-            <p className="text-[length:var(--g-fs-11)] font-bold text-white/60"><Glyph name="chart" size={13} /> الإيجار بيزيد 11% كل جولة — الدق على آخر الماتش</p>
+            <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">الإيجار بيزيد 11% كل جولة — الدق على آخر الماتش</p>
             <div>
               <div className="mb-2 text-sm font-black">الرصيد الابتدائي</div>
               <Seg value={cash} set={setCash} opts={cashOpts} />
@@ -405,13 +405,12 @@ export function Setup({ mode, country, onBack, onStart }: {
             <Toggle on={ally} onChange={setAlly} label="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" />
           </Card>
           <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: 'var(--k-1a1040)', borderTop: '2px solid var(--g-white-014)' }}>
-            <Button variant="gold" size="xl" shine onClick={start} className="w-full" style={{ boxShadow: `0 0 0 3px ${tour.glow}66, 0 10px 26px -10px ${tour.glow}` }}>🎲 ابدأ المباراة</Button>
+            <Button variant="gold" size="xl" shine onClick={start} className="w-full" style={{ boxShadow: `0 0 0 3px ${tour.glow}66, 0 10px 26px -10px ${tour.glow}` }}><span className="inline-flex items-center gap-1.5"><Glyph name="dice" size={20} />ابدأ المباراة</span></Button>
           </div>
           <p className="text-center text-xs font-bold text-white/60">
             {isLocal
               ? `${localChars.length} لاعبين على نفس الجهاز — الدور بيتبدّل تلقائيًا · اللعب بالعرض أفضل`
               : `أنت + ${botCount} ${botCount === 1 ? 'بوت' : 'بوتات'} (مستوى ${BOT_LEVELS.find((b) => b.id === level)!.name}) — اللعب بالعرض أفضل`}
-            <span className="mr-1 inline-flex align-middle"><Glyph name="repeat" size={13} /></span>
           </p>
         </div>
       </div>
@@ -473,14 +472,14 @@ export function Gallery({ onBack }: { onBack: () => void }) {
         <Section title="Dice – النرد">
           <Die value={val[0]} rollKey={roll} size={72} />
           <Die value={val[1]} rollKey={roll} size={72} />
-          <Button variant="gold" onClick={() => { sfx.dice(); setVal([1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)]); setRoll((r) => r + 1); }}>🎲 ارمي</Button>
+          <Button variant="gold" onClick={() => { sfx.dice(); setVal([1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)]); setRoll((r) => r + 1); }}>ارمي</Button>
         </Section>
         <Section title="Progress, Timer & Currency – التقدّم والمؤقت والعملة">
           <div className="w-64 rounded-2xl bg-[var(--c-cream)] p-3 text-[var(--c-ink)]"><TimerBar left={t} max={15} /><ProgressBar value={60} max={100} color="var(--c-violet2)" className="mt-2" /></div>
           <Currency value={12_000_000} big className="text-[var(--c-gold-soft)]" /><Currency value={450_000} /><span className="flex items-center gap-1"><Coin size={26} /></span>
         </Section>
         <Section title="Notifications – الإشعارات">
-          <Toast0 kind="good" text="يوسف اشترى الزمالك 🎉" /><Toast0 kind="bad" text="ليلى دفعت إيجار 900 ألف" /><Toast0 kind="warn" text="قسط الهرم: 2.3 مليون" /><Toast0 kind="info" text="الجولة 5 من 30" />
+          <Toast0 kind="good" text="يوسف اشترى الزمالك" /><Toast0 kind="bad" text="ليلى دفعت إيجار 900 ألف" /><Toast0 kind="warn" text="قسط الهرم: 2.3 مليون" /><Toast0 kind="info" text="الجولة 5 من 30" />
         </Section>
         <Section title="Property Cards – عقارات">
           {[1, 7, 28, 23, 15, 33].map((i) => <PropertyCard key={i} tile={i} />)}
@@ -491,7 +490,7 @@ export function Gallery({ onBack }: { onBack: () => void }) {
             <span className="grid h-12 w-12 place-items-center rounded-full bg-white"><Avatar id="youssef" size={40} /></span>
             <div><div className="text-xl font-black">الزمالك ليوسف</div><div className="text-xs font-bold">اتباعت بـ 8.5 مليون · الفلوس للبنك</div></div>
           </div>
-          <Button variant="gold" onClick={() => { setParty(true); sfx.win(); setTimeout(() => setParty(false), 4500); }}>🎉 احتفال</Button>
+          <Button variant="gold" onClick={() => { setParty(true); sfx.win(); setTimeout(() => setParty(false), 4500); }}>احتفال</Button>
           <PropertyArt tile={1} className="h-24 w-24" animate />
         </Section>
         <div className="flex flex-wrap gap-2 pb-4 text-xs text-white/50">{TILES.filter((x) => x.kind === 'prop').length} عقار · 4 شخصيات · دلال</div>

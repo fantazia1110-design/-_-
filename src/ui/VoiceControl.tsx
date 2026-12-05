@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Glyph } from '../art/OnlineIcons';
 import { voice } from '../game/voice';
 import { sfx } from '../game/sfx';
 import { PREVIEW_CHARS, voicePreview } from '../game/voice-preview';
@@ -159,7 +160,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
       <VoiceToggleButton />
 
       <div className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${light ? 'bg-black/20' : 'bg-[var(--g-light-70)]'}`}>
-        <span className={`text-[11px] ${light ? 'text-white/70' : 'text-[var(--c-violet)]'}`} aria-hidden>{muted ? '🔇' : volume > 60 ? '🔊' : volume > 0 ? '🔉' : '🔈'}</span>
+        <span className={`text-[11px] ${light ? 'text-white/70' : 'text-[var(--c-violet)]'}`} aria-hidden>{<Glyph name="sound" size={12} />}</span>
         <input
           type="range" min={0} max={100} step={5} value={muted ? 0 : volume}
           onChange={(e) => voice.setVolume(Number(e.target.value) / 100)}
@@ -184,7 +185,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
             className="shrink-0 rounded-lg bg-[var(--g-white-15)] px-2 py-0.5 text-[length:var(--g-fs-9-5)] font-black text-white ring-1 ring-white/20"
             title="عيّنات أصوات الشخصيات"
           >
-            🎧 {showChips ? 'إخفاء' : 'تجربة الأصوات'}
+            <Glyph name="music" size={14} className="inline-block align-[-2px]" /> {showChips ? 'إخفاء' : 'تجربة الأصوات'}
           </button>
         )}
       </div>
@@ -205,7 +206,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
                 className="rounded-lg px-2 py-1 text-[10px] font-black transition-colors"
                 style={{ background: active ? 'var(--c-gold2)' : 'rgba(255,255,255,.16)', color: active ? 'var(--k-241a05)' : 'var(--c-white)' }}
               >
-                {active ? '⏸' : '🎧'} {c.name}
+                {active ? '■' : '▶'} {c.name}
               </button>
             );
           })}

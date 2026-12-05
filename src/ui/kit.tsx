@@ -353,7 +353,7 @@ export function Dialog({ children, dw = 720, dh = 420, z = 40, dim = 0.72 }: { c
 }
 
 export function Stat({ label, value, tone = 'neutral' }: { label: string; value: ReactNode; tone?: 'neutral' | 'good' | 'warn' }) {
-  const col = tone === 'good' ? 'var(--c-green)' : tone === 'warn' ? 'var(--k-b06a00)' : 'var(--c-ink)';
+  const col = tone === 'good' ? 'var(--c-green)' : tone === 'warn' ? 'var(--k-8a5200)' : 'var(--c-ink)';
   return (
     <div className="flex flex-col items-center rounded-xl bg-white px-2 py-1.5 text-center shadow-[inset_0_0_0_1.5px_var(--c-lav)]">
       <span className="text-[11px] font-bold text-[var(--c-violet)]">{label}</span>

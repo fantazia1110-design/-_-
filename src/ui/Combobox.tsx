@@ -6,6 +6,7 @@
  * · تموضع ثابت داخل الشاشة: قلب للأعلى + تقييد أفقي + تمرير داخلي
  * · لا تحتوي أي بيانات — تستقبل `options` جاهزة (لا تكرار بيانات في الواجهة)
  */
+import { Glyph } from '../art/OnlineIcons';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { sfx } from '../game/sfx';
@@ -218,7 +219,7 @@ export function Combobox({
           }}
         >
           <div className="flex items-center gap-2 border-b-2 border-white/15 bg-[var(--g-white-10)] px-2.5 py-2">
-            <span className="text-[15px] opacity-55" aria-hidden>🔍</span>
+            <span className="text-[15px] opacity-55" aria-hidden><Glyph name="search" size={15} /></span>
             <input
               ref={searchRef}
               value={q}

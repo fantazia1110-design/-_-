@@ -34,7 +34,7 @@ export function ThemeSection() {
               <div className="th-keep relative h-[44px] overflow-hidden rounded-xl" style={{ background: `linear-gradient(150deg,${t.swatch[1]},${t.swatch[0]})`, boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,.35)' }}>
                 <span className="absolute right-1.5 top-1.5 h-2 w-9 rounded-full" style={{ background: t.swatch[2] }} />
                 <span className="absolute right-1.5 top-5 h-1.5 w-6 rounded-full bg-[var(--g-light-50)]" />
-                <span className="absolute bottom-1.5 left-1.5 text-[16px]">{t.emoji}</span>
+                
               </div>
               <div className="text-[11.5px] font-black leading-tight text-[#2b2670]">{t.name}</div>
               <div className="text-[9px] font-bold leading-tight" style={{ color: on ? '#C46A06' : '#2b267080' }}>{on ? '✓ شغّال' : t.note}</div>

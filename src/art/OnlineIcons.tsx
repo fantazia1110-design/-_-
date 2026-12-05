@@ -297,7 +297,7 @@ export type GlyphName =
   | 'volume' | 'sliders' | 'bell' | 'city' | 'dice' | 'receipt' | 'chart' | 'coin'
   | 'handshake' | 'shield' | 'bolt' | 'gamepad' | 'hammer' | 'home' | 'repeat'
   | 'cash' | 'build' | 'trade' | 'map' | 'users' | 'bot' | 'globe' | 'book' | 'gear'
-  | 'sound' | 'music' | 'close' | 'check' | 'pin' | 'star' | 'clock' | 'lock';
+  | 'sound' | 'music' | 'close' | 'check' | 'pin' | 'star' | 'clock' | 'lock' | 'search';
 
 const G: Record<GlyphName, ReactNode> = {
   volume: <><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" /><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>,
@@ -331,6 +331,7 @@ const G: Record<GlyphName, ReactNode> = {
   pin: <><path d="M12 2.5a6.5 6.5 0 0 1 6.5 6.5c0 4.8-6.5 12.5-6.5 12.5S5.5 13.8 5.5 9A6.5 6.5 0 0 1 12 2.5z" /><circle cx="12" cy="9" r="2.4" fill="#00000055" /></>,
   star: <><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3-5.7-3.1-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z" /></>,
   clock: <><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 7v5.4l3.6 2.2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>,
+  search: <><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M15.4 15.4L21 21" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></>,
   lock: <><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" /><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>,
 };
 

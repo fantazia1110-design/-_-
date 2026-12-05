@@ -87,7 +87,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
       {/* نجوم الخلفية */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {[[6, 14], [88, 18], [16, 78], [80, 72], [46, 8], [60, 88]].map(([x, y], i) => (
-          <span key={i} className="a-twinkle absolute text-xl" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.45}s` }}>✨</span>
+          <span key={i} className="a-twinkle absolute text-xl" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.45}s` }}><Glyph name="star" size={16} /></span>
         ))}
       </div>
 
@@ -108,7 +108,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             icon={<Glyph name="globe" size={34} />}
             characters={['karim', 'mona']}
             tint={['var(--k-3f7cf0)', 'var(--k-1b3fa0)']}
-            badge={{ text: 'غرف بكود 🌐', tone: 'ok' }}
+            badge={{ text: 'غرف بكود', tone: 'ok' }}
             bullets={['غرفة بكود فريد 6 حروف', '2 – 4 لاعبين + بوتات للفراغ', 'مزامنة النرد والفلوس والعقارات']}
             onPick={onPick}
             delay={0}
@@ -120,7 +120,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             icon={<Glyph name="dice" size={34} />}
             characters={['youssef', 'karim']}
             tint={['var(--k-f08a3f)', 'var(--k-b4501a)']}
-            badge={{ text: 'أونلاين ⚡', tone: 'ok' }}
+            badge={{ text: 'أونلاين', tone: 'ok' }}
             bullets={['بحث سريع بضغطة واحدة', 'لاعبين اتنين على لوحة مصر', 'بتبدأ أول ما لاعب يدخل']}
             onPick={onPick}
             delay={45}
@@ -152,7 +152,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
         </div>
 
         <Card tone="glass" className="flex items-center gap-3 p-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--c-gold2)] text-[length:var(--g-fs-22)] text-[var(--c-brown)]"><Glyph name="book" size={22} /></span>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--c-gold2)] text-[length:var(--g-fs-22)] text-[var(--c-brown)]"><Glyph name="bolt" size={22} /></span>
           <p className="text-[length:var(--g-fs-12-5)] font-extrabold leading-snug text-white/85">
             الغرف شغالة: اعمل غرفة وخد كود من 6 حروف وابعته لأصحابك، أو انضم لغرفتهم بالكود، أو ادوس «أونلاين» وهنلاقيلك لاعب.
           </p>

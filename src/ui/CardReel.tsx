@@ -55,7 +55,7 @@ export function CardReel({ card, onDone }: { card: CardDef; onDone: () => void }
     <div className="a-fade absolute inset-0 z-[35] overflow-hidden" style={{ background: `radial-gradient(ellipse at 50% 55%, ${deep} 0%, color-mix(in srgb, ${deep} 45%, var(--c-black)) 55%, var(--k-0a0418) 100%)` }}>
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `repeating-conic-gradient(${accent}14 0deg 6deg, transparent 6deg 18deg)`, maskImage: 'radial-gradient(circle,var(--c-black) 0%,transparent 60%)', WebkitMaskImage: 'radial-gradient(circle,var(--c-black) 0%,transparent 60%)', animation: 'legend-rays 16s linear infinite' }} />
       <div className="absolute left-1/2 top-[12%] -translate-x-1/2 rounded-full bg-black/35 px-6 py-1.5 text-lg font-black text-white ring-1 ring-white/20 a-pop" dir="rtl">
-        {chance ? '🃏 سحب إشعار…' : '⚖️ المحكمة بتلف…'}
+        {chance ? 'سحب إشعار…' : 'المحكمة بتلف…'}
       </div>
       {/* الشريط السريع المبلور — كروت كتير ورا بعض */}
       <div

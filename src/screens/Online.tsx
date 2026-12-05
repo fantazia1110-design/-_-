@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Character } from '../art/Characters';
+import { Glyph } from '../art/OnlineIcons';
 import { Avatar, Button, Card, Chip, Dialog, IconButton } from '../ui/kit';
 import { AutoFitText } from '../ui/AutoFit';
 import { CHARS } from '../game/data';
@@ -20,11 +21,11 @@ const STATE_TEXT: Record<ConnectionState, { text: string; color: string }> = {
 
 function Requirements({ onClose }: { onClose: () => void }) {
   const steps: [string, string][] = [
-    ['1️⃣', 'شغّل خادم WebSocket حقيقي (Node/Socket.IO أو أي خدمة Realtime) على استضافة تدعم العمليات المستمرة — مثل Render أو Railway أو Fly.io أو VPS. GitHub Pages لا تشغّل خوادم.'],
-    ['2️⃣', 'الخادم يستقبل رسائلك JSON: create_room / join_room / ready / add_bot / start / action، ويرد بـ room / error / game_start / state (التعريف موجود في src/net/multiplayer.ts).'],
-    ['3️⃣', 'الخادم هو المرجع الوحيد للحالة: الغرفة، الأدوار، النرد، الشراء، المزاد. لا تُحسب النتائج على العميل.'],
-    ['4️⃣', 'اضبط متغير البيئة VITE_MULTIPLAYER_URL=wss://your-server.example.com  قبل البناء أو التشغيل.'],
-    ['5️⃣', 'فعّل wss (TLS) وCORS/Origin المناسب لموقع اللعبة، وحد 4 لاعبين لكل غرفة.'],
+    ['1', 'شغّل خادم WebSocket حقيقي (Node/Socket.IO أو أي خدمة Realtime) على استضافة تدعم العمليات المستمرة — مثل Render أو Railway أو Fly.io أو VPS. GitHub Pages لا تشغّل خوادم.'],
+    ['2', 'الخادم يستقبل رسائلك JSON: create_room / join_room / ready / add_bot / start / action، ويرد بـ room / error / game_start / state (التعريف موجود في src/net/multiplayer.ts).'],
+    ['3', 'الخادم هو المرجع الوحيد للحالة: الغرفة، الأدوار، النرد، الشراء، المزاد. لا تُحسب النتائج على العميل.'],
+    ['4', 'اضبط متغير البيئة VITE_MULTIPLAYER_URL=wss://your-server.example.com  قبل البناء أو التشغيل.'],
+    ['5', 'فعّل wss (TLS) وCORS/Origin المناسب لموقع اللعبة، وحد 4 لاعبين لكل غرفة.'],
   ];
   return (
     <Dialog dw={720} dh={470} z={60}>
@@ -123,7 +124,7 @@ export function OnlineRoom({
     <div className="bg-app scroll-y relative h-full w-full overflow-x-hidden" dir="rtl">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {[[10, 16], [86, 22], [24, 82], [72, 70]].map(([x, y], i) => (
-          <span key={i} className="a-twinkle absolute text-lg" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.5}s` }}>✨</span>
+          <span key={i} className="a-twinkle absolute text-lg" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.5}s` }}><Glyph name="star" size={16} /></span>
         ))}
       </div>
 
@@ -141,7 +142,7 @@ export function OnlineRoom({
         {!configured && (
           <div className="a-pop rounded-3xl border-[3px] border-[var(--c-gold)] bg-gradient-to-b from-[var(--k-3a1a10)]/95 to-[var(--k-2a1208)]/95 p-3 text-white shadow-[0_8px_0_var(--g-black-35)]">
             <div className="flex items-start gap-2">
-              <span className="text-[length:var(--g-fs-26)]">🚫</span>
+              <span className="text-[length:var(--g-fs-26)]"><Glyph name="close" size={26} className="text-[var(--c-red)]" /></span>
               <div className="min-w-0 flex-1">
                 <div className="font-display text-[length:var(--g-fs-20)] font-extrabold text-[var(--c-gold)]">اللعب الجماعي غير متاح حاليًا</div>
                 <p className="mt-0.5 text-[length:var(--g-fs-12-5)] font-extrabold leading-snug text-white/85">
@@ -155,7 +156,7 @@ export function OnlineRoom({
         )}
 
         {error && (
-          <div className="rounded-2xl bg-[var(--c-red)]/90 px-3 py-2 text-[length:var(--g-fs-12-5)] font-black text-white shadow-[0_3px_0_var(--g-black-30)]">⚠️ {error}</div>
+          <div className="rounded-2xl bg-[var(--c-red)]/90 px-3 py-2 text-[length:var(--g-fs-12-5)] font-black text-white shadow-[0_3px_0_var(--g-black-30)]"><Glyph name="bolt" size={14} className="inline-block align-[-2px]" /> {error}</div>
         )}
 
         <div className="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-[1.05fr_1fr]">
@@ -183,7 +184,7 @@ export function OnlineRoom({
 
             <Card tone="glass" className="flex flex-col gap-2 p-3">
               <div className="text-sm font-black text-white">غرفة جديدة</div>
-              <Button variant="gold" size="md" disabled={!configured} onClick={createRoom} className="w-full">➕ إنشاء غرفة خاصة</Button>
+              <Button variant="gold" size="md" disabled={!configured} onClick={createRoom} className="w-full">إنشاء غرفة خاصة</Button>
               <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">الكود بيتم توليده على الخادم لضمان إنه فريد — مش على المتصفح.</p>
             </Card>
 
@@ -222,7 +223,7 @@ export function OnlineRoom({
                 </div>
               )) : (
                 <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/20 p-4 text-center">
-                  <span className="text-[length:var(--g-fs-38)] opacity-70">🪑</span>
+                  <span className="text-[length:var(--g-fs-38)] opacity-70"><Glyph name="users" size={38} /></span>
                   <div className="text-[length:var(--g-fs-13)] font-black text-white/80">لا توجد غرفة بعد</div>
                   <p className="text-[length:var(--g-fs-11-5)] font-bold leading-snug text-white/55">
                     {configured ? 'اعمل غرفة أو انضم بكود، وهتلاقي اللاعبين هنا بحالة الجاهزية.' : 'مافيش بيانات وهمية — اللاعبون هيظهروا هنا فقط بعد اتصال حقيقي بالخادم.'}
@@ -242,7 +243,7 @@ export function OnlineRoom({
                 >
                   {BOT_LEVELS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
-                <Button variant="dark" size="sm" disabled={!room || !isHost || room.players.length >= 4} onClick={addBot} className="!px-2.5">🤖 بوت</Button>
+                <Button variant="dark" size="sm" disabled={!room || !isHost || room.players.length >= 4} onClick={addBot} className="!px-2.5"><span className="inline-flex items-center gap-1"><Glyph name="bot" size={16} />بوت</span></Button>
               </div>
               <Button
                 variant="gold" size="sm" disabled={!canStart} onClick={start}

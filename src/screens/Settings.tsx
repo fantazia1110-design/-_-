@@ -189,7 +189,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             ✕
           </button>
           <h1 className={`font-display font-extrabold text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)] ${short ? 'text-[length:var(--g-fs-24)]' : 'text-[length:var(--g-fs-32)]'}`}>
-            ⚙️ الإعدادات
+            <Glyph name="gear" size={22} className="inline-block align-[-3px]" /> الإعدادات
           </h1>
           <span className="h-10 w-10 shrink-0" />
         </div>
@@ -278,7 +278,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                   aria-pressed={on}
                 >
                   {v === 'auto'
-                    ? <div className="grid h-[56px] w-[56px] place-items-center rounded-full bg-[var(--c-panel2)]/10 text-[length:var(--g-fs-24)]">🗺️</div>
+                    ? <div className="grid h-[56px] w-[56px] place-items-center rounded-full bg-[var(--c-panel2)]/10 text-[length:var(--g-fs-24)]"><Glyph name="map" size={26} /></div>
                     : <Dallal size={56} variant={v} />}
                   <span className="text-[length:var(--g-fs-10)] font-black leading-tight text-[var(--c-panel2)]">{name}</span>
                   <span className="text-[length:var(--g-fs-10)] font-bold" style={{ color: on ? 'var(--k-c46a06)' : '#2b267066' }}>{on ? '✓ مختار' : 'اختار'}</span>
@@ -292,8 +292,8 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         <ThemeSection />
 
         {/* البيانات */}
-        <Section icon="💾" title="البيانات" tint={['var(--th-light)', 'var(--th-deep)']}>
-          <Row icon="🎯" title="المباراة المحفوظة" hint={savedInfo ?? 'مفيش مباراة محفوظة'} tint="var(--th)">
+        <Section icon={<Glyph name="book" size={20} />} title="البيانات" tint={['var(--th-light)', 'var(--th-deep)']}>
+          <Row icon={<Glyph name="star" size={20} />} title="المباراة المحفوظة" hint={savedInfo ?? 'مفيش مباراة محفوظة'} tint="var(--th)">
             <Button
               variant="red"
               size="sm"
@@ -304,7 +304,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             </Button>
           </Row>
           <Row
-            icon="↩️"
+            icon={<Glyph name="repeat" size={20} />}
             title="استعادة الافتراضي"
             hint={`صوت ${Math.round(DEFAULT_PREFS.voiceVol * 100)}% · سرعة عادية · حركات شغالة`}
             tint="var(--k-b0324a)"

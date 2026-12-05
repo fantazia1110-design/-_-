@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Glyph } from './art/OnlineIcons';
 import { StageCtx } from './ui/kit';
 import { Gallery, MainMenu, Setup } from './screens/Menus';
 import { Modes } from './screens/Modes';
@@ -111,7 +112,7 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
     return (
       <div className="grid h-full place-items-center bg-[#14101d]" dir="rtl">
         <div className="a-pop rounded-3xl bg-[#1d1826] px-8 py-5 text-center ring-2 ring-white/25">
-          <div className="text-[26px]">📡</div>
+          <div className="text-[26px]"><Glyph name="globe" size={26} /></div>
           <div className="mt-1 font-display text-[20px] font-extrabold text-[var(--c-gold)]">بنجهز الغرفة…</div>
         </div>
       </div>
@@ -122,7 +123,7 @@ function OnlineMatchGate({ settings, uid, onExit, onRestart, onGameOver }: {
     return (
       <div className="grid h-full place-items-center bg-[#14101d]" dir="rtl">
         <div className="a-pop rounded-3xl bg-[#1d1826] px-8 py-5 text-center ring-2 ring-white/25">
-          <div className="text-[26px]">📡</div>
+          <div className="text-[26px]"><Glyph name="globe" size={26} /></div>
           <div className="mt-1 font-display text-[20px] font-extrabold text-[var(--c-gold)]">بنكمّل المباراة…</div>
         </div>
       </div>
@@ -152,7 +153,7 @@ function RotateHint() {
       className="absolute left-1/2 top-2 z-[90] -translate-x-1/2 rounded-full px-4 py-1.5 text-[13px] font-black text-white shadow-lg ring-1 ring-white/30"
       style={{ background: 'rgba(20,10,50,.88)' }}
     >
-      📱↔️ لف الموبايل بالعرض عشان اللعب يبقى أوسع
+      لف الموبايل بالعرض عشان اللعب يبقى أوسع
     </button>
   );
 }
