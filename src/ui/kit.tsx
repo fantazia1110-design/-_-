@@ -47,7 +47,7 @@ export function Button({
 
 export function IconButton({ children, className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...rest} className={`btn-3d grid h-10 w-10 place-items-center rounded-full bg-white/15 text-lg text-white ring-1 ring-white/25 backdrop-blur hover:bg-white/25 ${className}`}>
+    <button {...rest} className={`btn-3d grid h-10 w-10 place-items-center rounded-full bg-[var(--g-white-15)] text-lg text-white ring-1 ring-white/25 backdrop-blur hover:bg-[var(--g-white-25)] ${className}`}>
       {children}
     </button>
   );
@@ -57,7 +57,7 @@ export function IconButton({ children, className = '', ...rest }: ButtonHTMLAttr
 export function Card({ children, className = '', tone = 'cream' }: { children: ReactNode; className?: string; tone?: 'cream' | 'glass' | 'dark' }) {
   const t = {
     cream: 'bg-[var(--c-cream)] text-[var(--c-ink)] border-[3px] border-[var(--c-panel)] shadow-[0_8px_0_rgba(15,10,60,.45),0_20px_40px_rgba(0,0,0,.35)]',
-    glass: 'bg-white/10 text-white border border-white/20 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,.3)]',
+    glass: 'bg-[var(--g-white-10)] text-white border border-white/20 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,.3)]',
     dark: 'bg-[var(--k-241255)] text-white border-2 border-[var(--k-4b32a0)] shadow-[0_8px_0_rgba(10,5,40,.6)]',
   }[tone];
   return <div className={`rounded-3xl ${t} ${className}`}>{children}</div>;
@@ -74,12 +74,12 @@ export function Chip({ children, color = 'var(--c-panel)', className = '' }: { c
 
 export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
-    <button onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 rounded-2xl bg-white/10 px-4 py-3 text-right ring-1 ring-white/15 transition hover:bg-white/15">
+    <button onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 rounded-2xl bg-[var(--g-white-10)] px-4 py-3 text-right ring-1 ring-white/15 transition hover:bg-[var(--g-white-15)]">
       <span>
         <span className="block text-base font-extrabold">{label}</span>
         {hint && <span className="block text-xs text-white/60">{hint}</span>}
       </span>
-      <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? 'bg-[var(--k-2fcb64)]' : 'bg-white/25'}`}>
+      <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? 'bg-[var(--k-2fcb64)]' : 'bg-[var(--g-white-25)]'}`}>
         <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? 'right-0.5' : 'right-[1.375rem]'}`} />
       </span>
     </button>
@@ -103,7 +103,7 @@ export function Avatar({ id, size = 40, ring, color, mood = 'idle', still = true
 export function PlayerBadge({ id, name, money, active, sub }: { id: CharId; name: string; money?: number; active?: boolean; sub?: string }) {
   const c = CHARS.find((x) => x.id === id)!;
   return (
-    <div className={`flex items-center gap-2 rounded-2xl px-2.5 py-1.5 ${active ? 'bg-white text-[var(--c-ink)]' : 'bg-white/10 text-white'}`} style={active ? { boxShadow: `0 0 0 3px ${c.color}` } : undefined}>
+    <div className={`flex items-center gap-2 rounded-2xl px-2.5 py-1.5 ${active ? 'bg-white text-[var(--c-ink)]' : 'bg-[var(--g-white-10)] text-white'}`} style={active ? { boxShadow: `0 0 0 3px ${c.color}` } : undefined}>
       <Avatar id={id} size={34} />
       <div className="min-w-0 leading-tight">
         <div className="truncate text-sm font-black">{name}</div>
@@ -278,7 +278,7 @@ export function PropertyCard({ tile, owner, onClick, compact, countryId = DEFAUL
         style={{ background: `linear-gradient(180deg,${color},${dark})` }}
       >
         <span className="truncate">{g?.name ?? 'لوحة'}</span>
-        {owner && <span className="shrink-0 rounded-full bg-white/30 px-1.5 py-0.5 text-[8.5px]">{owner}</span>}
+        {owner && <span className="shrink-0 rounded-full bg-[var(--g-white-30)] px-1.5 py-0.5 text-[8.5px]">{owner}</span>}
       </span>
 
       {/* الصورة كاملة بلا قص */}

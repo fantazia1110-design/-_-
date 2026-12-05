@@ -91,7 +91,7 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
         <span className="flex items-center gap-1.5">
           <span className="truncate text-[12.5px] font-black text-white">أصوات الشخصيات</span>
           {!muted && (
-            <span className="shrink-0 rounded-full bg-white/25 px-1.5 py-0 text-[8.5px] font-black text-white">ON</span>
+            <span className="shrink-0 rounded-full bg-[var(--g-white-25)] px-1.5 py-0 text-[8.5px] font-black text-white">ON</span>
           )}
         </span>
         <span className="mt-0 block truncate text-[9.5px] font-bold text-white/85">{sub}</span>
@@ -158,7 +158,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
     <div dir="rtl" className="flex flex-col gap-1.5">
       <VoiceToggleButton />
 
-      <div className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${light ? 'bg-black/20' : 'bg-white/70'}`}>
+      <div className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${light ? 'bg-black/20' : 'bg-[var(--g-light-70)]'}`}>
         <span className={`text-[11px] ${light ? 'text-white/70' : 'text-[var(--c-violet)]'}`} aria-hidden>{muted ? '🔇' : volume > 60 ? '🔊' : volume > 0 ? '🔉' : '🔈'}</span>
         <input
           type="range" min={0} max={100} step={5} value={muted ? 0 : volume}
@@ -181,7 +181,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
             type="button"
             onClick={() => setShowChips((v) => !v)}
             aria-expanded={showChips}
-            className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[9.5px] font-black text-white ring-1 ring-white/20"
+            className="shrink-0 rounded-lg bg-[var(--g-white-15)] px-2 py-0.5 text-[9.5px] font-black text-white ring-1 ring-white/20"
             title="عيّنات أصوات الشخصيات"
           >
             🎧 {showChips ? 'إخفاء' : 'تجربة الأصوات'}

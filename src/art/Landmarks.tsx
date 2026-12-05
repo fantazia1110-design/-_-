@@ -600,7 +600,7 @@ export function CornerArt({ kind, className = '' }: { kind: CornerKind; classNam
     return (
       <div className={`relative overflow-hidden ${className}`} style={{ background: 'linear-gradient(180deg,#bfe6ff 0%,#fdeec2 62%,#f0c97a 100%)' }}>
         <BankBuilding className="absolute inset-x-[6%] bottom-[6%] h-[70%] w-[88%]" />
-        <span className="absolute right-[7%] top-[24%] z-10 grid h-[30%] w-[30%] place-items-center rounded-full bg-white/90 shadow-[0_2px_0_rgba(0,0,0,.25)] ring-2 ring-[#B58300]">
+        <span className="absolute right-[7%] top-[24%] z-10 grid h-[30%] w-[30%] place-items-center rounded-full bg-[var(--g-light-90)] shadow-[0_2px_0_rgba(0,0,0,.25)] ring-2 ring-[#B58300]">
           <svg viewBox="-14 -14 28 28" className="h-[92%] w-[92%]"><Eagle /></svg>
         </span>
       </div>

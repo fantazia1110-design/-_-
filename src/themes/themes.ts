@@ -25,14 +25,12 @@ export interface ThemeDef {
 }
 
 export const THEMES: ThemeDef[] = [
-  { id: 'base',   name: 'ليل بنفسجي',   emoji: '🌙', note: 'الشكل الأساسي',        hue: 0,    sat: 1,    bright: 1,    swatch: ['#2a0a47', '#1d0b4a', '#ffd23f'] },
-  { id: 'desert', name: 'ذهب الصحرا',   emoji: '🏜️', note: 'دافي زي الرمل',        hue: 118,  sat: 1.05, bright: 1,    swatch: ['#5a1d0c', '#7a3a10', '#ffb347'] },
-  { id: 'nile',   name: 'زمرد النيل',   emoji: '🌿', note: 'أخضر هادي ومريح',      hue: -105, sat: 1.05, bright: 1,    swatch: ['#06382f', '#0b5a49', '#7be3b0'] },
-  { id: 'sky',    name: 'سما زرقا',     emoji: '☁️', note: 'أزرق صافي ومنعش',      hue: -55,  sat: 1.1,  bright: 1.03, swatch: ['#0a2f6b', '#1556b8', '#9fd4ff'] },
-  { id: 'rose',   name: 'ورد وجوهر',    emoji: '🌸', note: 'وردي ناعم ولامع',      hue: 52,   sat: 1.08, bright: 1.03, swatch: ['#6b0f45', '#b3226f', '#ffc0dc'] },
-  { id: 'neon',   name: 'نيون ليلي',    emoji: '⚡', note: 'ألوان فاقعة بنبض ستايل', hue: -78,  sat: 1.45, bright: 1.02, swatch: ['#03213d', '#05445e', '#35f0ff'] },
-  { id: 'black',  name: 'أسود بلاك',    emoji: '🖤', note: 'أسود غامق وذهبي',        hue: 0,    sat: 1,    bright: 1,    swatch: ['#000000', '#0c0c0c', '#ffd23f'] },
-  { id: 'noir',   name: 'رمادي أنيق',   emoji: '🖤', note: 'هادي ومحايد',          hue: 0,    sat: 0.5, bright: 0.96, swatch: ['#1a1a22', '#2c2c38', '#d9c27a'] },
+  { id: 'base', name: 'ليل بنفسجي', emoji: '🌙', note: 'الشكل الأساسي', hue: 0, sat: 1, bright: 1, swatch: ['#2a0a47', '#141414', '#ffd23f'] },
+  { id: 'nile', name: 'زمرد النيل', emoji: '🌿', note: 'أخضر هادي', hue: 0, sat: 1, bright: 1, swatch: ['#04302a', '#141414', '#7be3b0'] },
+  { id: 'sky', name: 'سما زرقا', emoji: '☁️', note: 'أزرق صافي', hue: 0, sat: 1, bright: 1, swatch: ['#0a2450', '#141414', '#9fd4ff'] },
+  { id: 'rose', name: 'ورد وجوهر', emoji: '🌸', note: 'وردي لامع', hue: 0, sat: 1, bright: 1, swatch: ['#4a0a2f', '#141414', '#ffc0dc'] },
+  { id: 'desert', name: 'ذهب الصحرا', emoji: '🏜️', note: 'دافي زي الرمل', hue: 0, sat: 1, bright: 1, swatch: ['#3a1408', '#141414', '#ffb347'] },
+  { id: 'black', name: 'أسود بلاك', emoji: '🖤', note: 'أسود وذهبي', hue: 0, sat: 1, bright: 1, swatch: ['#050505', '#141414', '#ffd23f'] },
 ];
 
 const KEY = 'bank-elhaz-theme';

@@ -93,13 +93,13 @@ export function QuickSearch({ room, myUid, onCancel, onEnter }: { room: OnlineRo
 
         {cfg && (
           <div className="flex flex-wrap justify-center gap-2 text-[length:var(--g-fs-11-5)] font-black text-white/80">
-            {[countryOf(cfg.countryId).nameAr, `${cfg.rounds} جولة`, `${room.maxPlayers} لاعبين`, 'تقسيط ومزادات'].map((t) => <span key={t} className="rounded-full bg-white/12 px-3 py-1 ring-1 ring-white/15">{t}</span>)}
+            {[countryOf(cfg.countryId).nameAr, `${cfg.rounds} جولة`, `${room.maxPlayers} لاعبين`, 'تقسيط ومزادات'].map((t) => <span key={t} className="rounded-full bg-[var(--g-white-12)] px-3 py-1 ring-1 ring-white/15">{t}</span>)}
           </div>
         )}
 
         {!found && (
           <>
-            <div key={tip} className="min-h-[56px] w-full rounded-2xl bg-white/10 px-4 py-3 text-center ring-1 ring-white/15" style={{ animation: 'qs-tip 5.5s ease both' }}>
+            <div key={tip} className="min-h-[56px] w-full rounded-2xl bg-[var(--g-white-10)] px-4 py-3 text-center ring-1 ring-white/15" style={{ animation: 'qs-tip 5.5s ease both' }}>
               <div className="text-[length:var(--g-fs-10-5)] font-black text-[var(--c-gold)]">نصيحة</div>
               <p className="mt-0.5 text-[length:var(--g-fs-13)] font-bold leading-snug text-white">{TIPS[tip]}</p>
             </div>

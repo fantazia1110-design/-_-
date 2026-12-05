@@ -27,8 +27,8 @@ function ModeCard({
       style={{ background: `linear-gradient(165deg, ${tint[0]}, ${tint[1]})`, animationDelay: `${delay}ms` }}
     >
       {/* لمعان علوي */}
-      <span className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/15" />
-      <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-white/40" />
+      <span className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[var(--g-white-15)]" />
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[var(--g-light-40)]" />
 
       {badge && (
         <span

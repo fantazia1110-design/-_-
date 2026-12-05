@@ -47,6 +47,8 @@ export function CityBackdrop({ tour }: { tour: Tour }) {
             `linear-gradient(160deg, ${tour.b}59 0%, #15073540 55%, #0d042480 100%)`,
         }}
       />
+      {/* لون الثيم فوق صورة المدينة — بيدي كل ثيم هويته من غير أي filter على الشخصيات أو ألوان اللاعبين */}
+      <div className="th-tint absolute inset-0" />
       {/* تعتيم متدرّج للنص: غامق فوق (العنوان) وفوق الكارت (الشرح) */}
       <div
         className="absolute inset-0"

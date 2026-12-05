@@ -288,8 +288,9 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
   const vs = (px: number) => px / kk;
   const colW = tx * 0.5;
   const wide = tx * kk >= 80;
-  const lvlFull = `م${lvl} · ${LEVEL_NAMES[lvl]}`;
-  const lvlShort = `م${lvl}`;
+  /* المستوى 0 = أرض فاضية: منكتبش «م0» عشان مش مفهومة، نكتب النوع بس */
+  const lvlFull = lvl === 0 ? LEVEL_NAMES[0] : `م${lvl} · ${LEVEL_NAMES[lvl]}`;
+  const lvlShort = lvl === 0 ? LEVEL_NAMES[0] : `م${lvl}`;
   const txtW = colW - 2;
   const rawFull = txtW / Math.max(1, lvlFull.length * 0.7);
   const useFull = rawFull >= vs(5);
@@ -309,7 +310,9 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
   const oneLine = Math.min(fitW(t.name, 1, innerW), nameH - 7, 15);
   const twoLine = Math.min(fitW(t.name, 2, innerW), (nameH - 4) / 2.1, 11);
   const nameFs = Math.max(5.5, Math.round(Math.max(oneLine, twoLine) * 2) / 2);
-  const priceText = priceNum + shortUnit;
+  /* وحدة السعر: كلمة كاملة على البلاطة الكبيرة، وحرف مختصر على الصغيرة */
+  const unitText = wide ? priceUnit : shortUnit;
+  const priceText = priceNum + unitText;
   const priceFs = Math.max(7, Math.round(Math.min(fitW(priceText, 1, innerW), priceH - 2, 16) * 2) / 2);
   /* لازم محتوى عمود المشتري يدخل في ارتفاعه: لو أطول نصغّره كله بنفس النسبة */
   const colH = TY - nameH - priceH - 5;
@@ -365,7 +368,7 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
       <span dir="rtl" className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center" style={{ height: priceH, background: `linear-gradient(90deg, ${mixHex(g.dark, '#000000', 0.55)}, ${mixHex(g.color, '#000000', 0.55)})`, boxShadow: `inset 0 2px 0 ${g.color}` }}>
         <span className="flex items-baseline justify-center whitespace-nowrap leading-none" style={{ gap: 1 }}>
           <span className="font-black" style={{ fontSize: priceFs, color: 'var(--c-gold-soft)', fontVariantNumeric: 'tabular-nums', textShadow: '0 1px 2px rgba(0,0,0,.8)' }}>{priceNum}</span>
-          <span className="font-black" style={{ fontSize: Math.max(6, Math.round(priceFs * 0.62 * 2) / 2), color: '#ffffff', textShadow: '0 1px 1px rgba(0,0,0,.75)' }}>{shortUnit}</span>
+          <span className="font-black" style={{ fontSize: Math.max(6, Math.round(priceFs * 0.62 * 2) / 2), color: '#ffffff', textShadow: '0 1px 1px rgba(0,0,0,.75)' }}>{unitText}</span>
         </span>
       </span>
       {st.debt && <span className="absolute bottom-0.5 right-1 z-10 text-[11px]">⏳</span>}
@@ -566,7 +569,7 @@ function TurnCard({ engine, compact = false }: { engine: Engine; compact?: boole
   const total = s.dice ? s.dice[0] + s.dice[1] : 0;
   return (
     <div dir="rtl" className={`th-keep relative overflow-hidden rounded-[28px] ${compact ? 'p-2.5' : 'p-4'} text-white shadow-[0_8px_0_var(--k-2a1470),0_14px_24px_rgba(40,10,120,.4)]`} style={{ background: `linear-gradient(135deg, ${c.deep}, ${mixColor(c.color, '#000000', 0.74)})`, border: `3px solid ${c.color}` }}>
-      <span className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+      <span className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[var(--g-white-10)]" />
       <div className={`relative flex items-center ${compact ? 'gap-3' : 'gap-4'}`}>
         <div className="relative shrink-0" style={{ width: compact ? 68 : 104, height: compact ? 68 : 104 }}>
           <span className="absolute inset-0 rounded-full" style={{ background: `radial-gradient(circle, ${c.color}, ${c.dark})`, boxShadow: '0 0 0 4px var(--c-white)' }} />
@@ -617,7 +620,7 @@ export function MyCardsDialog({ engine, onClose }: { engine: Engine; onClose: ()
         </div>
         <div className="flex min-h-0 flex-1 flex-wrap items-center justify-center gap-4 overflow-y-auto px-4 pb-4 pt-1">
           {held.length === 0 && (
-            <div className="grid w-full place-items-center rounded-xl bg-white/8 px-4 py-10 text-center text-[16px] font-bold leading-relaxed text-white/70">مفيش كروت محفوظة دلوقتي. الكروت اللي بتكسبها من الخانات بتتخزن هنا وتلعبها في دورك قبل رمي النرد.</div>
+            <div className="grid w-full place-items-center rounded-xl bg-[var(--g-white-08)] px-4 py-10 text-center text-[16px] font-bold leading-relaxed text-white/70">مفيش كروت محفوظة دلوقتي. الكروت اللي بتكسبها من الخانات بتتخزن هنا وتلعبها في دورك قبل رمي النرد.</div>
           )}
           {held.map((l) => {
             const face = cardFaceUrl(byId(l.id, 'legend') ?? { id: l.id, deck: 'legend', icon: l.icon, title: l.title, text: l.text, val: '', r: 'gold' }, 2, RARITY_META[rarityOf(l.id)].color);
@@ -657,7 +660,7 @@ function MatchProgress({ engine }: { engine: Engine }) {
     <div dir="rtl" data-testid="match-progress" className="shrink-0 rounded-2xl border-[3px] border-white px-3 pb-2 pt-1.5 text-white shadow-[0_4px_0_var(--k-2a1470),0_8px_14px_rgba(40,10,120,.3)]" style={{ background: 'linear-gradient(135deg,var(--k-2a1470),var(--k-3a1aa0))' }}>
       <div className="mb-1 flex items-center gap-2 leading-none">
         <span className="text-[14px] font-black">تقدّم المباراة</span>
-        <span className="rounded-full bg-white/18 px-2 py-0.5 text-[12px] font-black tabular-nums ring-1 ring-white/30">الجولة {round} من {s.total}</span>
+        <span className="rounded-full bg-[var(--g-white-18)] px-2 py-0.5 text-[12px] font-black tabular-nums ring-1 ring-white/30">الجولة {round} من {s.total}</span>
         <span className="mr-auto text-[18px] font-black tabular-nums text-[var(--c-gold-soft)]">{Math.round(pct)}%</span>
       </div>
       <div className="relative h-[16px] overflow-hidden rounded-full bg-black/35 shadow-[inset_0_2px_4px_rgba(0,0,0,.45)] ring-1 ring-white/25">
@@ -699,7 +702,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, k = 1, toolb
           }} />
         </div>
         <div className="flex flex-1 flex-col gap-3">
-          <div dir="rtl" className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/85 px-3 py-2 shadow-[0_3px_0_var(--k-cdbff0)]">
+          <div dir="rtl" className="flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--g-light-85)] px-3 py-2 shadow-[0_3px_0_var(--k-cdbff0)]">
             <FlagBadge id={engine.country.id} size={26} title={`علم ${engine.country.nameAr}`} />
             <span className="text-[16px] font-black text-[var(--c-panel2)]">{engine.country.nameAr}</span>
             <span className="rounded-full bg-[var(--k-3a1aa0)] px-2 py-0.5 text-[11px] font-black text-white">{engine.country.currency.symbol} {engine.country.currency.nameAr}</span>
@@ -712,11 +715,11 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, k = 1, toolb
             <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-1">
               <BankLogo className="h-[46%] w-auto max-w-[76%] drop-shadow-[0_3px_5px_rgba(0,0,0,.3)]" />
             </div>
-            <span dir="rtl" className="absolute left-1/2 top-1.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-3.5 py-0.5 text-[14px] font-black text-[var(--c-panel2)] shadow">
+            <span dir="rtl" className="absolute left-1/2 top-1.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--g-light-95)] px-3.5 py-0.5 text-[14px] font-black text-[var(--c-panel2)] shadow">
               {engine.endless ? `الجولة ${s.round} · مفتوحة` : `الجولة ${Math.min(s.round, s.total)} من ${s.total}`}
             </span>
           </div>
-          <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-[0_3px_0_var(--k-cdbff0)]">
+          <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-[var(--g-light-80)] p-3 shadow-[0_3px_0_var(--k-cdbff0)]">
             <span className="flex-1" />
             <IconButton onClick={onSound} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'} title={muted ? 'الصوت مقفول — اضغط للتشغيل' : 'الصوت شغال — اضغط للكتم'} className="!h-12 !w-12 !bg-[var(--c-violet2)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="var(--c-white)"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
             <IconButton onClick={onExit} aria-label="خروج" className="!h-12 !w-12 !bg-[var(--c-red)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></IconButton>

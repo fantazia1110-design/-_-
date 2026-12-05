@@ -172,7 +172,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
     <div dir="rtl" className="relative flex h-full flex-col bg-[var(--k-241a5e)]">
       <div className="flex items-center justify-between px-3 pt-2.5 pb-1">
         <span className="font-display text-[17px] font-extrabold text-white">المعلومات</span>
-        <button onClick={onClose} aria-label="إغلاق" className="grid h-7 w-7 place-items-center rounded-full bg-white/15 text-[15px] font-black text-white">✕</button>
+        <button onClick={onClose} aria-label="إغلاق" className="grid h-7 w-7 place-items-center rounded-full bg-[var(--g-white-15)] text-[15px] font-black text-white">✕</button>
       </div>
 
       <div className="mx-2 flex gap-1 rounded-xl bg-black/25 p-1">

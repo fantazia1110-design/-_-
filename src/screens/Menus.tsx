@@ -203,7 +203,7 @@ export function Setup({ mode, country, onBack, onStart }: {
   const Seg = <T extends number | string>({ value, set, opts }: { value: T; set: (n: T) => void; opts: [T, string][] }) => (
     <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0,1fr))` }}>
       {opts.map(([v, l]) => (
-        <button key={v} onClick={() => { sfx.click(); set(v); }} className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-white/15 text-white ring-1 ring-white/20'}`}>{l}</button>
+        <button key={v} onClick={() => { sfx.click(); set(v); }} className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-[var(--g-white-15)] text-white ring-1 ring-white/20'}`}>{l}</button>
       ))}
     </div>
   );
@@ -218,7 +218,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <div className="min-w-0">
               <h2 className="font-display text-[length:var(--g-fs-32)] font-extrabold leading-none text-[var(--c-gold)]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
               <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته — الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر — اختار شخصيتك ومستوى المنافس'}</p>
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/12 px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ring-1 ring-white/15" style={{ color: tour.glow }}>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--g-white-12)] px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ring-1 ring-white/15" style={{ color: tour.glow }}>
                 {tour.icon} {tour.nameAr}
               </span>
             </div>
@@ -252,7 +252,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                       placeholder={`اسم لاعب ${i + 1}`}
                       maxLength={14}
                       aria-label={`اسم لاعب ${i + 1}`}
-                      className="w-full max-w-[150px] rounded-xl bg-white/90 px-2 py-1 text-center text-[length:var(--g-fs-13)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
+                      className="w-full max-w-[150px] rounded-xl bg-[var(--g-light-90)] px-2 py-1 text-center text-[length:var(--g-fs-13)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
                     />
                     <span className="mt-1 block w-full rounded-2xl p-2" style={{ background: '#1B1340' }} onClick={(e) => e.stopPropagation()}>
                       <ColorSwatches label={`لون لاعب ${i + 1}`} value={pc} taken={localChars.map((cid, k) => (k === i ? undefined : localColors[k] ?? CHARS.find((x) => x.id === cid)?.color))} onChange={(hex) => setLocalColors((prev) => { const n = [...prev]; n[i] = hex; return n; })} />
@@ -309,7 +309,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                     placeholder="أنت"
                     maxLength={14}
                     aria-label="اسمك في اللعبة"
-                    className="w-full rounded-xl bg-white/90 px-2.5 py-1.5 text-[length:var(--g-fs-14)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
+                    className="w-full rounded-xl bg-[var(--g-light-90)] px-2.5 py-1.5 text-[length:var(--g-fs-14)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
                   />
                 </div>
               </Card>
@@ -395,7 +395,7 @@ export function Setup({ mode, country, onBack, onStart }: {
 /* ------------------------------ UI kit gallery ------------------------------ */
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-3xl bg-white/8 p-4 ring-1 ring-white/15">
+    <section className="rounded-3xl bg-[var(--g-white-08)] p-4 ring-1 ring-white/15">
       <h3 className="mb-3 font-display text-2xl font-extrabold text-[var(--c-gold)]">{title}</h3>
       <div className="flex flex-wrap items-center gap-3">{children}</div>
     </section>

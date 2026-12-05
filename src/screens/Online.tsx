@@ -166,11 +166,11 @@ export function OnlineRoom({
               <div className="flex gap-2">
                 <input
                   value={name} onChange={(e) => setName(e.target.value.slice(0, 12))} placeholder="اسمك"
-                  className="min-w-0 flex-1 rounded-xl border-2 border-white/25 bg-white/95 px-3 py-1.5 text-[length:var(--g-fs-15)] font-black text-[var(--c-ink)] outline-none focus:border-[var(--c-gold2)]"
+                  className="min-w-0 flex-1 rounded-xl border-2 border-white/25 bg-[var(--g-light-95)] px-3 py-1.5 text-[length:var(--g-fs-15)] font-black text-[var(--c-ink)] outline-none focus:border-[var(--c-gold2)]"
                 />
                 <select
                   value={char} onChange={(e) => setChar(e.target.value as CharId)} aria-label="شخصيتك"
-                  className="rounded-xl border-2 border-white/25 bg-white/95 px-2 py-1.5 text-[length:var(--g-fs-14)] font-black text-[var(--c-ink)] outline-none"
+                  className="rounded-xl border-2 border-white/25 bg-[var(--g-light-95)] px-2 py-1.5 text-[length:var(--g-fs-14)] font-black text-[var(--c-ink)] outline-none"
                 >
                   {CHARS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
@@ -192,7 +192,7 @@ export function OnlineRoom({
               <div className="flex gap-2">
                 <input
                   value={joinCode} onChange={(e) => setJoinCode(normalizeRoomCode(e.target.value))} placeholder="ABC123" dir="ltr"
-                  className="min-w-0 flex-1 rounded-xl border-2 border-white/25 bg-white/95 px-3 py-1.5 text-center font-mono text-[length:var(--g-fs-18)] font-black tracking-[4px] text-[var(--c-ink)] outline-none focus:border-[var(--c-gold2)] disabled:opacity-60"
+                  className="min-w-0 flex-1 rounded-xl border-2 border-white/25 bg-[var(--g-light-95)] px-3 py-1.5 text-center font-mono text-[length:var(--g-fs-18)] font-black tracking-[4px] text-[var(--c-ink)] outline-none focus:border-[var(--c-gold2)] disabled:opacity-60"
                   disabled={!configured}
                 />
                 <Button variant="green" size="md" disabled={!configured || !isValidRoomCode(joinCode)} onClick={joinRoom} className="!px-4">دخول</Button>
@@ -205,18 +205,18 @@ export function OnlineRoom({
           <Card tone="dark" className="flex min-h-[280px] flex-col gap-2 p-3">
             <div className="flex items-center justify-between">
               <div className="text-sm font-black text-white">اللاعبون {room ? `${room.players.length}/${room.maxPlayers}` : '0/4'}</div>
-              {room && <span className="rounded-lg bg-white/15 px-2 py-0.5 font-mono text-[length:var(--g-fs-13)] font-black text-white">{room.code}</span>}
+              {room && <span className="rounded-lg bg-[var(--g-white-15)] px-2 py-0.5 font-mono text-[length:var(--g-fs-13)] font-black text-white">{room.code}</span>}
             </div>
 
             <div className="flex flex-1 flex-col gap-2">
               {room ? room.players.map((p) => (
-                <div key={p.id} className="flex items-center gap-2 rounded-2xl bg-white/10 px-2 py-1.5 ring-1 ring-white/15">
+                <div key={p.id} className="flex items-center gap-2 rounded-2xl bg-[var(--g-white-10)] px-2 py-1.5 ring-1 ring-white/15">
                   <Avatar id={p.charId} size={34} />
                   <div className="min-w-0 flex-1 leading-tight">
                     <AutoFitText text={`${p.name}${p.id === youId ? ' (أنت)' : ''}`} max={14} min={10} className="font-black text-white" />
                     <div className="text-[length:var(--g-fs-10-5)] font-bold text-white/60">{p.isBot ? 'كمبيوتر' : p.isHost ? 'صاحب الغرفة' : 'لاعب'}</div>
                   </div>
-                  <span className={`rounded-full px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ${p.isBot || p.ready ? 'bg-[var(--c-green2)] text-white' : 'bg-white/20 text-white/80'}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ${p.isBot || p.ready ? 'bg-[var(--c-green2)] text-white' : 'bg-[var(--g-white-20)] text-white/80'}`}>
                     {p.isBot ? 'بوت' : p.ready ? 'جاهز' : 'مش جاهز'}
                   </span>
                 </div>
@@ -238,7 +238,7 @@ export function OnlineRoom({
               <div className="flex items-center gap-1">
                 <select
                   value={botLevel} onChange={(e) => setBotLevel(e.target.value as BotLevel)} aria-label="مستوى البوت"
-                  className="rounded-lg bg-white/95 px-1.5 py-1 text-[length:var(--g-fs-12)] font-black text-[var(--c-ink)]"
+                  className="rounded-lg bg-[var(--g-light-95)] px-1.5 py-1 text-[length:var(--g-fs-12)] font-black text-[var(--c-ink)]"
                 >
                   {BOT_LEVELS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
@@ -259,7 +259,7 @@ export function OnlineRoom({
 
         <div className="flex flex-wrap items-center gap-2 pb-1">
           <Chip color="var(--c-violet2)">مزامنة: النرد · الحركة · الشراء · الفلوس · الأدوار · الأحداث</Chip>
-          <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[length:var(--g-fs-10-5)] font-bold text-white/60" dir="ltr">
+          <span className="rounded-full bg-[var(--g-white-10)] px-2 py-0.5 font-mono text-[length:var(--g-fs-10-5)] font-bold text-white/60" dir="ltr">
             VITE_MULTIPLAYER_URL {MULTIPLAYER_URL ? `= ${MULTIPLAYER_URL}` : 'غير مضبوط'}
           </span>
         </div>

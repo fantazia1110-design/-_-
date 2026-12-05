@@ -217,7 +217,7 @@ export function Combobox({
             transformOrigin: pos.up ? 'bottom center' : 'top center',
           }}
         >
-          <div className="flex items-center gap-2 border-b-2 border-white/15 bg-white/10 px-2.5 py-2">
+          <div className="flex items-center gap-2 border-b-2 border-white/15 bg-[var(--g-white-10)] px-2.5 py-2">
             <span className="text-[15px] opacity-55" aria-hidden>🔍</span>
             <input
               ref={searchRef}

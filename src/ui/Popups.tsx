@@ -34,7 +34,7 @@ export function DiceOverlay({ engine }: { engine: Engine }) {
       className="a-fade absolute inset-0 z-[35] overflow-hidden"
       style={{ background: `radial-gradient(ellipse at 50% 65%, ${pc.color} 0%, ${pc.dark} 38%, color-mix(in srgb, ${pc.dark} 30%, var(--c-black)) 75%, var(--k-0c0520) 110%)`, ['--sw' as string]: `${w}px`, ['--sh' as string]: `${h}px` } as CSSProperties}
     >
-      <div className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/12 px-4 py-1.5 ring-1 ring-white/25" dir="rtl">
+      <div className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-3 rounded-full bg-[var(--g-white-12)] px-4 py-1.5 ring-1 ring-white/25" dir="rtl">
         <Avatar id={p.id} color={p.color} size={38} ring={p.color} />
         <div className="leading-tight">
           <div className="text-lg font-black">{p.name}</div>
@@ -292,7 +292,7 @@ export function JailDialog({ engine, onManage }: { engine: Engine; onManage: () 
         <div className="flex w-[210px] flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#d6334a55] to-[var(--c-cream)] p-3">
           <div className="h-[150px] w-[150px] overflow-hidden rounded-3xl border-4 border-white shadow-lg"><CornerArt kind="jail" className="h-full w-full" /></div>
           <h2 className="font-display text-[28px] font-extrabold leading-none">السجن</h2>
-          <span className="rounded-full bg-white/80 px-2 py-0.5 text-[12px] font-black text-[var(--c-red)]">محاولات باقية: {left} من 3</span>
+          <span className="rounded-full bg-[var(--g-light-80)] px-2 py-0.5 text-[12px] font-black text-[var(--c-red)]">محاولات باقية: {left} من 3</span>
         </div>
         <div className="flex flex-1 flex-col justify-center gap-2 p-4">
           <h3 className="text-[22px] font-black">{p.name} محبوس ⛓️ اختار تخرج إزاي</h3>
@@ -431,7 +431,7 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
             </div>
           </div>
           {sold && (
-            <div className="pointer-events-none absolute bottom-10 right-16 z-30 rounded-xl border-[5px] border-[var(--c-red)] bg-white/70 px-5 py-1 font-display text-[44px] font-extrabold text-[var(--c-red)]" style={{ animation: 'stamp-in .6s .1s both', boxShadow: '0 0 0 3px var(--c-white) inset' }}>اتباعت!</div>
+            <div className="pointer-events-none absolute bottom-10 right-16 z-30 rounded-xl border-[5px] border-[var(--c-red)] bg-[var(--g-light-70)] px-5 py-1 font-display text-[44px] font-extrabold text-[var(--c-red)]" style={{ animation: 'stamp-in .6s .1s both', boxShadow: '0 0 0 3px var(--c-white) inset' }}>اتباعت!</div>
           )}
         </div>
         <div className="pointer-events-none absolute -left-3 bottom-0 z-20">
@@ -532,7 +532,7 @@ function FireAura() {
 
 function SpecNote({ name, heard }: { name: string; heard: boolean }) {
   return (
-    <div dir="rtl" className="rounded-2xl bg-white/12 px-4 py-2 text-center text-[15px] font-black text-white/90 ring-1 ring-white/25">
+    <div dir="rtl" className="rounded-2xl bg-[var(--g-white-12)] px-4 py-2 text-center text-[15px] font-black text-white/90 ring-1 ring-white/25">
       {heard ? `${name} بيكمل دوره…` : `🔊 ${name} سحب كارت — بيتقرا للكل`}
     </div>
   );
@@ -726,13 +726,13 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
           className="absolute inset-x-0 top-0 z-10 flex h-[42px] items-center gap-2 px-3"
           style={{ background: `linear-gradient(160deg, ${color}, ${accent})` }}
         >
-          <span className="pointer-events-none absolute inset-x-0 top-0 h-[45%] bg-white/20" aria-hidden />
-          <span className="relative grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-white/25 text-[11px] ring-1 ring-white/40" aria-hidden>🏙️</span>
+          <span className="pointer-events-none absolute inset-x-0 top-0 h-[45%] bg-[var(--g-white-20)]" aria-hidden />
+          <span className="relative grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[var(--g-white-25)] text-[11px] ring-1 ring-white/40" aria-hidden>🏙️</span>
           <span className="relative truncate text-[13px] font-black text-white drop-shadow-[0_1px_0_rgba(0,0,0,.28)]">
             {gName ?? t.name}
           </span>
           {g && (
-            <span className="relative shrink-0 rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-black text-white ring-1 ring-white/30">{t.tag}</span>
+            <span className="relative shrink-0 rounded-full bg-[var(--g-white-25)] px-2 py-0.5 text-[10px] font-black text-white ring-1 ring-white/30">{t.tag}</span>
           )}
           <button
             onClick={onClose}
@@ -758,7 +758,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
           </span>
           <div className={portrait ? 'flex min-w-0 flex-col items-start gap-0.5' : 'contents'}>
             <h2 className={`font-display font-extrabold leading-none ${portrait ? 'text-left text-[24px]' : 'text-center text-[29px]'}`} style={{ color: accent }}>{t.name}</h2>
-            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-black" style={{ color: accent }}>
+            <span className="rounded-full bg-[var(--g-light-80)] px-2 py-0.5 text-[11px] font-black" style={{ color: accent }}>
               {gName ?? 'خانة خاصة'}
             </span>
           </div>
@@ -768,7 +768,7 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
         <div className={`flex flex-1 flex-col gap-1.5 p-3 ${portrait ? 'scroll-y min-h-0 overflow-y-auto' : 'justify-center p-4 pt-12'}`}>
           {prop ? (
             <>
-              <div className="rounded-2xl bg-white/85 px-3 py-1.5 ring-1" style={{ boxShadow: `inset 0 0 0 1.5px ${color}33` }}>
+              <div className="rounded-2xl bg-[var(--g-light-85)] px-3 py-1.5 ring-1" style={{ boxShadow: `inset 0 0 0 1.5px ${color}33` }}>
                 <p className="text-[13px] font-bold leading-snug" style={{ color: accent }}>{t.desc}</p>
               </div>
               <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 ring-1" style={{ borderColor: `${color}55`, boxShadow: `inset 0 0 0 1.5px ${color}44` }}>
@@ -858,7 +858,7 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
           {rank.map((idx, r) => {
             const p = s.players[idx];
             return (
-              <div key={idx} className="a-slide-up flex shrink-0 items-center gap-2.5 rounded-2xl bg-white/10 px-3 py-1 ring-1 ring-white/15" style={{ animationDelay: `${r * 140}ms`, ...(r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px var(--c-gold2)' } : {}) }}>
+              <div key={idx} className="a-slide-up flex shrink-0 items-center gap-2.5 rounded-2xl bg-[var(--g-white-10)] px-3 py-1 ring-1 ring-white/15" style={{ animationDelay: `${r * 140}ms`, ...(r === 0 ? { background: 'rgba(255,201,40,.2)', boxShadow: '0 0 0 2px var(--c-gold2)' } : {}) }}>
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-[16px] font-black text-[var(--c-ink)]">{r + 1}</span>
                 <Avatar id={p.id} color={p.color} size={36} mood={s.mood[idx] ?? 'idle'} still={false} />
                 <div className="min-w-0 flex-1 leading-tight">
@@ -1007,7 +1007,7 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
         <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] p-4 text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
           <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_var(--th-deep)]">✕</button>
           <h2 className="flex items-center gap-2 font-display text-[24px] font-extrabold"><Avatar id={pc.id} color={pc.color} size={34} />🤝 تفاوض مع {pc.name}</h2>
-          <div ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }} className="flex flex-1 flex-col gap-2 overflow-y-auto rounded-2xl bg-white/60 p-2">
+          <div ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }} className="flex flex-1 flex-col gap-2 overflow-y-auto rounded-2xl bg-[var(--g-light-60)] p-2">
             {t.thread.map((m, i) => {
               const mineMsg = m.from === me.idx; const who = engine.s.players[m.from];
               const col = m.kind === 'accept' ? 'var(--c-green)' : m.kind === 'reject' ? 'var(--c-red)' : 'var(--th)';
@@ -1079,18 +1079,18 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
           </div>
         )}
         <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
-          <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto rounded-2xl border-2 border-[var(--k-ffd3d8)] bg-white/80 p-2">
+          <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto rounded-2xl border-2 border-[var(--k-ffd3d8)] bg-[var(--g-light-80)] p-2">
             <div className="text-[14px] font-black text-[var(--c-red)]">إنت بتدّي</div>
             <PropPick engine={engine} owner={me.idx} picked={give} toggle={tog(give, setGive)} />
             <CashStep label={`💵 فلوس إنت هتدّيها لـ ${partner.name}`} availLabel="المتاح معاك: " value={giveCash} max={me.money} step={engine.step} onChange={(v) => { setGiveCash(v); if (v) setWantCash(0); }} />
           </div>
-          <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto rounded-2xl border-2 border-[var(--k-bdeccb)] bg-white/80 p-2">
+          <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto rounded-2xl border-2 border-[var(--k-bdeccb)] bg-[var(--g-light-80)] p-2">
             <div className="text-[14px] font-black text-[var(--c-green)]">إنت عايز من {partner.name}</div>
             <PropPick engine={engine} owner={to} picked={want} toggle={tog(want, setWant)} />
             <CashStep label={`💵 فلوس ${partner.name} ${she(partner.id) ? 'هتدّيهالك' : 'هيدّيهالك'}`} availLabel={`المتاح مع ${partner.name}: `} value={wantCash} max={partner.money} step={engine.step} onChange={(v) => { setWantCash(v); if (v) setGiveCash(0); }} />
           </div>
         </div>
-        <div className="shrink-0 rounded-2xl border-2 border-dashed border-[var(--th)]/40 bg-white/50 px-2 py-1">
+        <div className="shrink-0 rounded-2xl border-2 border-dashed border-[var(--th)]/40 bg-[var(--g-light-50)] px-2 py-1">
           {empty ? <div className="py-1 text-center text-[13px] font-bold text-[var(--c-violet)]">اختار حاجة تدّيها أو تاخدها وهيظهر ملخص الصفقة هنا</div> : <DealSummary engine={engine} o={offer} me={me.idx} />}
         </div>
         <div className="flex shrink-0 gap-2">
@@ -1197,8 +1197,8 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
         <div className="relative flex items-center gap-2 bg-gradient-to-l from-[var(--k-f2b90f)] to-[var(--k-c98a06)] px-4 py-2 shadow-[0_4px_10px_rgba(0,0,0,.4)]">
           <span className="text-[24px]">🏦</span>
           <span className="text-[19px] font-black text-white drop-shadow">بنك الحظ</span>
-          <span className="mr-auto rounded-full bg-white/85 px-3 py-0.5 text-[13px] font-black text-[var(--k-3a2a00)]">رصيدك: {fmt(me.money)}</span>
-          <button onClick={onClose} aria-label="قفل" className="grid h-8 w-8 place-items-center rounded-full bg-white/85 text-[16px] font-black text-[var(--k-3a2a00)] transition hover:bg-white">✕</button>
+          <span className="mr-auto rounded-full bg-[var(--g-light-85)] px-3 py-0.5 text-[13px] font-black text-[var(--k-3a2a00)]">رصيدك: {fmt(me.money)}</span>
+          <button onClick={onClose} aria-label="قفل" className="grid h-8 w-8 place-items-center rounded-full bg-[var(--g-light-85)] text-[16px] font-black text-[var(--k-3a2a00)] transition hover:bg-white">✕</button>
         </div>
         <div className={portrait
           ? 'relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2 [&>*]:min-h-[232px] [&>*]:shrink-0'
@@ -1217,13 +1217,13 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
               </div>
             </div>
             <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
-              {s.ledger.length === 0 && <div className="rounded-xl bg-white/10 px-2 py-2 text-center text-[11.5px] font-bold text-[var(--k-d9c8ff)]">لسه مفيش عمليات مسجلة</div>}
+              {s.ledger.length === 0 && <div className="rounded-xl bg-[var(--g-white-10)] px-2 py-2 text-center text-[11.5px] font-bold text-[var(--k-d9c8ff)]">لسه مفيش عمليات مسجلة</div>}
               {s.ledger.slice(0, 12).map((en) => {
                 const from = en.from === null ? 'البنك' : s.players[en.from]?.name ?? '—';
                 const to = en.to === null ? 'البنك' : s.players[en.to]?.name ?? '—';
                 const mineIn = en.to === me.idx; const mineOut = en.from === me.idx;
                 return (
-                  <div key={en.id} className="flex items-center gap-1.5 rounded-xl bg-white/92 px-2 py-1 text-[11.5px] font-bold text-[var(--c-ink)] shadow-[0_2px_4px_rgba(0,0,0,.35)]">
+                  <div key={en.id} className="flex items-center gap-1.5 rounded-xl bg-[var(--g-light-92)] px-2 py-1 text-[11.5px] font-bold text-[var(--c-ink)] shadow-[0_2px_4px_rgba(0,0,0,.35)]">
                     <span className="shrink-0 font-black">{en.kind}</span>
                     {en.note && <span className="truncate leading-[1.5] text-[var(--c-violet)]">{en.note}</span>}
                     <span dir="ltr" className="mr-auto shrink-0 text-[10.5px] text-[var(--c-violet)]">{from} → {to}</span>
@@ -1247,20 +1247,20 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
                 <Button variant="gold" disabled={!engine.canManage || me.money < me.loan.owed} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.repayLoan(me.idx)} className="!px-3 !py-1 !text-[12px]">💵 سدّد {fmt(me.loan.owed)}</Button>
               </div>
             ) : engine.loanLimit(me.idx) > 0 ? (
-              <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-white/8 p-2 text-center">
+              <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-[var(--g-white-08)] p-2 text-center">
                 <span className="text-[10px] font-bold text-[var(--k-d9c8ff)]">حد الاقتراض (بضمان عقاراتك)</span>
                 <span className="text-[16px] font-black leading-none text-[var(--k-ffdf6b)]">{fmt(engine.loanLimit(me.idx))}</span>
                 <Button variant="gold" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.takeLoan(me.idx, engine.loanLimit(me.idx))} className="!px-3 !py-1 !text-[12px]">⚡ اقترض</Button>
                 <span className="text-[9.5px] font-bold text-[var(--k-d9c8ff)]">الفايدة 10% كل لفة</span>
               </div>
             ) : (
-              <div className="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-white/10 px-2 text-center text-[11px] font-bold leading-snug text-[var(--k-d9c8ff)]">محتاج عقارات غير مرهونة ومخلّصة الأقساط عشان تقترض</div>
+              <div className="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-[var(--g-white-10)] px-2 text-center text-[11px] font-bold leading-snug text-[var(--k-d9c8ff)]">محتاج عقارات غير مرهونة ومخلّصة الأقساط عشان تقترض</div>
             )}
           </BankStation>
           {/* الرهن العقاري والمباني */}
           <BankStation staff={BANK_STAFF.mortgage} scroll>
             {mine.length === 0 && (
-              <p className="rounded-xl bg-white/10 p-3 text-center text-[12px] font-bold leading-relaxed text-[var(--k-d9c8ff)]">لسه ما تملكش عقارات. لما تشتري عقار، هتلاقي هنا الرهن وفك الرهن وبيع المباني.</p>
+              <p className="rounded-xl bg-[var(--g-white-10)] p-3 text-center text-[12px] font-bold leading-relaxed text-[var(--k-d9c8ff)]">لسه ما تملكش عقارات. لما تشتري عقار، هتلاقي هنا الرهن وفك الرهن وبيع المباني.</p>
             )}
             {mine.map((k) => {
               const t = engine.board[k]; const st = s.props[k];
@@ -1268,7 +1268,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
               const groupClear = t.group ? engine.groupTiles(t.group).every((x) => (s.props[x.i]?.level ?? 0) === 0) : true;
               const ownerValue = engine.rentOf(k);
               return (
-                <div key={k} id={`bank-row-${k}`} className="rounded-xl bg-white/92 px-1.5 py-1 text-[var(--c-ink)] shadow-[0_2px_4px_rgba(0,0,0,.35)]" style={focus === k ? { boxShadow: `inset 0 0 0 2.5px ${g?.color ?? 'var(--c-violet2)'}` } : undefined}>
+                <div key={k} id={`bank-row-${k}`} className="rounded-xl bg-[var(--g-light-92)] px-1.5 py-1 text-[var(--c-ink)] shadow-[0_2px_4px_rgba(0,0,0,.35)]" style={focus === k ? { boxShadow: `inset 0 0 0 2.5px ${g?.color ?? 'var(--c-violet2)'}` } : undefined}>
                   <div className="flex items-center gap-1.5 leading-none">
                     <span className="h-5 w-1.5 shrink-0 rounded-full" style={{ background: g?.color ?? 'var(--c-violet2)' }} />
                     <span className="min-w-0 truncate leading-[1.5] text-[12px] font-black">{t.name}</span>
@@ -1293,10 +1293,10 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
           </BankStation>
           {/* التقسيط */}
           <BankStation staff={BANK_STAFF.install} scroll>
-            <div className="rounded-xl bg-white/10 px-2 py-1 text-center text-[11px] font-bold text-[var(--k-d9c8ff)]">مقدم 30% + 4 أقساط بفايدة 10%</div>
-            {!engine.settings.installments && <div className="rounded-xl bg-white/10 px-2 py-2 text-center text-[12px] font-bold text-[var(--k-d9c8ff)]">التقسيط مقفول من إعدادات الماتش</div>}
+            <div className="rounded-xl bg-[var(--g-white-10)] px-2 py-1 text-center text-[11px] font-bold text-[var(--k-d9c8ff)]">مقدم 30% + 4 أقساط بفايدة 10%</div>
+            {!engine.settings.installments && <div className="rounded-xl bg-[var(--g-white-10)] px-2 py-2 text-center text-[12px] font-bold text-[var(--k-d9c8ff)]">التقسيط مقفول من إعدادات الماتش</div>}
             {engine.settings.installments && mine.filter((k) => s.props[k].debt).length === 0 && (
-              <div className="rounded-xl bg-white/10 px-2 py-3 text-center text-[12px] font-bold leading-relaxed text-[var(--k-d9c8ff)]">مفيش أقساط شغالة. اشتري عقار بزرار «بالتقسيط» وهتلاقيه هنا.</div>
+              <div className="rounded-xl bg-[var(--g-white-10)] px-2 py-3 text-center text-[12px] font-bold leading-relaxed text-[var(--k-d9c8ff)]">مفيش أقساط شغالة. اشتري عقار بزرار «بالتقسيط» وهتلاقيه هنا.</div>
             )}
             {engine.settings.installments && mine.filter((k) => s.props[k].debt).map((k) => {
               const st = s.props[k]; const total = st.debt!.left * st.debt!.amount;

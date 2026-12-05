@@ -70,7 +70,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
       }}
     >
       {/* لمعة أعلى المسار */}
-      <span className="pointer-events-none absolute inset-x-[3px] top-[2px] h-[38%] rounded-full bg-white/20" aria-hidden />
+      <span className="pointer-events-none absolute inset-x-[3px] top-[2px] h-[38%] rounded-full bg-[var(--g-white-20)]" aria-hidden />
       <span
         className="absolute top-[3px] grid h-[19px] w-[19px] place-items-center rounded-full text-[length:var(--g-fs-10)] font-black transition-[right,box-shadow] duration-200 ease-out"
         style={{
@@ -97,7 +97,7 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-white/85 px-2.5 py-2 ring-1 ring-[var(--c-panel2)]/10 transition-colors hover:bg-white">
+    <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-[var(--g-light-85)] px-2.5 py-2 ring-1 ring-[var(--c-panel2)]/10 transition-colors hover:bg-white">
       <div className="flex min-w-0 items-center gap-2.5">
         <span
           className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[length:var(--g-fs-15)]"
@@ -132,8 +132,8 @@ function Section({
         className="relative flex items-center gap-2 px-3 py-1.5"
         style={{ background: `linear-gradient(160deg, ${tint[0]}, ${tint[1]})` }}
       >
-        <span className="pointer-events-none absolute inset-x-0 top-0 h-[45%] bg-white/20" aria-hidden />
-        <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-white/22 text-[length:var(--g-fs-15)] ring-1 ring-white/45" aria-hidden>{icon}</span>
+        <span className="pointer-events-none absolute inset-x-0 top-0 h-[45%] bg-[var(--g-white-20)]" aria-hidden />
+        <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-[var(--g-white-22)] text-[length:var(--g-fs-15)] ring-1 ring-white/45" aria-hidden>{icon}</span>
         <h2 className="relative text-[length:var(--g-fs-14)] font-black text-white drop-shadow-[0_1px_0_var(--g-black-25)]">{title}</h2>
         {note && <span className="relative mr-auto text-[length:var(--g-fs-10)] font-bold text-white/80">{note}</span>}
       </div>

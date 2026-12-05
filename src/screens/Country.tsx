@@ -110,12 +110,12 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
         {/* شرح الطور المختار */}
         <div
           key={`d-${tour.id}`}
-          className="fade-in shrink-0 rounded-[var(--rad-md)] bg-white/8 p-[var(--sp-3)] ring-1 ring-white/15"
+          className="fade-in shrink-0 rounded-[var(--rad-md)] bg-[var(--g-white-08)] p-[var(--sp-3)] ring-1 ring-white/15"
           style={{ borderRight: `3px solid ${tour.glow}` }}
         >
           <div className="mb-[var(--sp-1)] flex items-center justify-between gap-[var(--sp-2)]">
             <span className="text-[12.5px] font-black" style={{ color: tour.glow }}>{tour.nameAr}</span>
-            <span className="rounded-full bg-white/12 px-[var(--sp-2)] py-0.5 text-[10px] font-black text-white/70">
+            <span className="rounded-full bg-[var(--g-white-12)] px-[var(--sp-2)] py-0.5 text-[10px] font-black text-white/70">
               {regions.length} {country.adminUnit.many}
             </span>
           </div>
@@ -126,14 +126,14 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
         <button
           type="button"
           onClick={() => setShowRegions((v) => !v)}
-          className="shrink-0 self-start rounded-full bg-white/10 px-[var(--sp-3)] py-[var(--sp-1)] text-[11px] font-black text-white/80 ring-1 ring-white/15"
+          className="shrink-0 self-start rounded-full bg-[var(--g-white-10)] px-[var(--sp-3)] py-[var(--sp-1)] text-[11px] font-black text-white/80 ring-1 ring-white/15"
         >
           {showRegions ? '▲ اخفي المحافظات' : '▼ شوف المحافظات'}
         </button>
 
         {showRegions && (
           <div className="fade-in min-h-0 shrink-0">
-            <div className="scroll-y max-h-[46vh] overflow-y-auto rounded-[var(--rad-md)] bg-white/8 p-[var(--sp-2)] ring-1 ring-white/15">
+            <div className="scroll-y max-h-[46vh] overflow-y-auto rounded-[var(--rad-md)] bg-[var(--g-white-08)] p-[var(--sp-2)] ring-1 ring-white/15">
               {country.id === 'eg' && EG_GROUPS.every((g) => g.names.every((n) => regions.some((r) => r.nameAr === n))) ? (
                 <div className="flex flex-col gap-[var(--sp-3)]">
                   {EG_GROUPS.map((g) => (
@@ -148,7 +148,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
                         {g.names.map((n) => {
                           const t = thumbOf(n) ?? extraThumbUrl(n);
                           return (
-                            <div key={n} className="flex min-w-0 flex-col items-center gap-0.5 rounded-[var(--rad-sm)] bg-white/10 px-1 py-1.5 ring-1 ring-white/12" style={{ borderTop: `2px solid ${g.color}` }}>
+                            <div key={n} className="flex min-w-0 flex-col items-center gap-0.5 rounded-[var(--rad-sm)] bg-[var(--g-white-10)] px-1 py-1.5 ring-1 ring-white/12" style={{ borderTop: `2px solid ${g.color}` }}>
                               <div className="flex h-8 w-full items-center justify-center">
                                 {t ? <img src={t} alt="" draggable={false} className="h-full w-auto max-w-full select-none object-contain" /> : <span className="text-[18px]">📍</span>}
                               </div>
@@ -179,7 +179,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
                             {g.items.map((r) => {
                               const t = r.tile !== undefined ? placeImageUrl(country.id, r.tile, 'thumb') : extraThumbUrl(r.nameAr);
                               return (
-                                <div key={r.id} className="flex min-w-0 flex-col items-center gap-0.5 rounded-[var(--rad-sm)] bg-white/10 px-1 py-1.5 ring-1 ring-white/12" style={{ borderTop: `2px solid ${color}` }}>
+                                <div key={r.id} className="flex min-w-0 flex-col items-center gap-0.5 rounded-[var(--rad-sm)] bg-[var(--g-white-10)] px-1 py-1.5 ring-1 ring-white/12" style={{ borderTop: `2px solid ${color}` }}>
                                   <div className="flex h-8 w-full items-center justify-center">
                                     {t ? <img src={t} alt="" draggable={false} className="h-full w-auto max-w-full select-none object-contain" /> : <span className="text-[18px]">📍</span>}
                                   </div>
