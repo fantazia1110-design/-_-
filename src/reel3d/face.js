@@ -2,8 +2,6 @@
    رسّام وش الكارت (كانڤاس 2D بس، من غير ثري) — نفس الوش اللي بيترسم على
    الكروت ثلاثية الأبعاد، وبيترسم منه صورة الكارت في الديالوج بدقة الجهاز.
    ========================================================================= */
-import { GLYPH_SVG, glyphNameFor } from './glyph-svg.js';
-
 export const RAR = {
   blue:   { name: 'نادر',   a: '#3d9bff', b: '#0d3a9e', c: '#8fd0ff', hex: 0x3d9bff },
   epic:   { name: 'ملحمي',  a: '#b44dff', b: '#4a0fa8', c: '#e0b0ff', hex: 0xb44dff },
@@ -15,78 +13,6 @@ export const RAR = {
 
 
 const GW = 768, GH = 1088;
-
-/* ===== أيقونة الكارت على الكانفس =====
-   بنرسم مسارات الأيقونة (نفس أيقونات الواجهة) مباشرة بـPath2D:
-   مفيش تحميل صور، فالأيقونة بتبان من أول رسم، وبتتلوّن بلون الكارت. */
-const CAT_TINT = { money: '#63e58f', bills: '#ffa463', move: '#63bdff', family: '#ff8fd6', court: '#ff6b7a' };
-function mixHex(a, b, t) {
-  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
-  const f = (sh) => Math.round(((pa >> sh) & 255) + ((((pb >> sh) & 255) - ((pa >> sh) & 255)) * t));
-  return `#${((1 << 24) | (f(16) << 16) | (f(8) << 8) | f(0)).toString(16).slice(1)}`;
-}
-/* لون الكارت: حسب نوع الكارت + اختلاف بسيط لكل كارت عشان كل واحد يبان مختلف */
-/* تصنيف الكارت من الإيموجي بتاعه (بيانات الكروت في reel3d مش فيها cat) */
-const EMOJI_CAT = {
-  '💸': 'money', '💰': 'money', '📈': 'money', '💼': 'money', '🏦': 'money', '📉': 'money', '🪙': 'money',
-  '🧾': 'bills', '📋': 'bills', '📑': 'bills', '📜': 'bills', '💡': 'bills', '🚔': 'bills', '🚓': 'bills', '🦷': 'bills', '📸': 'bills', '🧯': 'bills',
-  '🚀': 'move', '🏁': 'move', '🚇': 'move', '✈': 'move', '🚪': 'move', '🗺': 'move', '⏪': 'move', '🎲': 'move',
-  '🎂': 'family', '🍰': 'family', '🎁': 'family', '👶': 'family', '💒': 'family', '🤝': 'family', '🛋': 'family', '🏠': 'family', '🎓': 'family',
-  '⚖': 'court', '🏛': 'court', '🔨': 'court', '🐍': 'court', '😈': 'court', '🗡': 'court', '🔒': 'court', '⛓': 'court', '🏆': 'court', '👑': 'court', '🛡': 'court',
-};
-function cardTint(card, R) {
-  const emo = String(card.icon || '').replace(/\uFE0F/g, '');
-  const cat = card.cat || EMOJI_CAT[emo] || (card.deck === 'stamp' ? 'court' : null);
-  const base = CAT_TINT[cat] || (R && R.warn ? '#ff8a95' : (R && R.c) || '#ffe9a8');
-  let h = 0; const key = String(card.id || '') + String(card.title || '');
-  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997;
-  const t = (h / 997) * 0.24 - 0.12;
-  let col = t < 0 ? mixHex(base, '#0a0f20', -t) : mixHex(base, '#ffffff', t);
-  /* لو الميدالية فاتحة، نغمّق الأيقونة عشان تبان؛ ولو غامقة نسيبها فاتحة */
-  const lumOf = (hex) => { const n = parseInt(hex.slice(1), 16); const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
-  const disc = lumOf(String((R && R.a) || '#000000').slice(0, 7));
-  if (disc > 0.5) col = mixHex(col, '#2a0508', 0.38);
-  return col;
-}
-const _glyphCache = new Map();
-function glyphShapes(name) {
-  if (_glyphCache.has(name)) return _glyphCache.get(name);
-  const svg = GLYPH_SVG[name] || GLYPH_SVG.star;
-  const out = [];
-  const re = /<(path|circle|rect)([^>]*)\/>/g;
-  let m;
-  while ((m = re.exec(svg))) {
-    const tag = m[1], a = m[2];
-    const attr = (n) => { const r = new RegExp(n + '="([^"]*)"').exec(a); return r ? r[1] : null; };
-    let d = attr('d');
-    if (tag === 'circle') { const cx = +attr('cx'), cy = +attr('cy'), r = +attr('r'); d = `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`; }
-    if (tag === 'rect') {
-      const x = +attr('x'), y = +attr('y'), w = +attr('width'), h = +attr('height'), rx = +(attr('rx') || 0);
-      d = rx
-        ? `M${x + rx} ${y}h${w - 2 * rx}a${rx} ${rx} 0 0 1 ${rx} ${rx}v${h - 2 * rx}a${rx} ${rx} 0 0 1 ${-rx} ${rx}h${-(w - 2 * rx)}a${rx} ${rx} 0 0 1 ${-rx} ${-rx}v${-(h - 2 * rx)}a${rx} ${rx} 0 0 1 ${rx} ${-rx}z`
-        : `M${x} ${y}h${w}v${h}h${-w}z`;
-    }
-    if (!d) continue;
-    const fill = attr('fill'), stroke = attr('stroke'), lw = attr('stroke-width');
-    out.push({
-      p: new Path2D(d),
-      fill: fill === 'none' ? null : (fill || 'CURRENT'),
-      stroke: stroke ? (stroke === 'currentColor' ? 'CURRENT' : stroke) : null,
-      lw: lw ? +lw : 0,
-    });
-  }
-  _glyphCache.set(name, out);
-  return out;
-}
-function drawGlyph(c, name, cx, cy, size, color) {
-  c.save(); c.translate(cx, cy); c.scale(size / 24, size / 24); c.translate(-12, -12);
-  for (const sh of glyphShapes(name)) {
-    if (sh.fill) { c.fillStyle = sh.fill === 'CURRENT' ? color : sh.fill; c.fill(sh.p); }
-    if (sh.stroke) { c.lineWidth = sh.lw || 2; c.strokeStyle = sh.stroke === 'CURRENT' ? color : sh.stroke; c.stroke(sh.p); }
-  }
-  c.restore();
-}
-
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 export function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -146,22 +72,11 @@ export function makeFrontCanvas(card, scale = TEXS, frame = null) {
   // ticks
   c.strokeStyle = R.warn ? '#8c1220aa' : '#ffe49a99'; c.lineWidth = 3; for (let i = 0; i < 48; i++) { c.rotate(Math.PI * 2 / 48); c.beginPath(); c.moveTo(0, -214); c.lineTo(0, -(i % 4 === 0 ? 198 : 206)); c.stroke(); }
   c.restore();
-  /* أيقونة الكارت: مسارات SVG ملونة بلون الكارت، كبيرة وواضحة جوه الميدالية */
-  {
-    const iconName = glyphNameFor(card.icon);
-    const tint = cardTint(card, R);
-    const IX = GW / 2, IY = 430, IS = 258;
-    c.save();
-    /* قرص غامق خفيف ورا الأيقونة عشان لونها يبان على أي ميدالية */
-    const bgG = c.createRadialGradient(IX, IY, 8, IX, IY, IS * 0.54);
-    bgG.addColorStop(0, 'rgba(6,10,26,.58)'); bgG.addColorStop(.72, 'rgba(6,10,26,.34)'); bgG.addColorStop(1, 'rgba(6,10,26,0)');
-    c.fillStyle = bgG; c.beginPath(); c.arc(IX, IY, IS * 0.54, 0, 7); c.fill();
-    c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 16; c.shadowOffsetY = 8;
-    drawGlyph(c, iconName, IX, IY, IS, tint);
-    c.restore();
-  }
+  // emoji
+  c.save(); const oc = document.createElement('canvas'); oc.width = oc.height = 360; const o = oc.getContext('2d'); o.font = '230px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(card.icon, 180, 192); o.globalCompositeOperation = 'source-atop'; const og = o.createLinearGradient(0, 40, 0, 330); og.addColorStop(0, 'rgba(255,230,170,0.10)'); og.addColorStop(1, 'rgba(10,15,40,0.45)'); o.fillStyle = og; o.fillRect(0, 0, 360, 360);
+c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc, GW / 2 - 180, 446 - 180 - 12); c.shadowColor = R.a; c.shadowBlur = 40; c.shadowOffsetY = 0; c.globalAlpha = .35; c.drawImage(oc, GW / 2 - 180, 446 - 180 - 12); c.restore();
   // deck chip
-  c.save(); c.translate(0, 16); const warnChip = card.deck === 'stamp';
+  c.save(); const warnChip = card.deck === 'stamp';
   const chipT = warnChip ? 'تحذير · محكمة' : card.deck === 'legend' ? 'أسطوري' : 'إشعار';
   c.font = '900 30px Cairo'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const chipTw = c.measureText(chipT).width, triS = 32, triGap = 12;
@@ -196,12 +111,11 @@ export function makeFrontCanvas(card, scale = TEXS, frame = null) {
   else { tg.addColorStop(0, '#fffef0'); tg.addColorStop(.55, '#ffdd55'); tg.addColorStop(1, '#e8a412'); } c.fillStyle = tg; c.shadowColor = '#000'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillText(card.title, GW / 2, py + 56); c.restore();
   /* الوصف: منطقة آمنة فوق شريط الديالوج (y 790..905) — الخط بيصغّر لحد ما النص كله يدخل، ومفيش قصّ أسطر أبدًا */
   c.save(); c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.shadowColor = '#000'; c.shadowBlur = 9; c.shadowOffsetY = 2;
-  /* الوصف: مسافة ثابتة من لوحة الاسم (GAP) مهما كان طول الاسم، وارتفاع سطر 1.5 للتشكيل */
-  const TOP = 780, ZB = 916, GAP = 22;
-  let df = 34, lines = [];
-  for (const f of [42, 40, 37, 34, 31, 28, 25, 22, 20, 18]) { df = f; c.font = `800 ${f}px Cairo`; lines = wrap(c, card.text, 580); if (GAP + lines.length * Math.round(f * 1.5) <= ZB - TOP) break; }
-  const lh = Math.round(df * 1.5);
-  const y0 = TOP + GAP + lh / 2;
+  const ZT = 776, ZB = 916;
+  let df = 37, lines = [];
+  for (const f of [46, 43, 40, 37, 34, 31, 28, 25, 22, 19]) { df = f; c.font = `800 ${f}px Cairo`; lines = wrap(c, card.text, 590); if (lines.length * Math.round(f * 1.25) <= ZB - ZT) break; }
+  const lh = Math.round(df * 1.25);
+  const y0 = ZT + (ZB - ZT - lines.length * lh) / 2 + lh / 2;
   lines.forEach((l, i) => c.fillText(l, GW / 2, y0 + i * lh)); c.restore();
   // value badge (اختياري: اللي مالوش قيمة متعرضش شارة)
   if (card.val) {
@@ -215,7 +129,7 @@ export function makeFrontCanvas(card, scale = TEXS, frame = null) {
   // top gloss
   c.save(); c.globalCompositeOperation = 'screen'; g = c.createLinearGradient(0, 0, GW, GH * .55); g.addColorStop(0, '#ffffff12'); g.addColorStop(.5, '#ffffff04'); g.addColorStop(1, '#00000000'); c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.lineTo(GW, 0); c.lineTo(0, GH * .6); c.fill(); c.restore();
   // grain
-  const r = rng(String(card.id || '').length * 977 + (String(card.icon || card.title || 'x').codePointAt(0) || 0)); c.save(); c.globalAlpha = .05; for (let i = 0; i < 5000; i++) { c.fillStyle = r() > .5 ? '#fff' : '#000'; c.fillRect(r() * GW, r() * GH, 2, 2); } c.restore();
+  const r = rng(card.id.length * 977 + card.icon.codePointAt(0)); c.save(); c.globalAlpha = .05; for (let i = 0; i < 5000; i++) { c.fillStyle = r() > .5 ? '#fff' : '#000'; c.fillRect(r() * GW, r() * GH, 2, 2); } c.restore();
   c.restore();
   // frame (on top, unclipped edges) — لو فيه لون ندرة، الإطار كله يترسم بيه من غير أي دهبي
   const FG = frame ? (x0, y0, x1, y1) => rarityGrad(c, frame, x0, y0, x1, y1) : (x0, y0, x1, y1) => goldGrad(c, x0, y0, x1, y1);
