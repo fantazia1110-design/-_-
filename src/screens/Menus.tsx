@@ -36,16 +36,16 @@ function HowTo({ onClose }: { onClose: () => void }) {
   ];
   return (
     <Dialog dw={680} dh={420} z={60}>
-      <div dir="rtl" className="flex h-full w-full flex-col rounded-[30px] border-[5px] border-[var(--th)] bg-[var(--c-cream)] p-5 text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
+      <div dir="rtl" className="flex h-full w-full flex-col rounded-[var(--g-r-30)] border-[5px] border-[var(--th)] bg-[var(--c-cream)] p-5 text-[var(--c-ink)] shadow-[0_10px_0_var(--g-night-50)]">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-[34px] font-extrabold">طريقة اللعب</h2>
+          <h2 className="font-display text-[length:var(--g-fs-34)] font-extrabold">طريقة اللعب</h2>
           <button onClick={onClose} className="btn-3d grid h-10 w-10 place-items-center rounded-full bg-[var(--th)] text-xl font-black text-white">✕</button>
         </div>
         <div className="mt-2 grid flex-1 grid-cols-2 gap-2">
           {rules.map(([i, t]) => (
             <div key={t} className="flex items-center gap-3 rounded-2xl bg-white px-3 py-1.5 ring-1 ring-[var(--c-lav)]">
-              <span className="text-[30px]">{i}</span>
-              <span className="text-[14px] font-extrabold leading-snug">{t}</span>
+              <span className="text-[length:var(--g-fs-30)]">{i}</span>
+              <span className="text-[length:var(--g-fs-14)] font-extrabold leading-snug">{t}</span>
             </div>
           ))}
         </div>
@@ -76,17 +76,17 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
       </div>
       <div className="relative mx-auto flex min-h-full max-w-[1100px] flex-col items-center justify-center gap-3 p-3 landscape:flex-row landscape:gap-8 landscape:px-8">
         <div className="relative w-full max-w-[520px] landscape:w-[48%] landscape:max-w-none">
-          <div className="a-float overflow-hidden rounded-[28px] border-[5px] border-white shadow-[0_10px_0_var(--k-2b1b7a),0_24px_40px_rgba(0,0,0,.45)]" style={{ aspectRatio: '3 / 2' }}>
+          <div className="a-float overflow-hidden rounded-[var(--g-r-28)] border-[5px] border-white shadow-[0_10px_0_var(--k-2b1b7a),0_24px_40px_var(--g-black-45)]" style={{ aspectRatio: '3 / 2' }}>
             <CityIllustration className="h-full w-full" />
             <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-2">
-              <BankLogo className="h-[28%] w-auto max-w-[70%] drop-shadow-[0_4px_6px_rgba(0,0,0,.35)]" />
+              <BankLogo className="h-[28%] w-auto max-w-[70%] drop-shadow-[0_4px_6px_var(--g-black-35)]" />
             </div>
           </div>
           <span className="absolute -top-3 right-3 rounded-full bg-[var(--c-gold2)] px-4 py-1 font-display text-xl font-extrabold text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)] a-wobble">2027</span>
         </div>
         <div className={`flex w-full max-w-[460px] flex-col items-center text-center landscape:w-[44%] ${short ? 'gap-2.5' : 'gap-3.5'}`}>
-          <h1 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_4px_0_var(--k-7a1fb3)] ${short ? 'text-[42px]' : 'text-[56px] sm:text-[72px]'}`}>بنك الحظ</h1>
-          <p className={`font-extrabold text-white/85 ${short ? 'text-[12.5px] leading-tight' : 'text-base sm:text-lg'}`}>العب مع أصحابك واسترجع الذكريات</p>
+          <h1 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_4px_0_var(--k-7a1fb3)] ${short ? 'text-[length:var(--g-fs-42)]' : 'text-[length:var(--g-fs-56)] sm:text-[length:var(--g-fs-72)]'}`}>بنك الحظ</h1>
+          <p className={`font-extrabold text-white/85 ${short ? 'text-[length:var(--g-fs-12-5)] leading-tight' : 'text-base sm:text-lg'}`}>العب مع أصحابك واسترجع الذكريات</p>
           {/* الواجهة: 4 شخصيات بس في كل مرة — بتتبدل بالدور كل شوية وسط الـ20 */}
           <div className="flex items-end justify-center gap-3 sm:gap-5">
             {Array.from({ length: 4 }, (_, k) => CHARS[(Math.floor(tick / 4) * 4 + k) % CHARS.length]).map((c, i) => (
@@ -105,7 +105,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
                 </span>
               </Button>
               {onNewSave && (
-                <button onClick={() => { sfx.click(); onNewSave(); }} className="text-[11px] font-black text-white/50 underline">
+                <button onClick={() => { sfx.click(); onNewSave(); }} className="text-[length:var(--g-fs-11)] font-black text-white/50 underline">
                   مسح المباراة المحفوظة
                 </button>
               )}
@@ -113,10 +113,10 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
           )}
           <Button variant="gold" size={short ? 'lg' : 'xl'} glow shine onClick={() => { sfx.click(); onPlay(); }} className="w-full max-w-[340px]">◀ ابدأ اللعب</Button>
           <div className="grid w-full max-w-[340px] grid-cols-2 gap-3.5 pt-1.5">
-            {onProfile && <Button variant="gold" size="md" onClick={() => { sfx.click(); onProfile(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[15px]"><span className="flex items-center justify-center gap-1.5"><OIcon name="profile" size={24} />حسابي</span></Button>}
-            {onFriends && <Button variant="gold" size="md" onClick={() => { sfx.click(); onFriends(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[15px]"><span className="flex items-center justify-center gap-1.5"><OIcon name="friends" size={24} />أصحابي</span></Button>}
-            <Button variant="gold" size="md" onClick={() => setHow(true)} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[15px]"><span className="flex items-center justify-center gap-1.5"><span className="text-[20px] leading-none">📖</span>طريقة اللعب</span></Button>
-            {onSettings && <Button variant="gold" size="md" onClick={() => { sfx.click(); onSettings(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[15px]"><span className="flex items-center justify-center gap-1.5"><span className="text-[20px] leading-none">⚙️</span>الإعدادات</span></Button>}
+            {onProfile && <Button variant="gold" size="md" onClick={() => { sfx.click(); onProfile(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><OIcon name="profile" size={24} />حسابي</span></Button>}
+            {onFriends && <Button variant="gold" size="md" onClick={() => { sfx.click(); onFriends(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><OIcon name="friends" size={24} />أصحابي</span></Button>}
+            <Button variant="gold" size="md" onClick={() => setHow(true)} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><span className="text-[length:var(--g-fs-20)] leading-none">📖</span>طريقة اللعب</span></Button>
+            {onSettings && <Button variant="gold" size="md" onClick={() => { sfx.click(); onSettings(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><span className="text-[length:var(--g-fs-20)] leading-none">⚙️</span>الإعدادات</span></Button>}
           </div>
         </div>
       </div>
@@ -216,9 +216,9 @@ export function Setup({ mode, country, onBack, onStart }: {
           <div className="flex items-center gap-4 pb-1">
             <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
             <div className="min-w-0">
-              <h2 className="font-display text-[32px] font-extrabold leading-none text-[var(--c-gold)]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
-              <p className="text-[12px] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته — الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر — اختار شخصيتك ومستوى المنافس'}</p>
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/12 px-2 py-0.5 text-[10.5px] font-black ring-1 ring-white/15" style={{ color: tour.glow }}>
+              <h2 className="font-display text-[length:var(--g-fs-32)] font-extrabold leading-none text-[var(--c-gold)]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
+              <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته — الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر — اختار شخصيتك ومستوى المنافس'}</p>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/12 px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ring-1 ring-white/15" style={{ color: tour.glow }}>
                 {tour.icon} {tour.nameAr}
               </span>
             </div>
@@ -244,9 +244,9 @@ export function Setup({ mode, country, onBack, onStart }: {
                       placeholder={`اسم لاعب ${i + 1}`}
                       maxLength={14}
                       aria-label={`اسم لاعب ${i + 1}`}
-                      className="w-full max-w-[150px] rounded-xl bg-white/90 px-2 py-1 text-center text-[13px] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
+                      className="w-full max-w-[150px] rounded-xl bg-white/90 px-2 py-1 text-center text-[length:var(--g-fs-13)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
                     />
-                    <span className="text-[11px] font-bold text-white/85">↻ اضغط لتغيير الشخصية</span>
+                    <span className="text-[length:var(--g-fs-11)] font-bold text-white/85">↻ اضغط لتغيير الشخصية</span>
                     <span className="mt-1 block w-full rounded-2xl bg-black/20 p-2" onClick={(e) => e.stopPropagation()}>
                       <ColorSwatches label={`لون لاعب ${i + 1}`} value={localColors[i] ?? c.color} taken={localChars.map((cid, k) => (k === i ? undefined : localColors[k] ?? CHARS.find((x) => x.id === cid)?.color))} onChange={(hex) => setLocalColors((prev) => { const n = [...prev]; n[i] = hex; return n; })} />
                     </span>
@@ -255,8 +255,8 @@ export function Setup({ mode, country, onBack, onStart }: {
               })}
               {Array.from({ length: 4 - localChars.length }).map((_, i) => (
                 <div key={`empty-${i}`} className="grid place-items-center rounded-3xl border-2 border-dashed border-white/25 px-2 py-6 text-center text-white/45">
-                  <span className="text-[26px]">🪑</span>
-                  <span className="text-[11px] font-black">مقعد فاضي</span>
+                  <span className="text-[length:var(--g-fs-26)]">🪑</span>
+                  <span className="text-[length:var(--g-fs-11)] font-black">مقعد فاضي</span>
                 </div>
               ))}
             </div>
@@ -266,12 +266,12 @@ export function Setup({ mode, country, onBack, onStart }: {
                 {CHARS.map((c, i) => {
                   const on = c.id === sel;
                   return (
-                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition" style={{ animationDelay: `${i * 55}ms`, background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'rgba(255,255,255,.08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` : '0 0 0 1.5px rgba(255,255,255,.2)', transform: on ? 'translateY(-4px)' : undefined }}>
+                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition" style={{ animationDelay: `${i * 55}ms`, background: on ? `linear-gradient(160deg, ${c.color}, ${c.dark})` : 'var(--g-white-08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` : '0 0 0 1.5px var(--g-white-20)', transform: on ? 'translateY(-4px)' : undefined }}>
                       {on && <span className="a-ring pointer-events-none absolute inset-0 rounded-3xl" style={{ boxShadow: `0 0 0 3px ${tour.glow}` }} aria-hidden />}
                       {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>}
                       <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
                       <span className="font-display text-xl font-extrabold">{on && myName.trim() ? myName.trim() : c.name}</span>
-                      <span className="text-[11px] font-bold leading-tight text-white/80">{c.bio}</span>
+                      <span className="text-[length:var(--g-fs-11)] font-bold leading-tight text-white/80">{c.bio}</span>
                     </button>
                   );
                 })}
@@ -282,13 +282,13 @@ export function Setup({ mode, country, onBack, onStart }: {
                   <div className="text-sm font-black">تعبيرات {chosen.name}</div>
                   <div className="mt-2 flex flex-wrap gap-3">
                     {MOODS.filter((m) => m !== 'idle').map((m) => (
-                      <span key={m} className="flex flex-col items-center"><Character id={sel} mood={m} size={40} crop="face" /><span className="text-[10px] font-bold text-white/70">{MOOD_AR[m]}</span></span>
+                      <span key={m} className="flex flex-col items-center"><Character id={sel} mood={m} size={40} crop="face" /><span className="text-[length:var(--g-fs-10)] font-bold text-white/70">{MOOD_AR[m]}</span></span>
                     ))}
                   </div>
                 </div>
               </Card>
               <Card tone="glass" className="flex items-center gap-4 p-4">
-                <span className="text-[20px]">✏️</span>
+                <span className="text-[length:var(--g-fs-20)]">✏️</span>
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 text-sm font-black">اسمك في اللعبة</div>
                   <input
@@ -297,7 +297,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                     placeholder="أنت"
                     maxLength={14}
                     aria-label="اسمك في اللعبة"
-                    className="w-full rounded-xl bg-white/90 px-2.5 py-1.5 text-[14px] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
+                    className="w-full rounded-xl bg-white/90 px-2.5 py-1.5 text-[length:var(--g-fs-14)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
                   />
                 </div>
               </Card>
@@ -328,14 +328,14 @@ export function Setup({ mode, country, onBack, onStart }: {
                       const on = b.id === level;
                       return (
                         <button key={b.id} onClick={() => { sfx.click(); setLevel(b.id); }} className="btn-3d flex flex-col items-center rounded-xl px-1 py-1.5 text-white"
-                          style={{ background: on ? b.color : 'rgba(255,255,255,.14)', boxShadow: on ? '0 4px 0 rgba(0,0,0,.35)' : 'inset 0 0 0 1px rgba(255,255,255,.2)', color: on ? 'var(--k-2a1a00)' : 'var(--c-white)' }}>
-                          <span className="text-[18px] leading-none">{b.icon}</span>
-                          <span className="text-[12.5px] font-black">{b.name}</span>
+                          style={{ background: on ? b.color : 'var(--g-white-014)', boxShadow: on ? '0 4px 0 var(--g-black-35)' : 'inset 0 0 0 1px var(--g-white-20)', color: on ? 'var(--k-2a1a00)' : 'var(--c-white)' }}>
+                          <span className="text-[length:var(--g-fs-18)] leading-none">{b.icon}</span>
+                          <span className="text-[length:var(--g-fs-12-5)] font-black">{b.name}</span>
                         </button>
                       );
                     })}
                   </div>
-                  <p className="mt-1 text-[11px] font-bold text-white/60">{BOT_LEVELS.find((b) => b.id === level)!.desc}</p>
+                  <p className="mt-1 text-[length:var(--g-fs-11)] font-bold text-white/60">{BOT_LEVELS.find((b) => b.id === level)!.desc}</p>
                 </div>
               </>
             )}
@@ -346,7 +346,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <div>
               <div className="mb-2 text-sm font-black">نهاية المباراة</div>
               <Seg value={endMode} set={setEndMode} opts={[['timed', 'جولات محددة'], ['open', 'مفتوحة لحد الإفلاس']]} />
-              <p className="mt-1 text-[11px] font-bold text-white/60">{endMode === 'open' ? 'اللعب يفضل شغال لحد ما يفضل لاعب واحد واقف 🏆' : 'أعلى صافي ثروة بعد آخر جولة يكسب'}</p>
+              <p className="mt-1 text-[length:var(--g-fs-11)] font-bold text-white/60">{endMode === 'open' ? 'اللعب يفضل شغال لحد ما يفضل لاعب واحد واقف 🏆' : 'أعلى صافي ثروة بعد آخر جولة يكسب'}</p>
             </div>
             {endMode === 'timed' && (
               <div>
@@ -354,7 +354,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                 <Seg value={rounds} set={setRounds} opts={[[10, '10 جولات (سريع)'], [20, '20 جولة'], [30, '30 جولة'], [45, '45 جولة']]} />
               </div>
             )}
-            <p className="text-[11px] font-bold text-white/60">📈 الإيجار بيزيد 11% كل جولة — الدق على آخر الماتش</p>
+            <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">📈 الإيجار بيزيد 11% كل جولة — الدق على آخر الماتش</p>
             <div>
               <div className="mb-2 text-sm font-black">الرصيد الابتدائي</div>
               <Seg value={cash} set={setCash} opts={cashOpts} />
@@ -366,7 +366,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <Toggle on={loans} onChange={setLoans} label="القروض بضمان عقار" hint="قرض لحد 50% من قيمة الرهن بفايدة 10% كل لفة" />
             <Toggle on={ally} onChange={setAlly} label="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" />
           </Card>
-          <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: 'var(--k-1a1040)', borderTop: '2px solid rgba(255,255,255,.14)' }}>
+          <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: 'var(--k-1a1040)', borderTop: '2px solid var(--g-white-014)' }}>
             <Button variant="gold" size="xl" shine onClick={start} className="w-full" style={{ boxShadow: `0 0 0 3px ${tour.glow}66, 0 10px 26px -10px ${tour.glow}` }}>🎲 ابدأ المباراة</Button>
           </div>
           <p className="text-center text-xs font-bold text-white/60">
@@ -405,7 +405,7 @@ export function Gallery({ onBack }: { onBack: () => void }) {
       <div className="mx-auto flex max-w-[1000px] flex-col gap-4 p-4">
         <div className="flex items-center gap-3">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
-          <h2 className="font-display text-[34px] font-extrabold">مكتبة عناصر الواجهة</h2>
+          <h2 className="font-display text-[length:var(--g-fs-34)] font-extrabold">مكتبة عناصر الواجهة</h2>
         </div>
         <Section title="Buttons – الأزرار">
           <Button variant="primary">اشتري كاش</Button><Button variant="gold">بالتقسيط</Button><Button variant="green">زوّد</Button>
@@ -424,7 +424,7 @@ export function Gallery({ onBack }: { onBack: () => void }) {
         <Section title="Characters – التعبيرات والحركات">
           {CHARS.map((c) => (
             <div key={c.id} className="flex gap-1 rounded-2xl bg-black/20 p-2">
-              {MOODS.map((m) => <div key={m} className="flex flex-col items-center"><Character id={c.id} mood={m} size={62} /><span className="text-[10px] font-bold text-white/70">{MOOD_AR[m]}</span></div>)}
+              {MOODS.map((m) => <div key={m} className="flex flex-col items-center"><Character id={c.id} mood={m} size={62} /><span className="text-[length:var(--g-fs-10)] font-bold text-white/70">{MOOD_AR[m]}</span></div>)}
             </div>
           ))}
         </Section>

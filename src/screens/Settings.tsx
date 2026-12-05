@@ -38,10 +38,10 @@ function Level({
         style={{
           /* الصفر من الشمال والامتلاء ناحية اليمين */
           direction: 'ltr',
-          background: `linear-gradient(90deg,var(--c-gold) 0%,var(--c-orange) ${pct}%,rgba(43,38,112,.16) ${pct}%,rgba(43,38,112,.16) 100%)`,
+          background: `linear-gradient(90deg,var(--c-gold) 0%,var(--c-orange) ${pct}%,var(--g-indigo-16) ${pct}%,var(--g-indigo-16) 100%)`,
         }}
       />
-      <span className="w-[38px] shrink-0 rounded-lg bg-[var(--c-panel2)]/8 py-0 text-center text-[11px] font-black tabular-nums text-[var(--c-panel2)]">
+      <span className="w-[38px] shrink-0 rounded-lg bg-[var(--c-panel2)]/8 py-0 text-center text-[length:var(--g-fs-11)] font-black tabular-nums text-[var(--c-panel2)]">
         {pct}%
       </span>
     </div>
@@ -64,20 +64,20 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
       style={{
         background: on ? 'linear-gradient(180deg,var(--k-46dc86),var(--k-0f8a48))' : 'linear-gradient(180deg,var(--k-9b8fd6),var(--k-5a4aa8))',
         boxShadow: on
-          ? 'inset 0 1px 4px rgba(0,0,0,.28), inset 0 -1px 0 rgba(255,255,255,.25), 0 2px 0 var(--k-086230), 0 0 10px rgba(52,199,106,.45)'
-          : 'inset 0 1px 4px rgba(0,0,0,.32), 0 2px 0 var(--k-3b2f7a)',
-        border: '1px solid rgba(255,255,255,.32)',
+          ? 'inset 0 1px 4px var(--g-black-028), inset 0 -1px 0 var(--g-white-25), 0 2px 0 var(--k-086230), 0 0 10px var(--g-rgb-52-199-106-45)'
+          : 'inset 0 1px 4px var(--g-black-32), 0 2px 0 var(--k-3b2f7a)',
+        border: '1px solid var(--g-white-32)',
       }}
     >
       {/* لمعة أعلى المسار */}
       <span className="pointer-events-none absolute inset-x-[3px] top-[2px] h-[38%] rounded-full bg-white/20" aria-hidden />
       <span
-        className="absolute top-[3px] grid h-[19px] w-[19px] place-items-center rounded-full text-[10px] font-black transition-[right,box-shadow] duration-200 ease-out"
+        className="absolute top-[3px] grid h-[19px] w-[19px] place-items-center rounded-full text-[length:var(--g-fs-10)] font-black transition-[right,box-shadow] duration-200 ease-out"
         style={{
           right: on ? 4 : 25,
           color: on ? 'var(--k-0f8a48)' : 'var(--c-violet)',
           background: 'linear-gradient(180deg,var(--c-white),var(--k-e8ebf3))',
-          boxShadow: on ? '0 2px 5px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.6)' : '0 2px 4px rgba(0,0,0,.35)',
+          boxShadow: on ? '0 2px 5px var(--g-black-35), 0 0 0 1px var(--g-white-60)' : '0 2px 4px var(--g-black-35)',
         }}
       >
         {on ? '✓' : ''}
@@ -100,15 +100,15 @@ function Row({
     <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-white/85 px-2.5 py-2 ring-1 ring-[var(--c-panel2)]/10 transition-colors hover:bg-white">
       <div className="flex min-w-0 items-center gap-2.5">
         <span
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[15px]"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[length:var(--g-fs-15)]"
           style={{ background: `${tint}22`, boxShadow: `inset 0 0 0 1.5px ${tint}44` }}
           aria-hidden
         >
           {icon}
         </span>
         <div className="min-w-0 text-right">
-          <div className="truncate text-[14px] font-black leading-tight text-[var(--c-panel2)]">{title}</div>
-          {hint && <div className="mt-0 text-[10.5px] font-bold leading-snug text-[var(--c-panel2)]/60">{hint}</div>}
+          <div className="truncate text-[length:var(--g-fs-14)] font-black leading-tight text-[var(--c-panel2)]">{title}</div>
+          {hint && <div className="mt-0 text-[length:var(--g-fs-10-5)] font-bold leading-snug text-[var(--c-panel2)]/60">{hint}</div>}
         </div>
       </div>
       <div className="shrink-0">{children}</div>
@@ -127,15 +127,15 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden rounded-[24px] border-[3px] border-white/65 bg-[var(--c-cream)] shadow-[0_5px_0_rgba(43,38,112,.16),0_12px_22px_rgba(20,10,60,.18)]">
+    <section className="relative overflow-hidden rounded-[var(--g-r-24)] border-[3px] border-white/65 bg-[var(--c-cream)] shadow-[0_5px_0_var(--g-indigo-16),0_12px_22px_var(--g-rgb-20-10-60-18)]">
       <div
         className="relative flex items-center gap-2 px-3 py-1.5"
         style={{ background: `linear-gradient(160deg, ${tint[0]}, ${tint[1]})` }}
       >
         <span className="pointer-events-none absolute inset-x-0 top-0 h-[45%] bg-white/20" aria-hidden />
-        <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-white/22 text-[15px] ring-1 ring-white/45" aria-hidden>{icon}</span>
-        <h2 className="relative text-[14px] font-black text-white drop-shadow-[0_1px_0_rgba(0,0,0,.25)]">{title}</h2>
-        {note && <span className="relative mr-auto text-[10px] font-bold text-white/80">{note}</span>}
+        <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-white/22 text-[length:var(--g-fs-15)] ring-1 ring-white/45" aria-hidden>{icon}</span>
+        <h2 className="relative text-[length:var(--g-fs-14)] font-black text-white drop-shadow-[0_1px_0_var(--g-black-25)]">{title}</h2>
+        {note && <span className="relative mr-auto text-[length:var(--g-fs-10)] font-bold text-white/80">{note}</span>}
       </div>
       <div className="flex flex-col gap-1.5 p-2">{children}</div>
     </section>
@@ -187,7 +187,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           >
             ✕
           </button>
-          <h1 className={`font-display font-extrabold text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)] ${short ? 'text-[24px]' : 'text-[32px]'}`}>
+          <h1 className={`font-display font-extrabold text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)] ${short ? 'text-[length:var(--g-fs-24)]' : 'text-[length:var(--g-fs-32)]'}`}>
             ⚙️ الإعدادات
           </h1>
           <span className="h-10 w-10 shrink-0" />
@@ -244,7 +244,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                 <button
                   key={s}
                   onClick={() => { sfx.click(); up({ speed: s }); }}
-                  className="rounded-lg px-2 py-0.5 text-[11.5px] font-black transition-all duration-150"
+                  className="rounded-lg px-2 py-0.5 text-[length:var(--g-fs-11-5)] font-black transition-all duration-150"
                   style={p.speed === s
                     ? { background: 'linear-gradient(180deg,var(--c-gold),var(--k-e8a300))', color: 'var(--c-brown)', boxShadow: '0 2px 0 var(--k-b27400)' }
                     : { color: 'var(--c-panel2)' }}
@@ -271,16 +271,16 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                   onClick={() => { sfx.click(); up({ dallal: v }); }}
                   className="flex flex-col items-center gap-0.5 rounded-2xl px-0.5 pb-1 pt-1 transition-transform active:translate-y-[1px]"
                   style={{
-                    background: on ? 'linear-gradient(180deg,#FFD23F33,#FF9A1F22)' : 'rgba(43,38,112,.06)',
-                    boxShadow: on ? 'inset 0 0 0 2.5px var(--c-orange)' : 'inset 0 0 0 1.5px rgba(43,38,112,.12)',
+                    background: on ? 'linear-gradient(180deg,#FFD23F33,#FF9A1F22)' : 'var(--g-indigo-06)',
+                    boxShadow: on ? 'inset 0 0 0 2.5px var(--c-orange)' : 'inset 0 0 0 1.5px var(--g-indigo-12)',
                   }}
                   aria-pressed={on}
                 >
                   {v === 'auto'
-                    ? <div className="grid h-[56px] w-[56px] place-items-center rounded-full bg-[var(--c-panel2)]/10 text-[24px]">🗺️</div>
+                    ? <div className="grid h-[56px] w-[56px] place-items-center rounded-full bg-[var(--c-panel2)]/10 text-[length:var(--g-fs-24)]">🗺️</div>
                     : <Dallal size={56} variant={v} />}
-                  <span className="text-[10px] font-black leading-tight text-[var(--c-panel2)]">{name}</span>
-                  <span className="text-[8.5px] font-bold" style={{ color: on ? 'var(--k-c46a06)' : '#2b267066' }}>{on ? '✓ مختار' : 'اختار'}</span>
+                  <span className="text-[length:var(--g-fs-10)] font-black leading-tight text-[var(--c-panel2)]">{name}</span>
+                  <span className="text-[length:var(--g-fs-8-5)] font-bold" style={{ color: on ? 'var(--k-c46a06)' : '#2b267066' }}>{on ? '✓ مختار' : 'اختار'}</span>
                 </button>
               );
             })}
@@ -315,7 +315,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         </Section>
 
         {note && (
-          <div className="sticky bottom-2 mx-auto rounded-full bg-[var(--c-panel2)] px-4 py-1.5 text-[12.5px] font-black text-white shadow-[0_6px_16px_rgba(0,0,0,.35)]">
+          <div className="sticky bottom-2 mx-auto rounded-full bg-[var(--c-panel2)] px-4 py-1.5 text-[length:var(--g-fs-12-5)] font-black text-white shadow-[0_6px_16px_var(--g-black-35)]">
             {note}
           </div>
         )}
