@@ -18,6 +18,7 @@ import type { Settings } from '../game/engine';
 import { GROUPS, LEGEND_COLORS, LEVEL_NAMES, LEGEND_CARDS, RARITY_META, charOf, fmt, rarityOf } from '../game/data';
 import { cardFaceUrl } from '../reel3d/face';
 import { byId } from '../reel3d/cards';
+import { voice } from '../game/voice';
 import { isMuted, setMuted, sfx } from '../game/sfx';
 
 export interface MatchRemote {
@@ -307,6 +308,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
   const turnName = s.players[s.turn]?.name ?? '';
   const [inspect, setInspect] = useState<number | null>(null);
   const [muted, setM] = useState(isMuted());
+  useEffect(() => { if (isMuted()) voice.setMuted(true); }, []);
   const [confirmExit, setConfirmExit] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
@@ -392,7 +394,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
               engine={engine}
               muted={muted}
               onTile={(i) => { sfx.click(); if (engine.board[i]?.kind === 'club') { setBank({ open: true, tile: null }); return; } setInspect(i); }}
-              onSound={() => { setMuted(!muted); setM(!muted); if (muted) sfx.click(); }}
+              onSound={() => { setMuted(!muted); voice.setMuted(!muted); setM(!muted); if (muted) sfx.click(); }}
               onExit={() => setConfirmExit(true)}
               tx={tx}
               toolbar={toolbar}

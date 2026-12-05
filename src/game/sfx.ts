@@ -1,6 +1,7 @@
 // Tiny WebAudio sound-effect kit (no external assets)
 let ctx: AudioContext | null = null;
-let muted = false;
+const MUTE_KEY = 'bankelhaz.muted.v1';
+let muted = (() => { try { return typeof window !== 'undefined' && window.localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; } })();
 /** مستوى المؤثرات العام 0..1 (من الإعدادات) */
 let master = 0.5;
 let enabled = true;
@@ -43,7 +44,7 @@ export const fadePause = (ms = 350) => {
 /** أول لمسة: نفتح الـAudioContext جوه الإيماءة (شرط الموبايل) + نبدأ الموسيقى */
 export const unlock = () => { try { const a = ac(); if (a && a.state === 'suspended') void a.resume(); if (a) musicStartFn(); } catch { /* تجاهل */ } };
 export const isMuted = () => muted;
-export const setMuted = (m: boolean) => { muted = m; };
+export const setMuted = (m: boolean) => { muted = m; try { window.localStorage.setItem(MUTE_KEY, m ? '1' : '0'); } catch { /* تجاهل */ } };
 export const setVolume = (v: number) => { master = Math.min(1, Math.max(0, v)); };
 export const getVolume = () => master;
 export const setEnabled = (b: boolean) => { enabled = b; };
