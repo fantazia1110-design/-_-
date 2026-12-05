@@ -143,24 +143,29 @@ export const JAIL_FEE = 600_000;
 export const JAIL_MAX_TRIES = 3;
 export const groupTiles = (g: GroupId) => TILES.filter((t) => t.group === g);
 
-/* ---------------- money format ---------------- */
+/* ---------------- money format (دالة واحدة لكل الأرقام) ---------------- */
 const trim = (x: number) => parseFloat(x.toFixed(2)).toString();
-export function fmt(n: number): string {
-  const a = Math.abs(Math.round(n));
-  let s: string;
-  if (a >= 1_000_000) s = `${trim(a / 1_000_000)} مليون`;
-  else if (a >= 1000) s = `${trim(a / 1000)} ألف`;
-  else s = `${a}`;
-  return n < 0 ? `-${s}` : s;
+const grouped = (a: number) => a.toLocaleString('en-US', { maximumFractionDigits: 2 });
+/** التنسيق الوحيد للأرقام: أرقام لاتينية + فاصل آلاف + عتبات مختصرة ثابتة.
+ *  money(n)              → 750 · 12.5 ألف · 1.25 مليون · 1.25 مليار
+ *  money(n,{unit:'letter'}) → 750 · 12.5أ · 1.25م
+ *  money(n,{full:true})  → 1,234,567.89 (القيمة الكاملة للتلميح والتلميح) */
+export function money(n: number, o: { full?: boolean; unit?: 'word' | 'letter' } = {}): string {
+  const sign = n < 0 ? '-' : '';
+  const a = Math.abs(n);
+  if (o.full) return sign + grouped(a);
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const w = (v: number, word: string, letter: string) => `${sign}${trim(r2(v))} ${o.unit === 'letter' ? letter : word}`;
+  if (a >= 1_000_000_000) return w(a / 1_000_000_000, 'مليار', 'م');
+  if (a >= 1_000_000) return r2(a / 1_000_000) >= 1000 ? w(a / 1_000_000_000, 'مليار', 'م') : w(a / 1_000_000, 'مليون', 'م');
+  if (a >= 1000) return r2(a / 1000) >= 1000 ? w(a / 1_000_000, 'مليون', 'م') : w(a / 1000, 'ألف', 'أ');
+  return sign + grouped(Math.round(a));
 }
-export const fmtNum = (n: number) => Math.round(n).toLocaleString('en-US');
-/** مختصر جدًا للأماكن الضيقة: 24.11م · 980أ · 750 */
-export function fmtShort(n: number): string {
-  const a = Math.abs(Math.round(n));
-  if (a >= 1_000_000) return `${n < 0 ? '-' : ''}${trim(a / 1_000_000)}م`;
-  if (a >= 1000) return `${n < 0 ? '-' : ''}${trim(a / 1000)}أ`;
-  return `${n < 0 ? '-' : ''}${a}`;
-}
+/** القيمة الكاملة للتلميح (title) — أرقام لاتينية بفاصل آلاف وكسر عشري */
+export const moneyFull = (n: number) => money(n, { full: true });
+export const fmt = (n: number) => money(n);
+export const fmtNum = (n: number) => moneyFull(n);
+export const fmtShort = (n: number) => money(n, { unit: 'letter' }).replace(' ', '');
 
 /* ---------------- cards ---------------- */
 export type CardFx =

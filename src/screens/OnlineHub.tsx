@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Card, Chip, IconButton, ProgressBar, Toggle } from '../ui/kit';
 import { CountrySelect } from '../ui/CountrySelect';
 import { RegionGroups, regionCount } from '../ui/RegionGroups';
-import { CHARS } from '../game/data';
+import { CHARS, fmtNum } from '../game/data';
 import type { CharId } from '../game/data';
 import type { SeatConfig, BotLevel } from '../game/modes';
 import { auth } from '../online/firebase';
@@ -30,7 +30,8 @@ const Head = ({ icon, children, right }: { icon: OnlineIconName; children: React
 /** hub = المركز كله بتابات · profile / friends = صفحات مستقلة تتفتح من القائمة الرئيسية */
 export type HubView = 'hub' | 'profile' | 'friends' | 'quick';
 const VIEW_TITLE: Record<HubView, string> = { hub: 'الغرف', quick: 'أونلاين', profile: 'حسابي', friends: 'أصحابي' };
-const fmt = (n: number) => n.toLocaleString('ar-EG');
+/* تنسيق موحّد مع باقي اللعبة: أرقام لاتينية + فاصل آلاف (كان ar-EG بيطلع أرقام عربية-هندية) */
+const fmt = (n: number) => fmtNum(n);
 const hhmm = (ms: number) => { const m = Math.ceil(ms / 60000); return `${Math.floor(m / 60)}س ${m % 60}د`; };
 
 function Face({ name, photo, size = 38, charId }: { name: string; photo: string; size?: number; charId?: string }) {
@@ -111,7 +112,7 @@ function MeTab({ o, say }: Props) {
         </Card>
       )}
       <div className="relative overflow-hidden rounded-[var(--g-r-28)] border-[4px] border-[var(--k-ffc22e)] p-4 text-white shadow-[0_8px_0_var(--g-night-45)]" style={{ background: 'var(--th-head-grad)' }}>
-        <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+        <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[var(--g-white-10)] blur-2xl" />
         <div className="relative flex items-center gap-3">
           <button type="button" onClick={() => { sfx.click(); setPicking((v) => !v); }} aria-label="غيّر شخصيتك" className="relative shrink-0">
             <span className="block rounded-full bg-gradient-to-b from-[var(--k-ffe58a)] to-[var(--k-d98a00)] p-0.5 shadow-[0_4px_0_var(--g-night-40)]"><Face name={p.name} photo={p.photoURL} size={72} charId={p.charId} /></span>
@@ -278,14 +279,14 @@ function ChatBox({ code, meUid, meName }: { code: string; meUid: string; meName:
       <div ref={box} className="flex h-[150px] flex-col gap-1.5 overflow-y-auto rounded-2xl bg-black/20 p-2.5" aria-live="polite">
         {msgs.length === 0 && <p className="m-auto text-center text-[length:var(--g-fs-12)] font-bold text-white/50">اتشاوروا هنا قبل ما تبدأوا: الشخصيات والإعدادات.</p>}
         {msgs.map((m, i) => (
-          <div key={`${m.uid}${m.at}${i}`} className={`max-w-[85%] rounded-2xl px-3 py-1.5 text-[length:var(--g-fs-13)] font-bold leading-snug ${m.uid === meUid ? 'self-start bg-[var(--c-gold2)] text-[var(--c-brown)]' : 'self-end bg-white/90 text-[var(--c-ink)]'}`}>
+          <div key={`${m.uid}${m.at}${i}`} className={`max-w-[85%] rounded-2xl px-3 py-1.5 text-[length:var(--g-fs-13)] font-bold leading-snug ${m.uid === meUid ? 'self-start bg-[var(--c-gold2)] text-[var(--c-brown)]' : 'self-end bg-[var(--g-light-90)] text-[var(--c-ink)]'}`}>
             {m.uid !== meUid && <div className="text-[length:var(--g-fs-10-5)] font-black text-[var(--c-violet)]">{m.name}</div>}{m.t}
           </div>
         ))}
       </div>
       <div className="flex gap-2">
         <input value={txt} onChange={(e) => setTxt(e.target.value.slice(0, 200))} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="اكتب رسالة..." aria-label="رسالة"
-          className="min-w-0 flex-1 rounded-xl bg-white/90 px-3 py-2 text-[length:var(--g-fs-14)] font-bold text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]" />
+          className="min-w-0 flex-1 rounded-xl bg-[var(--g-light-90)] px-3 py-2 text-[length:var(--g-fs-14)] font-bold text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]" />
         <Button variant="primary" onClick={send}>إرسال</Button>
       </div>
     </Card>
@@ -303,7 +304,7 @@ function Seg<T extends number | string | boolean>({ value, set, opts, disabled }
     <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0,1fr))` }}>
       {opts.map(([v, l]) => (
         <button key={String(v)} tabIndex={disabled ? -1 : 0} onClick={() => { sfx.click(); set(v); }}
-          className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${disabled ? 'pointer-events-none' : ''} ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-white/15 text-white ring-1 ring-white/20'} ${disabled && value !== v ? 'opacity-50' : ''}`}>{l}</button>
+          className={`btn-3d rounded-xl px-2 py-2 text-sm font-black ${disabled ? 'pointer-events-none' : ''} ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-[var(--g-white-15)] text-white ring-1 ring-white/20'} ${disabled && value !== v ? 'opacity-50' : ''}`}>{l}</button>
       ))}
     </div>
   );
@@ -318,13 +319,13 @@ function CountryBlock({ countryId, onChange, readOnly }: { countryId: string; on
       <div className="flex flex-col gap-2">
         <Label>{readOnly ? 'الدولة (صاحب الغرفة بيحددها)' : 'اختر الدولة'}</Label>
         {readOnly
-          ? <div className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><FlagBadge id={country.id} size={28} /><div><div className="text-[length:var(--g-fs-15)] font-black text-white">{country.nameAr}</div><div className="text-[length:var(--g-fs-11)] font-bold text-white/65">{country.currency.symbol} · {country.currency.nameAr}</div></div></div>
+          ? <div className="flex items-center gap-3 rounded-2xl bg-[var(--g-white-10)] px-4 py-3 ring-1 ring-white/15"><FlagBadge id={country.id} size={28} /><div><div className="text-[length:var(--g-fs-15)] font-black text-white">{country.nameAr}</div><div className="text-[length:var(--g-fs-11)] font-bold text-white/65">{country.currency.symbol} · {country.currency.nameAr}</div></div></div>
           : <CountrySelect value={country.id} onChange={(c) => onChange?.(c.id)} ariaLabel="اختر الدولة" />}
       </div>
       <div className="flex min-h-0 flex-col gap-2">
         <div className="flex items-baseline justify-between">
           <Label>{country.adminUnit.many}</Label>
-          <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[length:var(--g-fs-10-5)] font-black text-white/70">{regionCount(country)}</span>
+          <span className="rounded-full bg-[var(--g-white-12)] px-2.5 py-0.5 text-[length:var(--g-fs-10-5)] font-black text-white/70">{regionCount(country)}</span>
         </div>
         <RegionGroups country={country} />
       </div>
@@ -419,7 +420,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
       <div className="min-w-0 flex-1">
         <div className="mb-2 text-sm font-black">اسمك في اللعبة</div>
         <input value={myName} onChange={(e) => { nameEdited.current = true; setMyName(e.target.value.slice(0, 16)); }} placeholder="أنت" maxLength={16} aria-label="اسمك في اللعبة"
-          className="w-full rounded-xl bg-white/90 px-2.5 py-1.5 text-[length:var(--g-fs-14)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]" />
+          className="w-full rounded-xl bg-[var(--g-light-90)] px-2.5 py-1.5 text-[length:var(--g-fs-14)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]" />
         <p className="mt-2 text-[length:var(--g-fs-11)] font-bold text-white/60">الشخصية واللون والإعدادات بتتحدد جوه الغرفة مع اللاعبين.</p>
       </div>
     </Card>
@@ -464,7 +465,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
       </div>
       <Card tone="glass" className="flex flex-col gap-2 p-4">
         {room.players.map((x) => (
-          <div key={x.uid} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/12">
+          <div key={x.uid} className="flex items-center gap-3 rounded-2xl bg-[var(--g-white-10)] px-3 py-2 ring-1 ring-white/12">
             <span className="rounded-full p-0.5" style={{ background: x.color ?? '#fff' }}><Face name={x.name} photo={x.photoURL} charId={x.charId} /></span>
             <span className="min-w-0 flex-1 truncate text-[length:var(--g-fs-14)] font-black text-white">{x.uid === room.hostId && <span className="ml-1 inline-block align-middle"><OIcon name="crown" size={20} /></span>}{x.name}{x.uid === p.uid ? ' (أنت)' : ''} <span className="text-[length:var(--g-fs-11)] font-bold text-white/65">· {CHARS.find((c) => c.id === x.charId)?.name}</span></span>
             <Chip color={x.ready || x.isBot ? 'var(--c-green2)' : 'var(--k-8a7fbb)'}>{x.ready || x.isBot ? 'جاهز' : 'مش جاهز'}</Chip>
@@ -507,7 +508,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
             <div className="text-sm font-black">انضم بكود غرفة</div>
             <div className="flex gap-2">
               <input dir="ltr" value={join} onChange={(e) => setJoin(e.target.value.toUpperCase().slice(0, 6))} placeholder="كود الغرفة"
-                className="min-w-0 flex-1 rounded-xl bg-white/90 px-3 py-2 text-center text-[length:var(--g-fs-18)] font-black tracking-widest text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]" />
+                className="min-w-0 flex-1 rounded-xl bg-[var(--g-light-90)] px-3 py-2 text-center text-[length:var(--g-fs-18)] font-black tracking-widest text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]" />
               <Button variant="primary" onClick={async () => { sfx.click(); try { await rooms.joinRoom(named, join, char); enter(join); } catch (e) { err(e); } }}>انضم</Button>
             </div>
           </Card>
