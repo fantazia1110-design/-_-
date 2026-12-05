@@ -83,6 +83,27 @@ export function OnlineHub({ onBack, onStart, view = 'hub' }: { onBack: () => voi
 
 type Props = { o: ReturnType<typeof useOnline>; say: (t: string) => void };
 
+/* شاشة الدخول الموحّدة قبل تسجيل الدخول: رسمة كبيرة + سطر واحد + طرق الدخول تحت بعض بنفس المقاس */
+function SignInGate({ o, icon, title, line }: { o: Props['o']; icon: OnlineIconName; title: string; line: string }) {
+  return (
+    <Card className="p-5">
+      <div className="flex flex-col items-center text-center">
+        <span className="grid h-24 w-24 place-items-center rounded-full ring-4 ring-white/70" style={{ background: 'var(--th-head-grad)', boxShadow: '0 8px 0 var(--g-night-25)' }}>
+          <OIcon name={icon} size={54} />
+        </span>
+        <h3 className="mt-3 text-[length:var(--g-fs-20)] font-black text-[var(--c-ink)]">{title}</h3>
+        <p className="mt-1 max-w-[34ch] text-[length:var(--g-fs-14)] font-bold leading-relaxed text-[var(--c-ink)]/70">{line}</p>
+        {!o.configured && <p className="mt-2 text-[length:var(--g-fs-12)] font-bold text-[var(--c-red)]">الأونلاين مش متصل دلوقتي. لسه تقدر تلعب كضيف.</p>}
+        <div className="mt-4 flex w-full max-w-[300px] flex-col gap-2">
+          <Button variant="gold" className="w-full" disabled={o.busy || !providerEnabled('google')} onClick={() => { sfx.click(); void o.login('google'); }}>سجّل الدخول بجوجل</Button>
+          <Button variant="primary" className="w-full" disabled={o.busy || !providerEnabled('facebook')} onClick={() => { sfx.click(); void o.login('facebook'); }}>{providerEnabled('facebook') ? 'سجّل الدخول بفيسبوك' : 'فيسبوك قريبًا'}</Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+
 function MeTab({ o, say }: Props) {
   const p = o.profile;
   const st = o.dailyStatus;
@@ -99,18 +120,7 @@ function MeTab({ o, say }: Props) {
   };
   return (
     <>
-      {!o.signedIn && (
-        <Card className="p-4">
-          <p className="mb-2 text-[length:var(--g-fs-15)] font-black text-[var(--c-ink)]">سجّل دخولك عشان تحفظ تقدمك وتلعب مع صحابك من أي جهاز.</p>
-          {!o.configured && <p className="mb-2 text-[length:var(--g-fs-13)] font-bold text-[var(--c-red)]">الأونلاين مش متصل دلوقتي. لسه تقدر تلعب كضيف.</p>}
-          <div className="flex flex-wrap gap-2">
-            <Button variant="gold" disabled={o.busy || !providerEnabled('google')} onClick={() => { sfx.click(); void o.login('google'); }}>دخول بجوجل</Button>
-            <Button variant="primary" disabled={o.busy || !providerEnabled('facebook')} onClick={() => { sfx.click(); void o.login('facebook'); }}>
-              {providerEnabled('facebook') ? 'دخول بفيسبوك' : 'فيسبوك قريبًا'}
-            </Button>
-          </div>
-        </Card>
-      )}
+      {!o.signedIn && <SignInGate o={o} icon="profile" title="حسابك" line="سجّل دخولك عشان تحفظ تقدمك وعملاتك وتلعب مع صحابك من أي جهاز." />}
       <div className="relative overflow-hidden rounded-[var(--g-r-28)] border-[4px] border-[var(--k-ffc22e)] p-4 text-white shadow-[0_8px_0_var(--g-night-45)]" style={{ background: 'var(--th-head-grad)' }}>
         <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[var(--g-white-10)] blur-2xl" />
         <div className="relative flex items-center gap-3">
@@ -213,7 +223,7 @@ function MeTab({ o, say }: Props) {
 function FriendsTab({ o, say }: Props) {
   const [code, setCode] = useState(social.friendCodeFromUrl() ?? '');
   const [found, setFound] = useState<{ uid: string; name: string; photoURL: string; level: number } | null>(null);
-  if (!o.signedIn) return <Card className="p-4"><p className="text-[length:var(--g-fs-15)] font-black text-[var(--c-ink)]">سجّل دخولك الأول عشان تضيف أصحاب.</p></Card>;
+  if (!o.signedIn) return <SignInGate o={o} icon="friends" title="أصحابك" line="سجّل دخولك عشان تضيف أصحاب بكود، وتشوف مستواهم وتلعبوا مع بعض." />;
   const p = o.profile;
   const link = social.inviteLink(p.friendCode);
   const share = async () => {
@@ -398,7 +408,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
     onStart(seats, room.code, cfgOf(room));
   }, [room, started, onStart]);
 
-  if (!o.signedIn) return <Card className="p-4"><p className="text-[length:var(--g-fs-15)] font-black text-[var(--c-ink)]">سجّل دخولك الأول (من «حسابي») عشان تدوّر على لاعبين أو تعمل غرفة.</p></Card>;
+  if (!o.signedIn) return <SignInGate o={o} icon="room" title="الغرف" line="سجّل دخولك عشان تعمل غرفة بكود 6 حروف أو تنضم لغرفة أصحابك." />;
   const err = (e: unknown) => say({ 'not-found': 'مفيش غرفة بالكود ده', full: 'الغرفة مليانة', started: 'المباراة بدأت', 'char-taken': 'الشخصية دي واخدها لاعب تاني. اختار غيرها.' }[(e as Error).message] ?? 'حصلت مشكلة');
   const me = room?.players.find((x) => x.uid === p.uid);
   const canStart = !!room && isHost && room.players.length >= 2 && room.players.every((x) => x.ready || x.isBot);
