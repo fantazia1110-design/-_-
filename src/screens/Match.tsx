@@ -451,9 +451,8 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
         <button onClick={() => setJailHidden(false)} className="absolute bottom-3 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[var(--c-red)] px-5 py-2 text-[15px] font-black text-white shadow-[0_4px_0_var(--k-8a1424)] ring-2 ring-white" dir="rtl">⛓️ رجوع لقرار السجن</button>
       )}
       {s.auction && <AuctionDialog engine={engine} />}
-      {s.card && (reelId === s.card.id
-        ? <Reel3D card={s.card.card as import('../game/data').CardDef} onDone={() => setReelId(null)} />
-        : <CardDialog engine={engine} spectator={!iAct || !engine.s.players[engine.s.turn]?.human} />)}
+      <Reel3D card={reelId !== null && s.card && reelId === s.card.id ? (s.card.card as import('../game/data').CardDef) : null} onDone={() => setReelId(null)} />
+      {s.card && reelId !== s.card.id && <CardDialog engine={engine} spectator={!iAct || !engine.s.players[engine.s.turn]?.human} />}
       {inspect !== null && (!s.popup || jailMin) && !s.auction && !s.card && s.phase !== 'over' && <InspectDialog engine={engine} tile={inspect} onClose={() => setInspect(null)} onBank={(t) => setBank({ open: true, tile: t })} />}
       {bank.open && s.phase !== 'over' && <BankDialog engine={engine} focus={bank.tile} onClose={() => setBank({ open: false, tile: null })} />}
       {s.phase === 'over' && <ResultsDialog engine={engine} onExit={onExit} onRestart={onRestart} />}

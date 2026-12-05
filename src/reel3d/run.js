@@ -9,6 +9,8 @@ const MODS = { deck: () => import('./deck.js') };
 /* قرار خفض الجودة بيتاخد بعد ما الكشف يخلص، مش في نص الحركة:
    تغيير حجم الرندر تارجت في نص الأنيميشن بيعمل هيتش مضمون. فالقرار بيتطبق من الكشف اللي بعده. */
 let perfDowngrade = false;
+/* استيج دافي بيتنقّل بين الكشوف على نفس الكانفاس: نفس الـcontext، فالبرامج مش بتتكومبايل تاني */
+let warm = null;
 const disposeQueue = [];
 let disposeTimer = null, disposeBusy = false, disposeHooked = false;
 function drainDispose() {
@@ -41,6 +43,28 @@ function scheduleDispose() {
 }
 /* الشريط اتشال بقرار المستخدم (١٢/٥): كل الكروت بتتفتح بالكومة */
 export const modeOf = () => 'deck';
+
+/* تسخين على الكانفاس الحقيقي وقت الـidle (قبل أي كشف):
+   البرامج والشيدرات والـenv map بتتعمل هنا مرة واحدة، وأول فريم في الكشف بيبقى رسم مش تجهيز. */
+export async function prewarm({ canvas, width, height }) {
+  try {
+    if (warm && warm.canvas === canvas && !warm.renderer.getContext().isContextLost()) return true;
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    if (!gl) return false;
+    const lowEnd = perfDowngrade || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+    const dpr = perfDowngrade ? 1 : Math.min(window.devicePixelRatio || 1, lowEnd ? 1 : 1.5);
+    await loadFonts(LIVE.map((c) => c.icon).join(''));
+    const m = await MODS.deck();
+    const w = width || canvas.clientWidth || window.innerWidth, h = height || canvas.clientHeight || window.innerHeight;
+    await m.init({ winner: LIVE[0], pool: LIVE.slice(1, 8), stage: { canvas, width: w, height: h, dpr, lowEnd, reuse: warm || { forceKeep: true } } });
+    const st = m.stage();
+    if (st && st.renderer) { if (!warm) warm = { canvas, renderer: st.renderer, env: st.env }; try { if (st.renderer.compileAsync) await st.renderer.compileAsync(st.scene, st.camera); } catch (e) {} }
+    try { m.frame(0); } catch (e) {}
+    /* المشهد التجريبي يتمسح، الـcontext بس هو اللي بيفضل */
+    if (st && typeof st.dispose === 'function') st.dispose();
+    return true;
+  } catch (e) { return false; }
+}
 
 /* يشغّل كشف الكارت ثلاثي الأبعاد. onEnd بتتنادى مرة واحدة (انتهى / تخطّي / فشل). */
 export async function playReveal({ canvas, cardId, deck, mode, width, height, onEnd, onFirstFrame }) {
@@ -80,8 +104,11 @@ export async function playReveal({ canvas, cardId, deck, mode, width, height, on
     canvas.addEventListener('pointermove', onTilt);
     canvas.addEventListener('pointerleave', offTilt);
     unTilt = () => { canvas.removeEventListener('pointermove', onTilt); canvas.removeEventListener('pointerleave', offTilt); };
-    await m.init({ winner, pool, stage: { canvas, width, height, dpr, lowEnd } });
+    let reuse = null;
+    try { if (warm && warm.canvas === canvas && !warm.renderer.getContext().isContextLost()) reuse = warm; } catch (e) { reuse = null; }
+    await m.init({ winner, pool, stage: { canvas, width, height, dpr, lowEnd, reuse } });
     st = m.stage();
+    if (!reuse && st && st.renderer) { warm = { canvas, renderer: st.renderer, env: st.env }; }
     try { if (st.renderer.compileAsync) await st.renderer.compileAsync(st.scene, st.camera); } catch (e) {} // كومبايل الشيدرات قبل أول فريم (اللوحة ظاهرة تحت، مفيش شاشة تجهيز)
     try { m.frame(0); } catch (e) {} // تسخين: أول رسمة قبل بدء التوقيت عشان الكشف ميتخطاش
     const SPEED = 1.15;

@@ -181,14 +181,20 @@ const FX = {
    gl_FragColor=vec4(col,1.); }`,
 };
 
-export function createStage({ canvas, width, height, dpr = 1, exposure = 1.0, lowEnd = false } = {}) {
+export function createStage({ canvas, width, height, dpr = 1, exposure = 1.0, lowEnd = false, reuse = null } = {}) {
   setTexScale(lowEnd ? .5 : 1);
   VIEW.W = width * dpr; VIEW.H = height * dpr;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowEnd, alpha: false, powerPreference: 'high-performance' });
+  /* إعادة استخدام نفس الـWebGL context بين الكشوف: البرامج والشيدرات بتفضل كومبايلد جواه،
+     فأول فريم في الكشف التاني بيبقى رسم مش تجهيز. */
+  let kept = false;
+  const forceKeep = !!(reuse && reuse.forceKeep);
+  try { kept = forceKeep || !!(reuse && reuse.renderer && reuse.renderer.getContext && !reuse.renderer.getContext().isContextLost()); } catch (e) { kept = forceKeep; }
+  const renderer = (reuse && reuse.renderer && kept) ? reuse.renderer : new THREE.WebGLRenderer({ canvas, antialias: !lowEnd, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(dpr); renderer.setSize(width, height, false);
   renderer.toneMapping = THREE.NoToneMapping; // الألوان تطلع زي ما اترسمت بالظبط، مفيش غسيل
   const scene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+  if (kept && reuse.env) { scene.environment = reuse.env; }
+  else { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; }
   const asp = width / height;
   const camera = new THREE.PerspectiveCamera(asp > 1 ? 25 : 32, asp, .1, 100);
   const rt = new THREE.WebGLRenderTarget(width * dpr, height * dpr, { type: THREE.HalfFloatType, samples: lowEnd ? 0 : 2 });
@@ -204,6 +210,6 @@ export function createStage({ canvas, width, height, dpr = 1, exposure = 1.0, lo
       composer.setSize(width, height);
     } catch (e) {}
   };
-  return { renderer, scene, camera, composer, bloom: bp, fx: fx.uniforms, adapt, render(t) { fx.uniforms.uTime.value = t; composer.render(); },
-    dispose() { try { composer.dispose(); rt.dispose(); renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} } };
+  return { renderer, scene, camera, composer, bloom: bp, fx: fx.uniforms, adapt, kept, env: scene.environment, render(t) { fx.uniforms.uTime.value = t; composer.render(); },
+    dispose() { try { composer.dispose(); rt.dispose(); if (!kept) { renderer.dispose(); renderer.forceContextLoss(); } } catch (e) {} } };
 }
