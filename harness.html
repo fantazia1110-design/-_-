@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#0b0616;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c"></canvas><div id="lb" style="position:fixed;top:0;left:0;right:0;padding:10px 12px;font:700 15px/1.4 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.72);text-align:center;direction:rtl"></div><script type="module">
+import * as D from '/src/game/data.ts';
+import { playReveal, modeOf } from '/src/reel3d/run.js';
+const all=[];for(const k in D){const v=D[k];if(Array.isArray(v))for(const it of v)if(it&&typeof it==='object'&&it.id&&(it.deck||it.cat))all.push(it);}
+const want=new URLSearchParams(location.search).get('mode')||'strip';
+let pick;
+if(want==='deck'){pick=all.find(x=>x.deck==='legend')||all.find(x=>x.deck);}
+else{pick=all.find(x=>x.deck!=='legend'&&modeOf(x.cat)==='strip');}
+const cv=document.getElementById('c');
+const mode=pick.deck==='legend'?'deck':modeOf(pick.cat);
+window.__info={id:pick.id,mode,cat:pick.cat,deck:pick.deck,label:pick.name||pick.title||pick.id};
+document.getElementById('lb').textContent=new URLSearchParams(location.search).get('lb')||'';
+window.__play=()=>{playReveal({canvas:cv,cardId:pick.id,deck:pick.deck,mode,width:cv.clientWidth,height:cv.clientHeight,onEnd:()=>{},onFirstFrame:()=>{window.__first=performance.now()}})};
+window.__ready=true;
+</script></body></html>
