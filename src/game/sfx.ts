@@ -41,8 +41,8 @@ export const fadePause = (ms = 350) => {
     fadeTimer = setTimeout(() => { try { void c.suspend(); } catch { /* تجاهل */ } }, ms + 40);
   } catch { try { void c.suspend(); } catch { /* تجاهل */ } }
 };
-/** أول لمسة: نفتح الـAudioContext جوه الإيماءة (شرط الموبايل) + نبدأ الموسيقى */
-export const unlock = () => { try { const a = ac(); if (a && a.state === 'suspended') void a.resume(); if (a) musicStartFn(); } catch { /* تجاهل */ } };
+/** أول لمسة: نفتح الـAudioContext جوه الإيماءة (شرط الموبايل) */
+export const unlock = () => { try { const a = ac(); if (a && a.state === 'suspended') void a.resume(); } catch { /* تجاهل */ } };
 export const isMuted = () => muted;
 export const setMuted = (m: boolean) => { muted = m; try { window.localStorage.setItem(MUTE_KEY, m ? '1' : '0'); } catch { /* تجاهل */ } };
 export const setVolume = (v: number) => { master = Math.min(1, Math.max(0, v)); };
@@ -106,128 +106,6 @@ function noise(dur = 0.5, from = 400, to = 2400, vol = 0.08, delay = 0, q = 1.1)
   src.stop(t + dur + 0.02);
 }
 
-/* ============ الموسيقى الخلفية للعبة ============
-   لحن توليدي هادئ على مقام حجاز (D حجاز) + إيقاع مقسوم خفيف.
-   بلا أي ملفات خارجية، بيشتغل من أول إيماءة، بيهدى جدًا تحت كلام الشخصيات،
-   وبيحترم الإيقاف المؤقت (الـ context بيتجمد فبيقف لوحده) وكتم الصوت. */
-let musicOn = true;
-let musicVol = 0.5;
-let musicGain: GainNode | null = null;
-let musicTimer: ReturnType<typeof setInterval> | null = null;
-let musicNext = 0;
-let musicBeat = 0;
-const MUS_BPM = 0.62; // ثانية للنبضة ≈ 97 BPM
-/* ترددات مقام حجاز على D */
-const HIJAZ = [293.66, 311.13, 369.99, 392, 440, 466.16, 523.25, 587.33];
-/* جمل لحنية قصيرة (درجات المقام، -1 = سكوت)، كل جملة 4 ثُمن */
-const PHRASES: number[][] = [
-  [0, 1, 2, 1], [2, 3, 2, 1], [0, -1, 2, -1], [4, 3, 2, 1],
-  [2, 4, 3, 2], [0, 2, 1, 0], [-1, 0, 1, 2], [3, 2, 1, -1],
-  [4, -1, 3, 2], [5, 4, 3, 2], [0, 1, 0, -1], [2, 1, 2, 3],
-];
-const BASS = [146.83, 146.83, 110, 130.81]; // D3 D3 A2 C3 بالتناوب كل بار
-
-export const setMusic = (on: boolean, vol?: number) => {
-  musicOn = on;
-  if (typeof vol === 'number') musicVol = Math.min(1, Math.max(0, vol));
-  if (!on) musicStopFn();
-  else musicStartFn();
-};
-export const isMusicOn = () => musicOn;
-
-function musicNote(t: number, f: number, dur: number, type: OscillatorType, vol: number) {
-  const a = ctx; const g0 = musicGain;
-  if (!a || !g0) return;
-  const o = a.createOscillator();
-  const g = a.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(f, t);
-  o.detune.setValueAtTime(Math.random() * 6 - 3, t);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.03);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(g0);
-  o.start(t); o.stop(t + dur + 0.02);
-}
-function musicDum(t: number) {
-  const a = ctx; const g0 = musicGain;
-  if (!a || !g0) return;
-  const o = a.createOscillator();
-  o.type = 'sine';
-  o.frequency.setValueAtTime(105, t);
-  o.frequency.exponentialRampToValueAtTime(52, t + 0.12);
-  const g = a.createGain();
-  g.gain.setValueAtTime(0.8, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-  o.connect(g).connect(g0);
-  o.start(t); o.stop(t + 0.18);
-}
-function musicTak(t: number) {
-  const a = ctx; const g0 = musicGain;
-  if (!a || !g0) return;
-  const len = Math.floor(a.sampleRate * 0.05);
-  const buf = a.createBuffer(1, len, a.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  const src = a.createBufferSource(); src.buffer = buf;
-  const f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(3400, t);
-  const g = a.createGain();
-  g.gain.setValueAtTime(0.35, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-  src.connect(f).connect(g).connect(g0);
-  src.start(t); src.stop(t + 0.06);
-}
-
-function musicSchedule() {
-  const a = ctx; const g0 = musicGain;
-  if (!a || !g0 || a.state !== 'running') return;
-  const lvl = 0.5 * musicVol * (ducker() ? 0.14 : 1);
-  g0.gain.setTargetAtTime(Math.max(0.0002, lvl), a.currentTime, 0.25);
-  const eighth = MUS_BPM / 2;
-  while (musicNext < a.currentTime + 0.45) {
-    const t = Math.max(musicNext, a.currentTime + 0.02);
-    const e = musicBeat % 8; // 8 ثُمن في البار
-    const bar = Math.floor(musicBeat / 8);
-    /* إيقاع مقسوم: دم 1 و3، تك على الرابع والسادس */
-    if (e === 0 || e === 4) musicDum(t);
-    if (e === 3 || e === 6) musicTak(t);
-    /* باص هادئ كل نصف بار */
-    if (e === 0) musicNote(t, BASS[bar % BASS.length], MUS_BPM * 1.6, 'sine', 0.5);
-    if (e === 4) musicNote(t, BASS[bar % BASS.length] * 1.5, MUS_BPM * 0.9, 'sine', 0.22);
-    /* اللحن: جملة جديدة كل بار، وبار سكوت كل 4 بارات للراحة */
-    if (bar % 4 !== 3) {
-      const ph = PHRASES[(bar * 7 + ((bar / 4) | 0)) % PHRASES.length];
-      const deg = ph[e % 4];
-      if (deg >= 0) musicNote(t, HIJAZ[deg], eighth * 1.8, 'triangle', 0.3);
-    }
-    musicNext += eighth;
-    musicBeat++;
-  }
-}
-
-function musicStartFn() {
-  return; // مفيش موسيقى خلفية خالص، صوت الراوي بس (طلب حسام)
-  if (!musicOn || musicTimer) return;
-  const a = ac();
-  if (!a) return;
-  if (!musicGain) { musicGain = a.createGain(); musicGain.gain.setValueAtTime(0.0001, a.currentTime); musicGain.connect(outNode(a)); }
-  musicNext = a.currentTime + 0.06;
-  musicTimer = setInterval(musicSchedule, 110);
-}
-function musicStopFn() {
-  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-  const a = ctx; const g = musicGain;
-  musicGain = null;
-  if (a && g) {
-    const t = a.currentTime;
-    try {
-      g.gain.cancelScheduledValues(t);
-      g.gain.setValueAtTime(Math.max(0.0002, g.gain.value), t);
-      g.gain.linearRampToValueAtTime(0.0001, t + 0.4);
-    } catch { /* تجاهل */ }
-    setTimeout(() => { try { g.disconnect(); } catch { /* تجاهل */ } }, 500);
-  }
-}
 
 /* ============ موسيقى الكارت الأسطوري الملحمية ============
    خلفية خافتة (كوردات + نبضة طبل) بتلف طول عرض الكارت الأسطوري بس،
@@ -314,8 +192,6 @@ function legendBedStopFn() {
 
 export const sfx = {
   pause, resume, fadePause,
-  musicStart: musicStartFn,
-  musicStop: musicStopFn,
   legendBedStart: legendBedStartFn,
   legendBedStop: legendBedStopFn,
   click: () => tone(520, 0.07, 'triangle', 0.06),
