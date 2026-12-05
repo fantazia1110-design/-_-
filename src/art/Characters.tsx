@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { charOf } from '../game/data';
+import { Portrait } from './Portrait';
 import type { CharId, Mood } from '../game/data';
 
 const INK = '#2a1a3a';
@@ -587,6 +588,8 @@ const DALLAL3D: Record<DallalVariant, string> = {
   bahary: 'images/chars/dallal_bahary.webp',
 };
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
+/** مسار صورة الشخصية (نفس المصدر اللي بيستخدمه كل رسم) */
+export const charPortraitSrc = (id: CharId, mood: Mood = 'idle') => char3dSrc(id, mood);
 
 /** نفس واجهة CharacterClassic لكن بيرسم البورتريه 3D — كل الاستخدامات (أفاتار، منيو، مزاد) تترقى تلقائيًا */
 export function Character({
@@ -600,17 +603,8 @@ export function Character({
       style={{ width: size, height: h, overflow: crop === 'face' ? 'hidden' : 'visible' }}
       aria-label={def.name}
     >
-      <img
-        src={asset(char3dSrc(id, mood))}
-        alt={def.name}
-        draggable={false}
-        onError={(ev) => { const img = ev.currentTarget; const fb = asset(CHAR3D[id]); if (!img.src.endsWith(fb)) img.src = fb; }}
-        style={{
-          width: '100%', height: '100%',
-          objectFit: crop === 'face' ? 'cover' : 'contain',
-          objectPosition: crop === 'face' ? 'center top' : 'center bottom',
-        }}
-      />
+      {/* الحركة على الحاوية (char-wrap) — البورتريه جوه بيسيبها للحاوية عشان متتكررش */}
+      <Portrait id={id} size={size} mood={mood} still crop={crop} />
     </div>
   );
 }

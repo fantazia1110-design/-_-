@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
+import { Portrait } from '../art/Portrait';
 import { Character } from '../art/Characters';
 import { PropertyArt } from '../art/Landmarks';
 import { CHARS, GROUPS, TILES, fmt } from '../game/data';
@@ -90,9 +91,9 @@ export function Avatar({ id, size = 40, ring, mood = 'idle', still = true, class
   return (
     <span
       className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full ${className}`}
-      style={{ width: size, height: size, background: `radial-gradient(circle at 30% 25%, var(--c-white) 0%, ${c.light} 60%, ${c.color}55 100%)`, boxShadow: `0 0 0 ${Math.max(2, size / 14)}px ${ring ?? c.color}, 0 3px 6px rgba(0,0,0,.35)` }}
+      style={{ width: size, height: size, background: `radial-gradient(circle at 30% 25%, var(--c-white) 0%, ${c.light} 60%, ${c.color}55 100%)`, boxShadow: `0 0 0 2px var(--c-white), 0 0 0 ${Math.max(4, size / 9)}px ${ring ?? c.color}, 0 3px 7px rgba(0,0,0,.4)` }}
     >
-      <span><Character id={id} crop="face" size={size * 1.02} mood={mood} still={still} /></span>
+      <Portrait id={id} size={size} mood={mood} still={still} />
     </span>
   );
 }
