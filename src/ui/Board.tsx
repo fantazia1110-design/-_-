@@ -518,15 +518,15 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
             <div className={`${many ? (big ? '' : 'mt-0.5') : 'mt-1'} grid ${big ? 'grid-cols-[1.5fr_1fr_1fr] gap-2' : dense ? 'grid-cols-[1.45fr_1fr_1fr] gap-1' : 'grid-cols-[1.7fr_1fr_1fr] gap-1.5'}`}>
               <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: '#0F6B3A', boxShadow: '0 2px 0 #08381e' }}>
                 <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />كاش</div>
-                <div className={`${big ? 'text-[22px]' : dense ? 'text-[15px]' : 'text-[20px]'} font-black tabular-nums leading-none`}><CountMoney value={p.money} fmtFn={fmtShort} /></div>
+                <div className={`${big ? 'text-[19px]' : dense ? 'text-[15px]' : 'text-[17px]'} whitespace-nowrap font-black tabular-nums leading-none`}><CountMoney value={p.money} fmtFn={many ? fmtShort : fmt} /></div>
               </div>
               <div title={`الثروة الصافية: ${fmt(engine.net(idx))}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: '#4A22C4', boxShadow: '0 2px 0 #2a1470' }}>
                 <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />الثروة</div>
-                <div className={`${big ? 'text-[22px]' : dense ? 'text-[15px]' : 'text-[20px]'} font-black tabular-nums leading-none`}>{fmtShort(engine.net(idx))}</div>
+                <div className={`${big ? 'text-[19px]' : dense ? 'text-[15px]' : 'text-[17px]'} whitespace-nowrap font-black tabular-nums leading-none`}>{many ? fmtShort(engine.net(idx)) : fmt(engine.net(idx))}</div>
               </div>
               <div title={`معاه ${owned.length} بلد`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: c.deep, color: '#FFFFFF', boxShadow: `inset 0 0 0 2px ${c.color}` }}>
                 <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><HouseIcon size={big ? 14 : 12} />بلاد</div>
-                <div className={`${big ? 'text-[22px]' : dense ? 'text-[15px]' : 'text-[20px]'} font-black tabular-nums leading-none`}>{owned.length}</div>
+                <div className={`${big ? 'text-[19px]' : dense ? 'text-[15px]' : 'text-[17px]'} whitespace-nowrap font-black tabular-nums leading-none`}>{owned.length}</div>
               </div>
             </div>
 
@@ -535,7 +535,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
               <span title={`الدور: ${role}`} className="shrink-0 rounded-lg px-1.5 py-0.5" style={{ background: c.light, color: c.inkOnLight }}>{role}</span>
               {!many && (
                 <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[var(--k-eef0f8)] px-1.5 py-0.5 text-[var(--k-4a4670)]">
-                  <HouseIcon /><span className="tabular-nums">{fmtShort(assets)}</span>
+                  <HouseIcon /><span className="tabular-nums">{many ? fmtShort(assets) : fmt(assets)}</span>
                 </span>
               )}
               <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden">
