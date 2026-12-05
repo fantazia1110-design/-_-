@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 import { BankLogo, CityIllustration, CornerArt, PropertyArt, SpecialArt } from '../art/Landmarks';
 import { Character } from '../art/Characters';
 import { FlagBadge } from '../art/Flags';
-import { Avatar, Coin, IconButton, MiniDie, ProgressBar } from './kit';
+import { Avatar, Coin, IconButton, MiniDie } from './kit';
 import { AutoFitText } from './AutoFit';
 import { GROUPS, LEGEND_CARDS, LEVEL_NAMES, RARITY_META, charOf, fmt, fmtShort, rarityOf } from '../game/data';
 import { cardFaceUrl } from '../reel3d/face';
@@ -432,7 +432,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
   const rank = engine.ranking();
   const tg = s.targeting;
   return (
-    <div data-testid="standings" className={rank.length >= 5 ? 'grid min-h-0 flex-1 grid-cols-2 gap-1.5 overflow-hidden' : `scroll-y flex min-h-0 flex-col overflow-y-auto ${rank.length >= 4 ? 'gap-0.5' : 'gap-1.5'}`} style={rank.length >= 5 ? { gridTemplateRows: `repeat(${Math.ceil(rank.length / 2)}, minmax(0, 1fr))` } : undefined}>
+    <div data-testid="standings" className={rank.length >= 4 ? 'grid min-h-0 flex-1 grid-cols-2 gap-1.5 overflow-hidden' : `scroll-y flex min-h-0 flex-col overflow-y-auto ${rank.length >= 4 ? 'gap-0.5' : 'gap-1.5'}`} style={rank.length >= 4 ? { gridTemplateRows: `repeat(${Math.ceil(rank.length / 2)}, minmax(0, 1fr))` } : undefined}>
       {rank.map((idx, r) => {
         const p = s.players[idx];
         const active = s.turn === idx && s.phase !== 'over';
@@ -444,12 +444,12 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
         const role = p.human ? (p.label ?? 'أنت') : (p.label ?? 'كمبيوتر');
         const focused = focus === idx;
         const many = rank.length >= 4;
-        const dense = rank.length >= 5;
+        const dense = rank.length >= 4;
         return (
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
             title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
-            className={`relative ${dense ? 'flex h-full min-h-0 flex-col justify-center overflow-hidden px-2' : 'px-2.5'} rounded-2xl ${rank.length >= 4 ? 'py-0' : 'py-1'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
-            style={{ background: targetable ? 'var(--c-white)' : active || focused ? 'var(--c-white)' : 'rgba(255,255,255,.72)', border: `3px solid ${targetable ? 'var(--k-f5a300)' : focused ? c.color : active ? c.color : 'transparent'}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25)` : '0 2px 0 rgba(120,100,180,.25)', animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
+            className={`relative ${dense ? 'flex h-full min-h-0 flex-col justify-center overflow-hidden px-2' : 'px-2.5'} rounded-[18px] ${rank.length >= 4 ? 'py-0' : 'py-1'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
+            style={{ background: targetable ? 'var(--c-white)' : active || focused ? 'var(--c-white)' : `linear-gradient(180deg, rgba(255,255,255,.92), ${c.light}99)`, border: `3px solid ${targetable ? 'var(--k-f5a300)' : focused ? c.color : active ? c.color : `${c.color}66`}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `0 0 0 3px ${c.color}55, 0 6px 14px rgba(60,30,140,.25), inset 0 0 0 1.5px rgba(255,255,255,.95)` : `0 3px 0 ${c.color}44, inset 0 0 0 1.5px rgba(255,255,255,.95)`, animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
             <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-2">
               {/* دائرة المركز — بلون اللاعب */}
@@ -612,6 +612,35 @@ export function MyCardsDialog({ engine, onClose }: { engine: Engine; onClose: ()
   );
 }
 
+/* تقدّم المباراة: فوق اللوحة، بألوان البنفسجي الأساسي اللي الثيم بيدوّره تلقائيًا (فلتر hue على #root) فبياخد لون كل ثيم */
+function MatchProgress({ engine }: { engine: Engine }) {
+  const s = engine.s;
+  if (engine.endless) {
+    return (
+      <div dir="rtl" data-testid="match-progress" className="flex shrink-0 items-center gap-2 rounded-2xl border-[3px] border-white px-3 py-1.5 text-white shadow-[0_4px_0_var(--k-2a1470),0_8px_14px_rgba(40,10,120,.3)]" style={{ background: 'linear-gradient(135deg,var(--c-violet2),var(--k-3a1aa0))' }}>
+        <span className="text-[18px]">♾️</span>
+        <span className="text-[14px] font-black">مباراة مفتوحة · الجولة {s.round}</span>
+        <span className="mr-auto text-[12px] font-bold text-white/80">تخلص لما يفضل لاعب واحد واقف 🏆</span>
+      </div>
+    );
+  }
+  const round = Math.min(s.round, s.total);
+  const pct = Math.max(0, Math.min(100, (round / s.total) * 100));
+  return (
+    <div dir="rtl" data-testid="match-progress" className="shrink-0 rounded-2xl border-[3px] border-white px-3 pb-2 pt-1.5 text-white shadow-[0_4px_0_var(--k-2a1470),0_8px_14px_rgba(40,10,120,.3)]" style={{ background: 'linear-gradient(135deg,var(--c-violet2),var(--k-4a22c4) 55%,var(--k-3a1aa0))' }}>
+      <div className="mb-1 flex items-center gap-2 leading-none">
+        <span className="text-[14px] font-black">تقدّم المباراة</span>
+        <span className="rounded-full bg-white/18 px-2 py-0.5 text-[12px] font-black tabular-nums ring-1 ring-white/30">الجولة {round} من {s.total}</span>
+        <span className="mr-auto text-[18px] font-black tabular-nums text-[var(--c-gold-soft)]">{Math.round(pct)}%</span>
+      </div>
+      <div className="relative h-[16px] overflow-hidden rounded-full bg-black/35 shadow-[inset_0_2px_4px_rgba(0,0,0,.45)] ring-1 ring-white/25">
+        <div className="absolute inset-y-0 right-0 rounded-full transition-[width] duration-500" style={{ width: `${Math.max(pct, 4)}%`, background: 'linear-gradient(180deg,var(--c-gold-soft),var(--c-gold) 55%,var(--k-ffb300))', boxShadow: '0 0 10px rgba(255,210,63,.65), inset 0 2px 0 rgba(255,255,255,.55)' }} />
+        {Array.from({ length: Math.min(s.total - 1, 9) }).map((_, i) => <span key={i} className="absolute inset-y-0 w-px bg-black/20" style={{ right: `${((i + 1) / Math.min(s.total, 10)) * 100}%` }} />)}
+      </div>
+    </div>
+  );
+}
+
 export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onBank }: { toolbar?: React.ReactNode; engine: Engine; onTile: (i: number) => void; onSound: () => void; onExit: () => void; muted: boolean; tx: number; onBank?: () => void }) {
   const { BW, BH } = boardSize(tx);
   const s = engine.s;
@@ -634,8 +663,8 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
 
       {/* centre HUD */}
       <div className="absolute flex gap-5 p-5" style={{ left: tx, top: TY, width: BW - 2 * tx, height: BH - 2 * TY }}>
-        <div className={`flex min-h-0 flex-col ${engine.s.players.length >= 5 ? 'w-[540px] shrink-0 gap-2' : engine.s.players.length >= 4 ? 'w-[470px] gap-2' : 'w-[470px] gap-4'}`}>
-          <TurnCard engine={engine} compact={engine.s.players.length >= 5} />
+        <div className={`flex min-h-0 flex-col ${engine.s.players.length >= 4 ? 'w-[540px] shrink-0 gap-2' : engine.s.players.length >= 4 ? 'w-[470px] gap-2' : 'w-[470px] gap-4'}`}>
+          <TurnCard engine={engine} compact={engine.s.players.length >= 4} />
           <Standings engine={engine} focus={focus} onFocus={(i) => {
             const tg = engine.s.targeting;
             if (tg && tg.kind === 'opponent' && isMine(engine, engine.s.players[tg.who]) && i !== tg.who && !engine.s.players[i].bankrupt) { engine.pickTarget(i); return; }
@@ -643,6 +672,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
           }} />
         </div>
         <div className="flex flex-1 flex-col gap-3">
+          <MatchProgress engine={engine} />
           <div dir="rtl" className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/85 px-3 py-2 shadow-[0_3px_0_var(--k-cdbff0)]">
             <FlagBadge id={engine.country.id} size={26} title={`علم ${engine.country.nameAr}`} />
             <span className="text-[16px] font-black text-[var(--c-panel2)]">{engine.country.nameAr}</span>
@@ -660,14 +690,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, toolbar, onB
             </span>
           </div>
           <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-[0_3px_0_var(--k-cdbff0)]">
-            {engine.endless ? (
-              <div className="flex-1 text-[13px] font-black text-[var(--c-panel2)]">مباراة مفتوحة — تخلص لما يفضل لاعب واحد واقف 🏆</div>
-            ) : (
-              <div className="flex-1">
-                <div className="mb-1 flex justify-between text-[14px] font-black text-[var(--c-panel2)]"><span>تقدّم المباراة</span><span>{Math.round((Math.min(s.round, s.total) / s.total) * 100)}%</span></div>
-                <ProgressBar value={Math.min(s.round, s.total)} max={s.total} color="var(--c-violet2)" track="var(--k-e4dcfa)" h={12} />
-              </div>
-            )}
+            <span className="flex-1" />
             <IconButton onClick={onSound} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'} title={muted ? 'الصوت مقفول — اضغط للتشغيل' : 'الصوت شغال — اضغط للكتم'} className="!h-12 !w-12 !bg-[var(--c-violet2)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="var(--c-white)"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>
             <IconButton onClick={onExit} aria-label="خروج" className="!h-12 !w-12 !bg-[var(--c-red)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></IconButton>
           </div>
