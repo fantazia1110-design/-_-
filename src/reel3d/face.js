@@ -156,7 +156,8 @@ c.shadowColor = '#000a'; c.shadowBlur = 26; c.shadowOffsetY = 16; c.drawImage(oc
   do { c.font = `900 ${tf}px Cairo`; if (c.measureText(card.title).width <= 560 || tf <= 40) break; tf -= 3; } while (true);
   c.textAlign = 'center'; c.textBaseline = 'middle';
   const tg = c.createLinearGradient(0, py + 20, 0, py + 84);
-  if (R.warn) { tg.addColorStop(0, '#fff2f3'); tg.addColorStop(.55, '#ff8f99'); tg.addColorStop(1, '#c4101f'); }
+  /* كارت المحكمة: العنوان أبيض بالكامل. التدرج الأحمر القديم كان بيوصل 2.5:1 على الحامل */
+  if (R.warn) { tg.addColorStop(0, '#ffffff'); tg.addColorStop(.55, '#fffafb'); tg.addColorStop(1, '#fff2f4'); }
   else { tg.addColorStop(0, '#fffef0'); tg.addColorStop(.55, '#ffdd55'); tg.addColorStop(1, '#e8a412'); } c.fillStyle = tg; c.shadowColor = '#000'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillText(card.title, GW / 2, py + 56); c.restore();
   /* الوصف: منطقة آمنة فوق شريط الديالوج (y 790..905) — الخط بيصغّر لحد ما النص كله يدخل، ومفيش قصّ أسطر أبدًا */
   c.save(); c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.shadowColor = '#000'; c.shadowBlur = 9; c.shadowOffsetY = 2;
