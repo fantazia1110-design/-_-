@@ -166,6 +166,12 @@ export const moneyFull = (n: number) => money(n, { full: true });
 export const fmt = (n: number) => money(n);
 export const fmtNum = (n: number) => moneyFull(n);
 export const fmtShort = (n: number) => money(n, { unit: 'letter' }).replace(' ', '');
+/** يفصل الرقم عن وحدة الكلمة الكاملة: 1.05 مليون → { num:'1.05', unit:'مليون' } — للأرقام الصغيرة unit فاضي */
+export function moneyParts(n: number): { num: string; unit: string } {
+  const s = money(n);
+  const i = s.lastIndexOf(' ');
+  return i < 0 ? { num: s, unit: '' } : { num: s.slice(0, i), unit: s.slice(i + 1) };
+}
 
 /* ---------------- cards ---------------- */
 export type CardFx =
