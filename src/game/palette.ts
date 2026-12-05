@@ -6,6 +6,12 @@ export const PALETTE: { hex: string; name: string }[] = [
   { hex: '#8A4BE0', name: 'بنفسجي' }, { hex: '#F08A3F', name: 'برتقالي' }, { hex: '#F063B8', name: 'وردي' }, { hex: '#20B8C4', name: 'تركواز' },
   { hex: '#9BD43A', name: 'ليموني' }, { hex: '#8B5A2B', name: 'بني' }, { hex: '#5B6B8C', name: 'رمادي' }, { hex: '#2B2B35', name: 'أسود' },
 ];
+/** ترتيب عرض شبكة الألوان (4×3) بتدرّج من الأحمر للأسود — العرض بس، ومنطق الألوان نفسه ما اتغيرش */
+export const PALETTE_GRID = ['#EF3E4A', '#F08A3F', '#F5B700', '#9BD43A', '#22B455', '#20B8C4', '#3B82F6', '#8A4BE0', '#F063B8', '#8B5A2B', '#5B6B8C', '#2B2B35'];
+export const paletteGrid = () => {
+  const out = PALETTE_GRID.map((h) => PALETTE.find((p) => p.hex.toLowerCase() === h.toLowerCase())).filter(Boolean) as { hex: string; name: string }[];
+  return out.length === PALETTE.length ? out : PALETTE;
+};
 const same = (a?: string, b?: string) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 export const charColor = (id: string) => CHARS.find((c) => c.id === id)?.color ?? PALETTE[0].hex;
 /** لون الشخصية الأصلي لو فاضي، وإلا أول لون فاضي في اللوحة. */
@@ -29,11 +35,26 @@ export const mixColor = (a: string, b: string, t: number) => { const x = toRgb(a
 export const lumOf = (hex: string) => { const [r, g, b] = toRgb(hex).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 export const contrastOf = (a: string, b: string) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 export const INK = '#1B1340';
+/** نسخة أغمق من لون سطح لحد ما النص الأبيض عليها يوصل تباين 4.5 */
+export function darkSurface(color: string, min = 4.5): string {
+  if (!/^#[0-9a-fA-F]{6}$/.test(color)) return color;
+  let c = color;
+  for (let i = 0; i < 40 && contrastOf('#FFFFFF', c) < min; i++) c = mixColor(c, '#000000', 0.05);
+  return c;
+}
 /** أنسب لون نص (أبيض أو داكن) فوق خلفية أو أكتر — بيختار الأعلى تباينًا في أسوأ نقطة */
 export function inkFor(...bgs: string[]): string {
   const w = Math.min(...bgs.map((b) => contrastOf('#FFFFFF', b)));
   const d = Math.min(...bgs.map((b) => contrastOf(INK, b)));
   return w >= d ? '#FFFFFF' : INK;
+}
+/** لون نص مضمون 4.5 على خلفية ملونة: أبيض لو كفى، وإلا حبر غامق متدرّج */
+export function textOn(bg: string, min = 4.5): string {
+  if (!/^#[0-9a-fA-F]{6}$/.test(bg)) return '#FFFFFF';
+  if (contrastOf('#FFFFFF', bg) >= min) return '#FFFFFF';
+  let c = INK;
+  for (let i = 0; i < 40 && contrastOf(c, bg) < min; i++) c = mixColor(c, '#000000', 0.05);
+  return c;
 }
 /** يقرّب لون نص من الأسود (أو الأبيض) لحد ما يوصل لتباين 4.5 على الخلفية دي */
 export function legibleOn(fg: string, bg: string, min = 4.5): string {

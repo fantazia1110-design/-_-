@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { Character } from '../art/Characters';
+import { Glyph } from '../art/OnlineIcons';
 import { Card, IconButton, useStage } from '../ui/kit';
 import { BOT_LEVELS } from '../game/modes';
 import type { GameMode } from '../game/modes';
@@ -12,7 +14,7 @@ function ModeCard({
   mode: GameMode;
   title: string;
   subtitle: string;
-  icon: string;
+  icon: ReactNode;
   characters: CharId[];
   tint: [string, string];
   badge: { text: string; tone: 'ok' | 'warn' } | null;
@@ -33,7 +35,7 @@ function ModeCard({
       {badge && (
         <span
           className="absolute left-3 top-3 rounded-full px-2.5 py-0.5 text-[length:var(--g-fs-11)] font-black shadow-[0_2px_0_var(--g-black-25)]"
-          style={{ background: badge.tone === 'ok' ? 'var(--c-green2)' : 'var(--k-8a6d1f)', color: 'var(--c-white)' }}
+          style={{ background: badge.tone === 'ok' ? 'var(--c-green)' : 'var(--k-8a6d1f)', color: 'var(--c-white)' }}
         >
           {badge.text}
         </span>
@@ -103,7 +105,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             mode="online"
             title="الغرف"
             subtitle="غرفة خاصة بكود — العب مع أصحابك من أي مكان"
-            icon="🌐"
+            icon={<Glyph name="globe" size={34} />}
             characters={['karim', 'mona']}
             tint={['var(--k-3f7cf0)', 'var(--k-1b3fa0)']}
             badge={{ text: 'غرف بكود 🌐', tone: 'ok' }}
@@ -115,7 +117,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             mode="quick"
             title="أونلاين"
             subtitle="من غير كود — بندوّر لك على لاعب وتبدأ لوحدها"
-            icon="🎲"
+            icon={<Glyph name="dice" size={34} />}
             characters={['youssef', 'karim']}
             tint={['var(--k-f08a3f)', 'var(--k-b4501a)']}
             badge={{ text: 'أونلاين ⚡', tone: 'ok' }}
@@ -127,7 +129,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             mode="bots"
             title="ضد الكمبيوتر"
             subtitle="بدون إنترنت — تحدّى ذكاء اصطناعي بثلاث مستويات"
-            icon="🤖"
+            icon={<Glyph name="bot" size={34} />}
             characters={tick % 2 ? ['layla', 'youssef'] : ['youssef', 'layla']}
             tint={['var(--k-7a4be0)', 'var(--k-4a22c4)']}
             badge={{ text: 'أوفلاين', tone: 'ok' }}
@@ -139,7 +141,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             mode="local"
             title="لاعبين على نفس الجهاز"
             subtitle="مرّر الموبايل — كل واحد بيلعب دوره بالتبادل"
-            icon="👥"
+            icon={<Glyph name="users" size={34} />}
             characters={['mona', 'karim']}
             tint={['var(--k-2aa86a)', 'var(--k-127a45)']}
             badge={{ text: 'أوفلاين', tone: 'ok' }}

@@ -198,9 +198,146 @@ export const IconDice = ({ size = 28, label }: IP) => (
   </Svg>
 );
 
-export type OnlineIconName = 'profile' | 'friends' | 'online' | 'room' | 'coin' | 'level' | 'crown' | 'gift' | 'tasks' | 'map' | 'users' | 'settings' | 'bot' | 'copy' | 'edit' | 'check' | 'dice';
-const MAP = { profile: IconProfile, friends: IconFriends, online: IconOnline, room: IconRoom, coin: IconCoin, level: IconLevel, crown: IconCrown, gift: IconGift, tasks: IconTasks, map: IconMap, users: IconUsers, settings: IconSettings, bot: IconBot, copy: IconCopy, edit: IconEdit, check: IconCheck, dice: IconDice };
+
+/** مطرقة: المزاد */
+export const IconHammer = ({ size = 28, label }: IP) => (
+  <Svg size={size} label={label}>
+    <g transform="rotate(38 34 40)">
+      <rect x="29" y="24" width="10" height="32" rx="5" fill={P.gold3} />
+      <rect x="29" y="24" width="10" height="30" rx="5" fill="url(#oi-gold)" stroke="#B87400" strokeWidth="1.6" />
+    </g>
+    <rect x="10" y="12" width="36" height="15" rx="6" fill={P.navy3} transform="translate(0 3)" />
+    <rect x="10" y="10" width="36" height="15" rx="6" fill="url(#oi-navy)" stroke={P.navy3} strokeWidth="2" />
+    <ellipse cx="24" cy="14" rx="9" ry="3" fill="#fff" opacity=".45" />
+  </Svg>
+);
+
+/** سهمان دائريان: العب تاني */
+export const IconRepeat = ({ size = 28, label }: IP) => (
+  <Svg size={size} label={label}>
+    <path d="M15 30a17 17 0 0 1 28-12" fill="none" stroke={P.navy3} strokeWidth="9" strokeLinecap="round" transform="translate(0 2)" />
+    <path d="M49 34a17 17 0 0 1-28 12" fill="none" stroke={P.navy3} strokeWidth="9" strokeLinecap="round" transform="translate(0 2)" />
+    <path d="M15 30a17 17 0 0 1 28-12" fill="none" stroke="url(#oi-navy)" strokeWidth="7" strokeLinecap="round" />
+    <path d="M49 34a17 17 0 0 1-28 12" fill="none" stroke="url(#oi-navy)" strokeWidth="7" strokeLinecap="round" />
+    <path d="M41 10l9 8-11 5z" fill={P.gold2} stroke="#B87400" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M23 54l-9-8 11-5z" fill={P.gold2} stroke="#B87400" strokeWidth="1.5" strokeLinejoin="round" />
+  </Svg>
+);
+
+/** بيت: القائمة */
+export const IconHome = ({ size = 28, label }: IP) => (
+  <Svg size={size} label={label}>
+    <path d="M32 7 57 28v27a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4V28z" fill="#B87400" transform="translate(0 3)" />
+    <path d="M32 7 57 28v27a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4V28z" fill="url(#oi-gold)" stroke="#B87400" strokeWidth="2.2" />
+    <rect x="26" y="33" width="12" height="20" rx="2.5" fill={P.navy2} />
+    <ellipse cx="22" cy="22" rx="9" ry="4" fill="#fff" opacity=".5" transform="rotate(-35 22 22)" />
+  </Svg>
+);
+
+/** فلوس: اشتري كاش */
+export const IconCash = ({ size = 28, label }: IP) => (
+  <Svg size={size} label={label}>
+    <rect x="5" y="17" width="54" height="31" rx="7" fill="#0f6a2d" transform="translate(0 3)" />
+    <rect x="5" y="15" width="54" height="31" rx="7" fill="url(#oi-green)" stroke="#0f6a2d" strokeWidth="2.2" />
+    <circle cx="32" cy="30" r="9" fill="none" stroke="#fff" strokeWidth="3.2" opacity=".92" />
+    <circle cx="32" cy="30" r="3.6" fill="#fff" opacity=".92" />
+    <rect x="11" y="21" width="7" height="4" rx="2" fill="#fff" opacity=".6" />
+    <rect x="46" y="37" width="7" height="4" rx="2" fill="#fff" opacity=".6" />
+  </Svg>
+);
+
+/** بناء: ابنِ */
+export const IconBuild = ({ size = 28, label }: IP) => (
+  <Svg size={size} label={label}>
+    {[[8, 41, 23], [33, 41, 23], [20, 27, 24], [10, 13, 20]].map(([x, y, w], i) => (
+      <g key={i}>
+        <rect x={x} y={y} width={w} height="13" rx="3" fill="#B87400" transform="translate(0 3)" />
+        <rect x={x} y={y} width={w} height="13" rx="3" fill="url(#oi-gold)" stroke="#B87400" strokeWidth="1.8" />
+      </g>
+    ))}
+    <rect x="42" y="13" width="10" height="13" rx="3" fill="url(#oi-navy)" stroke={P.navy3} strokeWidth="1.8" />
+  </Svg>
+);
+
+/** بنك */
+export const IconBank = ({ size = 28, label }: IP) => (
+  <Svg size={size} label={label}>
+    <path d="M32 7 58 22H6z" fill="url(#oi-gold)" stroke="#B87400" strokeWidth="2.2" strokeLinejoin="round" />
+    <rect x="8" y="24" width="48" height="6" rx="3" fill={P.gold2} stroke="#B87400" strokeWidth="1.6" />
+    {[13, 25, 37, 47].map((x) => <rect key={x} x={x} y="32" width="6" height="18" rx="2.5" fill="url(#oi-navy)" stroke={P.navy3} strokeWidth="1.4" />)}
+    <rect x="7" y="52" width="50" height="7" rx="3.5" fill={P.gold2} stroke="#B87400" strokeWidth="1.8" />
+  </Svg>
+);
+
+/** تداول: سهمان متبادلان */
+export const IconTrade = ({ size = 28, label }: IP) => (
+  <Svg size={size} label={label}>
+    <path d="M12 24h30" fill="none" stroke={P.navy3} strokeWidth="9" strokeLinecap="round" transform="translate(0 2)" />
+    <path d="M52 40H22" fill="none" stroke={P.navy3} strokeWidth="9" strokeLinecap="round" transform="translate(0 2)" />
+    <path d="M12 24h30" fill="none" stroke="url(#oi-gold)" strokeWidth="7" strokeLinecap="round" />
+    <path d="M52 40H22" fill="none" stroke="url(#oi-green)" strokeWidth="7" strokeLinecap="round" />
+    <path d="M46 15l9 9-9 9z" fill={P.gold2} stroke="#B87400" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M18 31l-9 9 9 9z" fill={P.green1} stroke="#0f6a2d" strokeWidth="1.5" strokeLinejoin="round" />
+  </Svg>
+);
+
+export type OnlineIconName = 'profile' | 'friends' | 'online' | 'room' | 'coin' | 'level' | 'crown' | 'gift' | 'tasks' | 'map' | 'users' | 'settings' | 'bot' | 'copy' | 'edit' | 'check' | 'dice' | 'hammer' | 'repeat' | 'home' | 'cash' | 'build' | 'bank' | 'trade';
+const MAP = { profile: IconProfile, friends: IconFriends, online: IconOnline, room: IconRoom, coin: IconCoin, level: IconLevel, crown: IconCrown, gift: IconGift, tasks: IconTasks, map: IconMap, users: IconUsers, settings: IconSettings, bot: IconBot, copy: IconCopy, edit: IconEdit, check: IconCheck, dice: IconDice, hammer: IconHammer, repeat: IconRepeat, home: IconHome, cash: IconCash, build: IconBuild, bank: IconBank, trade: IconTrade };
 export function OIcon({ name, size, label }: { name: OnlineIconName; size?: number; label?: string }) {
   const C = MAP[name];
   return <C size={size} label={label} />;
+}
+
+/* =========================================================================
+   Glyph — أيقونات مسطّحة بسيطة (24×24) بلون النص الحالي.
+   للصفوف والأزرار اللي كانت بتستخدم إيموجي: الإيموجي بتطلع مربع فاضي على
+   أجهزة مالهاش خط إيموجي كامل، والأيقونة المسطّحة بتترسم في كل مكان.
+   ========================================================================= */
+export type GlyphName =
+  | 'volume' | 'sliders' | 'bell' | 'city' | 'dice' | 'receipt' | 'chart' | 'coin'
+  | 'handshake' | 'shield' | 'bolt' | 'gamepad' | 'hammer' | 'home' | 'repeat'
+  | 'cash' | 'build' | 'trade' | 'map' | 'users' | 'bot' | 'globe' | 'book' | 'gear'
+  | 'sound' | 'music' | 'close' | 'check' | 'pin' | 'star' | 'clock' | 'lock';
+
+const G: Record<GlyphName, ReactNode> = {
+  volume: <><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" /><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>,
+  sound: <><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" /><path d="M15.5 9a4.5 4.5 0 0 1 0 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>,
+  music: <><circle cx="7" cy="17" r="3" /><circle cx="17" cy="15" r="3" /><path d="M10 17V7l10-2v10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>,
+  sliders: <><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="16" cy="7" r="2.2" /><circle cx="10" cy="17" r="2.2" /></>,
+  bell: <><path d="M12 4a5.5 5.5 0 0 1 5.5 5.5v3.2l1.5 3.3H5l1.5-3.3V9.5A5.5 5.5 0 0 1 12 4z" /><path d="M10 19.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>,
+  city: <><path d="M4 20V9l5-3v14M9 20V11l6-2v11M15 20v-7l5 2v5z" /><path d="M2 20h20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>,
+  dice: <><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="9" cy="9" r="1.4" fill="#00000055" /><circle cx="15" cy="9" r="1.4" fill="#00000055" /><circle cx="12" cy="12" r="1.4" fill="#00000055" /><circle cx="9" cy="15" r="1.4" fill="#00000055" /><circle cx="15" cy="15" r="1.4" fill="#00000055" /></>,
+  receipt: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></>,
+  chart: <><path d="M4 19h16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M7 19v-6M12 19V6M17 19v-9" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></>,
+  coin: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v10M9.5 9.6c0-1.5 5-1.5 5 .5s-5 1-5 3 5 1.6 5 .2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></>,
+  handshake: <><path d="M2 12l4-4 4 3 2-2 2 2 4-3 4 4-6 6-4-3-4 3z" /></>,
+  shield: <><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z" /><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>,
+  bolt: <><path d="M13 2 5 14h6l-1 8 9-13h-6z" /></>,
+  gamepad: <><rect x="2.5" y="7" width="19" height="10" rx="5" /><path d="M7 10v4M5 12h4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /><circle cx="16" cy="11" r="1.3" fill="#00000055" /><circle cx="18.5" cy="13.5" r="1.3" fill="#00000055" /></>,
+  hammer: <><path d="M3.5 8.5 8 4l4 4-4.5 4.5z" /><path d="M11 10l8 8-2 2-8-8z" /></>,
+  home: <><path d="M12 3 3 11h2.5v9h5v-5h3v5h5v-9H21z" /></>,
+  repeat: <><path d="M4 12a8 8 0 0 1 13.6-5.7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /><path d="M20 12a8 8 0 0 1-13.6 5.7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /><path d="M18 3v4h-4zM6 21v-4h4z" /></>,
+  cash: <><rect x="2.5" y="6" width="19" height="12" rx="2.5" /><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.7" /><circle cx="6" cy="12" r="1.1" fill="#00000055" /><circle cx="18" cy="12" r="1.1" fill="#00000055" /></>,
+  build: <><path d="M3 20V9l6-3v14M9 20V7l6-2v15M15 20v-6l6 2v4z" /></>,
+  trade: <><path d="M3 9h14l-3-3M21 15H7l3 3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></>,
+  map: <><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 7z" /><path d="M9 4v13M15 7v12.5" fill="none" stroke="currentColor" strokeWidth="1.6" /></>,
+  users: <><circle cx="9" cy="9" r="3.2" /><path d="M3 19c0-3.3 2.7-5.2 6-5.2s6 1.9 6 5.2z" /><circle cx="17" cy="8" r="2.4" /><path d="M15.5 13.6c3 .3 5 2.2 5 5.4h-4" /></>,
+  bot: <><rect x="4" y="8" width="16" height="11" rx="3.5" /><path d="M12 4v4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="9" cy="13" r="1.5" fill="#00000055" /><circle cx="15" cy="13" r="1.5" fill="#00000055" /><path d="M9.5 16.5h5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></>,
+  globe: <><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" strokeWidth="1.6" /></>,
+  book: <><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z" /><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z" /></>,
+  gear: <><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 2.5l1.6 2.6 3-.5.6 3 2.8 1.3-1.4 2.7 1.4 2.7-2.8 1.3-.6 3-3-.5L12 21.5l-1.6-2.6-3 .5-.6-3-2.8-1.3 1.4-2.7-1.4-2.7 2.8-1.3.6-3 3 .5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></>,
+  close: <><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></>,
+  check: <><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></>,
+  pin: <><path d="M12 2.5a6.5 6.5 0 0 1 6.5 6.5c0 4.8-6.5 12.5-6.5 12.5S5.5 13.8 5.5 9A6.5 6.5 0 0 1 12 2.5z" /><circle cx="12" cy="9" r="2.4" fill="#00000055" /></>,
+  star: <><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3-5.7-3.1-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z" /></>,
+  clock: <><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 7v5.4l3.6 2.2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>,
+  lock: <><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" /><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>,
+};
+
+export function Glyph({ name, size = 20, className = '' }: { name: GlyphName; size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className} style={{ display: 'inline-block', flexShrink: 0 }}>
+      {G[name]}
+    </svg>
+  );
 }

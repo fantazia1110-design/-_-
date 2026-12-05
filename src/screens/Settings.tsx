@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Glyph } from '../art/OnlineIcons';
 import { Button, useStage } from '../ui/kit';
 import { Dallal } from '../art/Characters';
 import type { DallalVariant } from '../art/Characters';
@@ -90,7 +91,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 function Row({
   icon, title, hint, tint, children,
 }: {
-  icon: string;
+  icon: ReactNode;
   title: string;
   hint?: string;
   tint: string;
@@ -108,7 +109,7 @@ function Row({
         </span>
         <div className="min-w-0 text-right">
           <div className="truncate text-[length:var(--g-fs-14)] font-black leading-tight text-[var(--c-panel2)]">{title}</div>
-          {hint && <div className="mt-0 text-[length:var(--g-fs-10-5)] font-bold leading-snug text-[var(--c-panel2)]/60">{hint}</div>}
+          {hint && <div className="mt-0 text-[length:var(--g-fs-11)] font-bold leading-snug text-[var(--c-panel2)]/78">{hint}</div>}
         </div>
       </div>
       <div className="shrink-0">{children}</div>
@@ -120,7 +121,7 @@ function Row({
 function Section({
   icon, title, note, tint, children,
 }: {
-  icon: string;
+  icon: ReactNode;
   title: string;
   note?: string;
   tint: [string, string];
@@ -194,51 +195,51 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         </div>
 
         {/* الصوت */}
-        <Section icon="🔊" title="الصوت" tint={['var(--k-7d4bff)', 'var(--k-4a1fbf)']}>
+        <Section icon={<Glyph name="volume" size={16} />} title="الصوت" tint={['var(--k-7d4bff)', 'var(--k-4a1fbf)']}>
           <VoiceToggleButton className="mb-0.5" />
-          <Row icon="🎚️" title="مستوى الصوت" hint={muted ? 'مقفول — الأصوات متوقفة' : 'مستوى ثابت لكل الجمل'} tint="var(--c-violet2)">
+          <Row icon={<Glyph name="sliders" size={16} />} title="مستوى الصوت" hint={muted ? 'مقفول — الأصوات متوقفة' : 'مستوى ثابت لكل الجمل'} tint="var(--c-violet2)">
             <Level label="مستوى أصوات الشخصيات" value={vvol / 100} disabled={muted} onChange={setVoiceVol} />
           </Row>
-          <Row icon="🏙️" title="تعليق على الأماكن" hint="Zephyr يقول اسم المكان اللي وقفت عليه" tint="var(--k-e07b00)">
+          <Row icon={<Glyph name="city" size={16} />} title="تعليق على الأماكن" hint="Zephyr يقول اسم المكان اللي وقفت عليه" tint="var(--k-e07b00)">
             <Switch on={p.placesOn} onChange={(v) => up({ placesOn: v })} label="تعليق الأماكن" />
           </Row>
-          <Row icon="🔔" title="المؤثرات الصوتية" hint="النرد · الكاش · الشراء · الفوز" tint="var(--k-0e8f6b)">
+          <Row icon={<Glyph name="bell" size={16} />} title="المؤثرات الصوتية" hint="النرد · الكاش · الشراء · الفوز" tint="var(--k-0e8f6b)">
             <Switch on={p.sfxOn} onChange={(v) => up({ sfxOn: v })} label="المؤثرات" />
           </Row>
-          <Row icon="🎚️" title="مستوى المؤثرات" tint="var(--k-0e8f6b)">
+          <Row icon={<Glyph name="sliders" size={16} />} title="مستوى المؤثرات" tint="var(--k-0e8f6b)">
             <Level label="مستوى المؤثرات" value={p.sfxVol} disabled={!p.sfxOn} onChange={(v) => up({ sfxVol: v })} />
           </Row>
           <div className="mt-0.5 flex gap-1.5">
-            <Button variant="white" size="sm" className="flex-1" onClick={testVoice}>🔈 تجربة الأصوات</Button>
-            <Button variant="white" size="sm" className="flex-1" onClick={() => { sfx.buy(); setNote('اتسمّع مؤثر الشراء'); }}>🎵 تجربة المؤثر</Button>
+            <Button variant="white" size="sm" className="flex-1" onClick={testVoice}><span className="inline-flex items-center justify-center gap-1"><Glyph name="sound" size={16} />تجربة الأصوات</span></Button>
+            <Button variant="white" size="sm" className="flex-1" onClick={() => { sfx.buy(); setNote('اتسمّع مؤثر الشراء'); }}><span className="inline-flex items-center justify-center gap-1"><Glyph name="music" size={16} />تجربة المؤثر</span></Button>
           </div>
         </Section>
 
         {/* قواعد اللعب */}
-        <Section icon="🎮" title="قواعد اللعب" note="للمباريات الجديدة" tint={['var(--k-ffa726)', 'var(--k-e07b00)']}>
-          <Row icon="🧾" title="السماح بالتقسيط" hint="مقدم + أقساط كل لفة" tint="var(--k-e07b00)">
+        <Section icon={<Glyph name="gamepad" size={16} />} title="قواعد اللعب" note="للمباريات الجديدة" tint={['var(--k-ffa726)', 'var(--k-e07b00)']}>
+          <Row icon={<Glyph name="receipt" size={16} />} title="السماح بالتقسيط" hint="مقدم + أقساط كل لفة" tint="var(--k-e07b00)">
             <Switch on={p.installments} onChange={(v) => up({ installments: v })} label="التقسيط" />
           </Row>
-          <Row icon="🔨" title="السماح بالمزاد" hint="تسريب العقار للدلال" tint="var(--k-b0324a)">
+          <Row icon={<Glyph name="hammer" size={16} />} title="السماح بالمزاد" hint="تسريب العقار للدلال" tint="var(--k-b0324a)">
             <Switch on={p.auctions} onChange={(v) => up({ auctions: v })} label="المزاد" />
           </Row>
-          <Row icon="📈" title="الأحداث الاقتصادية" hint="طفرة وانهيار وأزمات بين الجولات" tint="var(--k-12803a)">
+          <Row icon={<Glyph name="chart" size={16} />} title="الأحداث الاقتصادية" hint="طفرة وانهيار وأزمات بين الجولات" tint="var(--k-12803a)">
             <Switch on={p.events} onChange={(v) => up({ events: v })} label="الأحداث" />
           </Row>
-          <Row icon="💰" title="ضريبة الإيجار المتغيرة" hint="من 2% لـ 8% من الإيجار للبنك حسب الحدث" tint="var(--c-violet2)">
+          <Row icon={<Glyph name="coin" size={16} />} title="ضريبة الإيجار المتغيرة" hint="من 2% لـ 8% من الإيجار للبنك حسب الحدث" tint="var(--c-violet2)">
             <Switch on={p.rentTax} onChange={(v) => up({ rentTax: v })} label="ضريبة الإيجار" />
           </Row>
-          <Row icon="🤝" title="القروض بضمان عقار" hint="قرض واحد بفايدة 10% كل لفة من شاشة البنك" tint="var(--k-b06a00)">
+          <Row icon={<Glyph name="handshake" size={16} />} title="القروض بضمان عقار" hint="قرض واحد بفايدة 10% كل لفة من شاشة البنك" tint="var(--k-b06a00)">
             <Switch on={p.loans} onChange={(v) => up({ loans: v })} label="القروض" />
           </Row>
-          <Row icon="🛡️" title="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" tint="var(--k-0e8f6b)">
+          <Row icon={<Glyph name="shield" size={16} />} title="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" tint="var(--k-0e8f6b)">
             <Switch on={p.alliances} onChange={(v) => up({ alliances: v })} label="التحالفات" />
           </Row>
         </Section>
 
         {/* السرعة والحركة */}
-        <Section icon="⚡" title="السرعة والحركة" tint={['var(--k-26c6a0)', 'var(--k-0e7f68)']}>
-          <Row icon="⏩" title="سرعة اللعب" hint="بتقصّر وقت حركة النرد والانتقالات" tint="var(--k-0e8f6b)">
+        <Section icon={<Glyph name="bolt" size={16} />} title="السرعة والحركة" tint={['var(--k-26c6a0)', 'var(--k-0e7f68)']}>
+          <Row icon={<Glyph name="clock" size={16} />} title="سرعة اللعب" hint="بتقصّر وقت حركة النرد والانتقالات" tint="var(--k-0e8f6b)">
             <div className="flex gap-1 rounded-xl bg-[var(--c-panel2)]/10 p-0.5">
               {([1, 1.4, 2] as Speed[]).map((s) => (
                 <button
@@ -254,13 +255,13 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
               ))}
             </div>
           </Row>
-          <Row icon="🎞️" title="الحركات والانتقالات" hint="إيقافها يخفّف الحمل على الأجهزة الضعيفة" tint="var(--c-violet2)">
+          <Row icon={<Glyph name="repeat" size={16} />} title="الحركات والانتقالات" hint="إيقافها يخفّف الحمل على الأجهزة الضعيفة" tint="var(--c-violet2)">
             <Switch on={p.anim} onChange={(v) => up({ anim: v })} label="الحركات" />
           </Row>
         </Section>
 
         {/* شكل راجل المزاد */}
-        <Section icon="🎭" title="شكل راجل المزاد" note="يظهر في نافذة المزاد" tint={['var(--k-c05a2a)', 'var(--k-8a3a12)']}>
+        <Section icon={<Glyph name="star" size={16} />} title="شكل راجل المزاد" note="يظهر في نافذة المزاد" tint={['var(--k-c05a2a)', 'var(--k-8a3a12)']}>
           {/* الأربع شخصيات في صف واحد بجوار بعض على كل المقاسات */}
           <div className="grid grid-cols-5 gap-1.5">
             {([['auto', 'تلقائي'], ['saeedi', 'صعيدي'], ['beach', 'قميص بحر'], ['suit', 'بدلة'], ['bahary', 'بحري إسكندري']] as [DallalVariant | 'auto', string][]).map(([v, name]) => {
@@ -280,7 +281,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                     ? <div className="grid h-[56px] w-[56px] place-items-center rounded-full bg-[var(--c-panel2)]/10 text-[length:var(--g-fs-24)]">🗺️</div>
                     : <Dallal size={56} variant={v} />}
                   <span className="text-[length:var(--g-fs-10)] font-black leading-tight text-[var(--c-panel2)]">{name}</span>
-                  <span className="text-[length:var(--g-fs-8-5)] font-bold" style={{ color: on ? 'var(--k-c46a06)' : '#2b267066' }}>{on ? '✓ مختار' : 'اختار'}</span>
+                  <span className="text-[length:var(--g-fs-10)] font-bold" style={{ color: on ? 'var(--k-c46a06)' : '#2b267066' }}>{on ? '✓ مختار' : 'اختار'}</span>
                 </button>
               );
             })}

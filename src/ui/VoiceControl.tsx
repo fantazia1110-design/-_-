@@ -91,10 +91,10 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
         <span className="flex items-center gap-1.5">
           <span className="truncate text-[12.5px] font-black text-white">أصوات الشخصيات</span>
           {!muted && (
-            <span className="shrink-0 rounded-full bg-[var(--g-white-25)] px-1.5 py-0 text-[8.5px] font-black text-white">ON</span>
+            <span className="shrink-0 rounded-full bg-[var(--g-white-25)] px-1.5 py-0 text-[length:var(--g-fs-8-5)] font-black text-white">ON</span>
           )}
         </span>
-        <span className="mt-0 block truncate text-[9.5px] font-bold text-white/85">{sub}</span>
+        <span className="mt-0 block truncate text-[length:var(--g-fs-9-5)] font-bold text-white/85">{sub}</span>
         <span className="mt-1 block h-[3px] w-full overflow-hidden rounded-full bg-black/25" aria-hidden>
           <span
             className="block h-full rounded-full transition-[width] duration-200"
@@ -181,7 +181,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
             type="button"
             onClick={() => setShowChips((v) => !v)}
             aria-expanded={showChips}
-            className="shrink-0 rounded-lg bg-[var(--g-white-15)] px-2 py-0.5 text-[9.5px] font-black text-white ring-1 ring-white/20"
+            className="shrink-0 rounded-lg bg-[var(--g-white-15)] px-2 py-0.5 text-[length:var(--g-fs-9-5)] font-black text-white ring-1 ring-white/20"
             title="عيّنات أصوات الشخصيات"
           >
             🎧 {showChips ? 'إخفاء' : 'تجربة الأصوات'}
@@ -213,7 +213,7 @@ export function VoiceControl({ tone = 'light', showPreview = false }: { tone?: '
             <button
               type="button"
               onClick={() => voicePreview.stop()}
-              className="rounded-lg px-1.5 py-1 text-[9.5px] font-black"
+              className="rounded-lg px-1.5 py-1 text-[length:var(--g-fs-9-5)] font-black"
               style={{ background: 'rgba(0,0,0,.3)', color: 'var(--c-white)' }}
               title="إيقاف العينة"
             >

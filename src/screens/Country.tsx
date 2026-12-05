@@ -100,7 +100,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
                   {t.icon}
                 </span>
                 <span className="w-full text-[13px] font-black leading-tight text-white">{t.nameAr}</span>
-                <span className="w-full text-[9.5px] font-bold leading-[1.25] text-white/70">{t.tag}</span>
+                <span className="w-full text-[length:var(--g-fs-9-5)] font-bold leading-[1.25] text-white/70">{t.tag}</span>
                 <span className="mt-[var(--sp-1)] h-[3px] w-full rounded-full" style={{ background: `linear-gradient(90deg, ${t.a}, ${t.b})`, opacity: on ? 1 : .45 }} />
               </button>
             );

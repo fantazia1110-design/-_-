@@ -1,4 +1,4 @@
-import { CARDS, CHARS, JAIL_FEE, LEVEL_NAMES, JAIL_MAX_TRIES, LEGEND_CARDS, LEGEND_CHANCE, LEGEND_ENABLED, LOAN_INTEREST_PCT, MAX_LEVEL, N, RENT_GROWTH_PCT, RENT_MULT, RENT_TAX_PCT, buildCost, charOf, fmt, rarityOf } from './data';
+import { CARDS, CHARS, JAIL_FEE, LEVEL_NAMES, JAIL_MAX_TRIES, LEGEND_CARDS, LEGEND_CHANCE, LEGEND_ENABLED, LOAN_INTEREST_PCT, MAX_LEVEL, N, RENT_GROWTH_PCT, RENT_MULT, RENT_TAX_PCT, buildCost, charOf, fmt, fmtNum, rarityOf } from './data';
 import type { LegendFx } from './data';
 import type { LegendDef } from './data';
 import type { CardDef, CharId, GroupId, Mood, Tile } from './data';
@@ -1425,7 +1425,7 @@ export class Engine {
 
   /* ---------- تفاوض: عروض متتالية في نفس النافذة ---------- */
   dealSide(ks: number[], cash: number) {
-    return [ks.map((k) => this.board[k].name).join(' + '), cash ? `${Math.round(cash).toLocaleString('en-US')} جنيه` : ''].filter(Boolean).join(' + ') || 'لا شيء';
+    return [ks.map((k) => this.board[k].name).join(' + '), cash ? `${fmtNum(cash)} جنيه` : ''].filter(Boolean).join(' + ') || 'لا شيء';
   }
   /** «هتدّي ... ⇄ هتاخد ...» من وجهة نظر لاعب idx */
   dealText(o: TradeOffer, idx: number) {

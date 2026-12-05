@@ -497,7 +497,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
               {/* دائرة المركز — بلون اللاعب */}
               <span
                 title={`المركز ${r + 1}`}
-                className={`grid ${big ? 'h-[34px] w-[34px] text-[18px]' : dense ? 'h-[24px] w-[24px] text-[13px]' : 'h-[30px] w-[30px] text-[15px]'} shrink-0 place-items-center rounded-full font-black leading-none`}
+                className={`grid ${big ? 'h-[30px] w-[30px] text-[17px]' : dense ? 'h-[22px] w-[22px] text-[12px]' : 'h-[28px] w-[28px] text-[14px]'} shrink-0 place-items-center rounded-full font-black leading-none`}
                 style={{
                   background: c.deep, color: '#FFFFFF', border: `3px solid ${c.color}`,
                   boxShadow: r === 0 ? '0 0 0 2px var(--c-white), 0 0 0 4px #F5A30088, 0 2px 5px rgba(0,0,0,.3)' : '0 0 0 2px var(--c-white), 0 2px 5px rgba(0,0,0,.28)',
@@ -505,10 +505,18 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 }}
               >{r + 1}</span>
 
-              <Avatar id={p.id} color={p.color} size={big ? 54 : dense ? 34 : 40} mood={mood} still={mood === 'idle'} />
+              <Avatar id={p.id} color={p.color} size={big ? 46 : dense ? 30 : 36} mood={mood} still={mood === 'idle'} />
 
               <div className="flex min-w-0 items-center gap-1">
-                <AutoFitText text={p.name} max={big ? 28 : dense ? 19 : 20} min={11} className="min-w-0 flex-1 font-black leading-[1.2] text-[var(--c-ink)]" />
+                <span
+                  className="min-w-0 flex-1 font-black text-[var(--c-ink)]"
+                  title={p.name}
+                  style={{
+                    display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+                    overflowWrap: 'anywhere', wordBreak: 'break-word', textAlign: 'center',
+                    fontSize: big ? 13 : dense ? 11.5 : 12.5, lineHeight: 1.12,
+                  }}
+                >{p.name}</span>
                 {r === 0 && !p.bankrupt && <span title="المتصدّر" className={`shrink-0 ${big ? 'text-[18px]' : 'text-[13px]'} leading-none`}>👑</span>}
                 {p.inJail && <span title="محبوس في السجن" className={`shrink-0 ${big ? 'text-[17px]' : 'text-[12px]'} leading-none`}>⛓️</span>}
                 {(p.jailFree ?? 0) > 0 && <span title="كارت خروج من السجن" className={`shrink-0 ${big ? 'text-[17px]' : 'text-[12px]'} leading-none`}>🗝️</span>}
@@ -524,7 +532,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
             </div>
 
             {/* صناديق الأرقام (طلب حسام 56520678): كاش (الأهم والأكبر) · ثروة · بلاد — في 4 لاعبين تتحول لسطر واحد مدمج عشان كل الكروت تدخل */}
-            <div className={`${many ? (big ? '' : 'mt-0.5') : 'mt-1'} grid ${big ? 'grid-cols-[1.5fr_1fr_1fr] gap-2' : dense ? 'grid-cols-[1.45fr_1fr_1fr] gap-1' : 'grid-cols-[1.7fr_1fr_1fr] gap-1.5'}`}>
+            <div className={`${many ? (big ? '' : 'mt-0.5') : 'mt-1'} grid ${big ? 'grid-cols-3 gap-2' : dense ? 'grid-cols-3 gap-1' : 'grid-cols-3 gap-1.5'}`}>
               <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: '#0F6B3A', boxShadow: '0 2px 0 #08381e' }}>
                 <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />كاش</div>
                 {many
@@ -545,16 +553,18 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
 
             {/* سطر المعلومات: الدور · قيمة العقارات · شرائط المجموعات — مع 4 لاعبين يختفي سطر العقارات توفيرًا للمساحة */}
             <div className={`${many ? (big ? '' : 'mt-0.5') : 'mt-1'} flex items-center gap-1.5 whitespace-nowrap ${big ? 'text-[16px]' : 'text-[13.5px]'} font-black`}>
-              <span title={`الدور: ${role}`} className="shrink-0 rounded-lg px-1.5 py-0.5" style={{ background: c.light, color: c.inkOnLight }}>{role}</span>
+{role !== p.name && (
+                <span title={`الدور: ${role}`} className="shrink-0 rounded-lg px-1.5 py-0.5" style={{ background: c.light, color: c.inkOnLight }}>{role}</span>
+              )}
               {!many && (
                 <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[var(--k-eef0f8)] px-1.5 py-0.5 text-[var(--k-4a4670)]">
                   <HouseIcon /><span className="tabular-nums">{fmt(assets)}</span>
                 </span>
               )}
               <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden">
-                {owned.length === 0
-                  ? <span className={`${big ? 'text-[14px]' : dense ? 'text-[11px]' : 'text-[9px]'} font-bold text-[#5a5280]`}>لسه من غير عقارات</span>
-                  : owned.slice(0, 10).map((k) => <i key={k} className={`block ${big ? 'h-[11px] w-[15px]' : 'h-[7px] w-[10px]'} shrink-0 rounded-[2px]`} style={{ background: GROUPS[engine.board[k].group!].color }} />)}
+
+                  <span className={`min-w-0 shrink-0 ${big ? 'text-[14px]' : dense ? 'text-[11px]' : 'text-[9px]'} font-bold text-[#5a5280]`}>{owned.length === 0 ? 'لسه من غير عقارات' : `${owned.length} عقار`}</span>
+                  {owned.slice(0, 10).map((k) => <i key={k} className={`block ${big ? 'h-[11px] w-[15px]' : 'h-[7px] w-[10px]'} shrink-0 rounded-[2px]`} style={{ background: GROUPS[engine.board[k].group!].color }} />)}
                 {owned.length > 10 && <span className={`shrink-0 ${big ? 'text-[13px]' : 'text-[9px]'} font-black text-[#5a5280]`}>+{owned.length - 10}</span>}
               </div>
             </div>

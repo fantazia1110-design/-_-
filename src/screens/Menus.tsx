@@ -1,7 +1,8 @@
 import { ColorSwatches } from '../ui/ColorSwatches';
-import { assignColors, skinOf, mixColor } from '../game/palette';
+import { assignColors, skinOf, mixColor, textOn } from '../game/palette';
 import { useEffect, useState } from 'react';
-import { OIcon } from '../art/OnlineIcons';
+import { OIcon, Glyph } from '../art/OnlineIcons';
+import type { GlyphName } from '../art/OnlineIcons';
 import { Character, Dallal } from '../art/Characters';
 import { BankLogo, CityIllustration, PropertyArt } from '../art/Landmarks';
 import { Avatar, Button, Card, Chip, Coin, Confetti, Currency, Dialog, Die, IconButton, PlayerBadge, ProgressBar, PropertyCard, Stat, TimerBar, Toast0, Toggle, useStage } from '../ui/kit';
@@ -23,16 +24,16 @@ const MOOD_AR: Record<Mood, string> = { idle: 'هادي', cheer: 'احتفال',
 
 /* ------------------------------ how to play ------------------------------ */
 function HowTo({ onClose }: { onClose: () => void }) {
-  const rules: [string, string][] = [
-    ['🌍', 'ابدأ بمصر: كل لوحة محافظاتها ومدنها الحقيقية — وباقي الدول العربية جاية تباعًا.'],
-    ['🎲', 'ارمي النرد وتحرّك على اللوحة. الدبل بيديك رمية تانية.'],
-    ['🏠', 'لو وقفت على عقار فاضي: اشتريه كاش أو بالتقسيط، أو سيبه للمزاد.'],
-    ['🔨', 'في المزاد الدلال بيبدأ من نص السعر، واللي يزوّد أكتر ياخد العقار.'],
-    ['💰', 'لو وقفت على عقار حد تاني بتدفع إيجار. اجمع عقارات نفس المنطقة الإيجار يتضاعف.'],
-    ['🏗️', 'لما توصل لعقارك ابنِ بيت ثم عمارة ثم برج لإيجار أعلى.'],
-    ['🏁', 'كل لفة بتعدّي فيها البداية بتقبض مرتب وبتدفع أقساطك.'],
-    ['✉️', 'خانات إشعار والمحكمة بتديك بطاقات حظ مفاجئة.'],
-    ['🏆', 'اللي ثروته (كاش + ممتلكات) أعلى في نهاية الجولات هو الفائز.'],
+  const rules: [GlyphName, string][] = [
+    ['globe', 'ابدأ بمصر: كل لوحة محافظاتها ومدنها الحقيقية — وباقي الدول العربية جاية تباعًا.'],
+    ['dice', 'ارمي النرد وتحرّك على اللوحة. الدبل بيديك رمية تانية.'],
+    ['home', 'لو وقفت على عقار فاضي: اشتريه كاش أو بالتقسيط، أو سيبه للمزاد.'],
+    ['hammer', 'في المزاد الدلال بيبدأ من نص السعر، واللي يزوّد أكتر ياخد العقار.'],
+    ['coin', 'لو وقفت على عقار حد تاني بتدفع إيجار. اجمع عقارات نفس المنطقة الإيجار يتضاعف.'],
+    ['build', 'لما توصل لعقارك ابنِ بيت ثم عمارة ثم برج لإيجار أعلى.'],
+    ['repeat', 'كل لفة بتعدّي فيها البداية بتقبض مرتب وبتدفع أقساطك.'],
+    ['receipt', 'خانات إشعار والمحكمة بتديك بطاقات حظ مفاجئة.'],
+    ['star', 'اللي ثروته (كاش + ممتلكات) أعلى في نهاية الجولات هو الفائز.'],
   ];
   return (
     <Dialog dw={680} dh={420} z={60}>
@@ -41,10 +42,10 @@ function HowTo({ onClose }: { onClose: () => void }) {
           <h2 className="font-display text-[length:var(--g-fs-34)] font-extrabold">طريقة اللعب</h2>
           <button onClick={onClose} className="btn-3d grid h-10 w-10 place-items-center rounded-full bg-[var(--th)] text-xl font-black text-white">✕</button>
         </div>
-        <div className="mt-2 grid flex-1 grid-cols-2 gap-2">
+        <div className="scroll-y mt-2 grid min-h-0 flex-1 grid-cols-2 gap-2 overflow-y-auto pr-1">
           {rules.map(([i, t]) => (
             <div key={t} className="flex items-center gap-3 rounded-2xl bg-white px-3 py-1.5 ring-1 ring-[var(--c-lav)]">
-              <span className="text-[length:var(--g-fs-30)]">{i}</span>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[var(--c-cream)] text-[var(--c-ink)]"><Glyph name={i} size={26} /></span>
               <span className="text-[length:var(--g-fs-14)] font-extrabold leading-snug">{t}</span>
             </div>
           ))}
@@ -92,7 +93,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
             {Array.from({ length: 4 }, (_, k) => CHARS[(Math.floor(tick / 4) * 4 + k) % CHARS.length]).map((c, i) => (
               <div key={c.id} className="flex flex-col items-center">
                 <Character id={c.id} mood={MOODS[(tick + i * 2) % MOODS.length]} size={short ? 48 : 84} />
-                <span className="mt-1 whitespace-nowrap rounded-full px-2 text-xs font-black" style={{ background: c.color }}>{c.name}</span>
+                <span className="mt-1 whitespace-nowrap rounded-full px-2 text-xs font-black" style={{ background: c.color, color: textOn(c.color) }}>{c.name}</span>
               </div>
             ))}
           </div>
@@ -115,8 +116,8 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
           <div className="grid w-full max-w-[340px] grid-cols-2 gap-3.5 pt-1.5">
             {onProfile && <Button variant="gold" size="md" onClick={() => { sfx.click(); onProfile(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><OIcon name="profile" size={24} />حسابي</span></Button>}
             {onFriends && <Button variant="gold" size="md" onClick={() => { sfx.click(); onFriends(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><OIcon name="friends" size={24} />أصحابي</span></Button>}
-            <Button variant="gold" size="md" onClick={() => setHow(true)} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><span className="text-[length:var(--g-fs-20)] leading-none">📖</span>طريقة اللعب</span></Button>
-            {onSettings && <Button variant="gold" size="md" onClick={() => { sfx.click(); onSettings(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><span className="text-[length:var(--g-fs-20)] leading-none">⚙️</span>الإعدادات</span></Button>}
+            <Button variant="gold" size="md" onClick={() => setHow(true)} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><Glyph name="book" size={20} />طريقة اللعب</span></Button>
+            {onSettings && <Button variant="gold" size="md" onClick={() => { sfx.click(); onSettings(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><Glyph name="gear" size={20} />الإعدادات</span></Button>}
           </div>
         </div>
       </div>
@@ -174,6 +175,23 @@ export function Setup({ mode, country, onBack, onStart }: {
     setLocalChars((prev) => prev.map((c, k) => (k === i ? nextChar : c)));
   };
 
+  /* شخصية عشوائية: بتختار شخصيات مختلفة للمقاعد من غير ما تلمس منطق الألوان */
+  const randomChars = () => {
+    sfx.click();
+    setLocalChars((prev) => {
+      const pool = [...allIds];
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      const pick: CharId[] = [];
+      for (const id of pool) { if (pick.length >= prev.length) break; if (!pick.includes(id)) pick.push(id); }
+      return pick;
+    });
+  };
+  const randomChar = () => {
+    sfx.click();
+    const free = allIds.filter((id) => id !== sel);
+    setSel(free[Math.floor(Math.random() * free.length)] ?? sel);
+  };
+
   const start = () => {
     sfx.click();
     if (isLocal) {
@@ -225,6 +243,10 @@ export function Setup({ mode, country, onBack, onStart }: {
           </div>
 
           {isLocal ? (
+            <>
+            <div className="flex items-center justify-end pt-1">
+              <button onClick={randomChars} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-white/20">🎲 شخصية عشوائية</button>
+            </div>
             <div className="grid grid-cols-2 gap-4 pt-2">
               {localChars.map((id, i) => {
                 const c = CHARS.find((x) => x.id === id)!;
@@ -250,7 +272,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                       onClick={(e) => e.stopPropagation()}
                       onChange={(e) => setNames((prev) => prev.map((nm, k) => (k === i ? e.target.value : nm)))}
                       placeholder={`اسم لاعب ${i + 1}`}
-                      maxLength={14}
+                      maxLength={24}
                       aria-label={`اسم لاعب ${i + 1}`}
                       className="w-full max-w-[150px] rounded-xl bg-[var(--g-light-90)] px-2 py-1 text-center text-[length:var(--g-fs-13)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
                     />
@@ -267,8 +289,12 @@ export function Setup({ mode, country, onBack, onStart }: {
                 </div>
               ))}
             </div>
+            </>
           ) : (
             <>
+              <div className="flex items-center justify-end">
+                <button onClick={randomChar} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-white/20">🎲 شخصية عشوائية</button>
+              </div>
               <div className="grid grid-cols-2 gap-4 pt-2 landscape:grid-cols-4 sm:grid-cols-4">
                 {CHARS.map((c, i) => {
                   const on = c.id === sel;

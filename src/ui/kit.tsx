@@ -274,11 +274,11 @@ export function PropertyCard({ tile, owner, onClick, compact, countryId = DEFAUL
     >
       {/* شريط علوي بلون المجموعة */}
       <span
-        className="flex h-[22px] items-center justify-between gap-1 px-2 text-[9.5px] font-black text-white"
+        className="flex h-[22px] items-center justify-between gap-1 px-2 text-[length:var(--g-fs-9-5)] font-black text-white"
         style={{ background: `linear-gradient(180deg,${color},${dark})` }}
       >
         <span className="truncate">{g?.name ?? 'لوحة'}</span>
-        {owner && <span className="shrink-0 rounded-full bg-[var(--g-white-30)] px-1.5 py-0.5 text-[8.5px]">{owner}</span>}
+        {owner && <span className="shrink-0 rounded-full bg-[var(--g-white-30)] px-1.5 py-0.5 text-[length:var(--g-fs-8-5)]">{owner}</span>}
       </span>
 
       {/* الصورة كاملة بلا قص */}

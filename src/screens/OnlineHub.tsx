@@ -55,7 +55,7 @@ export function OnlineHub({ onBack, onStart, view = 'hub' }: { onBack: () => voi
   const say = (t: string) => { setMsg(t); window.setTimeout(() => setMsg(''), 3500); };
 
   return (
-    <div className="bg-app scroll-y relative h-full w-full overflow-x-hidden" dir="rtl">
+    <div className="bg-app scroll-y absolute inset-0 overflow-x-hidden" dir="rtl">
       <div className="relative mx-auto flex min-h-full w-full max-w-[520px] flex-col gap-5 px-5 py-6">
         <div className="flex items-center gap-2">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
@@ -154,7 +154,7 @@ function MeTab({ o, say }: Props) {
       </div>
 
       <Card className="p-4">
-        <Head icon="gift" right={<Chip color="var(--c-orange)">{fmt(p.streak)} يوم ورا بعض</Chip>}>هدية الدخول اليومية</Head>
+        <Head icon="gift" right={<Chip color="var(--k-96550a)">{fmt(p.streak)} يوم ورا بعض</Chip>}>هدية الدخول اليومية</Head>
         <div className="grid grid-cols-7 gap-1.5">
           {DAILY_CYCLE.map((c, i) => (
             <div key={i} className={`rounded-xl px-1 py-2 text-center text-[length:var(--g-fs-11)] font-black ring-2 ${i === day && st.ready ? 'bg-[var(--c-gold)] ring-[var(--c-orange)] a-glow' : i < (st.ready ? day : p.streak % 7 || 7) ? 'bg-[var(--k-d6f5de)] ring-[var(--c-green2)]' : 'bg-white ring-[var(--c-lav)]'}`}>
@@ -458,8 +458,8 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
 
   const lobby = !!room && (room.public && room.status === 'lobby' && !entered ? <QuickSearch room={room} myUid={p.uid} onCancel={cancelQuick} onEnter={() => setEntered(true)} /> : (
     <>
-      <div className="flex items-center gap-2">
-        <h3 className="font-display min-w-0 flex-1 text-[length:var(--g-fs-20)] font-extrabold leading-none text-[var(--c-gold)]">غرفة <b className="tracking-widest">{room.code}</b></h3>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="font-display min-w-0 flex-1 whitespace-nowrap text-[length:var(--g-fs-20)] font-extrabold leading-none text-[var(--c-gold)]">غرفة <b className="tracking-widest">{room.code}</b></h3>
         <Chip color="var(--c-panel)">{room.players.length}/{room.maxPlayers} لاعبين</Chip>
         <Button size="xs" variant="primary" onClick={() => { void rooms.leaveRoom(room.code, p.uid); forgetRoom(); setCode(''); setRoom(null); }}>خروج</Button>
       </div>
@@ -468,7 +468,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
           <div key={x.uid} className="flex items-center gap-3 rounded-2xl bg-[var(--g-white-10)] px-3 py-2 ring-1 ring-white/12">
             <span className="rounded-full p-0.5" style={{ background: x.color ?? '#fff' }}><Face name={x.name} photo={x.photoURL} charId={x.charId} /></span>
             <span className="min-w-0 flex-1 truncate text-[length:var(--g-fs-14)] font-black text-white">{x.uid === room.hostId && <span className="ml-1 inline-block align-middle"><OIcon name="crown" size={20} /></span>}{x.name}{x.uid === p.uid ? ' (أنت)' : ''} <span className="text-[length:var(--g-fs-11)] font-bold text-white/65">· {CHARS.find((c) => c.id === x.charId)?.name}</span></span>
-            <Chip color={x.ready || x.isBot ? 'var(--c-green2)' : 'var(--k-8a7fbb)'}>{x.ready || x.isBot ? 'جاهز' : 'مش جاهز'}</Chip>
+            <Chip color={x.ready || x.isBot ? 'var(--c-green)' : 'var(--k-6b5fa0)'}>{x.ready || x.isBot ? 'جاهز' : 'مش جاهز'}</Chip>
           </div>
         ))}
         {isHost && <Button variant="primary" disabled={room.players.length >= room.maxPlayers} onClick={() => void rooms.addBotToRoom(room.code, p.uid, CHARS.map((c) => c.id).find((c) => !room.players.some((x) => x.charId === c)) ?? 'mona')}>أضف كمبيوتر</Button>}
@@ -483,6 +483,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
       <SettingsPanel max={room.maxPlayers} cfg={cfgOf(room)} readOnly={!isHost}
         onChange={(m, c) => { void rooms.updateRoomSettings(room.code, p.uid, { maxPlayers: m, cfg: c }); }} />
       {isHost && MATCHMAKING && <Seg value={!!room.public} set={(v) => { void rooms.updateRoomSettings(room.code, p.uid, { public: v }); }} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
+      <div className="h-2 shrink-0" aria-hidden />
       <div className="sticky bottom-0 z-20 -mx-5 flex flex-col gap-2 px-5 pb-3 pt-4" style={{ background: 'var(--k-1a1040)', borderTop: '2px solid var(--g-white-014)' }}>
         {!isHost && <Button variant="gold" size="xl" glow onClick={() => void rooms.setReady(room.code, p.uid, !me?.ready)}>{me?.ready ? 'مش جاهز' : 'أنا جاهز'}</Button>}
         {isHost && <Button variant="gold" size="xl" glow shine disabled={!canStart} onClick={() => void rooms.startRoom(room.code, p.uid)}>ابدأ المباراة</Button>}

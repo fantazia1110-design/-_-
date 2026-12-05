@@ -2,7 +2,9 @@ import { isMine } from '../game/seat';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import { Character, Dallal } from '../art/Characters';
+import { OIcon } from '../art/OnlineIcons';
 import { dallalForCountry } from '../game/prefs';
+import { darkSurface } from '../game/palette';
 import { CornerArt, Eagle, SpecialArt } from '../art/Landmarks';
 import { Avatar, Button, Chip, Coin, Confetti, Currency, Dialog, Die, Stat, TimerBar, useStage } from './kit';
 import { AutoFitText } from './AutoFit';
@@ -159,11 +161,11 @@ export function BuyDialog({ engine }: { engine: Engine }) {
 
   const buttons = (
     <>
-      <Button variant="primary" size="md" disabled={!canCash} onClick={() => engine.chooseBuy('cash')} className="w-full !py-2 !text-[19px]">اشتري كاش 💰</Button>
+      <Button variant="primary" size="md" disabled={!canCash} onClick={() => engine.chooseBuy('cash')} className="w-full !py-2 !text-[19px]"><span className="inline-flex items-center justify-center gap-2"><OIcon name="cash" size={24} />اشتري كاش</span></Button>
       <div className="flex gap-2">
         {engine.settings.installments && <Button variant="gold" disabled={!canInst} onClick={() => engine.chooseBuy('install')} className="flex-1 !py-2">بالتقسيط</Button>}
         {engine.settings.auctions
-          ? <Button variant="gold" onClick={() => engine.chooseBuy('auction')} className="flex-1 !py-2">سيبها للمزاد 🔨</Button>
+          ? <Button variant="gold" onClick={() => engine.chooseBuy('auction')} className="flex-1 !py-2"><span className="inline-flex items-center justify-center gap-1.5"><OIcon name="hammer" size={20} />سيبها للمزاد</span></Button>
           : <Button variant="gold" onClick={close} className="flex-1 !py-2">مش دلوقتي</Button>}
       </div>
     </>
@@ -338,19 +340,19 @@ export function AuctionDialog({ engine }: { engine: Engine }) {
       <div className="relative h-full w-full" dir="rtl">
         <div className="absolute inset-0 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
           <div className="flex h-[58px] items-center gap-3 pl-24 pr-4 text-white" style={{ background: 'var(--th-head-grad)' }}>
-            <span className="flex items-center gap-1.5 rounded-full bg-[var(--c-gold2)] px-4 py-1 text-[18px] font-black text-[var(--c-dark2)] shadow-[0_3px_0_var(--k-b27400)]">🔨 مزاد</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-[var(--c-gold2)] px-4 py-1 text-[18px] font-black text-[var(--c-dark2)] shadow-[0_3px_0_var(--k-b27400)]"><span className="inline-flex items-center gap-1.5"><OIcon name="hammer" size={22} />مزاد</span></span>
             <span className="min-w-0 truncate leading-[1.5] text-[15px] font-extrabold">
               {over ? (sold ? 'المزاد خلص!' : 'المزاد خلص من غير مزايدين') : a.bids === 0 ? `${trigger.name} رفضها · اللي يزوّد أكتر ياخدها` : `آخر مزايدة من ${bidder?.name} · زوّد وخدها!`}
             </span>
           </div>
-          <div className={`flex flex-col gap-1.5 pb-3 ${short ? 'pl-[128px]' : 'pl-[160px]'} pr-4`}>
+          <div className={`scroll-y flex h-full min-h-0 flex-col gap-1.5 overflow-y-auto pb-3 ${short ? 'pl-[128px]' : 'pl-[160px]'} pr-4`}>
             <div className="flex items-center gap-3">
               <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="-mt-1 h-[92px] w-[92px] shrink-0 drop-shadow-lg" />
               <div className="min-w-0 flex-1 leading-tight">
                 <h2 className="font-display text-[34px] font-extrabold">{t.name}</h2>
                 <div className="flex flex-wrap items-center gap-2 text-[14px] font-extrabold">
                   <span>سعرها {pr.num} {pr.unit}</span>
-                  <span className="rounded-lg bg-[var(--k-1c8a40)] px-2 py-0.5 text-[12px] text-white">المزاد بدأ من {fmt(a.start)}</span>
+                  <span className="rounded-lg bg-[var(--c-green)] px-2 py-0.5 text-[12px] text-white">المزاد بدأ من {fmt(a.start)}</span>
                 </div>
               </div>
             </div>
@@ -795,11 +797,11 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
                       key={n}
                       className="flex flex-col items-center rounded-xl px-2 py-1.5 text-center"
                       style={{
-                        background: accent,
+                        background: darkSurface(accent),
                         boxShadow: cur ? '0 0 0 2.5px var(--c-white), 0 4px 10px rgba(0,0,0,.35)' : 'inset 0 0 0 1px rgba(255,255,255,.18)',
                       }}
                     >
-                      <span className="text-[11px] font-bold text-white/80">{n}</span>
+                      <span className="text-[11px] font-bold text-white">{n}</span>
                       <span className="text-[15px] font-black leading-tight text-white">
                         {fmt(Math.round((t.rent * RENT_MULT[i]) / engine.step) * engine.step)}
                       </span>
@@ -807,9 +809,9 @@ export function InspectDialog({ engine, tile, onClose, onBank }: { engine: Engin
                   );
                 })}
               </div>
-              <div className="self-start rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white" style={{ background: accent }}>اجمع كل «{engine.groupName(t.group!)}» والإيجار الأساسي ×2</div>
+              <div className="self-start rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white" style={{ background: darkSurface(accent) }}>اجمع كل «{engine.groupName(t.group!)}» والإيجار الأساسي ×2</div>
               {owner && isMine(engine, owner) && prop.mortgaged && (
-                <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} disabled={owner.money < engine.unmortgageCost(tile)} className="w-full !py-2">💵 فك الرهن بـ {fmt(engine.unmortgageCost(tile))}</Button>
+                <Button variant="gold" onClick={() => { if (engine.unmortgage(tile)) onClose(); }} disabled={owner.money < engine.unmortgageCost(tile)} className="w-full !py-2"><span className="inline-flex items-center justify-center gap-1.5"><OIcon name="coin" size={20} />فك الرهن بـ {fmt(engine.unmortgageCost(tile))}</span></Button>
               )}
               {owner && isMine(engine, owner) && !prop.mortgaged && prop.level === 0 && engine.canManage && (t.group ? engine.groupTiles(t.group).every((g) => (s.props[g.i]?.level ?? 0) === 0) : true) && (
                 <Button variant="dark" onClick={() => { if (onBank) { onClose(); onBank(tile); } else if (engine.mortgage(tile)) onClose(); }} className="w-full !py-2">🏦 ارهن العقار في البنك بـ {fmt(engine.mortgageValue(tile))}</Button>
@@ -889,8 +891,8 @@ export function ResultsDialog({ engine, onExit, onRestart }: { engine: Engine; o
             );
           })()}
           <div className="flex shrink-0 gap-3">
-            <Button variant="gold" size="md" onClick={onRestart} className="flex-1 !py-1.5">🔁 العب تاني</Button>
-            <Button variant="gold" size="md" onClick={onExit} className="flex-1 !py-1.5">🏠 القائمة</Button>
+            <Button variant="gold" size="md" onClick={onRestart} className="flex-1 !py-1.5"><span className="inline-flex items-center justify-center gap-1.5"><OIcon name="repeat" size={20} />العب تاني</span></Button>
+            <Button variant="gold" size="md" onClick={onExit} className="flex-1 !py-1.5"><span className="inline-flex items-center justify-center gap-1.5"><OIcon name="home" size={20} />القائمة</span></Button>
           </div>
         </div>
       </div>
@@ -951,13 +953,13 @@ function CashStep({ label, value, max, step, onChange, availLabel }: { label: st
       <div className="flex items-center gap-1" dir="ltr">
         <button onClick={() => set(value - big)} className={btn}>−{kk(big)}</button>
         <button onClick={() => set(value - step)} className={btn}>−{kk(step)}</button>
-        <input value={value ? value.toLocaleString('en-US') : ''} placeholder="0" inputMode="numeric" onChange={(e) => set(parse(e.target.value))} className="min-w-0 flex-1 rounded-lg border-2 border-[var(--th)]/40 bg-[var(--k-f3f0ff)] px-1 py-0.5 text-center text-[14px] font-black tabular-nums outline-none focus:border-[var(--th)]" />
+        <input value={value ? fmtNum(value) : ''} placeholder="0" inputMode="numeric" onChange={(e) => set(parse(e.target.value))} className="min-w-0 flex-1 rounded-lg border-2 border-[var(--th)]/40 bg-[var(--k-f3f0ff)] px-1 py-0.5 text-center text-[14px] font-black tabular-nums outline-none focus:border-[var(--th)]" />
         <button onClick={() => set(value + step)} className={btn}>+{kk(step)}</button>
         <button onClick={() => set(value + big)} className={btn}>+{kk(big)}</button>
       </div>
       <div className="flex justify-between text-[11px] font-bold" style={{ color: warn ? 'var(--c-red)' : 'var(--c-violet)' }}>
         <button onClick={() => set(max)} className="underline">الكل</button>
-        <span>{warn ? 'ده أكتر من المتاح، اتظبط على أقصى مبلغ: ' : availLabel}{Math.round(max).toLocaleString('en-US')} جنيه</span>
+        <span>{warn ? 'ده أكتر من المتاح، اتظبط على أقصى مبلغ: ' : availLabel}{fmtNum(max)} جنيه</span>
       </div>
     </div>
   );
@@ -1006,7 +1008,7 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
       <Dialog dw={720} dh={470} z={41}>
         <div dir="rtl" className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-[32px] border-[5px] border-[var(--c-violet2)] bg-[var(--c-cream)] p-4 text-[var(--c-ink)] shadow-[0_10px_0_rgba(10,5,50,.5)]">
           <button onClick={close} aria-label="إغلاق" className="btn-3d absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-[var(--c-violet2)] text-xl font-black text-white shadow-[0_3px_0_var(--th-deep)]">✕</button>
-          <h2 className="flex items-center gap-2 font-display text-[24px] font-extrabold"><Avatar id={pc.id} color={pc.color} size={34} />🤝 تفاوض مع {pc.name}</h2>
+          <h2 className="flex items-center gap-2 font-display text-[24px] font-extrabold"><Avatar id={pc.id} color={pc.color} size={34} /><OIcon name="trade" size={26} />تفاوض مع {pc.name}</h2>
           <div ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }} className="flex flex-1 flex-col gap-2 overflow-y-auto rounded-2xl bg-[var(--g-light-60)] p-2">
             {t.thread.map((m, i) => {
               const mineMsg = m.from === me.idx; const who = engine.s.players[m.from];
@@ -1094,7 +1096,7 @@ export function TradeDialog({ engine, onClose }: { engine: Engine; onClose: () =
           {empty ? <div className="py-1 text-center text-[13px] font-bold text-[var(--c-violet)]">اختار حاجة تدّيها أو تاخدها وهيظهر ملخص الصفقة هنا</div> : <DealSummary engine={engine} o={offer} me={me.idx} />}
         </div>
         <div className="flex shrink-0 gap-2">
-          <Button variant="gold" disabled={empty} onClick={send} className="flex-1 !py-2 disabled:![filter:saturate(.5)] disabled:!opacity-60">ابعت العرض 🤝</Button>
+          <Button variant="gold" disabled={empty} onClick={send} className="flex-1 !py-2 disabled:![filter:saturate(.5)] disabled:!opacity-60"><span className="inline-flex items-center justify-center gap-1.5">ابعت العرض<OIcon name="trade" size={20} /></span></Button>
           <Button variant="gold" onClick={close} className="flex-1 !py-2">إلغاء</Button>
         </div>
       </div>
@@ -1251,7 +1253,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
                 <span className="text-[10px] font-bold text-[var(--k-d9c8ff)]">حد الاقتراض (بضمان عقاراتك)</span>
                 <span className="text-[16px] font-black leading-none text-[var(--k-ffdf6b)]">{fmt(engine.loanLimit(me.idx))}</span>
                 <Button variant="gold" disabled={!engine.canManage} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.takeLoan(me.idx, engine.loanLimit(me.idx))} className="!px-3 !py-1 !text-[12px]">⚡ اقترض</Button>
-                <span className="text-[9.5px] font-bold text-[var(--k-d9c8ff)]">فايدة {LOAN_INTEREST_PCT}% كل لفة · بيتسدد تلقائي لما يكفي</span>
+                <span className="text-[length:var(--g-fs-9-5)] font-bold text-[var(--k-d9c8ff)]">فايدة {LOAN_INTEREST_PCT}% كل لفة · بيتسدد تلقائي لما يكفي</span>
               </div>
             ) : (
               <div className="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-[var(--g-white-10)] px-2 text-center text-[11px] font-bold leading-snug text-[var(--k-d9c8ff)]">محتاج عقارات غير مرهونة ومخلّصة الأقساط عشان تقترض</div>
@@ -1303,7 +1305,7 @@ export function BankDialog({ engine, focus, onClose }: { engine: Engine; focus: 
               return (
                 <div key={k} className="flex items-center gap-2 rounded-xl bg-[var(--k-fff6d9)] px-2 py-1.5 text-[var(--c-ink)] shadow-[0_2px_4px_rgba(0,0,0,.35)]">
                   <span className="min-w-0 truncate leading-[1.5] text-[12.5px] font-black">{engine.board[k].name}</span>
-                  <span className="text-[11px] font-bold text-[var(--k-b06a00)]">باقي {st.debt!.left} أقساط · {fmt(st.debt!.amount)} للقسط</span>
+                  <span className="text-[11px] font-bold text-[var(--k-96550a)]">باقي {st.debt!.left} أقساط · {fmt(st.debt!.amount)} للقسط</span>
                   <span className="mr-auto" />
                   <Button variant="gold" disabled={!engine.canManage || me.money < total} title={engine.canManage ? undefined : 'متاح في دورك قبل رمي النرد'} onClick={() => engine.payoffDebt(k)} className="!px-2 !py-0.5 !text-[10.5px]">⚡ سداد مبكر {fmt(total)}</Button>
                 </div>
