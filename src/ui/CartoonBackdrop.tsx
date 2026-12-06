@@ -57,7 +57,7 @@ export function CartoonBackdrop({ pyramids = 'center' }: { pyramids?: 'center' |
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 select-none overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 select-none overflow-hidden"
       style={{ background: 'linear-gradient(180deg,#1a0633 0%,#26104c 34%,#341566 64%,#47208a 100%)' }}
     >
       {/* شمس */}
