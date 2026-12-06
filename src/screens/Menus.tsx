@@ -4,7 +4,7 @@ import { assignColors, skinOf, mixColor, freeColor } from '../game/palette';
 import { useEffect, useRef, useState } from 'react';
 import { OIcon, Glyph } from '../art/OnlineIcons';
 import type { GlyphName } from '../art/OnlineIcons';
-import { Character, Dallal } from '../art/Characters';
+import { Character, Dallal, charExpSrc } from '../art/Characters';
 import { BankLogo, CityIllustration, PropertyArt } from '../art/Landmarks';
 import { Avatar, Button, Card, Chip, Coin, Confetti, Currency, Dialog, Die, IconButton, PlayerBadge, ProgressBar, PropertyCard, Stat, TimerBar, Toast0, Toggle, useStage } from '../ui/kit';
 import { CHARS, RENT_GROWTH_PCT, TILES } from '../game/data';
@@ -22,6 +22,7 @@ import { getPrefs } from '../game/prefs';
 
 const MOODS: Mood[] = ['idle', 'cheer', 'wow', 'sad', 'win', 'lose'];
 const MOOD_AR: Record<Mood, string> = { idle: 'هادي', cheer: 'احتفال', wow: 'دهشة', sad: 'حزن', win: 'فوز', lose: 'خسارة' };
+const EXPS: [('neutral'|'wow'|'sad'|'win'|'lose'), string][] = [['neutral','احتمال'],['wow','دهشة'],['sad','حزن'],['win','فوز'],['lose','خسارة']];
 
 /* ------------------------------ how to play ------------------------------ */
 function HowTo({ onClose }: { onClose: () => void }) {
@@ -259,6 +260,7 @@ export function Setup({ mode, country, onBack, onStart }: {
 
   const chosen = CHARS.find((c) => c.id === sel)!;
   const [tx, setTx] = useState(0);
+  const [exp, setExp] = useState<'neutral'|'cheer'|'wow'|'sad'|'win'|'lose'>('neutral');
   const stageS = useStage();
   const smallS = stageS.h < 720;
   const curColor = myColor ?? chosen.color;
@@ -455,7 +457,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                   >
                     <div className="a-pop btn-3d relative flex w-full flex-col items-center gap-3 rounded-3xl p-3" style={{ color: '#FFFFFF', background: `linear-gradient(160deg, ${curColor}, ${curDark})`, boxShadow: `0 0 0 4px var(--c-white), 0 8px 0 ${curSkin.dark}` }}>
                       <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>
-                      <span className="flex w-full items-center justify-center leading-none"><Character id={sel} mood="cheer" size={smallS ? 96 : 120} /></span>
+                      <span className="flex w-full items-center justify-center leading-none"><img src={charExpSrc(sel, exp)} alt="" draggable={false} style={{ height: smallS ? 168 : 232, width: 'auto', maxWidth: '100%', objectFit: 'contain' }} /></span>
                       <span className="flex w-full flex-col items-center gap-3 rounded-2xl p-3" style={{ background: curSkin.deep, boxShadow: `inset 0 0 0 2px ${curColor}` }}>
                         <span className="w-full text-center font-display text-xl font-extrabold leading-tight break-words" style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0,0,0,.45)' }}>{myName.trim() ? myName.trim() : chosen.name}</span>
                         <span className="w-full text-center text-[length:var(--g-fs-11)] font-bold leading-tight" style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0,0,0,.45)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{chosen.bio}</span>
@@ -470,15 +472,18 @@ export function Setup({ mode, country, onBack, onStart }: {
                   ))}
                 </div>
               </div>
-              <Card tone="glass" className="flex items-center gap-4 p-4">
-                <Avatar id={sel} size={44} mood="win" still={false} />
-                <div className="min-w-0 flex-1">
+              <Card tone="glass" className="flex flex-col gap-3 p-4">
+                <div className="flex items-center gap-2">
+                  <Avatar id={sel} size={40} still />
                   <div className="text-sm font-black">تعبيرات {chosen.name}</div>
-                  <div className="mt-2 flex flex-wrap gap-3">
-                    {MOODS.filter((m) => m !== 'idle').map((m) => (
-                      <span key={m} className="flex flex-col items-center"><Character id={sel} mood={m} size={40} crop="face" /><span className="text-[length:var(--g-fs-10)] font-bold text-white/70">{MOOD_AR[m]}</span></span>
-                    ))}
-                  </div>
+                </div>
+                <div className="flex w-full flex-wrap items-start justify-center gap-3">
+                  {EXPS.map(([m, label]) => (
+                    <button key={m} onClick={() => { sfx.click(); setExp(m); }} aria-pressed={exp === m} aria-label={`تعبير ${label}`} className="btn-3d flex flex-col items-center gap-1 rounded-2xl p-1.5" style={{ background: exp === m ? 'rgba(245,185,20,.18)' : 'rgba(255,255,255,.06)', boxShadow: exp === m ? '0 0 0 2px var(--c-gold)' : '0 0 0 1px rgba(255,255,255,.18)' }}>
+                      <img src={charExpSrc(sel, m)} alt="" draggable={false} style={{ height: 82, width: 'auto', objectFit: 'contain' }} />
+                      <span className="text-[length:var(--g-fs-10)] font-black" style={{ color: exp === m ? 'var(--c-gold)' : 'rgba(255,255,255,.8)' }}>{label}</span>
+                    </button>
+                  ))}
                 </div>
               </Card>
               <Card tone="glass" className="flex items-center gap-4 p-4">

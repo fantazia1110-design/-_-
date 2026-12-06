@@ -591,6 +591,33 @@ const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 /** مسار صورة الشخصية (نفس المصدر اللي بيستخدمه كل رسم) */
 export const charPortraitSrc = (id: CharId, mood: Mood = 'idle') => char3dSrc(id, mood);
 
+/** تعبيرات v2 لكل الـ20 شخصية: وش + زاوية الراس + الكتفين والإيدين، 512×640 شفافة */
+export type ExpKey = 'neutral' | 'cheer' | 'wow' | 'sad' | 'win' | 'lose';
+export const CHAR_EXP: Record<string, Partial<Record<ExpKey, string>>> = {
+  youssef: { neutral: 'images/chars/youssef_neutral_exp.webp', cheer: 'images/chars/youssef_cheer_exp.webp', wow: 'images/chars/youssef_wow_exp.webp', sad: 'images/chars/youssef_sad_exp.webp', win: 'images/chars/youssef_win_exp.webp', lose: 'images/chars/youssef_lose_exp.webp' },
+  layla: { neutral: 'images/chars/layla_neutral_exp.webp', cheer: 'images/chars/layla_cheer_exp.webp', wow: 'images/chars/layla_wow_exp.webp', sad: 'images/chars/layla_sad_exp.webp', win: 'images/chars/layla_win_exp.webp', lose: 'images/chars/layla_lose_exp.webp' },
+  karim: { neutral: 'images/chars/karim_neutral_exp.webp', cheer: 'images/chars/karim_cheer_exp.webp', wow: 'images/chars/karim_wow_exp.webp', sad: 'images/chars/karim_sad_exp.webp', win: 'images/chars/karim_win_exp.webp', lose: 'images/chars/karim_lose_exp.webp' },
+  mona: { neutral: 'images/chars/mona_neutral_exp.webp', cheer: 'images/chars/mona_cheer_exp.webp', wow: 'images/chars/mona_wow_exp.webp', sad: 'images/chars/mona_sad_exp.webp', win: 'images/chars/mona_win_exp.webp', lose: 'images/chars/mona_lose_exp.webp' },
+  nabawia: { neutral: 'images/chars/nabawia_neutral_exp.webp', cheer: 'images/chars/nabawia_cheer_exp.webp', wow: 'images/chars/nabawia_wow_exp.webp', sad: 'images/chars/nabawia_sad_exp.webp', win: 'images/chars/nabawia_win_exp.webp', lose: 'images/chars/nabawia_lose_exp.webp' },
+  sayed: { neutral: 'images/chars/sayed_neutral_exp.webp', cheer: 'images/chars/sayed_cheer_exp.webp', wow: 'images/chars/sayed_wow_exp.webp', sad: 'images/chars/sayed_sad_exp.webp', win: 'images/chars/sayed_win_exp.webp', lose: 'images/chars/sayed_lose_exp.webp' },
+  fouad: { neutral: 'images/chars/fouad_neutral_exp.webp', cheer: 'images/chars/fouad_cheer_exp.webp', wow: 'images/chars/fouad_wow_exp.webp', sad: 'images/chars/fouad_sad_exp.webp', win: 'images/chars/fouad_win_exp.webp', lose: 'images/chars/fouad_lose_exp.webp' },
+  nadia: { neutral: 'images/chars/nadia_neutral_exp.webp', cheer: 'images/chars/nadia_cheer_exp.webp', wow: 'images/chars/nadia_wow_exp.webp', sad: 'images/chars/nadia_sad_exp.webp', win: 'images/chars/nadia_win_exp.webp', lose: 'images/chars/nadia_lose_exp.webp' },
+  omar: { neutral: 'images/chars/omar_neutral_exp.webp', cheer: 'images/chars/omar_cheer_exp.webp', wow: 'images/chars/omar_wow_exp.webp', sad: 'images/chars/omar_sad_exp.webp', win: 'images/chars/omar_win_exp.webp', lose: 'images/chars/omar_lose_exp.webp' },
+  sherine: { neutral: 'images/chars/sherine_neutral_exp.webp', cheer: 'images/chars/sherine_cheer_exp.webp', wow: 'images/chars/sherine_wow_exp.webp', sad: 'images/chars/sherine_sad_exp.webp', win: 'images/chars/sherine_win_exp.webp', lose: 'images/chars/sherine_lose_exp.webp' },
+  hamada: { neutral: 'images/chars/hamada_neutral_exp.webp', cheer: 'images/chars/hamada_cheer_exp.webp', wow: 'images/chars/hamada_wow_exp.webp', sad: 'images/chars/hamada_sad_exp.webp', win: 'images/chars/hamada_win_exp.webp', lose: 'images/chars/hamada_lose_exp.webp' },
+  tarek: { neutral: 'images/chars/tarek_neutral_exp.webp', cheer: 'images/chars/tarek_cheer_exp.webp', wow: 'images/chars/tarek_wow_exp.webp', sad: 'images/chars/tarek_sad_exp.webp', win: 'images/chars/tarek_win_exp.webp', lose: 'images/chars/tarek_lose_exp.webp' },
+  gaber: { neutral: 'images/chars/gaber_neutral_exp.webp', cheer: 'images/chars/gaber_cheer_exp.webp', wow: 'images/chars/gaber_wow_exp.webp', sad: 'images/chars/gaber_sad_exp.webp', win: 'images/chars/gaber_win_exp.webp', lose: 'images/chars/gaber_lose_exp.webp' },
+  omali: { neutral: 'images/chars/omali_neutral_exp.webp', cheer: 'images/chars/omali_cheer_exp.webp', wow: 'images/chars/omali_wow_exp.webp', sad: 'images/chars/omali_sad_exp.webp', win: 'images/chars/omali_win_exp.webp', lose: 'images/chars/omali_lose_exp.webp' },
+  hala: { neutral: 'images/chars/hala_neutral_exp.webp', cheer: 'images/chars/hala_cheer_exp.webp', wow: 'images/chars/hala_wow_exp.webp', sad: 'images/chars/hala_sad_exp.webp', win: 'images/chars/hala_win_exp.webp', lose: 'images/chars/hala_lose_exp.webp' },
+  hesham: { neutral: 'images/chars/hesham_neutral_exp.webp', cheer: 'images/chars/hesham_cheer_exp.webp', wow: 'images/chars/hesham_wow_exp.webp', sad: 'images/chars/hesham_sad_exp.webp', win: 'images/chars/hesham_win_exp.webp', lose: 'images/chars/hesham_lose_exp.webp' },
+  tamer: { neutral: 'images/chars/tamer_neutral_exp.webp', cheer: 'images/chars/tamer_cheer_exp.webp', wow: 'images/chars/tamer_wow_exp.webp', sad: 'images/chars/tamer_sad_exp.webp', win: 'images/chars/tamer_win_exp.webp', lose: 'images/chars/tamer_lose_exp.webp' },
+  nour: { neutral: 'images/chars/nour_neutral_exp.webp', cheer: 'images/chars/nour_cheer_exp.webp', wow: 'images/chars/nour_wow_exp.webp', sad: 'images/chars/nour_sad_exp.webp', win: 'images/chars/nour_win_exp.webp', lose: 'images/chars/nour_lose_exp.webp' },
+  abdo: { neutral: 'images/chars/abdo_neutral_exp.webp', cheer: 'images/chars/abdo_cheer_exp.webp', wow: 'images/chars/abdo_wow_exp.webp', sad: 'images/chars/abdo_sad_exp.webp', win: 'images/chars/abdo_win_exp.webp', lose: 'images/chars/abdo_lose_exp.webp' },
+  suaad: { neutral: 'images/chars/suaad_neutral_exp.webp', cheer: 'images/chars/suaad_cheer_exp.webp', wow: 'images/chars/suaad_wow_exp.webp', sad: 'images/chars/suaad_sad_exp.webp', win: 'images/chars/suaad_win_exp.webp', lose: 'images/chars/suaad_lose_exp.webp' },
+};
+/** مسار صورة التعبير الجديدة (نفس الشخصية بهيئة مختلفة) */
+export const charExpSrc = (id: string, exp: ExpKey = 'neutral') => asset(CHAR_EXP[id]?.[exp] ?? CHAR_EXP[id]?.neutral ?? '');
+
 /** نفس واجهة CharacterClassic لكن بيرسم البورتريه 3D، كل الاستخدامات (أفاتار، منيو، مزاد) تترقى تلقائيًا */
 export function Character({
   id, mood = 'idle', size = 96, crop = 'bust', className = '', still = false,
