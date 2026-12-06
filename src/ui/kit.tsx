@@ -79,7 +79,7 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
         <span className="block text-base font-extrabold">{label}</span>
         {hint && <span className="block text-xs text-white/60">{hint}</span>}
       </span>
-      <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? 'bg-[var(--k-2fcb64)]' : 'bg-[var(--g-white-25)]'}`}>
+      <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? 'bg-[var(--c-gold)]' : 'bg-[#2b1a66] ring-1 ring-white/35'}`}>
         <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? 'right-0.5' : 'right-[1.375rem]'}`} />
       </span>
     </button>

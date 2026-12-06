@@ -24,6 +24,8 @@ type Tab = 'me' | 'friends' | 'play';
 const TABS: [Tab, string, OnlineIconName][] = [['play', 'الغرف', 'online'], ['friends', 'أصحابي', 'friends'], ['me', 'حسابي', 'profile']];
 const PRIZE_ICON: OnlineIconName[] = ['dice', 'crown', 'level', 'gift', 'level', 'level', 'users'];
 const TASK_ICON: Record<string, OnlineIconName> = { 't-play': 'dice', 't-win': 'crown', 't-gift': 'gift' };
+/** زرار موف بنفس الحد التحتاني والهالة زي «ابدأ اللعب» */
+const BTN3D = { background: 'linear-gradient(180deg,#8b5cf6,#5b21b6)', color: '#fff', boxShadow: '0 0 0 10px rgba(139,92,246,.13), 0 6px 0 #2a1160' } as const;
 const Coins = ({ k }: { k: number }) => <span className="inline-flex items-center gap-1"><IconCoin size={16} />{fmt(k / 1000)}ك</span>;
 /** عنوان كارت بأيقونة 3D */
 const Head = ({ icon, children, right }: { icon: OnlineIconName; children: React.ReactNode; right?: React.ReactNode }) => (
@@ -442,9 +444,9 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
     <Card tone="glass" className="flex items-center gap-4 p-4">
       <OIcon name="edit" size={26} />
       <div className="min-w-0 flex-1">
-        <div className="mb-2 text-sm font-black">اسمك في اللعبة</div>
+        <div className="mb-2 text-[length:var(--g-fs-15)] font-black text-[var(--c-gold)]">اسمك في اللعبة</div>
         <input value={myName} onChange={(e) => { nameEdited.current = true; setMyName(e.target.value.slice(0, 16)); }} placeholder="أنت" maxLength={16} aria-label="اسمك في اللعبة"
-          className="w-full rounded-xl bg-[#1b1340] px-2.5 py-1.5 text-[length:var(--g-fs-14)] font-black text-white outline-none placeholder:text-white/50 focus:ring-2 focus:ring-[var(--c-gold2)]" />
+          className="w-full rounded-2xl border-2 border-white bg-[#1b1340] px-3 py-2.5 text-[length:var(--g-fs-20)] font-black text-white outline-none placeholder:text-white/50 focus:ring-2 focus:ring-[var(--c-gold2)]" />
         <p className="mt-2 text-[length:var(--g-fs-11)] font-bold text-white/85">الشخصية واللون والإعدادات بتتحدد جوه الغرفة مع اللاعبين.</p>
       </div>
     </Card>
@@ -485,7 +487,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-display min-w-0 flex-1 whitespace-nowrap text-[length:var(--g-fs-20)] font-extrabold leading-none text-[var(--c-gold)]">غرفة <b className="tracking-widest">{room.code}</b></h3>
         <Chip color="var(--c-panel)">{room.players.length}/{room.maxPlayers} لاعبين</Chip>
-        <Button size="xs" variant="primary" onClick={() => { void rooms.leaveRoom(room.code, p.uid); forgetRoom(); setCode(''); setRoom(null); }}>خروج</Button>
+        <button type="button" onClick={() => { void rooms.leaveRoom(room.code, p.uid); forgetRoom(); setCode(''); setRoom(null); }} className="inline-flex items-center rounded-full px-3 py-0.5 text-xs font-extrabold" style={{ background: 'var(--c-white)', color: '#5b21b6', border: '1.5px solid #5b21b633' }}>خروج</button>
       </div>
       <Card tone="glass" className="flex flex-col gap-2 p-4">
         {room.players.map((x) => (
@@ -495,7 +497,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
             <Chip color={x.ready || x.isBot ? 'var(--c-green)' : 'var(--k-6b5fa0)'}>{x.ready || x.isBot ? 'جاهز' : 'مش جاهز'}</Chip>
           </div>
         ))}
-        {isHost && <Button variant="primary" disabled={room.players.length >= room.maxPlayers} onClick={() => void rooms.addBotToRoom(room.code, p.uid, CHARS.map((c) => c.id).find((c) => !room.players.some((x) => x.charId === c)) ?? 'mona')}>أضف كمبيوتر</Button>}
+        {isHost && <button type="button" disabled={room.players.length >= room.maxPlayers} onClick={() => void rooms.addBotToRoom(room.code, p.uid, CHARS.map((c) => c.id).find((c) => !room.players.some((x) => x.charId === c)) ?? 'mona')} className="w-full rounded-2xl border-2 border-dashed px-3 py-3 text-[length:var(--g-fs-15)] font-black disabled:opacity-55" style={{ borderColor: 'var(--c-gold)', background: '#2b1a66', color: 'var(--c-gold)' }}>＋ أضف كمبيوتر</button>}
       </Card>
       {charPicker}
       <ChatBox code={room.code} meUid={p.uid} meName={me?.name ?? p.name} />
@@ -523,7 +525,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
       {room ? lobby : (
         <>
           {nameCard}
-          {saved && <Button className="w-full" variant="primary" onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button>}
+          {saved && <Button className="w-full" variant="primary" style={BTN3D} onClick={() => { sfx.click(); enter(saved); }}>رجّعني للمباراة ({saved})</Button>}
           {quickOnly ? (
             <>
           <Button variant="gold" size="xl" glow shine className="w-full" disabled={busy} onClick={() => void quick()}><span className="flex items-center justify-center gap-2"><OIcon name="room" size={26} />العب مع ناس غريبة</span></Button>
@@ -536,7 +538,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
             <div className="flex gap-2">
               <input dir="ltr" value={join} onChange={(e) => setJoin(e.target.value.toUpperCase().slice(0, 6))} placeholder="كود الغرفة"
                 className="min-w-0 flex-1 rounded-xl bg-[#1b1340] px-3 py-2 text-center text-[length:var(--g-fs-18)] font-black tracking-widest text-white outline-none placeholder:text-white/50 focus:ring-2 focus:ring-[var(--c-gold2)]" />
-              <Button variant="primary" onClick={async () => { sfx.click(); try { await rooms.joinRoom(named, join, char); enter(join); } catch (e) { err(e); } }}>انضم</Button>
+              <Button variant="primary" style={BTN3D} onClick={async () => { sfx.click(); try { await rooms.joinRoom(named, join, char); enter(join); } catch (e) { err(e); } }}>انضم</Button>
             </div>
           </Card>
           {!creating ? (

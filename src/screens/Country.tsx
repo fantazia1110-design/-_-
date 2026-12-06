@@ -18,6 +18,7 @@ import { extraThumbUrl } from '../game/extra-images';
 import { regionCount } from '../ui/RegionGroups';
 import { TOURS, tourOf } from '../game/tours';
 import { CartoonBackdrop } from '../ui/CartoonBackdrop';
+import { Title3D } from '../ui/Title3D';
 
 const GROUP_COLORS: Record<string, string> = {
   sky: '#38bdf8', red: '#f87171', orange: '#fb923c', teal: '#2dd4bf',
@@ -66,9 +67,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
         <div className="flex shrink-0 items-center gap-[var(--sp-2)]">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <div className="flex min-w-0 flex-1 flex-col">
-            <h2 className="font-display text-[26px] font-extrabold leading-none text-white sm:text-[34px]" style={{ textShadow: '0 3px 0 #2a1470, 2px 0 0 #2a1470, -2px 0 0 #2a1470, 0 -2px 0 #2a1470' }}>
-              اختار الطور
-            </h2>
+            <Title3D size="lg">اختار الطور</Title3D>
             <span className="mt-[var(--sp-1)] text-[12px] font-extrabold leading-tight text-[#e6d9ff]">
               كل طور وأسعاره. بص قبل ما تبدأ
             </span>

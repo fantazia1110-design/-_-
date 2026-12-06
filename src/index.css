@@ -509,17 +509,17 @@ input { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) { .rent-hit { animation: none; } }
 
 /* ===== حركة أزرار اللوبي فقط: hover + ضغط (الألوان والأحجام زي ما هي) ===== */
-[data-screen]:not([data-screen="match"]) button:not(:disabled) {
+[data-screen] button:not(:disabled) {
   transition: transform .13s ease, filter .13s ease, box-shadow .13s ease;
   will-change: transform;
 }
 @media (hover: hover) and (pointer: fine) {
-  [data-screen]:not([data-screen="match"]) button:not(:disabled):hover {
+  [data-screen] button:not(:disabled):hover {
     transform: translateY(-3px);
     filter: brightness(1.09) saturate(1.06) drop-shadow(0 7px 12px rgba(255, 214, 64, .38));
   }
 }
-[data-screen]:not([data-screen="match"]) button:not(:disabled):active {
+[data-screen] button:not(:disabled):active {
   transform: translateY(4px);
   box-shadow: none !important;
   filter: brightness(.93);

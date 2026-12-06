@@ -177,7 +177,7 @@ export function Combobox({
         onKeyDown={onTriggerKey}
         className={`btn-3d flex w-full items-center gap-2 rounded-2xl px-2.5 py-1.5 text-right ${compact ? '' : 'min-h-[50px]'} ${disabled ? 'cursor-not-allowed opacity-55' : ''}`}
         style={dark
-          ? { background: 'rgba(255,255,255,.14)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,.28)', color: 'var(--c-white)' }
+          ? { background: '#2b1a66', boxShadow: 'inset 0 0 0 2px #ffffff', color: 'var(--c-white)' }
           : { background: 'var(--c-cream)', boxShadow: '0 0 0 3px var(--c-panel), 0 4px 0 var(--k-b9a77a)', color: 'var(--c-ink)' }}
       >
         {current?.icon}
