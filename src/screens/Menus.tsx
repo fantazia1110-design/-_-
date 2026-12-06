@@ -457,7 +457,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                   >
                     <div className="a-pop btn-3d relative flex w-full flex-col items-center gap-3 rounded-3xl p-3" style={{ color: '#FFFFFF', background: `linear-gradient(160deg, ${curColor}, ${curDark})`, boxShadow: `0 0 0 4px var(--c-white), 0 8px 0 ${curSkin.dark}` }}>
                       <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>
-                      <span className="flex w-full items-center justify-center leading-none"><img src={charExpSrc(sel, exp)} alt="" draggable={false} style={{ height: smallS ? 168 : 232, width: 'auto', maxWidth: '100%', objectFit: 'contain' }} /></span>
+                      <span className="flex w-full items-center justify-center leading-none"><img src={charExpSrc(sel, exp)} alt="" draggable={false} style={{ width: '58%', maxWidth: 260, height: 'auto', objectFit: 'contain' }} /></span>
                       <span className="flex w-full flex-col items-center gap-3 rounded-2xl p-3" style={{ background: curSkin.deep, boxShadow: `inset 0 0 0 2px ${curColor}` }}>
                         <span className="w-full text-center font-display text-xl font-extrabold leading-tight break-words" style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0,0,0,.45)' }}>{myName.trim() ? myName.trim() : chosen.name}</span>
                         <span className="w-full text-center text-[length:var(--g-fs-11)] font-bold leading-tight" style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0,0,0,.45)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{chosen.bio}</span>
