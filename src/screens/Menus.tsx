@@ -331,7 +331,7 @@ export function Setup({ mode, country, onBack, onStart }: {
   return (
     <div className="scroll-y relative h-full w-full" dir="rtl">
       <CartoonBackdrop />
-      <div className="a-slide-up relative mx-auto flex min-h-0 max-w-[1100px] flex-col gap-6 px-5 py-6 landscape:flex-row landscape:items-start landscape:gap-8 landscape:px-8">
+      <div className="a-slide-up relative mx-auto flex min-h-0 max-w-[1100px] flex-col gap-6 px-5 pb-16 pt-6 landscape:flex-row landscape:items-start landscape:gap-8 landscape:px-8">
         <div className="flex flex-1 flex-col gap-5">
           <div className="flex items-center gap-4 pb-1">
             <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
