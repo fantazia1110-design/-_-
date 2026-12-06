@@ -207,7 +207,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
               )}
             </div>
           )}
-          <Button variant="gold" size={short ? 'lg' : 'xl'} glow shine onClick={() => { sfx.click(); onPlay(); }} style={{ background: 'linear-gradient(180deg,#8b5cf6 0%,#5b21b6 100%)', color: '#ffffff', boxShadow: '0 5px 0 #3b1a7a' }} className="w-full max-w-[340px]">◀ ابدأ اللعب</Button>
+          <Button variant="gold" size={short ? 'lg' : 'xl'} shine onClick={() => { sfx.click(); onPlay(); }} style={{ background: 'linear-gradient(180deg,#8b5cf6 0%,#5b21b6 100%)', color: '#ffffff', boxShadow: '0 0 0 12px rgba(139,92,246,.16), 0 6px 0 #3b1a7a' }} className="w-full max-w-[340px]">◀ ابدأ اللعب</Button>
           <div className="grid w-full max-w-[340px] grid-cols-2 gap-3.5 pt-1.5">
             {onProfile && <Button variant="gold" size="md" onClick={() => { sfx.click(); onProfile(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><OIcon name="profile" size={24} />حسابي</span></Button>}
             {onFriends && <Button variant="gold" size="md" onClick={() => { sfx.click(); onFriends(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><OIcon name="friends" size={24} />أصحابي</span></Button>}
