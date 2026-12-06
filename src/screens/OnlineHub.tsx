@@ -1,3 +1,4 @@
+import { Title3D } from '../ui/Title3D';
 import { rememberedRoom, forgetRoom } from '../online/resume';
 import { useEffect, useRef, useState } from 'react';
 import { Button, Card, Chip, IconButton, ProgressBar, Toggle } from '../ui/kit';
@@ -26,7 +27,7 @@ const TASK_ICON: Record<string, OnlineIconName> = { 't-play': 'dice', 't-win': '
 const Coins = ({ k }: { k: number }) => <span className="inline-flex items-center gap-1"><IconCoin size={16} />{fmt(k / 1000)}ك</span>;
 /** عنوان كارت بأيقونة 3D */
 const Head = ({ icon, children, right }: { icon: OnlineIconName; children: React.ReactNode; right?: React.ReactNode }) => (
-  <div className="mb-3 flex items-center gap-2"><OIcon name={icon} size={30} /><h3 className="flex-1 text-[length:var(--g-fs-18)] font-black text-white">{children}</h3>{right}</div>
+  <div className="mb-3 flex items-center gap-2"><OIcon name={icon} size={30} /><div className="flex-1"><Title3D size="md">{children}</Title3D></div>{right}</div>
 );
 /** hub = المركز كله بتابات · profile / friends = صفحات مستقلة تتفتح من القائمة الرئيسية */
 export type HubView = 'hub' | 'profile' | 'friends' | 'quick';
@@ -61,7 +62,7 @@ export function OnlineHub({ onBack, onStart, view = 'hub' }: { onBack: () => voi
       <div className="relative mx-auto flex min-h-full w-full max-w-[520px] flex-col gap-5 px-5 py-6 md:max-w-[860px] md:justify-center">
         <div className="flex items-center gap-2">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
-          <h2 className="font-display min-w-0 flex-1 text-[length:var(--g-fs-24)] font-extrabold leading-none text-[var(--c-gold)] sm:text-[length:var(--g-fs-30)]">{VIEW_TITLE[view]}</h2>
+          <Title3D className="min-w-0 flex-1">{VIEW_TITLE[view]}</Title3D>
         </div>
 
         {view === 'hub' && <div className="flex gap-2 overflow-x-auto">
@@ -452,7 +453,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
   const charPicker = !room ? null : (
     <>
       <div className="flex flex-col gap-2">
-        <h3 className="font-display text-[length:var(--g-fs-20)] font-extrabold leading-none text-[var(--c-gold)]">اختار شخصيتك ولونك</h3>
+        <Title3D size="md">اختار شخصيتك ولونك</Title3D>
         <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/85">تقدر تختار نفس شخصية لاعب تاني، بس لونك لازم يختلف عنه</p>
       </div>
       <div className="grid grid-cols-2 gap-4 pt-2">
@@ -499,7 +500,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
       {charPicker}
       <ChatBox code={room.code} meUid={p.uid} meName={me?.name ?? p.name} />
       <div className="flex flex-col gap-2">
-        <h3 className="font-display text-[length:var(--g-fs-20)] font-extrabold leading-none text-[var(--c-gold)]">{isHost ? 'إعدادات الغرفة (انت اللي بتحدد)' : 'إعدادات الغرفة (صاحب الغرفة بيحددها)'}</h3>
+        <Title3D size="md">{isHost ? 'إعدادات الغرفة (انت اللي بتحدد)' : 'إعدادات الغرفة (صاحب الغرفة بيحددها)'}</Title3D>
       </div>
       <CountryBlock countryId={cfgOf(room).countryId} readOnly={!isHost}
         onChange={(id) => { void rooms.updateRoomSettings(room.code, p.uid, { maxPlayers: room.maxPlayers, cfg: { ...cfgOf(room), countryId: id, startCash: countryOf(id).economy.startingBalance } }); }} />
@@ -531,7 +532,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
           ) : (
             <>
           <Card tone="glass" className="flex flex-col gap-2 p-4">
-            <div className="text-sm font-black">انضم بكود غرفة</div>
+            <Title3D size="md">انضم بكود غرفة</Title3D>
             <div className="flex gap-2">
               <input dir="ltr" value={join} onChange={(e) => setJoin(e.target.value.toUpperCase().slice(0, 6))} placeholder="كود الغرفة"
                 className="min-w-0 flex-1 rounded-xl bg-[#1b1340] px-3 py-2 text-center text-[length:var(--g-fs-18)] font-black tracking-widest text-white outline-none placeholder:text-white/50 focus:ring-2 focus:ring-[var(--c-gold2)]" />
@@ -543,7 +544,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
           ) : (
             <>
               <div className="flex flex-col gap-2">
-                <h3 className="font-display text-[length:var(--g-fs-20)] font-extrabold leading-none text-[var(--c-gold)]">دولتك ومحافظتك</h3>
+                <Title3D size="md">دولتك ومحافظتك</Title3D>
                 <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/85">انت اللي بتحدد كل إعدادات الغرفة</p>
               </div>
               <CountryBlock countryId={cfg.countryId} onChange={(id) => setCfg({ ...cfg, countryId: id, startCash: countryOf(id).economy.startingBalance })} />

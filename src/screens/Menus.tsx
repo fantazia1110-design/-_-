@@ -1,3 +1,4 @@
+import { Title3D } from '../ui/Title3D';
 import { ColorSwatches } from '../ui/ColorSwatches';
 import { assignColors, skinOf, mixColor, textOn, freeColor } from '../game/palette';
 import { useEffect, useRef, useState } from 'react';
@@ -122,7 +123,7 @@ function HowTo({ onClose }: { onClose: () => void }) {
     <Dialog dw={mob ? Math.max(300, st.w - 20) : 760} dh={mob ? Math.max(430, st.h - 40) : 500} fitMaxVh={mob ? 0 : 0.85} z={60}>
       <div dir="rtl" className="flex h-full w-full flex-col overflow-hidden rounded-3xl border-2 border-[var(--c-gold)]/60 bg-[linear-gradient(180deg,#1a1233_0%,#120c26_55%,#0d0919_100%)] p-4 text-[var(--c-cream)] shadow-[0_18px_60px_rgba(0,0,0,0.55)]">
         <div className="flex shrink-0 items-center justify-between">
-          <h2 className="font-display text-[length:var(--g-fs-30)] font-extrabold text-[var(--c-gold)]">طريقة اللعب</h2>
+          <Title3D>طريقة اللعب</Title3D>
           <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border border-[var(--c-gold)]/50 text-base font-black text-[var(--c-gold)]">✕</button>
         </div>
         <div className="relative mt-2 flex min-h-0 flex-1 flex-col">
@@ -371,7 +372,7 @@ export function Setup({ mode, country, onBack, onStart }: {
           <div className="flex items-center gap-4 pb-1">
             <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
             <div className="min-w-0">
-              <h2 className="font-display text-[length:var(--g-fs-32)] font-extrabold leading-none text-[var(--c-gold)]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
+              <Title3D>{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</Title3D>
               <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته، الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر، اختار شخصيتك ومستوى المنافس'}</p>
               <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--g-white-12)] px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ring-1 ring-white/15" style={{ color: tour.glow }}>
                 <Glyph name="map" size={18} className="inline-block align-[-3px]" /> {tour.nameAr}

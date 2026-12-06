@@ -1,3 +1,4 @@
+import { Title3D } from '../ui/Title3D';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { Character } from '../art/Characters';
@@ -90,7 +91,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
         <div className="flex shrink-0 items-center gap-[var(--sp-2)]">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <div className="flex min-w-0 flex-1 flex-col">
-            <h2 className="font-display text-[26px] font-extrabold leading-[1.05] text-[var(--c-gold)] sm:text-[34px]" style={{ textShadow: '0 3px 0 #7a1fb3, 2px 0 0 #2a1470, -2px 0 0 #2a1470, 0 -2px 0 #2a1470' }}>اختار نمط اللعب</h2>
+            <Title3D>اختار نمط اللعب</Title3D>
             <span className="mt-[var(--sp-1)] text-[12px] font-extrabold leading-tight text-[#e6d9ff]">بنك الحظ 2027، أربع طرق للعب على نفس اللوحة والقواعد</span>
           </div>
         </div>

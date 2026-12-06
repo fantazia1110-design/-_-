@@ -1,3 +1,4 @@
+import { Title3D } from '../ui/Title3D';
 import { useEffect, useState } from 'react';
 import { Button } from '../ui/kit';
 import { Character } from '../art/Characters';
@@ -66,7 +67,7 @@ export function QuickSearch({ room, myUid, onCancel, onEnter }: { room: OnlineRo
       `}</style>
       <div className="mx-auto flex min-h-full w-full max-w-[520px] flex-col items-center gap-6 px-5 py-8">
         <div className="text-center">
-          <h2 className="font-display text-[length:var(--g-fs-28)] font-extrabold leading-none text-[var(--c-gold)]">{found ? 'لقينا لاعب!' : 'بندوّر لك على لاعب'}</h2>
+          <Title3D>{found ? 'لقينا لاعب!' : 'بندوّر لك على لاعب'}</Title3D>
           <p className="mt-2 text-[length:var(--g-fs-12-5)] font-bold text-white/70">{found ? 'ندخل اللوبي نختار الشخصية واللون ونتشاور' : 'من غير كود. أول لاعب يدخل بنبدأ معاه'}</p>
         </div>
 

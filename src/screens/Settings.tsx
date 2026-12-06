@@ -1,3 +1,4 @@
+import { Title3D } from '../ui/Title3D';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Glyph } from '../art/OnlineIcons';
@@ -212,9 +213,9 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           >
             ✕
           </button>
-          <h1 className={`font-display font-extrabold text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)] ${short ? 'text-[length:var(--g-fs-24)]' : 'text-[length:var(--g-fs-32)]'}`}>
+          <Title3D className={short ? 'text-[length:var(--g-fs-24)]' : ''}>
             <Glyph name="gear" size={22} className="inline-block align-[-3px]" /> الإعدادات
-          </h1>
+          </Title3D>
           <span className="h-10 w-10 shrink-0" />
         </div>
 
