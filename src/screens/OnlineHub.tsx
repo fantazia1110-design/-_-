@@ -496,12 +496,12 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
         onChange={(m, c) => { void rooms.updateRoomSettings(room.code, p.uid, { maxPlayers: m, cfg: c }); }} />
       {isHost && MATCHMAKING && <Seg value={!!room.public} set={(v) => { void rooms.updateRoomSettings(room.code, p.uid, { public: v }); }} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
       <div className="h-2 shrink-0" aria-hidden />
-      <div className="sticky bottom-0 z-20 -mx-5 flex flex-col gap-2 px-5 pb-3 pt-4" style={{ background: '#2a1a66', borderTop: '3px solid #4b32a0', boxShadow: '0 -8px 18px rgba(10,5,40,.45)' }}>
+      <div className="flex flex-col gap-2 pb-3 pt-4">
         {!isHost && <Button variant="gold" size="xl" glow onClick={() => void rooms.setReady(room.code, p.uid, !me?.ready)}>{me?.ready ? 'مش جاهز' : 'أنا جاهز'}</Button>}
         {isHost && (canStart
           ? <Button variant="gold" size="xl" glow shine onClick={() => void rooms.startRoom(room.code, p.uid)}>ابدأ المباراة</Button>
           : <Button variant="primary" size="xl" disabled className="cursor-not-allowed">استنى اللاعبين يجهزوا</Button>)}
-        <p className="text-center text-xs font-bold text-white/85">{isHost ? 'تبدأ المباراة لما كل اللاعبين يبقوا جاهزين' : 'اختار شخصيتك وادوس «أنا جاهز». المباراة بتبدأ لما صاحب الغرفة يبدأ'}</p>
+        <p className="text-center text-xs font-bold text-white drop-shadow-[0_1px_3px_rgba(10,4,32,.75)]">{isHost ? 'تبدأ المباراة لما كل اللاعبين يبقوا جاهزين' : 'اختار شخصيتك وادوس «أنا جاهز». المباراة بتبدأ لما صاحب الغرفة يبدأ'}</p>
       </div>
     </>
   ));
@@ -538,7 +538,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
               <CountryBlock countryId={cfg.countryId} onChange={(id) => setCfg({ ...cfg, countryId: id, startCash: countryOf(id).economy.startingBalance })} />
               <SettingsPanel max={max} cfg={cfg} onChange={(m, c) => { setMax(m); setCfg(c); }} />
               {MATCHMAKING && <Seg value={pub} set={setPub} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
-              <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: '#2a1a66', borderTop: '3px solid #4b32a0', boxShadow: '0 -8px 18px rgba(10,5,40,.45)' }}>
+              <div className="pb-3 pt-4">
                 <Button variant="gold" size="xl" glow shine className="w-full" disabled={busy} onClick={async () => { sfx.click(); setBusy(true); try { enter(await rooms.createRoom(named, char, [], { public: pub, maxPlayers: max, cfg })); setCreating(false); } catch (e) { err(e); } setBusy(false); }}>إنشاء الغرفة</Button>
               </div>
             </>

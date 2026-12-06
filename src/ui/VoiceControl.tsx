@@ -41,13 +41,15 @@ function EqIcon({ on }: { on: boolean }) {
  * زر واحد كبير وواضح: يشغّل/يوقف أصوات الشخصيات كلها أثناء اللعب.
  * الحالة محفوظة في localStorage (voice.ts) فتبقى كما تركتها بعد إعادة الفتح.
  */
-export function VoiceToggleButton({ className = '' }: { className?: string }) {
+export function VoiceToggleButton({ className = '', tone = 'green' }: { className?: string; tone?: 'green' | 'gold' }) {
   const [, bump] = useState(0);
   useEffect(() => voice.subscribe(() => bump((n) => n + 1)), []);
   useEffect(() => { void voice.loadIndex(); }, []);
   const muted = voice.isMuted();
   const volume = voice.getVolumePercent();
   const { count } = voice.libraryState();
+
+  const gold = tone === 'gold';
 
   const sub = muted
     ? 'مكتومة، اضغط للتشغيل'
@@ -64,13 +66,21 @@ export function VoiceToggleButton({ className = '' }: { className?: string }) {
       title={muted ? 'اضغط لتشغيل أصوات الشخصيات' : 'اضغط لكتم أصوات الشخصيات'}
       className={`group relative flex w-full items-center gap-2.5 overflow-hidden rounded-2xl px-2.5 py-2 text-right transition-transform duration-150 active:translate-y-[2px] ${className}`}
       style={{
-        background: muted
-          ? 'linear-gradient(160deg,var(--k-8b7fd0),var(--k-4a3d9a))'
-          : 'linear-gradient(160deg,var(--k-3ad07a),var(--k-12874a))',
-        boxShadow: muted
-          ? '0 4px 0 var(--k-2a2070), inset 0 1px 0 rgba(255,255,255,.22)'
-          : '0 4px 0 var(--k-0a6b38), 0 6px 14px rgba(26,143,69,.35), inset 0 1px 0 rgba(255,255,255,.28)',
-        border: '1px solid rgba(255,255,255,.28)',
+        background: gold
+          ? (muted ? 'linear-gradient(160deg,#2a1a66,#180f3a)' : 'linear-gradient(160deg,#4a3796,#2b1670)')
+          : (muted
+            ? 'linear-gradient(160deg,var(--k-8b7fd0),var(--k-4a3d9a))'
+            : 'linear-gradient(160deg,var(--k-3ad07a),var(--k-12874a))'),
+        boxShadow: gold
+          ? (muted
+            ? '0 4px 0 #0d0722, inset 0 1px 0 rgba(255,255,255,.12)'
+            : '0 4px 0 #150c36, 0 6px 16px rgba(255,210,63,.22), inset 0 1px 0 rgba(255,255,255,.2)')
+          : (muted
+            ? '0 4px 0 var(--k-2a2070), inset 0 1px 0 rgba(255,255,255,.22)'
+            : '0 4px 0 var(--k-0a6b38), 0 6px 14px rgba(26,143,69,.35), inset 0 1px 0 rgba(255,255,255,.28)'),
+        border: gold
+          ? (muted ? '1.5px solid rgba(255,255,255,.20)' : '1.5px solid var(--k-ffc22e)')
+          : '1px solid rgba(255,255,255,.28)',
       }}
     >
       {/* لمعة علوية */}

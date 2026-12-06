@@ -526,11 +526,11 @@ export function Setup({ mode, country, onBack, onStart }: {
             <Toggle on={loans} onChange={setLoans} label="القروض بضمان عقار" hint="قرض لحد 50% من قيمة الرهن بفايدة 10% كل لفة" />
             <Toggle on={ally} onChange={setAlly} label="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" />
           </Card>
-          <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: 'var(--k-1a1040)', borderTop: '2px solid var(--g-white-014)' }}>
+          <div className="pb-3 pt-4">
             <Button variant="gold" size="xl" shine onClick={start} className="w-full" style={{ boxShadow: `0 0 0 3px ${tour.glow}66, 0 10px 26px -10px ${tour.glow}` }}><span className="inline-flex items-center gap-1.5"><Glyph name="dice" size={20} />ابدأ المباراة</span></Button>
           </div>
           <div className="h-8 shrink-0" aria-hidden />
-          <p className="text-center text-xs font-bold text-white/60">
+          <p className="text-center text-xs font-bold text-white drop-shadow-[0_1px_3px_rgba(10,4,32,.75)]">
             {isLocal
               ? `${localChars.length} لاعبين على نفس الجهاز، الدور بيتبدّل تلقائيًا · اللعب بالعرض أفضل`
               : `أنت + ${botCount} ${botCount === 1 ? 'بوت' : 'بوتات'} (مستوى ${BOT_LEVELS.find((b) => b.id === level)!.name})، اللعب بالعرض أفضل`}
