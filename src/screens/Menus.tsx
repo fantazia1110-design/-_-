@@ -120,7 +120,7 @@ function HowTo({ onClose }: { onClose: () => void }) {
   ];
   return (
     <Dialog dw={mob ? Math.max(300, st.w - 20) : 760} dh={mob ? Math.max(430, st.h - 40) : 500} fitMaxVh={mob ? 0 : 0.85} z={60}>
-      <div dir="rtl" className="flex h-full w-full flex-col overflow-hidden rounded-[var(--g-r-30)] border-2 border-[var(--c-gold)]/60 bg-[linear-gradient(180deg,#1a1233_0%,#120c26_55%,#0d0919_100%)] p-4 text-[var(--c-cream)] shadow-[0_18px_60px_rgba(0,0,0,0.55)]">
+      <div dir="rtl" className="flex h-full w-full flex-col overflow-hidden rounded-3xl border-2 border-[var(--c-gold)]/60 bg-[linear-gradient(180deg,#1a1233_0%,#120c26_55%,#0d0919_100%)] p-4 text-[var(--c-cream)] shadow-[0_18px_60px_rgba(0,0,0,0.55)]">
         <div className="flex shrink-0 items-center justify-between">
           <h2 className="font-display text-[length:var(--g-fs-30)] font-extrabold text-[var(--c-gold)]">طريقة اللعب</h2>
           <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border border-[var(--c-gold)]/50 text-base font-black text-[var(--c-gold)]">✕</button>
@@ -214,7 +214,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
             {onSettings && <Button variant="gold" size="md" onClick={() => { sfx.click(); onSettings(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><Glyph name="gear" size={20} />الإعدادات</span></Button>}
           </div>
         </div>        <div className={`relative w-full landscape:w-[48%] landscape:max-w-none ${tight ? 'max-w-[300px]' : 'max-w-[520px]'}`}>
-          <div className="a-float overflow-hidden rounded-[var(--g-r-28)] border-[5px] border-white shadow-[0_10px_0_var(--k-2b1b7a),0_24px_40px_var(--g-black-45)]" style={{ aspectRatio: '3 / 2' }}>
+          <div className="a-float overflow-hidden rounded-3xl border-[5px] border-white shadow-[0_10px_0_var(--k-2b1b7a),0_24px_40px_var(--g-black-45)]" style={{ aspectRatio: '3 / 2' }}>
             <CityIllustration className="h-full w-full" />
             <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-2">
               <BankLogo className="h-[28%] w-auto max-w-[70%] drop-shadow-[0_4px_6px_var(--g-black-35)]" />
@@ -394,26 +394,26 @@ export function Setup({ mode, country, onBack, onStart }: {
                 return (
                   <button
                     key={i} onClick={() => cycleSeat(i)} data-testid={`seat-${i}`}
-                    className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4"
+                    className="btn-3d relative flex w-full flex-col items-center gap-3 rounded-3xl p-3"
                     style={{ background: `linear-gradient(160deg, ${pc}, ${bgTo})`, boxShadow: `0 0 0 4px var(--c-white), 0 8px 0 ${sk.dark}` }}
                   >
                     <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">لاعب {i + 1}</span>
-                    <Character id={c.id} mood="cheer" size={80} />
+                    <span className="flex w-full items-center justify-center leading-none"><Character id={c.id} mood="cheer" size={80} /></span>
                     {/* شريط الاسم: لون اللاعب الغامق + أبيض، نفس ستايل كارت اللاعب في اللوحة، وتباينه عالي على كل الألوان */}
-                    <span className="mt-1 flex w-full flex-col items-center rounded-2xl px-2 py-1" style={{ background: sk.deep, boxShadow: `inset 0 0 0 2px ${pc}` }}>
+                    <span className="flex w-full flex-col items-center gap-3 rounded-2xl p-3" style={{ background: sk.deep, boxShadow: `inset 0 0 0 2px ${pc}` }}>
                     <span className="font-display text-xl font-extrabold text-white">{names[i]?.trim() || c.name}</span>
-                    <span className="mt-1 inline-flex items-center gap-1.5 rounded-xl bg-[var(--g-white-18)] px-2.5 py-1 text-[length:var(--g-fs-11)] font-black text-white ring-2 ring-white/45 shadow-[0_2px_0_rgba(0,0,0,.4)]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>اضغط لتغيير الشخصية</span>
+                    <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--g-white-18)] px-2 py-1.5 text-[length:var(--g-fs-11)] font-black text-white ring-2 ring-white shadow-[0_2px_0_rgba(0,0,0,.4)]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>اضغط لتغيير الشخصية</span>
                     </span>
-                    <input
+                    <span className="w-full px-3"><input
                       value={names[i] ?? ''}
                       onClick={(e) => e.stopPropagation()}
                       onChange={(e) => setNames((prev) => prev.map((nm, k) => (k === i ? e.target.value : nm)))}
                       placeholder={`اسم لاعب ${i + 1}`}
                       maxLength={24}
                       aria-label={`اسم لاعب ${i + 1}`}
-                      className="w-full max-w-[150px] rounded-xl bg-[var(--g-light-90)] px-2 py-1 text-center text-[length:var(--g-fs-13)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
-                    />
-                    <span className="mt-1 block w-full rounded-2xl p-2" style={{ background: '#1B1340' }} onClick={(e) => e.stopPropagation()}>
+                      className="w-full rounded-xl bg-[var(--g-light-90)] px-2 py-1.5 text-center text-[length:var(--g-fs-13)] font-black text-[var(--c-ink)] outline-none placeholder:text-[var(--c-ink)]/45 focus:ring-2 focus:ring-[var(--c-gold2)]"
+                    /></span>
+                    <span className="block w-full rounded-2xl p-3" style={{ background: '#1B1340' }} onClick={(e) => e.stopPropagation()}>
                       <ColorSwatches label={`لون لاعب ${i + 1}`} value={pc} taken={localChars.map((cid, k) => (k === i ? undefined : localColors[k] ?? CHARS.find((x) => x.id === cid)?.color))} onChange={(hex) => setLocalColors((prev) => { const n = [...prev]; n[i] = hex; return n; })} />
                     </span>
                   </button>
@@ -421,9 +421,9 @@ export function Setup({ mode, country, onBack, onStart }: {
               })}
               {Array.from({ length: Math.max(0, 4 - localChars.length) }).map((_, i) => (
                 <button key={`empty-${i}`} type="button" onClick={addSeat} aria-label="أضف لاعب"
-                  className="btn-3d grid place-items-center gap-1.5 rounded-3xl border-2 border-dashed border-white/50 bg-[var(--g-white-08)] px-2 py-6 text-center transition hover:bg-[var(--g-white-15)] active:translate-y-[1px]">
+                  className="btn-3d relative grid min-h-[120px] place-items-center rounded-3xl border-2 border-dashed border-white/50 bg-[var(--g-white-08)] p-3 text-center transition hover:bg-[var(--g-white-15)] active:translate-y-[1px]">
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--c-gold2)] text-[26px] font-black leading-none text-[var(--c-brown)] shadow-[0_3px_0_var(--k-b27400)]">+</span>
-                  <span className="text-[length:var(--g-fs-12)] font-black text-white">أضف لاعب</span>
+                  <span className="absolute inset-x-0 bottom-3 text-[length:var(--g-fs-12)] font-black text-white">أضف لاعب</span>
                 </button>
               ))}
             </div>
@@ -440,11 +440,11 @@ export function Setup({ mode, country, onBack, onStart }: {
                   const bto = mixColor(bc, '#000000', 0.18);
                   const bsk = skinOf(bc);
                   return (
-                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 transition" data-testid={on ? 'seat-selected' : undefined} style={{ animationDelay: `${i * 55}ms`, color: '#FFFFFF', background: on ? `linear-gradient(160deg, ${bc}, ${bto})` : 'var(--g-white-08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${bsk.dark}` : '0 0 0 1.5px var(--g-white-20)', transform: on ? 'translateY(-4px)' : undefined }}>
+                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d relative flex flex-col items-center gap-3 rounded-3xl p-3 transition" data-testid={on ? 'seat-selected' : undefined} style={{ animationDelay: `${i * 55}ms`, color: '#FFFFFF', background: on ? `linear-gradient(160deg, ${bc}, ${bto})` : 'var(--g-white-08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${bsk.dark}` : '0 0 0 1.5px var(--g-white-20)', transform: on ? 'translateY(-4px)' : undefined }}>
                       {on && <span className="a-ring pointer-events-none absolute inset-0 rounded-3xl" style={{ boxShadow: `0 0 0 3px ${tour.glow}` }} aria-hidden />}
                       {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>}
-                      <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
-                      <span className="mt-1 flex w-full flex-col items-center rounded-2xl px-2 py-1" style={{ background: on ? bsk.deep : 'transparent', boxShadow: on ? `inset 0 0 0 2px ${bc}` : undefined }}>
+                      <span className="flex w-full items-center justify-center leading-none"><Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} /></span>
+                      <span className="flex w-full flex-col items-center gap-3 rounded-2xl p-3" style={{ background: on ? bsk.deep : 'transparent', boxShadow: on ? `inset 0 0 0 2px ${bc}` : undefined }}>
                         <span className="font-display text-xl font-extrabold">{on && myName.trim() ? myName.trim() : c.name}</span>
                         <span className="text-[length:var(--g-fs-11)] font-bold leading-tight text-white/85">{c.bio}</span>
                       </span>
@@ -542,7 +542,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <Toggle on={loans} onChange={setLoans} label="القروض بضمان عقار" hint="قرض لحد 50% من قيمة الرهن بفايدة 10% كل لفة" />
             <Toggle on={ally} onChange={setAlly} label="التحالفات" hint="لاعبين يتحالفوا: مفيش إيجار بينهم" />
           </Card>
-          <div className="pb-3 pt-4">
+          <div className="py-4">
             <Button variant="gold" size="xl" shine onClick={start} className="w-full" style={{ boxShadow: `0 0 0 3px ${tour.glow}66, 0 10px 26px -10px ${tour.glow}` }}><span className="inline-flex items-center gap-1.5"><Glyph name="dice" size={20} />ابدأ المباراة</span></Button>
           </div>
           <div className="h-8 shrink-0" aria-hidden />

@@ -26,7 +26,7 @@ function ModeCard({
   return (
     <button
       onClick={() => { sfx.click(); onPick(mode); }}
-      className="a-pop group relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-[var(--g-r-30)] border-[4px] border-white p-4 text-center text-white shadow-[0_10px_0_var(--g-rgb-30-10-90-055),0_18px_30px_var(--g-black-35)] transition-transform duration-200 hover:-translate-y-1.5 hover:border-white active:translate-y-0"
+      className="a-pop group relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-3xl border-[4px] border-white p-4 text-center text-white shadow-[0_10px_0_var(--g-rgb-30-10-90-055),0_18px_30px_var(--g-black-35)] transition-transform duration-200 hover:-translate-y-1.5 hover:border-white active:translate-y-0"
       style={{ background: `linear-gradient(165deg, ${tint[0]}, ${tint[1]})`, animationDelay: `${delay}ms` }}
     >
       {/* لمعان علوي */}

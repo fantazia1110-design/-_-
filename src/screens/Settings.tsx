@@ -44,7 +44,7 @@ function Level({
         }}
       />
       <span
-        className="w-[34px] shrink-0 rounded-lg py-0 text-center text-[length:var(--g-fs-11)] font-black tabular-nums text-[var(--k-ffe27a)]"
+        className="w-[34px] shrink-0 rounded-xl py-0 text-center text-[length:var(--g-fs-11)] font-black tabular-nums text-[var(--k-ffe27a)]"
         style={{ background: 'rgba(255,210,63,.16)', boxShadow: 'inset 0 0 0 1px rgba(255,210,63,.38)' }}
       >
         {pct}%
@@ -143,7 +143,7 @@ function Section({
 }) {
   return (
     <section
-      className="relative overflow-hidden rounded-[var(--g-r-24)] border-[3px] shadow-[0_5px_0_#120a2e,0_12px_22px_rgba(0,0,0,.4)]"
+      className="relative overflow-hidden rounded-3xl border-[3px] shadow-[0_5px_0_#120a2e,0_12px_22px_rgba(0,0,0,.4)]"
       style={{ borderColor: 'rgba(255,210,63,.55)', background: 'linear-gradient(180deg,#33207a 0%,#241457 100%)' }}
     >
       <div
@@ -269,7 +269,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                 <button
                   key={s}
                   onClick={() => { sfx.click(); up({ speed: s }); }}
-                  className="rounded-lg px-2 py-0.5 text-[length:var(--g-fs-11-5)] font-black transition-all duration-150"
+                  className="rounded-xl px-2 py-0.5 text-[length:var(--g-fs-11-5)] font-black transition-all duration-150"
                   style={p.speed === s
                     ? { background: 'linear-gradient(180deg,var(--c-gold),var(--k-e8a300))', color: 'var(--c-brown)', boxShadow: '0 2px 0 var(--k-b27400)' }
                     : { color: 'rgba(255,255,255,.72)' }}

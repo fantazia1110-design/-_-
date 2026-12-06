@@ -21,7 +21,7 @@ function Fighter({ name, charId, level, you, hidden, color }: { name: string; ch
   const c = CHARS.find((x) => x.id === charId);
   const col = color ?? c?.color ?? '#888'; const dark = `color-mix(in srgb, ${col} 62%, black)`;
   return (
-    <div className="flex w-[148px] flex-col items-center gap-2 rounded-3xl px-3 pb-4 pt-4 text-white sm:w-[170px]"
+    <div className="flex w-[148px] flex-col items-center gap-2 rounded-3xl p-3 text-white sm:w-[170px]"
       style={{ background: hidden ? 'var(--g-white-007)' : `linear-gradient(160deg, ${col}, ${dark})`, boxShadow: hidden ? '0 0 0 2px var(--g-white-18) inset' : `0 0 0 4px #fff, 0 8px 0 ${dark}`, animation: hidden ? 'qs-breathe 2s ease-in-out infinite' : 'qs-pop .5s cubic-bezier(.2,1.4,.4,1) both' }}>
       <div className="grid h-[122px] place-items-center">
         {hidden

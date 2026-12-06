@@ -30,7 +30,7 @@ function Requirements({ onClose }: { onClose: () => void }) {
   ];
   return (
     <Dialog dw={720} dh={470} z={60}>
-      <div dir="rtl" className="flex h-full w-full flex-col rounded-[var(--g-r-30)] border-[5px] border-[var(--th)] bg-[#2a1a66] p-5 text-white shadow-[0_10px_0_var(--g-night-50)]">
+      <div dir="rtl" className="flex h-full w-full flex-col rounded-3xl border-[5px] border-[var(--th)] bg-[#2a1a66] p-5 text-white shadow-[0_10px_0_var(--g-night-50)]">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-[length:var(--g-fs-28)] font-extrabold">تشغيل الأونلاين، المتطلبات</h2>
           <button onClick={onClose} className="btn-3d grid h-9 w-9 place-items-center rounded-full bg-[var(--th)] text-lg font-black text-white">✕</button>
@@ -203,7 +203,7 @@ export function OnlineRoom({
           <Card tone="dark" className="flex min-h-[280px] flex-col gap-2 p-3">
             <div className="flex items-center justify-between">
               <div className="text-sm font-black text-white">اللاعبون {room ? `${room.players.length}/${room.maxPlayers}` : '0/4'}</div>
-              {room && <span className="rounded-lg bg-[var(--g-white-15)] px-2 py-0.5 font-mono text-[length:var(--g-fs-13)] font-black text-white">{room.code}</span>}
+              {room && <span className="rounded-xl bg-[var(--g-white-15)] px-2 py-0.5 font-mono text-[length:var(--g-fs-13)] font-black text-white">{room.code}</span>}
             </div>
 
             <div className="flex flex-1 flex-col gap-2">
@@ -236,7 +236,7 @@ export function OnlineRoom({
               <div className="flex items-center gap-1">
                 <select
                   value={botLevel} onChange={(e) => setBotLevel(e.target.value as BotLevel)} aria-label="مستوى البوت"
-                  className="rounded-lg bg-[#1b1340] px-1.5 py-1 text-[length:var(--g-fs-12)] font-black text-white"
+                  className="rounded-xl bg-[#1b1340] px-1.5 py-1 text-[length:var(--g-fs-12)] font-black text-white"
                 >
                   {BOT_LEVELS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
