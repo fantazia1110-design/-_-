@@ -169,7 +169,9 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
 }) {
   const [tick, setTick] = useState(0);
   const [how, setHow] = useState(false);
-  const short = useStage().h < 480;
+  const stage = useStage();
+  const short = stage.h < 720;
+  const tight = stage.h < 720 && stage.w < 560;
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 2200);
     return () => clearInterval(id);
@@ -212,7 +214,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
             <Button variant="gold" size="md" onClick={() => setHow(true)} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><Glyph name="book" size={20} />طريقة اللعب</span></Button>
             {onSettings && <Button variant="gold" size="md" onClick={() => { sfx.click(); onSettings(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><Glyph name="gear" size={20} />الإعدادات</span></Button>}
           </div>
-        </div>        <div className="relative w-full max-w-[520px] landscape:w-[48%] landscape:max-w-none">
+        </div>        <div className={`relative w-full landscape:w-[48%] landscape:max-w-none ${tight ? 'max-w-[300px]' : 'max-w-[520px]'}`}>
           <div className="a-float overflow-hidden rounded-[var(--g-r-28)] border-[5px] border-white shadow-[0_10px_0_var(--k-2b1b7a),0_24px_40px_var(--g-black-45)]" style={{ aspectRatio: '3 / 2' }}>
             <CityIllustration className="h-full w-full" />
             <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-2">
