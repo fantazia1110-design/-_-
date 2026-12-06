@@ -150,13 +150,10 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
         <div className="flex items-center gap-3 rounded-[var(--rad-md)] p-3" style={{ background: '#2a1a66', border: '4px solid #ffffff', boxShadow: '0 6px 0 #1b1340' }}>
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--c-gold2)] text-[length:var(--g-fs-22)] text-[var(--c-brown)]"><Glyph name="bolt" size={22} /></span>
           <p className="text-[length:var(--g-fs-12-5)] font-extrabold leading-snug text-white">
-            الغرف شغالة: اعمل غرفة وخد كود من 6 حروف وابعته لأصحابك، أو انضم لغرفتهم بالكود، أو ادوس «أونلاين» وهنلاقيلك لاعب.
+            اعمل غرفة وابعت الكود لأصحابك.
           </p>
         </div>
 
-        <p className="pb-1 text-center text-[length:var(--g-fs-11)] font-bold text-[#cdb8ef]">
-          الأونلاين (الغرف والغرباء) بيتزامن لحظيًا عبر السحابة · الوضعان الأوفلاين يعملان بدون إنترنت بالكامل · {BOT_LEVELS.length} مستويات ذكاء
-        </p>
       </div>
     </div>
   );
