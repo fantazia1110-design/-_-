@@ -511,7 +511,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
             title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
             className={`relative ${dense ? 'flex h-full min-h-0 flex-col justify-center overflow-hidden' : ''} rounded-[18px] ${big ? 'px-3 py-2.5' : dense ? 'px-2 py-0.5' : 'px-2.5 py-1.5'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
-            style={{ gap: big ? 7 : 2, background: 'var(--c-white)', border: `3px solid ${targetable ? 'var(--k-f5a300)' : c.color}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `inset -7px 0 0 ${c.color}, 0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `inset -7px 0 0 ${c.color}, 0 0 0 4px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : `inset -7px 0 0 ${c.color}, 0 3px 0 ${c.dark}`, animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
+            style={{ gap: big ? 7 : 2, background: 'linear-gradient(180deg,#33207a,#241255)', border: `3px solid ${targetable ? 'var(--k-f5a300)' : c.color}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `inset -7px 0 0 ${c.color}, 0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `inset -7px 0 0 ${c.color}, 0 0 0 4px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : `inset -7px 0 0 ${c.color}, 0 3px 0 ${c.dark}`, animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
             <div className={`grid grid-cols-[auto_auto_minmax(0,1fr)] items-center ${big ? 'gap-x-3' : 'gap-x-2'}`}>
               {/* دائرة المركز، بلون اللاعب */}
@@ -580,15 +580,15 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 <span title={`الدور: ${role}`} className="shrink-0 rounded-lg px-1.5 py-0.5" style={{ background: c.light, color: c.inkOnLight }}>{role}</span>
               )}
               {!many && (
-                <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[var(--k-eef0f8)] px-1.5 py-0.5 text-[var(--k-4a4670)]">
+                <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[#3a2585] px-1.5 py-0.5 text-white/85">
                   <HouseIcon /><span className="tabular-nums">{fmt(assets)}</span>
                 </span>
               )}
               <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden">
 
-                  <span className={`min-w-0 shrink-0 ${big ? 'text-[14px]' : dense ? 'text-[11px]' : 'text-[9px]'} font-bold text-[#5a5280]`}>{owned.length === 0 ? 'لسه من غير عقارات' : `${owned.length} عقار`}</span>
+                  <span className={`min-w-0 shrink-0 ${big ? 'text-[14px]' : dense ? 'text-[11px]' : 'text-[9px]'} font-bold text-white/70`}>{owned.length === 0 ? 'لسه من غير عقارات' : `${owned.length} عقار`}</span>
                   {owned.slice(0, 10).map((k) => <i key={k} className={`block ${big ? 'h-[11px] w-[15px]' : 'h-[7px] w-[10px]'} shrink-0 rounded-[2px]`} style={{ background: GROUPS[engine.board[k].group!].color }} />)}
-                {owned.length > 10 && <span className={`shrink-0 ${big ? 'text-[13px]' : 'text-[9px]'} font-black text-[#5a5280]`}>+{owned.length - 10}</span>}
+                {owned.length > 10 && <span className={`shrink-0 ${big ? 'text-[13px]' : 'text-[9px]'} font-black text-white/70`}>+{owned.length - 10}</span>}
               </div>
             </div>
 
