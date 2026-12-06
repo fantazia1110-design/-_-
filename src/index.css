@@ -510,17 +510,17 @@ input { font-family: inherit; }
 
 /* ===== حركة أزرار اللوبي فقط: hover + ضغط (الألوان والأحجام زي ما هي) ===== */
 [data-screen] button:not(:disabled) {
-  transition: transform .13s ease, filter .13s ease, box-shadow .13s ease;
-  will-change: transform;
+  transition: translate .13s ease, filter .13s ease, box-shadow .13s ease;
+  will-change: translate;
 }
 @media (hover: hover) and (pointer: fine) {
   [data-screen] button:not(:disabled):hover {
-    transform: translateY(-3px);
+    translate: 0 -3px;
     filter: brightness(1.09) saturate(1.06) drop-shadow(0 7px 12px rgba(255, 214, 64, .38));
   }
 }
 [data-screen] button:not(:disabled):active {
-  transform: translateY(4px);
+  translate: 0 4px;
   box-shadow: none !important;
   filter: brightness(.93);
 }
