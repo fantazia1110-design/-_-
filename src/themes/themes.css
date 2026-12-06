@@ -1,203 +1,66 @@
-/* الثيمات، ألوان من التوكِنز، مفيش أي filter على #root ولا على الشخصيات ولا ألوان اللاعبين.
-   كل ثيم: خلفية · بانل (أسطح الكروت) · حد · لون تمييز. لون اللاعب بيتبنى بالهيكس نفسه في كل الثيمات. */
-html[data-theme='base'] {
-  --g-white-08: rgba(59,26,94,0.08);
-  --g-white-10: rgba(59,26,94,0.1);
-  --g-white-12: rgba(59,26,94,0.12);
-  --g-white-15: rgba(59,26,94,0.15);
-  --g-white-18: rgba(59,26,94,0.18);
-  --g-white-20: rgba(59,26,94,0.2);
-  --g-white-22: rgba(59,26,94,0.22);
-  --g-white-25: rgba(59,26,94,0.25);
-  --g-white-30: rgba(59,26,94,0.3);
-  --g-light-40: rgba(233,226,255,0.4);
-  --g-light-50: rgba(233,226,255,0.5);
-  --g-light-60: rgba(233,226,255,0.6);
-  --g-light-70: rgba(233,226,255,0.7);
-  --g-light-80: rgba(233,226,255,0.8);
-  --g-light-85: rgba(233,226,255,0.85);
-  --g-light-90: rgba(233,226,255,0.9);
-  --g-light-92: rgba(233,226,255,0.92);
-  --g-light-95: rgba(233,226,255,0.95);
-}
-html[data-theme='nile'] {
-  --g-white-08: rgba(10,74,64,0.08);
-  --g-white-10: rgba(10,74,64,0.1);
-  --g-white-12: rgba(10,74,64,0.12);
-  --g-white-15: rgba(10,74,64,0.15);
-  --g-white-18: rgba(10,74,64,0.18);
-  --g-white-20: rgba(10,74,64,0.2);
-  --g-white-22: rgba(10,74,64,0.22);
-  --g-white-25: rgba(10,74,64,0.25);
-  --g-white-30: rgba(10,74,64,0.3);
-  --g-light-40: rgba(216,245,233,0.4);
-  --g-light-50: rgba(216,245,233,0.5);
-  --g-light-60: rgba(216,245,233,0.6);
-  --g-light-70: rgba(216,245,233,0.7);
-  --g-light-80: rgba(216,245,233,0.8);
-  --g-light-85: rgba(216,245,233,0.85);
-  --g-light-90: rgba(216,245,233,0.9);
-  --g-light-92: rgba(216,245,233,0.92);
-  --g-light-95: rgba(216,245,233,0.95);
-}
-html[data-theme='sky'] {
-  --g-white-08: rgba(19,56,111,0.08);
-  --g-white-10: rgba(19,56,111,0.1);
-  --g-white-12: rgba(19,56,111,0.12);
-  --g-white-15: rgba(19,56,111,0.15);
-  --g-white-18: rgba(19,56,111,0.18);
-  --g-white-20: rgba(19,56,111,0.2);
-  --g-white-22: rgba(19,56,111,0.22);
-  --g-white-25: rgba(19,56,111,0.25);
-  --g-white-30: rgba(19,56,111,0.3);
-  --g-light-40: rgba(219,233,255,0.4);
-  --g-light-50: rgba(219,233,255,0.5);
-  --g-light-60: rgba(219,233,255,0.6);
-  --g-light-70: rgba(219,233,255,0.7);
-  --g-light-80: rgba(219,233,255,0.8);
-  --g-light-85: rgba(219,233,255,0.85);
-  --g-light-90: rgba(219,233,255,0.9);
-  --g-light-92: rgba(219,233,255,0.92);
-  --g-light-95: rgba(219,233,255,0.95);
-}
-html[data-theme='rose'] {
-  --g-white-08: rgba(107,20,80,0.08);
-  --g-white-10: rgba(107,20,80,0.1);
-  --g-white-12: rgba(107,20,80,0.12);
-  --g-white-15: rgba(107,20,80,0.15);
-  --g-white-18: rgba(107,20,80,0.18);
-  --g-white-20: rgba(107,20,80,0.2);
-  --g-white-22: rgba(107,20,80,0.22);
-  --g-white-25: rgba(107,20,80,0.25);
-  --g-white-30: rgba(107,20,80,0.3);
-  --g-light-40: rgba(255,224,239,0.4);
-  --g-light-50: rgba(255,224,239,0.5);
-  --g-light-60: rgba(255,224,239,0.6);
-  --g-light-70: rgba(255,224,239,0.7);
-  --g-light-80: rgba(255,224,239,0.8);
-  --g-light-85: rgba(255,224,239,0.85);
-  --g-light-90: rgba(255,224,239,0.9);
-  --g-light-92: rgba(255,224,239,0.92);
-  --g-light-95: rgba(255,224,239,0.95);
-}
-html[data-theme='desert'] {
-  --g-white-08: rgba(85,32,12,0.08);
-  --g-white-10: rgba(85,32,12,0.1);
-  --g-white-12: rgba(85,32,12,0.12);
-  --g-white-15: rgba(85,32,12,0.15);
-  --g-white-18: rgba(85,32,12,0.18);
-  --g-white-20: rgba(85,32,12,0.2);
-  --g-white-22: rgba(85,32,12,0.22);
-  --g-white-25: rgba(85,32,12,0.25);
-  --g-white-30: rgba(85,32,12,0.3);
-  --g-light-40: rgba(255,238,218,0.4);
-  --g-light-50: rgba(255,238,218,0.5);
-  --g-light-60: rgba(255,238,218,0.6);
-  --g-light-70: rgba(255,238,218,0.7);
-  --g-light-80: rgba(255,238,218,0.8);
-  --g-light-85: rgba(255,238,218,0.85);
-  --g-light-90: rgba(255,238,218,0.9);
-  --g-light-92: rgba(255,238,218,0.92);
-  --g-light-95: rgba(255,238,218,0.95);
-}
-html[data-theme='black'] {
-  --g-white-08: rgba(20,20,20,0.08);
-  --g-white-10: rgba(20,20,20,0.1);
-  --g-white-12: rgba(20,20,20,0.12);
-  --g-white-15: rgba(20,20,20,0.15);
-  --g-white-18: rgba(20,20,20,0.18);
-  --g-white-20: rgba(20,20,20,0.2);
-  --g-white-22: rgba(20,20,20,0.22);
-  --g-white-25: rgba(20,20,20,0.25);
-  --g-white-30: rgba(20,20,20,0.3);
-  --g-light-40: rgba(239,230,201,0.4);
-  --g-light-50: rgba(239,230,201,0.5);
-  --g-light-60: rgba(239,230,201,0.6);
-  --g-light-70: rgba(239,230,201,0.7);
-  --g-light-80: rgba(239,230,201,0.8);
-  --g-light-85: rgba(239,230,201,0.85);
-  --g-light-90: rgba(239,230,201,0.9);
-  --g-light-92: rgba(239,230,201,0.92);
-  --g-light-95: rgba(239,230,201,0.95);
-}
-html[data-theme='base'] body { background: #2a0a47; }
-html[data-theme='base'] .bg-app {
-  background:
-    radial-gradient(1100px 650px at 85% -10%, #ffd23f26, transparent 60%),
-    radial-gradient(900px 600px at 0% 100%, #6a3fd01f, transparent 60%),
-    linear-gradient(160deg, #3b1a5e 0%, #2a0a47 60%, #2a0a47 100%) !important;
-}
-html[data-theme='base'] .bg-felt {
-  background:
-    radial-gradient(900px 600px at 50% 120%, #ffd23f24, transparent 60%),
-    linear-gradient(180deg, #3b1a5e 0%, #2a0a47 100%) !important;
-}
-html[data-theme='base'] .th-tint { background: #6a3fd0; mix-blend-mode: soft-light; opacity: .85; }
-html[data-theme='nile'] body { background: #04302a; }
-html[data-theme='nile'] .bg-app {
-  background:
-    radial-gradient(1100px 650px at 85% -10%, #7be3b026, transparent 60%),
-    radial-gradient(900px 600px at 0% 100%, #2fd6a01f, transparent 60%),
-    linear-gradient(160deg, #0a4a40 0%, #04302a 60%, #04302a 100%) !important;
-}
-html[data-theme='nile'] .bg-felt {
-  background:
-    radial-gradient(900px 600px at 50% 120%, #7be3b024, transparent 60%),
-    linear-gradient(180deg, #0a4a40 0%, #04302a 100%) !important;
-}
-html[data-theme='nile'] .th-tint { background: #2fd6a0; mix-blend-mode: soft-light; opacity: .85; }
-html[data-theme='sky'] body { background: #0a2450; }
-html[data-theme='sky'] .bg-app {
-  background:
-    radial-gradient(1100px 650px at 85% -10%, #9fd4ff26, transparent 60%),
-    radial-gradient(900px 600px at 0% 100%, #3f9dff1f, transparent 60%),
-    linear-gradient(160deg, #13386f 0%, #0a2450 60%, #0a2450 100%) !important;
-}
-html[data-theme='sky'] .bg-felt {
-  background:
-    radial-gradient(900px 600px at 50% 120%, #9fd4ff24, transparent 60%),
-    linear-gradient(180deg, #13386f 0%, #0a2450 100%) !important;
-}
-html[data-theme='sky'] .th-tint { background: #3f9dff; mix-blend-mode: soft-light; opacity: .85; }
-html[data-theme='rose'] body { background: #4a0a2f; }
-html[data-theme='rose'] .bg-app {
-  background:
-    radial-gradient(1100px 650px at 85% -10%, #ffc0dc26, transparent 60%),
-    radial-gradient(900px 600px at 0% 100%, #ff5fa81f, transparent 60%),
-    linear-gradient(160deg, #6b1450 0%, #4a0a2f 60%, #4a0a2f 100%) !important;
-}
-html[data-theme='rose'] .bg-felt {
-  background:
-    radial-gradient(900px 600px at 50% 120%, #ffc0dc24, transparent 60%),
-    linear-gradient(180deg, #6b1450 0%, #4a0a2f 100%) !important;
-}
-html[data-theme='rose'] .th-tint { background: #ff5fa8; mix-blend-mode: soft-light; opacity: .85; }
-html[data-theme='desert'] body { background: #3a1408; }
-html[data-theme='desert'] .bg-app {
-  background:
-    radial-gradient(1100px 650px at 85% -10%, #ffb34726, transparent 60%),
-    radial-gradient(900px 600px at 0% 100%, #ff9a2f1f, transparent 60%),
-    linear-gradient(160deg, #55200c 0%, #3a1408 60%, #3a1408 100%) !important;
-}
-html[data-theme='desert'] .bg-felt {
-  background:
-    radial-gradient(900px 600px at 50% 120%, #ffb34724, transparent 60%),
-    linear-gradient(180deg, #55200c 0%, #3a1408 100%) !important;
-}
-html[data-theme='desert'] .th-tint { background: #ff9a2f; mix-blend-mode: soft-light; opacity: .85; }
-html[data-theme='black'] body { background: #050505; }
-html[data-theme='black'] .bg-app {
-  background:
-    radial-gradient(1100px 650px at 85% -10%, #ffd23f26, transparent 60%),
-    radial-gradient(900px 600px at 0% 100%, #ffd23f1f, transparent 60%),
-    linear-gradient(160deg, #141414 0%, #050505 60%, #050505 100%) !important;
-}
-html[data-theme='black'] .bg-felt {
-  background:
-    radial-gradient(900px 600px at 50% 120%, #ffd23f24, transparent 60%),
-    linear-gradient(180deg, #141414 0%, #050505 100%) !important;
-}
-html[data-theme='black'] .th-tint { background: #ffd23f; mix-blend-mode: soft-light; opacity: .85; }
+/* الثيمات — كل شيء هنا مشروط بـ data-theme، والأساسي (base) ما بيتغيّرش */
+html[data-theme]:not([data-theme='base']) #root { filter: var(--th-filter); }
+/* الشخصيات والأعلام والصور تفضل بألوانها الأصلية */
+html[data-theme]:not([data-theme='base']) #root img,
+html[data-theme]:not([data-theme='base']) #root svg,
+html[data-theme]:not([data-theme='base']) #root .th-keep { filter: var(--th-counter); }
+
+/* الألوان «الدلالية» (الذهبي · أخضر التشغيل · أحمر التحذير) ثابتة في كل الثيمات */
+html[data-theme]:not([data-theme='base']) #root [class*="ffd23f" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffd23f" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ff9a1f" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ff9a1f" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffdc5e" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffdc5e" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffb300" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffb300" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffc83d" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffc83d" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffe08a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffe08a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="3acb6b" i],
+html[data-theme]:not([data-theme='base']) #root [style*="3acb6b" i],
+html[data-theme]:not([data-theme='base']) #root [class*="1d9a45" i],
+html[data-theme]:not([data-theme='base']) #root [style*="1d9a45" i],
+html[data-theme]:not([data-theme='base']) #root [class*="46dc86" i],
+html[data-theme]:not([data-theme='base']) #root [style*="46dc86" i],
+html[data-theme]:not([data-theme='base']) #root [class*="34c76a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="34c76a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="0f8a48" i],
+html[data-theme]:not([data-theme='base']) #root [style*="0f8a48" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ff7a7a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ff7a7a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="e03545" i],
+html[data-theme]:not([data-theme='base']) #root [style*="e03545" i],
+html[data-theme]:not([data-theme='base']) #root [class*="2fcb64" i],
+html[data-theme]:not([data-theme='base']) #root [style*="2fcb64" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffc928" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffc928" i],
+html[data-theme]:not([data-theme='base']) #root [class*="e9c25b" i],
+html[data-theme]:not([data-theme='base']) #root [style*="e9c25b" i],
+html[data-theme]:not([data-theme='base']) #root [class*="ffe27a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="ffe27a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="fff3c4" i],
+html[data-theme]:not([data-theme='base']) #root [style*="fff3c4" i],
+html[data-theme]:not([data-theme='base']) #root [class*="f5b700" i],
+html[data-theme]:not([data-theme='base']) #root [style*="f5b700" i],
+html[data-theme]:not([data-theme='base']) #root [class*="e07b00" i],
+html[data-theme]:not([data-theme='base']) #root [style*="e07b00" i],
+html[data-theme]:not([data-theme='base']) #root [class*="13803a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="13803a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="1c9a49" i],
+html[data-theme]:not([data-theme='base']) #root [style*="1c9a49" i],
+html[data-theme]:not([data-theme='base']) #root [class*="12803a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="12803a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="d6334a" i],
+html[data-theme]:not([data-theme='base']) #root [style*="d6334a" i],
+html[data-theme]:not([data-theme='base']) #root [class*="e8453c" i],
+html[data-theme]:not([data-theme='base']) #root [style*="e8453c" i],
+html[data-theme]:not([data-theme='base']) #root [class*="b27400" i],
+html[data-theme]:not([data-theme='base']) #root [style*="b27400" i],
+html[data-theme]:not([data-theme='base']) #root [class*="e5fbe9" i],
+html[data-theme]:not([data-theme='base']) #root [style*="e5fbe9" i]
+{ filter: var(--th-counter) !important; }
 
 /* طبقة النقشة: بتتحط فوق كل حاجة بشفافية خفيفة ومن غير ما تمنع اللمس */
 html[data-theme]:not([data-theme='base'])::after {
@@ -221,7 +84,7 @@ html[data-theme='neon'] body   { background: #021626; }
 html[data-theme='black'] body  { background: #000; }
 html[data-theme='noir'] body   { background: #101015; }
 
-/* ثيم الأسود: من غير فلتر، خلفيات سودا حقيقية + لمسة ذهبية، والكروت والأزرار والنصوص بألوانها الأصلية (مقروءة) */
+/* ثيم الأسود: من غير فلتر — خلفيات سودا حقيقية + لمسة ذهبية، والكروت والأزرار والنصوص بألوانها الأصلية (مقروءة) */
 html[data-theme='black'] .bg-app {
   background:
     radial-gradient(1100px 650px at 85% -10%, rgba(255,210,63,.13), transparent 60%),
@@ -233,68 +96,4 @@ html[data-theme='black'] .bg-felt {
     radial-gradient(900px 600px at 50% 120%, rgba(255,190,40,.14), transparent 60%),
     radial-gradient(800px 500px at 50% -20%, rgba(255,255,255,.06), transparent 60%),
     #050505 !important;
-}
-
-/* أسطح الثيم: أي سطح شفاف أبيض (كروت/بانلات/صفوف) بياخد لون بانل الثيم */
-html[data-theme='base'] [class*="bg-white/"] { background-color: rgba(59,26,94,0.22) !important; }
-html[data-theme='nile'] [class*="bg-white/"] { background-color: rgba(10,74,64,0.22) !important; }
-html[data-theme='sky'] [class*="bg-white/"] { background-color: rgba(19,56,111,0.22) !important; }
-html[data-theme='rose'] [class*="bg-white/"] { background-color: rgba(107,20,80,0.22) !important; }
-html[data-theme='desert'] [class*="bg-white/"] { background-color: rgba(85,32,12,0.22) !important; }
-html[data-theme='black'] [class*="bg-white/"] { background-color: rgba(20,20,20,0.22) !important; }
-
-/* أسطح أساسية بتتبع الثيم: شريط التقدم، الكروت الغامقة، الكروت الفاتحة، الحدود */
-html[data-theme='base'] {
-  --k-2a1470: #2a0a47;
-  --k-3a1aa0: #3b1a5e;
-  --c-violet2: #6a3fd0;
-  --k-241255: #3b1a5e;
-  --c-cream: #e9e2ff;
-  --c-panel: #3b1a5e;
-  --th-panel: #3b1a5e; --th-border: #6a3fd0; --th-accent: #ffd23f; --th-light: #e9e2ff;
-}
-html[data-theme='nile'] {
-  --k-2a1470: #04302a;
-  --k-3a1aa0: #0a4a40;
-  --c-violet2: #2fd6a0;
-  --k-241255: #0a4a40;
-  --c-cream: #d8f5e9;
-  --c-panel: #0a4a40;
-  --th-panel: #0a4a40; --th-border: #2fd6a0; --th-accent: #7be3b0; --th-light: #d8f5e9;
-}
-html[data-theme='sky'] {
-  --k-2a1470: #0a2450;
-  --k-3a1aa0: #13386f;
-  --c-violet2: #3f9dff;
-  --k-241255: #13386f;
-  --c-cream: #dbe9ff;
-  --c-panel: #13386f;
-  --th-panel: #13386f; --th-border: #3f9dff; --th-accent: #9fd4ff; --th-light: #dbe9ff;
-}
-html[data-theme='rose'] {
-  --k-2a1470: #4a0a2f;
-  --k-3a1aa0: #6b1450;
-  --c-violet2: #ff5fa8;
-  --k-241255: #6b1450;
-  --c-cream: #ffe0ef;
-  --c-panel: #6b1450;
-  --th-panel: #6b1450; --th-border: #ff5fa8; --th-accent: #ffc0dc; --th-light: #ffe0ef;
-}
-html[data-theme='desert'] {
-  --k-2a1470: #3a1408;
-  --k-3a1aa0: #55200c;
-  --c-violet2: #ff9a2f;
-  --k-241255: #55200c;
-  --c-cream: #ffeeda;
-  --c-panel: #55200c;
-  --th-panel: #55200c; --th-border: #ff9a2f; --th-accent: #ffb347; --th-light: #ffeeda;
-}
-html[data-theme='black'] {
-  --k-2a1470: #050505;
-  --k-3a1aa0: #141414;
-  --c-violet2: #ffd23f;
-  --k-241255: #141414;
-  --c-cream: #efe6c9;
-  --c-panel: #141414;
-  --th-panel: #141414; --th-border: #ffd23f; --th-accent: #ffd23f; --th-light: #efe6c9;
 }
