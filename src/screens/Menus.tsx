@@ -11,7 +11,6 @@ import { nice } from '../game/countries';
 import { FlagBadge } from '../art/Flags';
 import type { Country } from '../game/countries';
 import { tourOf } from '../game/tours';
-import { CityBackdrop, usePreloadCityImages } from '../ui/CityBackdrop';
 import { CartoonBackdrop } from '../ui/CartoonBackdrop';
 import type { CharId, Mood } from '../game/data';
 import type { Settings } from '../game/engine';
@@ -235,7 +234,6 @@ export function Setup({ mode, country, onBack, onStart }: {
   mode: GameMode; country: Country; onBack: () => void; onStart: (s: Settings) => void; onChangeCountry?: (c: Country) => void;
 }) {
   const isLocal = mode === 'local';
-  usePreloadCityImages();
   const allIds = CHARS.map((c) => c.id) as CharId[];
   const [sel, setSel] = useState<CharId>('youssef');
   const [endMode, setEndMode] = useState<'timed' | 'open'>('timed');
@@ -332,7 +330,7 @@ export function Setup({ mode, country, onBack, onStart }: {
 
   return (
     <div className="scroll-y relative h-full w-full" dir="rtl">
-      <CityBackdrop tour={tour} />
+      <CartoonBackdrop />
       <div className="a-slide-up relative mx-auto flex min-h-full max-w-[1100px] flex-col gap-6 px-5 py-6 landscape:flex-row landscape:items-center landscape:gap-8 landscape:px-8">
         <div className="flex flex-1 flex-col gap-5">
           <div className="flex items-center gap-4 pb-1">
@@ -511,6 +509,7 @@ export function Setup({ mode, country, onBack, onStart }: {
           <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: 'var(--k-1a1040)', borderTop: '2px solid var(--g-white-014)' }}>
             <Button variant="gold" size="xl" shine onClick={start} className="w-full" style={{ boxShadow: `0 0 0 3px ${tour.glow}66, 0 10px 26px -10px ${tour.glow}` }}><span className="inline-flex items-center gap-1.5"><Glyph name="dice" size={20} />ابدأ المباراة</span></Button>
           </div>
+          <div className="h-14 shrink-0" aria-hidden />
           <p className="text-center text-xs font-bold text-white/60">
             {isLocal
               ? `${localChars.length} لاعبين على نفس الجهاز، الدور بيتبدّل تلقائيًا · اللعب بالعرض أفضل`
