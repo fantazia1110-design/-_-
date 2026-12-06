@@ -678,8 +678,8 @@ export function CityIllustration({ className = '' }: { className?: string }) {
       <path d="M0 80 Q60 50 120 80 T240 70 M0 200 Q80 170 160 205 T300 190" stroke="#E7A547" strokeWidth={3} fill="none" opacity={0.5} />
       <path d={river} stroke="#74D25E" strokeWidth={150} fill="none" strokeLinecap="round" />
       <path d={river} stroke="#4FB945" strokeWidth={150} fill="none" strokeLinecap="round" opacity={0.0} />
-      <path d={river} stroke="#2E9BD6" strokeWidth={80} fill="none" strokeLinecap="round" />
-      <path d={river} stroke="#4FC3F7" strokeWidth={70} fill="none" strokeLinecap="round" />
+      <path d={river} stroke="#7B4FD4" strokeWidth={80} fill="none" strokeLinecap="round" />
+      <path d={river} stroke="#A87BF0" strokeWidth={70} fill="none" strokeLinecap="round" />
       <path d={river} stroke="#fff" strokeWidth={3} fill="none" strokeDasharray="10 16" opacity={0.45} />
       {/* pyramids on the left */}
       <g transform="translate(6 -20) scale(1.5)">
@@ -690,10 +690,10 @@ export function CityIllustration({ className = '' }: { className?: string }) {
       {[[170, 40], [190, 150], [176, 232], [300, 280], [330, 40], [360, 250], [440, 260], [200, 290]].map(([x, y], i) => <Palm key={i} x={x} y={y} s={0.9} />)}
       {[[150, 120], [160, 270], [310, 90], [400, 280]].map(([x, y], i) => <Tree key={i} x={x} y={y} s={0.9} c={i % 2 ? '#3fb950' : '#58c860'} />)}
       {/* skyline on the right bank */}
-      <g transform="translate(300 -6) scale(1.9)"><Skyline p={PALS.sky} iconic /></g>
+      <g transform="translate(300 -6) scale(1.9)"><Skyline p={PALS.violet} iconic /></g>
       <g transform="translate(345 100) scale(1.1)"><Skyline p={PALS.violet} /></g>
       {/* cairo tower on the island */}
-      <g transform="translate(176 60) scale(1.15)"><Island><Tower p={PALS.sky} /></Island></g>
+      <g transform="translate(176 60) scale(1.15)"><Island><Tower p={PALS.violet} /></Island></g>
       {/* bridge */}
       <g>
         <path d="M130 250 Q250 232 372 252" stroke={INK} strokeWidth={14} fill="none" strokeLinecap="round" />

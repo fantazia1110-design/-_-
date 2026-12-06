@@ -177,7 +177,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
     return () => clearInterval(id);
   }, []);
   return (
-    <div className="scroll-y relative h-full w-full overflow-x-hidden" dir="rtl" style={{ background: '#9bdcff' }}>
+    <div className="scroll-y relative h-full w-full overflow-x-hidden" dir="rtl" style={{ background: '#e3c8fa' }}>
       <CartoonBackdrop />
       <div className="relative mx-auto flex min-h-full max-w-[1100px] flex-col-reverse items-center justify-center gap-3 p-3 landscape:flex-row landscape:gap-8 landscape:px-8">
         <div className={`flex w-full max-w-[460px] flex-col items-center text-center landscape:w-[44%] ${short ? 'gap-2.5' : 'gap-3.5'}`}>

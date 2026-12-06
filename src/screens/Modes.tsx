@@ -83,7 +83,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
   }, []);
 
   return (
-    <div className="scroll-y relative h-full w-full overflow-x-hidden" dir="rtl" style={{ background: '#9bdcff' }}>
+    <div className="scroll-y relative h-full w-full overflow-x-hidden" dir="rtl" style={{ background: '#e3c8fa' }}>
       <CartoonBackdrop />
 
       <div className="relative mx-auto flex min-h-full w-full max-w-[1120px] flex-col gap-3 p-3 sm:p-5">

@@ -56,7 +56,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
   const regions = [...country.places, ...country.extra].filter((p) => p.type !== 'landmark');
 
   return (
-    <div dir="rtl" className="relative h-full w-full overflow-hidden" style={{ background: '#9bdcff' }}>
+    <div dir="rtl" className="relative h-full w-full overflow-hidden" style={{ background: '#e3c8fa' }}>
       {/* خلفية الطور: طبقة جديدة بتتلاشى فوق اللي قبلها مع كل تبديل */}
       <CartoonBackdrop pyramids="side" />
 
