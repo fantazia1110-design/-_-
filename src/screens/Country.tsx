@@ -39,8 +39,8 @@ const thumbOf = (name: string): string | null => {
 };
 
 const TOUR_LIST = Object.values(TOURS);
-const TOUR_THUMB: Record<string, string> = { eg: 'metro_island.webp', giza: 'gov_giza_island.webp', cairo: 'gov_cairo_island.webp', alex: 'gov_alex_island.webp' };
-const tourThumb = (id: string): string | null => (TOUR_THUMB[id] ? `${import.meta.env.BASE_URL}images/egypt/${id === 'eg' ? '' : 'thumbs/'}${TOUR_THUMB[id]}` : null);
+const TOUR_THUMB: Record<string, string> = { eg: 'thumbs/gov_luxor_island.webp', giza: 'thumbs/gov_giza_island.webp', cairo: 'thumbs/gov_cairo_island.webp', alex: 'thumbs/gov_alex_island.webp' };
+const tourThumb = (id: string): string | null => (TOUR_THUMB[id] ? `${import.meta.env.BASE_URL}images/egypt/${TOUR_THUMB[id]}` : null);
 
 export function CountryScreen({ currentId, onBack, onConfirm }: {
   currentId: string;
