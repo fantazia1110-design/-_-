@@ -30,14 +30,14 @@ function Requirements({ onClose }: { onClose: () => void }) {
   ];
   return (
     <Dialog dw={720} dh={470} z={60}>
-      <div dir="rtl" className="flex h-full w-full flex-col rounded-[var(--g-r-30)] border-[5px] border-[var(--th)] bg-[#2a1a66] p-5 text-white shadow-[0_10px_0_var(--g-night-50)]">
+      <div dir="rtl" className="flex h-full w-full flex-col rounded-[var(--g-r-30)] border-[5px] border-[#f5b914] bg-[#2a1a66] p-5 text-white shadow-[0_10px_0_var(--g-night-50)]">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-[length:var(--g-fs-28)] font-extrabold">تشغيل الأونلاين، المتطلبات</h2>
           <button onClick={onClose} className="btn-3d grid h-9 w-9 place-items-center rounded-full bg-[var(--th)] text-lg font-black text-white">✕</button>
         </div>
         <div className="scroll-y mt-2 flex flex-1 flex-col gap-2 overflow-y-auto pl-1">
           {steps.map(([i, t]) => (
-            <div key={t} className="flex items-start gap-2 rounded-2xl bg-[#2a1a66] px-3 py-2 ring-1 ring-white/35">
+            <div key={t} className="flex items-start gap-2 rounded-2xl bg-[#2a1a66] px-3 py-2 ring-1 ring-[rgba(245,185,20,0.45)]">
               <span className="text-[length:var(--g-fs-20)] leading-none">{i}</span>
               <span className="text-[length:var(--g-fs-13)] font-extrabold leading-snug">{t}</span>
             </div>
@@ -164,11 +164,11 @@ export function OnlineRoom({
               <div className="flex gap-2">
                 <input
                   value={name} onChange={(e) => setName(e.target.value.slice(0, 12))} placeholder="اسمك"
-                  className="min-w-0 flex-1 rounded-xl border-2 border-white/25 bg-[#1b1340] px-3 py-1.5 text-[length:var(--g-fs-15)] font-black text-white outline-none focus:border-[var(--c-gold2)]"
+                  className="min-w-0 flex-1 rounded-xl border-2 border-[rgba(245,185,20,0.45)] bg-[#1b1340] px-3 py-1.5 text-[length:var(--g-fs-15)] font-black text-white outline-none focus:border-[var(--c-gold2)]"
                 />
                 <select
                   value={char} onChange={(e) => setChar(e.target.value as CharId)} aria-label="شخصيتك"
-                  className="rounded-xl border-2 border-white/25 bg-[#1b1340] px-2 py-1.5 text-[length:var(--g-fs-14)] font-black text-white outline-none"
+                  className="rounded-xl border-2 border-[rgba(245,185,20,0.45)] bg-[#1b1340] px-2 py-1.5 text-[length:var(--g-fs-14)] font-black text-white outline-none"
                 >
                   {CHARS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
@@ -190,7 +190,7 @@ export function OnlineRoom({
               <div className="flex gap-2">
                 <input
                   value={joinCode} onChange={(e) => setJoinCode(normalizeRoomCode(e.target.value))} placeholder="ABC123" dir="ltr"
-                  className="min-w-0 flex-1 rounded-xl border-2 border-white/25 bg-[#1b1340] px-3 py-1.5 text-center font-mono text-[length:var(--g-fs-18)] font-black tracking-[4px] text-white outline-none focus:border-[var(--c-gold2)] disabled:opacity-60"
+                  className="min-w-0 flex-1 rounded-xl border-2 border-[rgba(245,185,20,0.45)] bg-[#1b1340] px-3 py-1.5 text-center font-mono text-[length:var(--g-fs-18)] font-black tracking-[4px] text-white outline-none focus:border-[var(--c-gold2)] disabled:opacity-60"
                   disabled={!configured}
                 />
                 <Button variant="green" size="md" disabled={!configured || !isValidRoomCode(joinCode)} onClick={joinRoom} className="!px-4">دخول</Button>
@@ -208,7 +208,7 @@ export function OnlineRoom({
 
             <div className="flex flex-1 flex-col gap-2">
               {room ? room.players.map((p) => (
-                <div key={p.id} className="flex items-center gap-2 rounded-2xl bg-[#2a1a66] px-2 py-1.5 ring-1 ring-white">
+                <div key={p.id} className="flex items-center gap-2 rounded-2xl bg-[#2a1a66] px-2 py-1.5 ring-1 ring-[rgba(245,185,20,0.45)]">
                   <Avatar id={p.charId} size={34} />
                   <div className="min-w-0 flex-1 leading-tight">
                     <AutoFitText text={`${p.name}${p.id === youId ? ' (أنت)' : ''}`} max={14} min={10} className="font-black text-white" />
@@ -219,7 +219,7 @@ export function OnlineRoom({
                   </span>
                 </div>
               )) : (
-                <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/20 p-4 text-center">
+                <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[rgba(245,185,20,0.45)] p-4 text-center">
                   <span className="text-[length:var(--g-fs-38)] opacity-70"><Glyph name="users" size={38} /></span>
                   <div className="text-[length:var(--g-fs-13)] font-black text-white">لا توجد غرفة بعد</div>
                   <p className="text-[length:var(--g-fs-11-5)] font-bold leading-snug text-white/85">

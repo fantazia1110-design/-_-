@@ -214,7 +214,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
             {onSettings && <Button variant="gold" size="md" onClick={() => { sfx.click(); onSettings(); }} className="h-[52px] w-full whitespace-nowrap !px-2 !text-[length:var(--g-fs-15)]"><span className="flex items-center justify-center gap-1.5"><Glyph name="gear" size={20} />الإعدادات</span></Button>}
           </div>
         </div>        <div className={`relative w-full landscape:w-[48%] landscape:max-w-none ${tight ? 'max-w-[300px]' : 'max-w-[520px]'}`}>
-          <div className="a-float overflow-hidden rounded-[var(--g-r-28)] border-[5px] border-white shadow-[0_10px_0_var(--k-2b1b7a),0_24px_40px_var(--g-black-45)]" style={{ aspectRatio: '3 / 2' }}>
+          <div className="a-float overflow-hidden rounded-[var(--g-r-28)] border-[5px] border-[#f5b914] shadow-[0_10px_0_var(--k-2b1b7a),0_24px_40px_var(--g-black-45)]" style={{ aspectRatio: '3 / 2' }}>
             <CityIllustration className="h-full w-full" />
             <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-2">
               <BankLogo className="h-[28%] w-auto max-w-[70%] drop-shadow-[0_4px_6px_var(--g-black-35)]" />
@@ -339,12 +339,28 @@ export function Setup({ mode, country, onBack, onStart }: {
     return [v, `${parseFloat((v / (v >= 1_000_000 ? 1_000_000 : 1000)).toFixed(v >= 1_000_000 ? 1 : 0))} ${v >= 1_000_000 ? 'مليون' : 'ألف'}`];
   });
 
-  const Seg = <T extends number | string>({ value, set, opts }: { value: T; set: (n: T) => void; opts: [T, string][] }) => (
-    <div className="flex flex-wrap gap-2">
-      {opts.map(([v, l]) => (
-        <button key={v} onClick={() => { sfx.click(); set(v); }} className={`btn-3d min-w-fit flex-1 whitespace-nowrap rounded-xl px-2 py-2 text-sm font-black ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-[var(--g-white-15)] text-white ring-1 ring-white/20'}`}>{l}</button>
-      ))}
-    </div>
+  const Seg = <T extends number | string>({ value, set, opts, cols }: { value: T; set: (n: T) => void; opts: [T, string][]; cols?: number }) => (
+    cols ? (
+      /* شبكة متساوية: كل زرار نفس العرض والارتفاع، والمختار بيتميز باللون والإطار بس */
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))` }}>
+        {opts.map(([v, l]) => (
+          <button
+            key={v}
+            onClick={() => { sfx.click(); set(v); }}
+            aria-pressed={value === v}
+            className={`btn-3d flex h-9 items-center justify-center whitespace-nowrap rounded-xl text-[length:var(--g-fs-13)] font-black ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] ring-2 ring-[var(--c-gold)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-[var(--g-white-15)] text-white ring-2 ring-[rgba(245,185,20,0.45)] shadow-[0_4px_0_rgba(0,0,0,.35)]'}`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+    ) : (
+      <div className="flex flex-wrap gap-2">
+        {opts.map(([v, l]) => (
+          <button key={v} onClick={() => { sfx.click(); set(v); }} className={`btn-3d min-w-fit flex-1 whitespace-nowrap rounded-xl px-2 py-2 text-sm font-black ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-[var(--g-white-15)] text-white ring-1 ring-[rgba(245,185,20,0.45)]'}`}>{l}</button>
+        ))}
+      </div>
+    )
   );
 
   return (
@@ -357,7 +373,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             <div className="min-w-0">
               <h2 className="font-display text-[length:var(--g-fs-32)] font-extrabold leading-none text-[var(--c-gold)]">{isLocal ? 'جهّز اللاعبين' : 'اختار شخصيتك'}</h2>
               <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/70">{isLocal ? 'كل لاعب بيختار شخصيته، الأدوار بتتبادل على نفس الشاشة' : 'أنت ضد الكمبيوتر، اختار شخصيتك ومستوى المنافس'}</p>
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--g-white-12)] px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ring-1 ring-white/15" style={{ color: tour.glow }}>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--g-white-12)] px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ring-1 ring-[rgba(245,185,20,0.45)]" style={{ color: tour.glow }}>
                 <Glyph name="map" size={18} className="inline-block align-[-3px]" /> {tour.nameAr}
               </span>
             </div>
@@ -366,7 +382,7 @@ export function Setup({ mode, country, onBack, onStart }: {
           {isLocal ? (
             <>
             <div className="flex items-center justify-end pt-1">
-              <button onClick={randomChars} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-white/20"><Glyph name="shuffle" size={15} /> شخصية عشوائية</button>
+              <button onClick={randomChars} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-[#f5b914]"><Glyph name="shuffle" size={15} /> شخصية عشوائية</button>
             </div>
             <div className="grid grid-cols-2 gap-4 pt-2">
               {localChars.map((id, i) => {
@@ -379,14 +395,14 @@ export function Setup({ mode, country, onBack, onStart }: {
                   <button
                     key={i} onClick={() => cycleSeat(i)} data-testid={`seat-${i}`}
                     className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4"
-                    style={{ background: `linear-gradient(160deg, ${pc}, ${bgTo})`, boxShadow: `0 0 0 4px var(--c-white), 0 8px 0 ${sk.dark}` }}
+                    style={{ background: `linear-gradient(160deg, ${pc}, ${bgTo})`, boxShadow: `0 0 0 4px #f5b914, 0 8px 0 ${sk.dark}` }}
                   >
                     <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">لاعب {i + 1}</span>
                     <Character id={c.id} mood="cheer" size={80} />
                     {/* شريط الاسم: لون اللاعب الغامق + أبيض، نفس ستايل كارت اللاعب في اللوحة، وتباينه عالي على كل الألوان */}
                     <span className="mt-1 flex w-full flex-col items-center rounded-2xl px-2 py-1" style={{ background: sk.deep, boxShadow: `inset 0 0 0 2px ${pc}` }}>
                     <span className="font-display text-xl font-extrabold text-white">{names[i]?.trim() || c.name}</span>
-                    <span className="mt-1 inline-flex items-center gap-1.5 rounded-xl bg-[var(--g-white-18)] px-2.5 py-1 text-[length:var(--g-fs-11)] font-black text-white ring-2 ring-white/45 shadow-[0_2px_0_rgba(0,0,0,.4)]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>اضغط لتغيير الشخصية</span>
+                    <span className="mt-1 inline-flex items-center gap-1.5 rounded-xl bg-[var(--g-white-18)] px-2.5 py-1 text-[length:var(--g-fs-11)] font-black text-white ring-2 ring-[#f5b914] shadow-[0_2px_0_rgba(0,0,0,.4)]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>اضغط لتغيير الشخصية</span>
                     </span>
                     <input
                       value={names[i] ?? ''}
@@ -405,7 +421,7 @@ export function Setup({ mode, country, onBack, onStart }: {
               })}
               {Array.from({ length: Math.max(0, 4 - localChars.length) }).map((_, i) => (
                 <button key={`empty-${i}`} type="button" onClick={addSeat} aria-label="أضف لاعب"
-                  className="btn-3d grid place-items-center gap-1.5 rounded-3xl border-2 border-dashed border-white/50 bg-[var(--g-white-08)] px-2 py-6 text-center transition hover:bg-[var(--g-white-15)] active:translate-y-[1px]">
+                  className="btn-3d grid place-items-center gap-1.5 rounded-3xl border-2 border-dashed border-[#f5b914] bg-[var(--g-white-08)] px-2 py-6 text-center transition hover:bg-[var(--g-white-15)] active:translate-y-[1px]">
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--c-gold2)] text-[26px] font-black leading-none text-[var(--c-brown)] shadow-[0_3px_0_var(--k-b27400)]">+</span>
                   <span className="text-[length:var(--g-fs-12)] font-black text-white">أضف لاعب</span>
                 </button>
@@ -415,7 +431,7 @@ export function Setup({ mode, country, onBack, onStart }: {
           ) : (
             <>
               <div className="flex items-center justify-end">
-                <button onClick={randomChar} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-white/20"><Glyph name="shuffle" size={15} /> شخصية عشوائية</button>
+                <button onClick={randomChar} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-[#f5b914]"><Glyph name="shuffle" size={15} /> شخصية عشوائية</button>
               </div>
               <div className="grid grid-cols-2 gap-4 pt-2 landscape:grid-cols-4 sm:grid-cols-4">
                 {CHARS.map((c, i) => {
@@ -424,7 +440,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                   const bto = mixColor(bc, '#000000', 0.18);
                   const bsk = skinOf(bc);
                   return (
-                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 transition" data-testid={on ? 'seat-selected' : undefined} style={{ animationDelay: `${i * 55}ms`, color: '#FFFFFF', background: on ? `linear-gradient(160deg, ${bc}, ${bto})` : 'var(--g-white-08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${bsk.dark}` : '0 0 0 1.5px var(--g-white-20)', transform: on ? 'translateY(-4px)' : undefined }}>
+                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 transition" data-testid={on ? 'seat-selected' : undefined} style={{ animationDelay: `${i * 55}ms`, color: '#FFFFFF', background: on ? `linear-gradient(160deg, ${bc}, ${bto})` : 'var(--g-white-08)', boxShadow: on ? `0 0 0 3px #f5b914, 0 8px 0 ${bsk.dark}` : '0 0 0 3px rgba(245,185,20,.28)', transform: on ? 'translateY(-4px)' : undefined }}>
                       {on && <span className="a-ring pointer-events-none absolute inset-0 rounded-3xl" style={{ boxShadow: `0 0 0 3px ${tour.glow}` }} aria-hidden />}
                       {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>}
                       <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
@@ -473,7 +489,7 @@ export function Setup({ mode, country, onBack, onStart }: {
             {isLocal ? (
               <div>
                 <div className="mb-2 text-sm font-black">عدد اللاعبين</div>
-                <Seg value={pCount} set={setPlayers} opts={[[2, '2 لاعبين'], [3, '3 لاعبين'], [4, '4 لاعبين'], [5, '5 لاعبين'], [6, '6 لاعبين'], [7, '7 لاعبين'], [8, '8 لاعبين']]} />
+                <Seg cols={4} value={pCount} set={setPlayers} opts={[[2, '2 لاعبين'], [3, '3 لاعبين'], [4, '4 لاعبين'], [5, '5 لاعبين'], [6, '6 لاعبين'], [7, '7 لاعبين'], [8, '8 لاعبين']]} />
               </div>
             ) : (
               <>
@@ -544,7 +560,7 @@ export function Setup({ mode, country, onBack, onStart }: {
 /* ------------------------------ UI kit gallery ------------------------------ */
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-3xl bg-[var(--g-white-08)] p-4 ring-1 ring-white/15">
+    <section className="rounded-3xl bg-[var(--g-white-08)] p-4 ring-1 ring-[rgba(245,185,20,0.45)]">
       <h3 className="mb-3 font-display text-2xl font-extrabold text-[var(--c-gold)]">{title}</h3>
       <div className="flex flex-wrap items-center gap-3">{children}</div>
     </section>

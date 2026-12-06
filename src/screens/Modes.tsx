@@ -26,7 +26,7 @@ function ModeCard({
   return (
     <button
       onClick={() => { sfx.click(); onPick(mode); }}
-      className="a-pop group relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-[var(--g-r-30)] border-[4px] border-white p-4 text-center text-white shadow-[0_10px_0_var(--g-rgb-30-10-90-055),0_18px_30px_var(--g-black-35)] transition-transform duration-200 hover:-translate-y-1.5 hover:border-white active:translate-y-0"
+      className="a-pop group relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-[var(--g-r-30)] border-[4px] border-[#f5b914] p-4 text-center text-white shadow-[0_10px_0_var(--g-rgb-30-10-90-055),0_18px_30px_var(--g-black-35)] transition-transform duration-200 hover:-translate-y-1.5 hover:border-[#ffd23f] active:translate-y-0"
       style={{ background: `linear-gradient(165deg, ${tint[0]}, ${tint[1]})`, animationDelay: `${delay}ms` }}
     >
       {/* لمعان علوي */}
@@ -146,7 +146,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           />
         </div>
 
-        <div className="flex items-center gap-3 rounded-[var(--rad-md)] p-3" style={{ background: '#2a1a66', border: '4px solid #ffffff', boxShadow: '0 6px 0 #1b1340' }}>
+        <div className="flex items-center gap-3 rounded-[var(--rad-md)] p-3" style={{ background: '#2a1a66', border: '4px solid #f5b914', boxShadow: '0 6px 0 #1b1340' }}>
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--c-gold2)] text-[length:var(--g-fs-22)] text-[var(--c-brown)]"><Glyph name="bolt" size={22} /></span>
           <p className="text-[length:var(--g-fs-12-5)] font-extrabold leading-snug text-white">
             الغرف شغالة: اعمل غرفة وخد كود من 6 حروف وابعته لأصحابك، أو انضم لغرفتهم بالكود، أو ادوس «أونلاين» وهنلاقيلك لاعب.

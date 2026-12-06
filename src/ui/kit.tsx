@@ -57,7 +57,7 @@ export function IconButton({ children, className = '', ...rest }: ButtonHTMLAttr
 export function Card({ children, className = '', tone = 'cream' }: { children: ReactNode; className?: string; tone?: 'cream' | 'glass' | 'dark' }) {
   const t = {
     cream: 'bg-[var(--c-cream)] text-[var(--c-ink)] border-[3px] border-[var(--c-panel)] shadow-[0_8px_0_rgba(15,10,60,.45),0_20px_40px_rgba(0,0,0,.35)]',
-    glass: 'bg-[#2a1a66] text-white border-[4px] border-white shadow-[0_6px_0_#1b1340]',
+    glass: 'bg-[#2a1a66] text-white border-[4px] border-[#f5b914] shadow-[0_6px_0_#1b1340]',
     dark: 'bg-[var(--k-241255)] text-white border-2 border-[var(--k-4b32a0)] shadow-[0_8px_0_rgba(10,5,40,.6)]',
   }[tone];
   return <div className={`rounded-3xl ${t} ${className}`}>{children}</div>;
