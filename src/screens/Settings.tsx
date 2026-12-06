@@ -234,7 +234,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           <Row icon={<Glyph name="sliders" size={16} />} title="مستوى المؤثرات" tint="var(--k-0e8f6b)">
             <Level label="مستوى المؤثرات" value={p.sfxVol} disabled={!p.sfxOn} onChange={(v) => up({ sfxVol: v })} />
           </Row>
-          <div className="mt-0.5 flex gap-1.5 rounded-2xl p-1.5" style={{ background: '#1b1340', boxShadow: 'inset 0 0 0 2px #ffffff' }}>
+          <div className="flex gap-1.5 rounded-2xl p-1.5" style={{ background: '#1b1340', boxShadow: 'inset 0 0 0 2px #ffffff' }}>
             <Button variant="gold" size="sm" className="flex-1" onClick={testVoice}><span className="inline-flex items-center justify-center gap-1"><Glyph name="sound" size={16} />تجربة الأصوات</span></Button>
             <Button variant="dark" size="sm" className="flex-1" onClick={() => { sfx.buy(); setNote('اتسمّع مؤثر الشراء'); }}><span className="inline-flex items-center justify-center gap-1"><Glyph name="music" size={16} />تجربة المؤثر</span></Button>
           </div>
