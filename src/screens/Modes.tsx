@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { Character } from '../art/Characters';
 import { Glyph } from '../art/OnlineIcons';
-import { Card, IconButton, useStage } from '../ui/kit';
+import { IconButton } from '../ui/kit';
+import { CartoonBackdrop } from '../ui/CartoonBackdrop';
 import { BOT_LEVELS } from '../game/modes';
 import type { GameMode } from '../game/modes';
 import type { CharId } from '../game/data';
@@ -25,7 +26,7 @@ function ModeCard({
   return (
     <button
       onClick={() => { sfx.click(); onPick(mode); }}
-      className="a-pop group relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-[var(--g-r-30)] border-[4px] border-white/25 p-4 text-center text-white shadow-[0_10px_0_var(--g-rgb-30-10-90-055),0_18px_30px_var(--g-black-35)] transition-transform duration-200 hover:-translate-y-1.5 hover:border-white/50 active:translate-y-0"
+      className="a-pop group relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-[var(--g-r-30)] border-[4px] border-white p-4 text-center text-white shadow-[0_10px_0_var(--g-rgb-30-10-90-055),0_18px_30px_var(--g-black-35)] transition-transform duration-200 hover:-translate-y-1.5 hover:border-white active:translate-y-0"
       style={{ background: `linear-gradient(165deg, ${tint[0]}, ${tint[1]})`, animationDelay: `${delay}ms` }}
     >
       {/* لمعان علوي */}
@@ -43,17 +44,17 @@ function ModeCard({
 
       <span
         className="a-float-sm grid h-[70px] w-[70px] place-items-center rounded-2xl text-[length:var(--g-fs-34)] shadow-[0_6px_0_var(--g-black-25)]"
-        style={{ background: 'var(--g-white-18)', boxShadow: 'inset 0 0 0 2px var(--g-white-35), 0 6px 0 var(--g-black-22)' }}
+        style={{ background: '#2a1a66', boxShadow: 'inset 0 0 0 2px #ffffff, 0 6px 0 #1b1340' }}
       >
         {icon}
       </span>
 
       <h3 className="font-display text-[length:var(--g-fs-26)] font-extrabold leading-tight drop-shadow-[0_2px_0_var(--g-black-35)]">{title}</h3>
-      <p className="text-[length:var(--g-fs-13)] font-extrabold leading-snug text-white/85">{subtitle}</p>
+      <p className="text-[length:var(--g-fs-13)] font-extrabold leading-snug text-white">{subtitle}</p>
 
       <ul className="flex w-full flex-col gap-1 text-right">
         {bullets.map((b) => (
-          <li key={b} className="flex items-center gap-1.5 rounded-xl bg-black/20 px-2 py-1 text-[length:var(--g-fs-11-5)] font-bold text-white/90">
+          <li key={b} className="flex items-center gap-1.5 rounded-xl bg-[#1b1340] px-2 py-1 text-[length:var(--g-fs-11-5)] font-bold text-white">
             <span className="text-[length:var(--g-fs-10)]">◆</span>{b}
           </li>
         ))}
@@ -75,7 +76,6 @@ function ModeCard({
 }
 
 export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: GameMode) => void }) {
-  const short = useStage().h < 470;
   const [tick, setTick] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 2400);
@@ -83,20 +83,15 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
   }, []);
 
   return (
-    <div className="bg-app scroll-y relative h-full w-full overflow-x-hidden" dir="rtl">
-      {/* نجوم الخلفية */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {[[6, 14], [88, 18], [16, 78], [80, 72], [46, 8], [60, 88]].map(([x, y], i) => (
-          <span key={i} className="a-twinkle absolute text-xl" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.45}s` }}><Glyph name="star" size={16} /></span>
-        ))}
-      </div>
+    <div className="scroll-y relative h-full w-full overflow-x-hidden" dir="rtl" style={{ background: '#9bdcff' }}>
+      <CartoonBackdrop />
 
       <div className="relative mx-auto flex min-h-full w-full max-w-[1120px] flex-col gap-3 p-3 sm:p-5">
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-[var(--sp-2)]">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
-          <div className="min-w-0">
-            <h2 className={`font-display font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)] ${short ? 'text-[length:var(--g-fs-30)]' : 'text-[length:var(--g-fs-38)] sm:text-[length:var(--g-fs-44)]'}`}>اختار نمط اللعب</h2>
-            <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/75 sm:text-sm">بنك الحظ 2027، أربع طرق للعب على نفس اللوحة والقواعد</p>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h2 className="font-display text-[26px] font-extrabold leading-[1.05] text-[var(--c-gold)] sm:text-[34px]" style={{ textShadow: '0 3px 0 #7a1fb3, 2px 0 0 #2a1470, -2px 0 0 #2a1470, 0 -2px 0 #2a1470' }}>اختار نمط اللعب</h2>
+            <span className="mt-[var(--sp-1)] text-[12px] font-extrabold leading-tight text-[#2a1470]">بنك الحظ 2027، أربع طرق للعب على نفس اللوحة والقواعد</span>
           </div>
         </div>
 
@@ -151,14 +146,14 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           />
         </div>
 
-        <Card tone="glass" className="flex items-center gap-3 p-3">
+        <div className="flex items-center gap-3 rounded-[var(--rad-md)] p-3" style={{ background: '#2a1a66', border: '4px solid #ffffff', boxShadow: '0 6px 0 #1b1340' }}>
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--c-gold2)] text-[length:var(--g-fs-22)] text-[var(--c-brown)]"><Glyph name="bolt" size={22} /></span>
-          <p className="text-[length:var(--g-fs-12-5)] font-extrabold leading-snug text-white/85">
+          <p className="text-[length:var(--g-fs-12-5)] font-extrabold leading-snug text-white">
             الغرف شغالة: اعمل غرفة وخد كود من 6 حروف وابعته لأصحابك، أو انضم لغرفتهم بالكود، أو ادوس «أونلاين» وهنلاقيلك لاعب.
           </p>
-        </Card>
+        </div>
 
-        <p className="pb-1 text-center text-[length:var(--g-fs-11)] font-bold text-white/45">
+        <p className="pb-1 text-center text-[length:var(--g-fs-11)] font-bold text-[#2a1470]">
           الأونلاين (الغرف والغرباء) بيتزامن لحظيًا عبر السحابة · الوضعان الأوفلاين يعملان بدون إنترنت بالكامل · {BOT_LEVELS.length} مستويات ذكاء
         </p>
       </div>
