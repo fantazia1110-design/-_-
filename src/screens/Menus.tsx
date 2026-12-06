@@ -258,6 +258,17 @@ export function Setup({ mode, country, onBack, onStart }: {
   const [localColors, setLocalColors] = useState<(string | undefined)[]>([]);
 
   const chosen = CHARS.find((c) => c.id === sel)!;
+  const [tx, setTx] = useState(0);
+  const stageS = useStage();
+  const smallS = stageS.h < 720;
+  const curColor = myColor ?? chosen.color;
+  const curDark = mixColor(curColor, '#000000', 0.18);
+  const curSkin = skinOf(curColor);
+  const stepChar = (d: number) => {
+    sfx.click();
+    const i = CHARS.findIndex((c) => c.id === sel);
+    setSel(CHARS[(i + d + CHARS.length) % CHARS.length].id);
+  };
 
   const setPlayers = (n: number) => {
     sfx.click();
@@ -434,24 +445,30 @@ export function Setup({ mode, country, onBack, onStart }: {
               <div className="flex items-center justify-end">
                 <button onClick={randomChar} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-white/20"><Glyph name="shuffle" size={15} /> شخصية عشوائية</button>
               </div>
-              <div className="grid grid-cols-2 gap-3 pt-2 landscape:grid-cols-4 sm:grid-cols-4">
-                {CHARS.map((c, i) => {
-                  const on = c.id === sel;
-                  const bc = on ? (myColor ?? c.color) : c.color;
-                  const bto = mixColor(bc, '#000000', 0.18);
-                  const bsk = skinOf(bc);
-                  return (
-                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d relative flex flex-col items-center gap-3 rounded-3xl p-3 transition" data-testid={on ? 'seat-selected' : undefined} style={{ animationDelay: `${i * 55}ms`, color: '#FFFFFF', background: on ? `linear-gradient(160deg, ${bc}, ${bto})` : 'var(--g-white-08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${bsk.dark}` : '0 0 0 1.5px var(--g-white-20)', transform: on ? 'translateY(-4px)' : undefined }}>
-                      {on && <span className="a-ring pointer-events-none absolute inset-0 rounded-3xl" style={{ boxShadow: `0 0 0 3px ${tour.glow}` }} aria-hidden />}
-                      {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>}
-                      <span className="flex w-full items-center justify-center leading-none"><Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} /></span>
-                      <span className="flex w-full flex-col items-center gap-3 rounded-2xl p-3" style={{ background: on ? bsk.deep : 'transparent', boxShadow: on ? `inset 0 0 0 2px ${bc}` : undefined }}>
-                        <span className="w-full text-center font-display text-xl font-extrabold leading-tight break-words" style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0,0,0,.45)' }}>{on && myName.trim() ? myName.trim() : c.name}</span>
-                        <span className="w-full text-center text-[length:var(--g-fs-11)] font-bold leading-tight" style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0,0,0,.45)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.bio}</span>
+              <div className="flex flex-col items-center gap-3 pt-2">
+                <div className="flex w-full max-w-[520px] items-center justify-center gap-3">
+                  <button onClick={() => stepChar(-1)} aria-label="الشخصية السابقة" className="btn-3d grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#2b1a66] text-[length:var(--g-fs-16)] font-black text-white ring-2 ring-[#f5b914]">▶</button>
+                  <div
+                    className="min-w-0 flex-1"
+                    onTouchStart={(e) => setTx(e.touches[0].clientX)}
+                    onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) stepChar(dx > 0 ? -1 : 1); }}
+                  >
+                    <div className="a-pop btn-3d relative flex w-full flex-col items-center gap-3 rounded-3xl p-3" style={{ color: '#FFFFFF', background: `linear-gradient(160deg, ${curColor}, ${curDark})`, boxShadow: `0 0 0 4px var(--c-white), 0 8px 0 ${curSkin.dark}` }}>
+                      <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>
+                      <span className="flex w-full items-center justify-center leading-none"><Character id={sel} mood="cheer" size={smallS ? 96 : 120} /></span>
+                      <span className="flex w-full flex-col items-center gap-3 rounded-2xl p-3" style={{ background: curSkin.deep, boxShadow: `inset 0 0 0 2px ${curColor}` }}>
+                        <span className="w-full text-center font-display text-xl font-extrabold leading-tight break-words" style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0,0,0,.45)' }}>{myName.trim() ? myName.trim() : chosen.name}</span>
+                        <span className="w-full text-center text-[length:var(--g-fs-11)] font-bold leading-tight" style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0,0,0,.45)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{chosen.bio}</span>
                       </span>
-                    </button>
-                  );
-                })}
+                    </div>
+                  </div>
+                  <button onClick={() => stepChar(1)} aria-label="الشخصية التالية" className="btn-3d grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#2b1a66] text-[length:var(--g-fs-16)] font-black text-white ring-2 ring-[#f5b914]">◀</button>
+                </div>
+                <div className="flex items-center justify-center gap-1.5">
+                  {CHARS.map((c) => (
+                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} aria-label={c.name} className={`rounded-full transition ${c.id === sel ? 'h-2 w-5 bg-[var(--c-gold)]' : 'h-2 w-2 bg-white/35'}`} />
+                  ))}
+                </div>
               </div>
               <Card tone="glass" className="flex items-center gap-4 p-4">
                 <Avatar id={sel} size={44} mood="win" still={false} />
