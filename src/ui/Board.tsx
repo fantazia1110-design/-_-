@@ -280,7 +280,7 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
     const tint = t.kind === 'disaster' ? 'var(--k-ffe3e3)' : t.kind === 'stamp' ? 'var(--k-eef4e2)' : 'var(--k-eceaff)';
     const nameTop = true; /* توحيد الاتجاهات: الصف السفلي زي الباقي (طلب حسام 56566335) */
     return (
-      <button onClick={onClick} className="a-tile absolute flex flex-col items-center justify-center overflow-hidden" style={{ ...base, background: `linear-gradient(180deg, ${tint}, var(--k-fbf8ff))`, flexDirection: nameTop ? 'column' : 'column-reverse', ...focusStyle }} title={t.name}>
+      <button onClick={onClick} className="a-tile absolute flex flex-col items-center justify-center overflow-hidden" style={{ ...base, background: 'linear-gradient(180deg,#4a2f9e,#2a1a66)', flexDirection: nameTop ? 'column' : 'column-reverse', ...focusStyle }} title={t.name}>
         <span className="absolute inset-x-0 h-[9px]" style={{ [nameTop ? 'top' : 'bottom']: 0, background: 'repeating-linear-gradient(135deg,var(--k-e8453c) 0 8px,var(--c-white) 8px 14px,var(--k-3b82f6) 14px 22px,var(--c-white) 22px 28px)' }} />
         <span dir="rtl" className="z-10 max-w-full break-words px-1 text-center font-black text-white" style={{ marginTop: nameTop ? 10 : 0, marginBottom: nameTop ? 0 : 10, fontSize: fitFont(t.name, usable, 10, 16), lineHeight: 1.5 }}>{t.name}</span>
         <SpecialArt kind={art} className="h-[58px] w-[58px]" />
@@ -556,7 +556,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
 
             {/* صناديق الأرقام (طلب حسام 56520678): كاش (الأهم والأكبر) · ثروة · بلاد، في 4 لاعبين تتحول لسطر واحد مدمج عشان كل الكروت تدخل */}
             <div className={`grid ${big ? 'grid-cols-3 gap-2' : dense ? 'grid-cols-3 gap-1' : 'grid-cols-3 gap-1.5'}`}>
-              <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: 'linear-gradient(180deg,var(--k-2ea35f),var(--k-1c7a44))', boxShadow: '0 2px 0 var(--k-14532d), 0 4px 8px rgba(20,83,45,.35)' }}>
+              <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: 'linear-gradient(180deg,#FFD84D,#E8A800)', boxShadow: '0 2px 0 #8A6400, 0 4px 8px rgba(120,90,0,.35)', color: '#2a1a66' }}>
                 <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />{!dense && 'كاش'}</div>
                 {many
                   ? <MoneyStack parts={moneyParts(p.money)} big={big} dense={dense} />

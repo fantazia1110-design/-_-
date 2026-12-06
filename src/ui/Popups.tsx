@@ -122,14 +122,14 @@ export function BuyDialog({ engine }: { engine: Engine }) {
     <div className="rounded-2xl border-2 border-dashed bg-[#2a1a66] px-3 py-1.5" style={{ borderColor: g.color }}>
       <div className="flex items-end justify-between gap-2">
         <div className="flex flex-col">
-          <span className="text-[11px] font-black" style={{ color: g.dark }}>سعر العقار</span>
+          <span className="text-[11px] font-black" style={{ color: g.light }}>سعر العقار</span>
           <div className="flex items-baseline gap-1.5">
             <span className="font-display text-[40px] font-extrabold leading-none">{pr.num}</span>
             <span className="text-[17px] font-black">{pr.unit}</span>
           </div>
         </div>
         <div className="text-right leading-tight">
-          <div className="text-[10.5px] font-bold" style={{ color: g.dark }}>هيفضل معاك بعد الشراء</div>
+          <div className="text-[10.5px] font-bold" style={{ color: g.light }}>هيفضل معاك بعد الشراء</div>
           <div className="text-[13px] font-black" style={{ color: after >= 0 ? 'var(--c-green)' : 'var(--c-red)' }}>
             {after >= 0 ? fmt(after) : 'مش كفاية'}
           </div>
@@ -141,7 +141,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
   /* جدول الإيجارات: اسم المستوى فوق، السعر تحته، وكل عمود عنوانه متوسّط */
   const rentTable = (
     <div className="rounded-2xl border-2 bg-[#2a1a66] px-2 py-1.5" style={{ borderColor: `${g.color}55` }}>
-      <div className="mb-1 px-1 text-[12px] font-black" style={{ color: g.dark }}><Gx n="coin" /> هتقبض إيجار من كل لاعب يقف هنا</div>
+      <div className="mb-1 px-1 text-[12px] font-black" style={{ color: g.light }}><Gx n="coin" /> هتقبض إيجار من كل لاعب يقف هنا</div>
       <div className="grid grid-cols-6 gap-1">
         {LEVEL_NAMES.map((n) => (
           <div key={n} className="rounded-t-lg py-0.5 text-center text-[10.5px] font-black leading-tight text-white" style={{ background: g.dark }}>{n}</div>
@@ -152,12 +152,12 @@ export function BuyDialog({ engine }: { engine: Engine }) {
           <div key={n} title={`إيجار مستوى ${n}: ${moneyFull(engine.rentAt(t.i, i))}`} className="rounded-b-lg px-0.5 py-1 text-center text-[11.5px] font-black leading-tight text-white" style={{ background: g.color, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }}>{fmt(engine.rentAt(t.i, i))}</div>
         ))}
       </div>
-      <div className="mt-1 px-1 text-[11px] font-bold leading-snug" style={{ color: g.dark }}>الإيجار الأساسي (أرض) {fmt(t.rent)} · ×2 لو جمعت كل المجموعة · بناء {fmt(buildCost(t))} للمستوى</div>
+      <div className="mt-1 px-1 text-[11px] font-bold leading-snug" style={{ color: g.light }}>الإيجار الأساسي (أرض) {fmt(t.rent)} · ×2 لو جمعت كل المجموعة · بناء {fmt(buildCost(t))} للمستوى</div>
     </div>
   );
 
   const installLine = engine.settings.installments && (
-    <div className="rounded-xl border px-3 py-1.5 text-[12.5px] font-extrabold leading-snug" style={{ borderColor: g.color, background: `${g.color}22`, color: g.dark }}>
+    <div className="rounded-xl border px-3 py-1.5 text-[12.5px] font-extrabold leading-snug" style={{ borderColor: g.color, background: `${g.color}22`, color: g.light }}>
       أو بالتقسيط: مقدّم {fmt(plan.down)} + {plan.count} أقساط × {fmt(plan.amount)} مع كل لفة
     </div>
   );
@@ -188,7 +188,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
         <div className="flex min-w-0 flex-col items-start gap-0.5">
           <Chip color={g.dark}>{t.tag}</Chip>
           <h2 className="font-display text-[26px] font-extrabold leading-none">{t.name}</h2>
-          <p className="text-[11px] font-bold" style={{ color: g.dark }}>وقفت عليها وهي فاضية… تشتريها؟</p>
+          <p className="text-[11px] font-bold" style={{ color: g.light }}>وقفت عليها وهي فاضية… تشتريها؟</p>
         </div>
       </div>
       <div className="scroll-y flex min-h-0 flex-col gap-2 overflow-y-auto px-3 pb-1.5">
@@ -208,7 +208,7 @@ export function BuyDialog({ engine }: { engine: Engine }) {
             <PlacePhoto countryId={engine.country.id} tile={t.i} animate boxRatio={1} zoom={0.96} variant="mid" className="h-[190px] w-[190px] drop-shadow-lg" />
             <Chip color={g.dark}>{t.tag}</Chip>
             <h2 className="font-display text-[38px] font-extrabold leading-none">{t.name}</h2>
-            <p className="text-center text-[13px] font-bold" style={{ color: g.dark }}>وقفت عليها وهي فاضية… تشتريها؟</p>
+            <p className="text-center text-[13px] font-bold" style={{ color: g.light }}>وقفت عليها وهي فاضية… تشتريها؟</p>
           </div>
           <div className="flex min-w-0 flex-1 flex-col py-2 pl-4 pr-4">
             <div className="scroll-y flex min-h-0 flex-1 flex-col justify-center gap-2 overflow-y-auto pb-1 pt-9">
