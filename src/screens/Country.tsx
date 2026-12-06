@@ -56,7 +56,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
   const regions = [...country.places, ...country.extra].filter((p) => p.type !== 'landmark');
 
   return (
-    <div dir="rtl" className="relative h-full w-full overflow-hidden" style={{ background: '#e3c8fa' }}>
+    <div dir="rtl" className="relative h-full w-full overflow-hidden" style={{ background: '#1c0733' }}>
       {/* خلفية الطور: طبقة جديدة بتتلاشى فوق اللي قبلها مع كل تبديل */}
       <CartoonBackdrop pyramids="side" />
 
@@ -69,7 +69,7 @@ export function CountryScreen({ currentId, onBack, onConfirm }: {
             <h2 className="font-display text-[26px] font-extrabold leading-none text-white sm:text-[34px]" style={{ textShadow: '0 3px 0 #2a1470, 2px 0 0 #2a1470, -2px 0 0 #2a1470, 0 -2px 0 #2a1470' }}>
               اختار الطور
             </h2>
-            <span className="mt-[var(--sp-1)] text-[12px] font-extrabold leading-tight text-[#2a1470]">
+            <span className="mt-[var(--sp-1)] text-[12px] font-extrabold leading-tight text-[#e6d9ff]">
               كل طور وأسعاره. بص قبل ما تبدأ
             </span>
           </div>

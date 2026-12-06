@@ -83,7 +83,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
   }, []);
 
   return (
-    <div className="scroll-y relative h-full w-full overflow-x-hidden" dir="rtl" style={{ background: '#e3c8fa' }}>
+    <div className="scroll-y relative h-full w-full overflow-x-hidden" dir="rtl" style={{ background: '#1c0733' }}>
       <CartoonBackdrop />
 
       <div className="relative mx-auto flex min-h-full w-full max-w-[1120px] flex-col gap-3 p-3 sm:p-5">
@@ -91,7 +91,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <div className="flex min-w-0 flex-1 flex-col">
             <h2 className="font-display text-[26px] font-extrabold leading-[1.05] text-[var(--c-gold)] sm:text-[34px]" style={{ textShadow: '0 3px 0 #7a1fb3, 2px 0 0 #2a1470, -2px 0 0 #2a1470, 0 -2px 0 #2a1470' }}>اختار نمط اللعب</h2>
-            <span className="mt-[var(--sp-1)] text-[12px] font-extrabold leading-tight text-[#2a1470]">بنك الحظ 2027، أربع طرق للعب على نفس اللوحة والقواعد</span>
+            <span className="mt-[var(--sp-1)] text-[12px] font-extrabold leading-tight text-[#e6d9ff]">بنك الحظ 2027، أربع طرق للعب على نفس اللوحة والقواعد</span>
           </div>
         </div>
 
@@ -153,7 +153,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
           </p>
         </div>
 
-        <p className="pb-1 text-center text-[length:var(--g-fs-11)] font-bold text-[#2a1470]">
+        <p className="pb-1 text-center text-[length:var(--g-fs-11)] font-bold text-[#cdb8ef]">
           الأونلاين (الغرف والغرباء) بيتزامن لحظيًا عبر السحابة · الوضعان الأوفلاين يعملان بدون إنترنت بالكامل · {BOT_LEVELS.length} مستويات ذكاء
         </p>
       </div>

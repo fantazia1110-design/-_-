@@ -177,12 +177,12 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
     return () => clearInterval(id);
   }, []);
   return (
-    <div className="scroll-y relative h-full w-full overflow-x-hidden" dir="rtl" style={{ background: '#e3c8fa' }}>
+    <div className="scroll-y relative h-full w-full overflow-x-hidden" dir="rtl" style={{ background: '#1c0733' }}>
       <CartoonBackdrop />
       <div className="relative mx-auto flex min-h-full max-w-[1100px] flex-col-reverse items-center justify-center gap-3 p-3 landscape:flex-row landscape:gap-8 landscape:px-8">
         <div className={`flex w-full max-w-[460px] flex-col items-center text-center landscape:w-[44%] ${short ? 'gap-2.5' : 'gap-3.5'}`}>
           <h1 className={`font-display font-extrabold leading-none text-[var(--c-gold)] ${short ? 'text-[length:var(--g-fs-42)]' : 'text-[length:var(--g-fs-56)] sm:text-[length:var(--g-fs-72)]'}`} style={{ textShadow: '0 4px 0 #7a1fb3, 3px 0 0 #2a1470, -3px 0 0 #2a1470, 0 -3px 0 #2a1470' }}>بنك الحظ</h1>
-          <p className={`font-extrabold text-[#2a1470] ${short ? 'text-[length:var(--g-fs-12-5)] leading-tight' : 'text-base sm:text-lg'}`}>العب مع أصحابك واسترجع الذكريات</p>
+          <p className={`font-extrabold text-[#e6d9ff] ${short ? 'text-[length:var(--g-fs-12-5)] leading-tight' : 'text-base sm:text-lg'}`}>العب مع أصحابك واسترجع الذكريات</p>
           {/* الواجهة: 4 شخصيات بس في كل مرة، بتتبدل بالدور كل شوية وسط الـ20 */}
           <div className="flex items-end justify-center gap-3 sm:gap-5">
             {Array.from({ length: 4 }, (_, k) => CHARS[(Math.floor(tick / 4) * 4 + k) % CHARS.length]).map((c, i) => (
@@ -201,7 +201,7 @@ export function MainMenu({ onPlay, onGallery, onSettings, onContinue, saveInfo, 
                 </span>
               </Button>
               {onNewSave && (
-                <button onClick={() => { sfx.click(); onNewSave(); }} className="text-[length:var(--g-fs-11)] font-black text-[#2a1470] underline">
+                <button onClick={() => { sfx.click(); onNewSave(); }} className="text-[length:var(--g-fs-11)] font-black text-[#cdb8ef] underline">
                   مسح المباراة المحفوظة
                 </button>
               )}

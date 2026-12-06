@@ -58,7 +58,7 @@ export function CartoonBackdrop({ pyramids = 'center' }: { pyramids?: 'center' |
     <div
       aria-hidden
       className="pointer-events-none absolute inset-0 select-none overflow-hidden"
-      style={{ background: 'linear-gradient(180deg,#b98cf0 0%,#cfa6f5 38%,#e3c8fa 70%,#f7edfd 100%)' }}
+      style={{ background: 'linear-gradient(180deg,#1a0633 0%,#26104c 34%,#341566 64%,#47208a 100%)' }}
     >
       {/* شمس */}
       <svg className="absolute" style={{ left: '-7%', top: '-9%', width: 'min(30vw,200px)' }} viewBox="0 0 200 200">
@@ -74,10 +74,10 @@ export function CartoonBackdrop({ pyramids = 'center' }: { pyramids?: 'center' |
       {/* الأرض */}
       <div className="absolute inset-x-0 bottom-0" style={{ height: 'min(30vh,250px)' }}>
         <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1600 320" preserveAspectRatio="none">
-          <path d="M0 92c220-44 420 22 660-8s420-70 640-38 220 44 300 36v238H0z" fill="#c99ce8" />
-          <path d="M0 136c260-40 430 20 700-10s420-44 620-22 200 32 280 24v192H0z" fill="#e2c2f5" />
-          <path d="M0 214c220-30 420 18 660 6s440-34 640-14 220 22 300 18v96H0z" fill="#57c98a" />
-          <path d="M0 262c240-22 420 14 680 6s420-22 620-10 220 14 300 12v50H0z" fill="#a97fe8" />
+          <path d="M0 92c220-44 420 22 660-8s420-70 640-38 220 44 300 36v238H0z" fill="#3d2070" />
+          <path d="M0 136c260-40 430 20 700-10s420-44 620-22 200 32 280 24v192H0z" fill="#4a2782" />
+          <path d="M0 214c220-30 420 18 660 6s440-34 640-14 220 22 300 18v96H0z" fill="#22694a" />
+          <path d="M0 262c240-22 420 14 680 6s420-22 620-10 220 14 300 12v50H0z" fill="#5f3bb0" />
           <g stroke="#ffffff" strokeWidth="5" strokeLinecap="round" opacity=".85">
             <path d="M140 292h120M420 300h150M980 288h140M1340 298h120" />
           </g>
