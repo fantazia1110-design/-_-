@@ -125,17 +125,24 @@ function MeTab({ o, say }: Props) {
       {!o.signedIn && <SignInGate o={o} icon="profile" title="حسابك" line="سجّل دخولك عشان تحفظ تقدمك وعملاتك وتلعب مع صحابك من أي جهاز." />}
       <div className="relative overflow-hidden rounded-3xl border-[4px] border-[var(--k-ffc22e)] p-4 text-white shadow-[0_8px_0_var(--g-night-45)]" style={{ background: 'var(--th-head-grad)' }}>
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"><div className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[#2a1a66] blur-2xl" /></div>
-        <div className="relative flex items-center gap-3">
-          <button type="button" onClick={() => { sfx.click(); setPicking((v) => !v); }} aria-label="غيّر شخصيتك" className="relative shrink-0">
-            <span className="block rounded-full bg-gradient-to-b from-[var(--k-ffe58a)] to-[var(--k-d98a00)] p-0.5 shadow-[0_4px_0_var(--g-night-40)]"><Face name={p.name} photo={p.photoURL} size={72} charId={p.charId} /></span>
-            <span className="absolute -bottom-1 -left-1 grid h-8 w-8 place-items-center rounded-full bg-[var(--c-panel)] ring-2 ring-[var(--k-ffc22e)]"><OIcon name="edit" size={18} /></span>
-          </button>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[length:var(--g-fs-22)] font-black leading-tight">{p.name}</div>
-            {o.signedIn && auth?.currentUser?.email && <div dir="ltr" className="truncate text-right text-[length:var(--g-fs-12)] font-bold text-white/85">{auth.currentUser.email}</div>}
-            <div className="mt-1.5 flex items-center gap-2">
-              <span className="relative grid shrink-0 place-items-center"><OIcon name="level" size={40} /><b className="absolute text-[length:var(--g-fs-14)] font-black text-white" style={{ top: 10 }}>{p.level}</b></span>
-              <div className="min-w-0 flex-1"><div className="mb-0.5 text-[length:var(--g-fs-11)] font-extrabold text-white">مستوى {p.level} · {fmt(p.xp - lvStart)} / {fmt(Math.max(1, lvEnd - lvStart))} خبرة</div><ProgressBar value={p.xp - lvStart} max={Math.max(1, lvEnd - lvStart)} h={9} /></div>
+        <div className="relative flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={() => { sfx.click(); setPicking((v) => !v); }} aria-label="غيّر شخصيتك" className="shrink-0">
+              <span className="block rounded-full bg-gradient-to-b from-[var(--k-ffe58a)] to-[var(--k-d98a00)] p-0.5 shadow-[0_4px_0_var(--g-night-40)]"><Face name={p.name} photo={p.photoURL} size={64} charId={p.charId} /></span>
+            </button>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[length:var(--g-fs-22)] font-black leading-tight">{p.name}</div>
+              {o.signedIn && auth?.currentUser?.email && <div dir="ltr" className="truncate text-right text-[length:var(--g-fs-12)] font-bold text-white/85">{auth.currentUser.email}</div>}
+            </div>
+            <button type="button" onClick={() => { sfx.click(); setPicking((v) => !v); }} aria-label="غيّر شخصيتك" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--c-panel)] ring-2 ring-[var(--k-ffc22e)]">
+              <OIcon name="edit" size={20} />
+            </button>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="relative grid shrink-0 place-items-center"><OIcon name="level" size={40} /><b className="absolute text-[length:var(--g-fs-14)] font-black text-white" style={{ top: 10 }}>{p.level}</b></span>
+            <div className="min-w-0 flex-1">
+              <div className="mb-1 text-[length:var(--g-fs-11)] font-extrabold text-white">مستوى {p.level} · {fmt(p.xp - lvStart)} / {fmt(Math.max(1, lvEnd - lvStart))} خبرة</div>
+              <ProgressBar value={p.xp - lvStart} max={Math.max(1, lvEnd - lvStart)} h={9} />
             </div>
           </div>
         </div>
