@@ -367,7 +367,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                     {/* شريط الاسم: لون اللاعب الغامق + أبيض، نفس ستايل كارت اللاعب في اللوحة، وتباينه عالي على كل الألوان */}
                     <span className="mt-1 flex w-full flex-col items-center rounded-2xl px-2 py-1" style={{ background: sk.deep, boxShadow: `inset 0 0 0 2px ${pc}` }}>
                     <span className="font-display text-xl font-extrabold text-white">{names[i]?.trim() || c.name}</span>
-                    <span className="text-[length:var(--g-fs-11)] font-bold text-white/85">↻ اضغط لتغيير الشخصية</span>
+                    <span className="mt-1 inline-flex items-center gap-1.5 rounded-xl bg-[var(--g-white-18)] px-2.5 py-1 text-[length:var(--g-fs-11)] font-black text-white ring-2 ring-white/45 shadow-[0_2px_0_rgba(0,0,0,.4)]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>اضغط لتغيير الشخصية</span>
                     </span>
                     <input
                       value={names[i] ?? ''}
