@@ -2,15 +2,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./design/tokens.css";
 import "./index.css";
-import "./themes/themes.css";
 import "./motion.css";
-import { initTheme } from "./themes/themes";
 import App from "./App";
 import CardQA from "./screens/CardQA";
 import { preloadIcons, onFacesReady } from "./reel3d/face.js";
 import { CARDS, LEGEND_CARDS } from "./game/data";
 
-initTheme();
 
 /* صفحة فحص الكروت: ?p=card */
 const IS_CARD_QA = new URLSearchParams(location.search).get("p") === "card";

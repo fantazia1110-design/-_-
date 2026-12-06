@@ -510,7 +510,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
         return (
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
             title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
-            className={`th-keep relative ${dense ? 'flex h-full min-h-0 flex-col justify-center overflow-hidden' : ''} rounded-[18px] ${big ? 'px-3 py-2.5' : dense ? 'px-2 py-0.5' : 'px-2.5 py-1.5'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
+            className={`relative ${dense ? 'flex h-full min-h-0 flex-col justify-center overflow-hidden' : ''} rounded-[18px] ${big ? 'px-3 py-2.5' : dense ? 'px-2 py-0.5' : 'px-2.5 py-1.5'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
             style={{ gap: big ? 7 : 2, background: 'var(--c-white)', border: `3px solid ${targetable ? 'var(--k-f5a300)' : c.color}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `inset -7px 0 0 ${c.color}, 0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `inset -7px 0 0 ${c.color}, 0 0 0 4px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : `inset -7px 0 0 ${c.color}, 0 3px 0 ${c.dark}`, animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
             <div className={`grid grid-cols-[auto_auto_minmax(0,1fr)] items-center ${big ? 'gap-x-3' : 'gap-x-2'}`}>
@@ -614,7 +614,7 @@ function TurnCard({ engine, compact = false }: { engine: Engine; compact?: boole
     s.phase === 'auction' ? '🔨 المزاد شغال!' : s.phase === 'card' ? '🃏 سحب بطاقة' : s.phase === 'over' ? 'خلصت اللعبة' : p.human ? 'جاهز…' : 'بيجهز لدوره…';
   const total = s.dice ? s.dice[0] + s.dice[1] : 0;
   return (
-    <div dir="rtl" className={`th-keep relative overflow-hidden rounded-[28px] ${compact ? 'p-2.5' : 'p-4'} text-white shadow-[0_8px_0_var(--k-2a1470),0_14px_24px_rgba(40,10,120,.4)]`} style={{ background: 'linear-gradient(135deg,var(--c-violet2),var(--k-4a22c4) 60%,var(--k-3a1aa0))' }}>
+    <div dir="rtl" className={`relative overflow-hidden rounded-[28px] ${compact ? 'p-2.5' : 'p-4'} text-white shadow-[0_8px_0_var(--k-2a1470),0_14px_24px_rgba(40,10,120,.4)]`} style={{ background: 'linear-gradient(135deg,var(--c-violet2),var(--k-4a22c4) 60%,var(--k-3a1aa0))' }}>
       <span className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[var(--g-white-10)]" />
       <div className={`relative flex items-center ${compact ? 'gap-3' : 'gap-4'}`}>
         <div className="relative shrink-0" style={{ width: compact ? 68 : 104, height: compact ? 68 : 104 }}>

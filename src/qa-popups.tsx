@@ -1,7 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import './design/tokens.css';
 import './index.css';
-import './themes/themes.css';
 import { StageCtx } from './ui/kit';
 import { Engine } from './game/engine';
 import type { Settings } from './game/engine';

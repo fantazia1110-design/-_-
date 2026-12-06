@@ -10,7 +10,6 @@ import { voice } from '../game/voice';
 import { sfx } from '../game/sfx';
 import { clearSave, readSave } from '../game/save';
 import { countryOf } from '../game/countries';
-import { ThemeSection } from '../themes/ThemePicker';
 
 /* ------------------------------- عناصر مساعدة ------------------------------- */
 
@@ -288,8 +287,6 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           </div>
         </Section>
 
-        {/* شكل اللعبة (الثيمات) */}
-        <ThemeSection />
 
         {/* البيانات */}
         <Section icon={<Glyph name="book" size={20} />} title="البيانات" tint={['var(--th-light)', 'var(--th-deep)']}>

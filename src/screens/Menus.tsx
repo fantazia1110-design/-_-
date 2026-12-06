@@ -360,7 +360,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                 return (
                   <button
                     key={i} onClick={() => cycleSeat(i)} data-testid={`seat-${i}`}
-                    className="btn-3d th-keep relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4"
+                    className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4"
                     style={{ background: `linear-gradient(160deg, ${pc}, ${bgTo})`, boxShadow: `0 0 0 4px var(--c-white), 0 8px 0 ${sk.dark}` }}
                   >
                     <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">لاعب {i + 1}</span>
@@ -405,7 +405,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                   const bto = mixColor(bc, '#000000', 0.18);
                   const bsk = skinOf(bc);
                   return (
-                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d th-keep relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 transition" data-testid={on ? 'seat-selected' : undefined} style={{ animationDelay: `${i * 55}ms`, color: '#FFFFFF', background: on ? `linear-gradient(160deg, ${bc}, ${bto})` : 'var(--g-white-08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${bsk.dark}` : '0 0 0 1.5px var(--g-white-20)', transform: on ? 'translateY(-4px)' : undefined }}>
+                    <button key={c.id} onClick={() => { sfx.click(); setSel(c.id); }} className="a-pop btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 transition" data-testid={on ? 'seat-selected' : undefined} style={{ animationDelay: `${i * 55}ms`, color: '#FFFFFF', background: on ? `linear-gradient(160deg, ${bc}, ${bto})` : 'var(--g-white-08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${bsk.dark}` : '0 0 0 1.5px var(--g-white-20)', transform: on ? 'translateY(-4px)' : undefined }}>
                       {on && <span className="a-ring pointer-events-none absolute inset-0 rounded-3xl" style={{ boxShadow: `0 0 0 3px ${tour.glow}` }} aria-hidden />}
                       {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>}
                       <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
