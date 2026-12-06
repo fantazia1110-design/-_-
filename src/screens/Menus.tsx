@@ -1,5 +1,5 @@
 import { ColorSwatches } from '../ui/ColorSwatches';
-import { assignColors, skinOf, mixColor, textOn } from '../game/palette';
+import { assignColors, skinOf, mixColor, textOn, freeColor } from '../game/palette';
 import { useEffect, useRef, useState } from 'react';
 import { OIcon, Glyph } from '../art/OnlineIcons';
 import type { GlyphName } from '../art/OnlineIcons';
@@ -268,6 +268,25 @@ export function Setup({ mode, country, onBack, onStart }: {
       return next;
     });
   };
+  /* المقعد الفاضي: بيضيف لاعب جديد بضغطة، بعدد متزامن مع العداد وشخصية ولون مش مستخدم */
+  const addSeat = () => {
+    if (localChars.length >= 8) return;
+    const n = localChars.length + 1;
+    sfx.click();
+    setPCount(n);
+    setNames((prev) => Array.from({ length: n }, (_, i) => prev[i] ?? ''));
+    setLocalChars((prev) => {
+      const used = new Set(prev);
+      const id = allIds.find((x) => !used.has(x)) ?? allIds[0];
+      return [...prev, id];
+    });
+    setLocalColors((prev) => {
+      const used = prev.filter(Boolean) as string[];
+      const next = [...prev];
+      next[n - 1] = freeColor(used);
+      return next;
+    });
+  };
   const cycleSeat = (i: number) => {
     sfx.click();
     const used = new Set(localChars.filter((_, k) => k !== i));
@@ -384,11 +403,12 @@ export function Setup({ mode, country, onBack, onStart }: {
                   </button>
                 );
               })}
-              {Array.from({ length: 4 - localChars.length }).map((_, i) => (
-                <div key={`empty-${i}`} className="grid place-items-center rounded-3xl border-2 border-dashed border-white/25 px-2 py-6 text-center text-white/45">
-                  <span className="text-[length:var(--g-fs-26)]"><Glyph name="users" size={26} /></span>
-                  <span className="text-[length:var(--g-fs-11)] font-black">مقعد فاضي</span>
-                </div>
+              {Array.from({ length: Math.max(0, 4 - localChars.length) }).map((_, i) => (
+                <button key={`empty-${i}`} type="button" onClick={addSeat} aria-label="أضف لاعب"
+                  className="btn-3d grid place-items-center gap-1.5 rounded-3xl border-2 border-dashed border-white/50 bg-[var(--g-white-08)] px-2 py-6 text-center transition hover:bg-[var(--g-white-15)] active:translate-y-[1px]">
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--c-gold2)] text-[26px] font-black leading-none text-[var(--c-brown)] shadow-[0_3px_0_var(--k-b27400)]">+</span>
+                  <span className="text-[length:var(--g-fs-12)] font-black text-white">أضف لاعب</span>
+                </button>
               ))}
             </div>
             </>
