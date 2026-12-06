@@ -42,14 +42,14 @@ export type TileKind = 'start' | 'prop' | 'chance' | 'stamp' | 'mixed' | 'disast
 export type GroupId = 'sky' | 'red' | 'orange' | 'teal' | 'green' | 'pink' | 'gold' | 'brown';
 
 export const GROUPS: Record<GroupId, { name: string; color: string; dark: string }> = {
-  sky: { name: 'النيل والزمالك', color: '#38A8F0', dark: '#1673B5' },
-  red: { name: 'القاهرة الجديدة', color: '#EF4B5B', dark: '#B52235' },
-  orange: { name: 'قلب الجيزة', color: '#FF9A2E', dark: '#C46A06' },
-  teal: { name: 'المدن الغربية', color: '#18B5A5', dark: '#0B8074' },
-  green: { name: 'المعادي الخضراء', color: '#3DBE5C', dark: '#238A3C' },
-  pink: { name: 'شرق القاهرة', color: '#F06AA6', dark: '#BC3A78' },
-  gold: { name: 'هضبة الأهرامات', color: '#F2B90F', dark: '#B58300' },
-  brown: { name: 'القاهرة التاريخية', color: '#A9733F', dark: '#76491F' },
+  sky: { name: 'النيل والزمالك', color: '#7C5CFF', dark: '#4B2FA6' },
+  red: { name: 'القاهرة الجديدة', color: '#D94AA8', dark: '#8E1F6B' },
+  orange: { name: 'قلب الجيزة', color: '#FFA928', dark: '#B36A00' },
+  teal: { name: 'المدن الغربية', color: '#6E52D8', dark: '#3E2A9E' },
+  green: { name: 'المعادي الخضراء', color: '#B07BFF', dark: '#6F3FC0' },
+  pink: { name: 'شرق القاهرة', color: '#E36BD8', dark: '#96248C' },
+  gold: { name: 'هضبة الأهرامات', color: '#F2B90F', dark: '#A87B00' },
+  brown: { name: 'القاهرة التاريخية', color: '#7B3FA0', dark: '#4A1E66' },
 };
 
 export interface Tile {

@@ -452,8 +452,8 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
           return (
             <button key={c.id} onClick={() => pickChar(c.id)} className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition"
               style={{ background: on ? `linear-gradient(160deg, ${col}, ${c.dark})` : '#241255', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` : '0 0 0 2px #4b32a0', transform: on ? 'translateY(-4px)' : undefined }}>
-              {on && <span className="absolute -top-3 right-2 rounded-full bg-[#2a1a66] px-2 text-xs font-black text-white">✔ مختار</span>}
-              {by && <span className="absolute -top-3 left-2 max-w-[60%] truncate rounded-full bg-[var(--c-panel)] px-2 text-[length:var(--g-fs-10-5)] font-black text-white ring-1 ring-white/40">مع {by.name}</span>}
+              {on && <span className="absolute right-2 top-1.5 rounded-full bg-[#1b1340] px-2 text-[length:var(--g-fs-11)] font-black text-white ring-1 ring-white/60">✔ مختار</span>}
+              {by && <span className="absolute left-2 top-1.5 max-w-[60%] truncate rounded-full bg-[#1b1340] px-2 text-[length:var(--g-fs-10-5)] font-black text-white ring-1 ring-white/40">مع {by.name}</span>}
               <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
               <span className="font-display text-xl font-extrabold">{c.name}</span>
               <span className="text-[length:var(--g-fs-11)] font-bold leading-tight text-white">{c.bio}</span>
@@ -498,7 +498,9 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
       <div className="h-2 shrink-0" aria-hidden />
       <div className="sticky bottom-0 z-20 -mx-5 flex flex-col gap-2 px-5 pb-3 pt-4" style={{ background: '#2a1a66', borderTop: '3px solid #4b32a0', boxShadow: '0 -8px 18px rgba(10,5,40,.45)' }}>
         {!isHost && <Button variant="gold" size="xl" glow onClick={() => void rooms.setReady(room.code, p.uid, !me?.ready)}>{me?.ready ? 'مش جاهز' : 'أنا جاهز'}</Button>}
-        {isHost && <Button variant="gold" size="xl" glow shine disabled={!canStart} onClick={() => void rooms.startRoom(room.code, p.uid)}>ابدأ المباراة</Button>}
+        {isHost && (canStart
+          ? <Button variant="gold" size="xl" glow shine onClick={() => void rooms.startRoom(room.code, p.uid)}>ابدأ المباراة</Button>
+          : <Button variant="primary" size="xl" disabled className="cursor-not-allowed">استنى اللاعبين يجهزوا</Button>)}
         <p className="text-center text-xs font-bold text-white/85">{isHost ? 'تبدأ المباراة لما كل اللاعبين يبقوا جاهزين' : 'اختار شخصيتك وادوس «أنا جاهز». المباراة بتبدأ لما صاحب الغرفة يبدأ'}</p>
       </div>
     </>
