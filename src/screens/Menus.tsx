@@ -434,7 +434,7 @@ export function Setup({ mode, country, onBack, onStart }: {
               <div className="flex items-center justify-end">
                 <button onClick={randomChar} className="btn-3d rounded-xl bg-[var(--g-white-15)] px-3 py-1.5 text-[length:var(--g-fs-12)] font-black text-white ring-1 ring-white/20"><Glyph name="shuffle" size={15} /> شخصية عشوائية</button>
               </div>
-              <div className="grid grid-cols-2 gap-4 pt-2 landscape:grid-cols-4 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 pt-2 landscape:grid-cols-4 sm:grid-cols-4">
                 {CHARS.map((c, i) => {
                   const on = c.id === sel;
                   const bc = on ? (myColor ?? c.color) : c.color;
@@ -446,8 +446,8 @@ export function Setup({ mode, country, onBack, onStart }: {
                       {on && <span className="absolute -top-3 right-2 rounded-full bg-white px-2 text-xs font-black text-[var(--c-ink)]">✔ مختار</span>}
                       <span className="flex w-full items-center justify-center leading-none"><Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} /></span>
                       <span className="flex w-full flex-col items-center gap-3 rounded-2xl p-3" style={{ background: on ? bsk.deep : 'transparent', boxShadow: on ? `inset 0 0 0 2px ${bc}` : undefined }}>
-                        <span className="font-display text-xl font-extrabold">{on && myName.trim() ? myName.trim() : c.name}</span>
-                        <span className="text-[length:var(--g-fs-11)] font-bold leading-tight text-white/85">{c.bio}</span>
+                        <span className="w-full text-center font-display text-xl font-extrabold leading-tight break-words" style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0,0,0,.45)' }}>{on && myName.trim() ? myName.trim() : c.name}</span>
+                        <span className="w-full text-center text-[length:var(--g-fs-11)] font-bold leading-tight" style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0,0,0,.45)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.bio}</span>
                       </span>
                     </button>
                   );
