@@ -425,9 +425,7 @@ function Tokens({ engine, tx }: { engine: Engine; tx: number }) {
             style={{
               /* الحركة بـtranslate بدل left/top: left/top بيعملوا layout للبورد كله كل فريم،
                  وtranslate بيتعمل في الكومبوزيتور. الأنيميشن بيفضل ماسك الـtransform (التوسيط) زي ما هو. */
-              left: 0, top: 0,
-              translate: `${t.col * tx + tx / 2 + ox}px ${t.row * TY + TY / 2 + oy + 10}px`,
-              transition: 'translate .25s linear',
+              left: t.col * tx + tx / 2 + ox, top: t.row * TY + TY / 2 + oy + 10, transition: 'left .25s linear, top .25s linear',
               transform: 'translate(-50%,-62%)',
               animation: moving ? 'token-hop .26s ease-in-out infinite' : active ? 'token-idle 1.2s ease-in-out infinite' : undefined,
               zIndex: active ? 25 : 20,
@@ -728,7 +726,7 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, k = 1, toolb
   const soundHit = Math.max(48, Math.ceil(36 / (k || 1)));
   useEffect(() => { if (focus !== null && (s.players[focus]?.bankrupt || !s.players[focus])) setFocus(null); }, [focus, s.players]);
   return (
-    <div dir="ltr" className="relative overflow-hidden rounded-[34px]" style={{ width: BW, height: BH, background: 'var(--k-f3eeff)', contain: 'layout paint style', willChange: 'transform', boxShadow: '0 0 0 6px var(--c-white), 0 0 0 10px var(--k-2b1b7a), 0 20px 50px rgba(0,0,0,.5)' }}>
+    <div dir="ltr" className="relative overflow-hidden rounded-[34px]" style={{ width: BW, height: BH, background: 'var(--k-f3eeff)', boxShadow: '0 0 0 6px var(--c-white), 0 0 0 10px var(--k-2b1b7a), 0 20px 50px rgba(0,0,0,.5)' }}>
       {/* map-like street texture */}
       <svg className="absolute inset-0" width={BW} height={BH} aria-hidden>
         <defs>
