@@ -102,7 +102,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             subtitle="غرفة خاصة بكود، العب مع أصحابك من أي مكان"
             icon={<Glyph name="globe" size={34} />}
             characters={['karim', 'mona']}
-            tint={['#6E52D8', '#3E2A9E']}
+            tint={['var(--k-3f7cf0)', 'var(--k-1b3fa0)']}
             badge={{ text: 'غرف بكود', tone: 'ok' }}
             bullets={['غرفة بكود فريد 6 حروف', 'من 2 لـ4 لاعبين + بوتات للفراغ', 'مزامنة النرد والفلوس والعقارات']}
             onPick={onPick}
@@ -114,7 +114,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             subtitle="من غير كود، بندوّر لك على لاعب وتبدأ لوحدها"
             icon={<Glyph name="dice" size={34} />}
             characters={['youssef', 'karim']}
-            tint={['#FFA928', '#B36A00']}
+            tint={['var(--k-f08a3f)', 'var(--k-b4501a)']}
             badge={{ text: 'أونلاين', tone: 'ok' }}
             bullets={['بحث سريع بضغطة واحدة', 'لاعبين اتنين على لوحة مصر', 'بتبدأ أول ما لاعب يدخل']}
             onPick={onPick}
@@ -126,7 +126,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             subtitle="بدون إنترنت، تحدّى ذكاء اصطناعي بثلاث مستويات"
             icon={<Glyph name="bot" size={34} />}
             characters={tick % 2 ? ['layla', 'youssef'] : ['youssef', 'layla']}
-            tint={['#D94AA8', '#8E1F6B']}
+            tint={['var(--k-7a4be0)', 'var(--k-4a22c4)']}
             badge={{ text: 'أوفلاين', tone: 'ok' }}
             bullets={['من 1 إلى 3 لاعبين كمبيوتر', 'سهل / متوسط / صعب', 'بيزايد وبيشتري وبيبني لوحده']}
             onPick={onPick}
@@ -138,7 +138,7 @@ export function Modes({ onBack, onPick }: { onBack: () => void; onPick: (m: Game
             subtitle="مرّر الموبايل، كل واحد بيلعب دوره بالتبادل"
             icon={<Glyph name="users" size={34} />}
             characters={['mona', 'karim']}
-            tint={['#B07BFF', '#6F3FC0']}
+            tint={['var(--k-2aa86a)', 'var(--k-127a45)']}
             badge={{ text: 'أوفلاين', tone: 'ok' }}
             bullets={['من 2 إلى 8 لاعبين', 'أدوار متتابعة على نفس الشاشة', 'اسم وشخصية صاحب الدور ظاهرين']}
             onPick={onPick}

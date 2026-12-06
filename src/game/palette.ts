@@ -2,21 +2,12 @@ import { CHARS } from './data';
 
 /** ألوان اللاعبين (مشتركة بين كل الأنماط: غرف، أونلاين، ضد الكمبيوتر، نفس الجهاز). اللون فريد جوه المباراة. */
 export const PALETTE: { hex: string; name: string }[] = [
-  { hex: '#FFD84D', name: 'ذهبي' },
-  { hex: '#FFE9A3', name: 'ذهبي فاتح' },
-  { hex: '#C81E78', name: 'ماجنتا' },
-  { hex: '#A8145F', name: 'ماجنتا غامق' },
-  { hex: '#FFA8D4', name: 'وردي فاتح' },
-  { hex: '#1F7A8C', name: 'تركواز غامق' },
-  { hex: '#2AA5B8', name: 'تركواز' },
-  { hex: '#7FD6E0', name: 'تركواز فاتح' },
-  { hex: '#D9BEFF', name: 'ليلكي فاتح' },
-  { hex: '#2E1E6E', name: 'موف غامق' },
-  { hex: '#241255', name: 'أرجواني' },
-  { hex: '#3F6B2E', name: 'زيتوني' },
+  { hex: '#F5B700', name: 'ذهبي' }, { hex: '#22B455', name: 'أخضر' }, { hex: '#EF3E4A', name: 'أحمر' }, { hex: '#3B82F6', name: 'أزرق' },
+  { hex: '#8A4BE0', name: 'بنفسجي' }, { hex: '#F08A3F', name: 'برتقالي' }, { hex: '#F063B8', name: 'وردي' }, { hex: '#20B8C4', name: 'تركواز' },
+  { hex: '#9BD43A', name: 'ليموني' }, { hex: '#8B5A2B', name: 'بني' }, { hex: '#5B6B8C', name: 'رمادي' }, { hex: '#2B2B35', name: 'أسود' },
 ];
 /** ترتيب عرض شبكة الألوان (4×3) بتدرّج من الأحمر للأسود، العرض بس، ومنطق الألوان نفسه ما اتغيرش */
-export const PALETTE_GRID = ['#FFD84D', '#FFE9A3', '#C81E78', '#A8145F', '#FFA8D4', '#1F7A8C', '#2AA5B8', '#7FD6E0', '#D9BEFF', '#2E1E6E', '#241255', '#3F6B2E'];
+export const PALETTE_GRID = ['#EF3E4A', '#F08A3F', '#F5B700', '#9BD43A', '#22B455', '#20B8C4', '#3B82F6', '#8A4BE0', '#F063B8', '#8B5A2B', '#5B6B8C', '#2B2B35'];
 export const paletteGrid = () => {
   const out = PALETTE_GRID.map((h) => PALETTE.find((p) => p.hex.toLowerCase() === h.toLowerCase())).filter(Boolean) as { hex: string; name: string }[];
   return out.length === PALETTE.length ? out : PALETTE;

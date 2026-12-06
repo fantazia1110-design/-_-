@@ -280,9 +280,9 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
     const tint = t.kind === 'disaster' ? 'var(--k-ffe3e3)' : t.kind === 'stamp' ? 'var(--k-eef4e2)' : 'var(--k-eceaff)';
     const nameTop = true; /* توحيد الاتجاهات: الصف السفلي زي الباقي (طلب حسام 56566335) */
     return (
-      <button onClick={onClick} className="a-tile absolute flex flex-col items-center justify-center overflow-hidden" style={{ ...base, background: 'linear-gradient(180deg,#4a2f9e,#2a1a66)', flexDirection: nameTop ? 'column' : 'column-reverse', ...focusStyle }} title={t.name}>
+      <button onClick={onClick} className="a-tile absolute flex flex-col items-center justify-center overflow-hidden" style={{ ...base, background: `linear-gradient(180deg, ${tint}, var(--k-fbf8ff))`, flexDirection: nameTop ? 'column' : 'column-reverse', ...focusStyle }} title={t.name}>
         <span className="absolute inset-x-0 h-[9px]" style={{ [nameTop ? 'top' : 'bottom']: 0, background: 'repeating-linear-gradient(135deg,var(--k-e8453c) 0 8px,var(--c-white) 8px 14px,var(--k-3b82f6) 14px 22px,var(--c-white) 22px 28px)' }} />
-        <span dir="rtl" className="z-10 max-w-full break-words px-1 text-center font-black text-white" style={{ marginTop: nameTop ? 10 : 0, marginBottom: nameTop ? 0 : 10, fontSize: fitFont(t.name, usable, 10, 16), lineHeight: 1.5 }}>{t.name}</span>
+        <span dir="rtl" className="z-10 max-w-full break-words px-1 text-center font-black text-[var(--c-panel2)]" style={{ marginTop: nameTop ? 10 : 0, marginBottom: nameTop ? 0 : 10, fontSize: fitFont(t.name, usable, 10, 16), lineHeight: 1.5 }}>{t.name}</span>
         <SpecialArt kind={art} className="h-[58px] w-[58px]" />
       </button>
     );
@@ -356,7 +356,7 @@ function TileView({ t, engine, onClick, tx, k = 1, focus }: { t: Tile; engine: E
       style={{
         ...base,
         containIntrinsicSize: `${base.width}px ${base.height}px`,
-        background: '#2a1a66',
+        background: 'var(--c-cream)',
         border: `2px solid ${owner ? owner.color : g.color}`,
         boxShadow: focusStyle.boxShadow ?? (owner ? '0 2px 4px rgba(0,0,0,.3)' : 'inset 0 0 0 1px #fff9'),
         ...focusStyle,
@@ -511,7 +511,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
           <button key={idx} dir="rtl" onClick={() => onFocus(idx)}
             title={targetable ? `🎯 اختار ${p.name} كهدف للكارت` : focused ? 'إلغاء التركيز على بلاده' : `نوّر بلاد ${p.name} بس على اللوحة`}
             className={`relative ${dense ? 'flex h-full min-h-0 flex-col justify-center overflow-hidden' : ''} rounded-[18px] ${big ? 'px-3 py-2.5' : dense ? 'px-2 py-0.5' : 'px-2.5 py-1.5'} text-right transition-transform active:scale-[.985] ${p.bankrupt ? 'opacity-45 grayscale' : ''}`}
-            style={{ gap: big ? 7 : 2, background: 'linear-gradient(180deg,#33207a,#241255)', border: `3px solid ${targetable ? 'var(--k-f5a300)' : c.color}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `inset -7px 0 0 ${c.color}, 0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `inset -7px 0 0 ${c.color}, 0 0 0 4px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : `inset -7px 0 0 ${c.color}, 0 3px 0 ${c.dark}`, animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
+            style={{ gap: big ? 7 : 2, background: 'var(--c-white)', border: `3px solid ${targetable ? 'var(--k-f5a300)' : c.color}`, boxShadow: targetable ? '0 0 0 3px #F5A30066, 0 6px 14px rgba(60,30,140,.25)' : focused ? `inset -7px 0 0 ${c.color}, 0 0 0 3px ${c.color}88, 0 0 22px 6px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : active ? `inset -7px 0 0 ${c.color}, 0 0 0 4px ${c.color}66, 0 6px 14px rgba(60,30,140,.25)` : `inset -7px 0 0 ${c.color}, 0 3px 0 ${c.dark}`, animation: targetable ? 'target-pulse 1s ease-in-out infinite' : undefined }}>
 
             <div className={`grid grid-cols-[auto_auto_minmax(0,1fr)] items-center ${big ? 'gap-x-3' : 'gap-x-2'}`}>
               {/* دائرة المركز، بلون اللاعب */}
@@ -531,7 +531,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 {/* الاسم: صندوق بارتفاع ثابت (سطرين × 1.5) ومتوسّط رأسياً، فاللف على سطرين مش بيزق الشارات لتحت */}
                 <span className="flex min-w-0 flex-1 shrink-0 items-center justify-center px-1" style={{ height: Math.round((big ? 13 : dense ? 11.5 : 12.5) * (dense ? 1.3 : 1.5) * 2) }}>
                   <span
-                    className="w-full font-black text-white"
+                    className="w-full font-black text-[var(--c-ink)]"
                     title={p.name}
                     style={{
                       display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
@@ -556,7 +556,7 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
 
             {/* صناديق الأرقام (طلب حسام 56520678): كاش (الأهم والأكبر) · ثروة · بلاد، في 4 لاعبين تتحول لسطر واحد مدمج عشان كل الكروت تدخل */}
             <div className={`grid ${big ? 'grid-cols-3 gap-2' : dense ? 'grid-cols-3 gap-1' : 'grid-cols-3 gap-1.5'}`}>
-              <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: 'linear-gradient(180deg,#FFD84D,#E8A800)', boxShadow: '0 2px 0 #8A6400, 0 4px 8px rgba(120,90,0,.35)', color: '#2a1a66' }}>
+              <div title={`الكاش الحالي: ${fmt(p.money)}`} className={`flex items-center justify-center rounded-xl text-white ${big ? 'flex-col gap-1 px-2 py-1.5' : many ? 'flex-row gap-1.5 px-1.5 py-0.5' : 'flex-col gap-0.5 px-2 py-0.5'}`} style={{ background: 'linear-gradient(180deg,var(--k-2ea35f),var(--k-1c7a44))', boxShadow: '0 2px 0 var(--k-14532d), 0 4px 8px rgba(20,83,45,.35)' }}>
                 <div className={`flex items-center gap-1 font-bold leading-none ${big ? 'text-[13px]' : 'text-[10px]'}`}><Coin size={big ? 15 : 12} />{!dense && 'كاش'}</div>
                 {many
                   ? <MoneyStack parts={moneyParts(p.money)} big={big} dense={dense} />
@@ -580,15 +580,15 @@ function Standings({ engine, focus, onFocus }: { engine: Engine; focus: number |
                 <span title={`الدور: ${role}`} className="shrink-0 rounded-lg px-1.5 py-0.5" style={{ background: c.light, color: c.inkOnLight }}>{role}</span>
               )}
               {!many && (
-                <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[#3a2585] px-1.5 py-0.5 text-white/85">
+                <span title={`الممتلكات: ${owned.length} عقار · قيمتها ${fmt(assets)}`} className="flex shrink-0 items-center gap-1 rounded-lg bg-[var(--k-eef0f8)] px-1.5 py-0.5 text-[var(--k-4a4670)]">
                   <HouseIcon /><span className="tabular-nums">{fmt(assets)}</span>
                 </span>
               )}
               <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden">
 
-                  <span className={`min-w-0 shrink-0 ${big ? 'text-[14px]' : dense ? 'text-[11px]' : 'text-[9px]'} font-bold text-white/70`}>{owned.length === 0 ? 'لسه من غير عقارات' : `${owned.length} عقار`}</span>
+                  <span className={`min-w-0 shrink-0 ${big ? 'text-[14px]' : dense ? 'text-[11px]' : 'text-[9px]'} font-bold text-[#5a5280]`}>{owned.length === 0 ? 'لسه من غير عقارات' : `${owned.length} عقار`}</span>
                   {owned.slice(0, 10).map((k) => <i key={k} className={`block ${big ? 'h-[11px] w-[15px]' : 'h-[7px] w-[10px]'} shrink-0 rounded-[2px]`} style={{ background: GROUPS[engine.board[k].group!].color }} />)}
-                {owned.length > 10 && <span className={`shrink-0 ${big ? 'text-[13px]' : 'text-[9px]'} font-black text-white/70`}>+{owned.length - 10}</span>}
+                {owned.length > 10 && <span className={`shrink-0 ${big ? 'text-[13px]' : 'text-[9px]'} font-black text-[#5a5280]`}>+{owned.length - 10}</span>}
               </div>
             </div>
 
@@ -637,7 +637,7 @@ function TurnCard({ engine, compact = false }: { engine: Engine; compact?: boole
       </div>
       <div className={`relative ${compact ? 'mt-2' : 'mt-3'}`}>
         {mine ? (
-          <button onClick={() => engine.roll()} className={`btn-3d shine a-glow relative w-full overflow-hidden rounded-2xl bg-gradient-to-b from-[var(--k-ffdc5e)] to-[var(--k-ffb300)] ${compact ? "py-1 text-[22px]" : "py-2.5 text-[26px]"} font-black text-[#2a1a66]`}>
+          <button onClick={() => engine.roll()} className={`btn-3d shine a-glow relative w-full overflow-hidden rounded-2xl bg-gradient-to-b from-[var(--k-ffdc5e)] to-[var(--k-ffb300)] ${compact ? "py-1 text-[22px]" : "py-2.5 text-[26px]"} font-black text-[var(--c-brown)]`}>
             <span className="relative z-10 inline-flex items-center justify-center gap-2"><svg width="30" height="30" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="var(--c-white)" stroke="var(--c-brown)" strokeWidth="2"/><circle cx="8" cy="8" r="2" fill="var(--c-brown)"/><circle cx="16" cy="16" r="2" fill="var(--c-brown)"/><circle cx="12" cy="12" r="2" fill="var(--c-brown)"/><circle cx="16" cy="8" r="2" fill="var(--c-brown)"/><circle cx="8" cy="16" r="2" fill="var(--c-brown)"/></svg>ارمي النرد</span>
           </button>
         ) : (
@@ -674,7 +674,7 @@ export function MyCardsDialog({ engine, onClose }: { engine: Engine; onClose: ()
               <div key={l.id} className="flex w-[170px] shrink-0 flex-col items-center gap-2" title={`${l.title}: ${l.text}`}>
                 <img src={face} alt={l.title} className="w-full rounded-[9px] object-cover shadow-[0_3px_10px_rgba(0,0,0,.55)] ring-1 ring-white/25" style={{ aspectRatio: '768/1088' }} />
                 <button disabled={!canPlay} onClick={() => { engine.playHeld(l.id); onClose(); }}
-                  className="btn-3d whitespace-nowrap rounded-xl bg-gradient-to-b from-[var(--k-ffdc5e)] to-[var(--k-ffb300)] px-5 py-1 text-[15px] font-black text-[#2a1a66]"
+                  className="btn-3d whitespace-nowrap rounded-xl bg-gradient-to-b from-[var(--k-ffdc5e)] to-[var(--k-ffb300)] px-5 py-1 text-[15px] font-black text-[var(--c-brown)]"
                   style={canPlay ? undefined : { opacity: .45, filter: 'grayscale(.5)' }}>
                   العب ▶
                 </button>
@@ -750,9 +750,9 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, k = 1, toolb
           }} />
         </div>
         <div className="flex flex-1 flex-col gap-3">
-          <div dir="rtl" className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#241255] px-3 py-2 shadow-[0_3px_0_var(--k-cdbff0)]">
+          <div dir="rtl" className="flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--g-light-85)] px-3 py-2 shadow-[0_3px_0_var(--k-cdbff0)]">
             <FlagBadge id={engine.country.id} size={26} title={`علم ${engine.country.nameAr}`} />
-            <span className="text-[16px] font-black text-white">{engine.country.nameAr}</span>
+            <span className="text-[16px] font-black text-[var(--c-panel2)]">{engine.country.nameAr}</span>
             <span className="rounded-full bg-[var(--k-3a1aa0)] px-2 py-0.5 text-[11px] font-black text-white">{engine.country.currency.symbol} {engine.country.currency.nameAr}</span>
             <span className="flex-1" />
             {toolbar}
@@ -763,11 +763,11 @@ export function Board({ engine, onTile, onSound, onExit, muted, tx, k = 1, toolb
             <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-1">
               <BankLogo className="h-[46%] w-auto max-w-[76%] drop-shadow-[0_3px_5px_rgba(0,0,0,.3)]" />
             </div>
-            <span dir="rtl" className="absolute left-1/2 top-1.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--g-light-95)] px-3.5 py-0.5 text-[14px] font-black text-white shadow">
+            <span dir="rtl" className="absolute left-1/2 top-1.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--g-light-95)] px-3.5 py-0.5 text-[14px] font-black text-[var(--c-panel2)] shadow">
               {engine.endless ? `الجولة ${s.round} · مفتوحة` : `الجولة ${Math.min(s.round, s.total)} من ${s.total}`}
             </span>
           </div>
-          <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-[#241255] p-3 shadow-[0_3px_0_var(--k-cdbff0)]">
+          <div dir="rtl" className="flex items-center gap-3 rounded-2xl bg-[var(--g-light-80)] p-3 shadow-[0_3px_0_var(--k-cdbff0)]">
             <span className="flex-1" />
             <div className="relative h-12 w-12 shrink-0">
             <IconButton onClick={onSound} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'} title={muted ? 'الصوت مقفول، اضغط للتشغيل' : 'الصوت شغال، اضغط للكتم'} className="!h-12 !w-12 !bg-[var(--c-violet2)] !text-[22px]"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--c-white)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="var(--c-white)"/>{muted ? <path d="M17 9l5 6M22 9l-5 6"/> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>}</svg></IconButton>

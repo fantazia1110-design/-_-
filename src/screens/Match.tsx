@@ -204,7 +204,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
               </div>
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5"><VoiceToggleButton />
-              <button disabled={!engine.canManage} onClick={onTrade} className="rounded-full bg-[#2a1a66] px-3 py-1 text-[12px] font-black text-white shadow-[0_3px_0_rgba(0,0,0,.3)] disabled:opacity-40">🤝 تداول</button>
+              <button disabled={!engine.canManage} onClick={onTrade} className="rounded-full bg-white px-3 py-1 text-[12px] font-black text-[var(--c-panel)] shadow-[0_3px_0_rgba(0,0,0,.3)] disabled:opacity-40">🤝 تداول</button>
             </div>
           </div>
         )}
@@ -220,7 +220,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
                   <button
                     key={k}
                     onClick={() => onTile(k)}
-                    className="group flex items-center gap-2 rounded-xl bg-[#2a1a66] px-1.5 py-1 text-right text-white ring-1 ring-black/5 transition-transform active:translate-y-[1px]"
+                    className="group flex items-center gap-2 rounded-xl bg-white px-1.5 py-1 text-right text-[var(--c-ink)] ring-1 ring-black/5 transition-transform active:translate-y-[1px]"
                     style={{ borderRight: `5px solid ${col}` }}
                   >
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `${col}20` }}>
@@ -228,7 +228,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-black leading-tight">{engine.board[k].name}</span>
-                      <span className="block truncate text-[10px] font-bold text-white/80">
+                      <span className="block truncate text-[10px] font-bold text-[var(--c-violet)]">
                         {LEVEL_NAMES[s.props[k].level]} · إيجار {fmt(engine.rentOf(k))}
                       </span>
                     </span>
@@ -292,7 +292,7 @@ function GameDrawer({ engine, onTile, onClose, onTrade }: { engine: Engine; onTi
           <div className="a-fade absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/90 p-3" onClick={() => setOpenCard(null)}>
             <div className="relative flex min-h-0 flex-1 rounded-2xl"><img src={face} alt={lc.title} className="min-h-0 w-auto max-w-full select-none rounded-2xl object-contain" style={{ boxShadow: `0 0 0 2px ${col}, 0 0 30px 6px ${col}66` }} draggable={false} /><LegendFlames color={col} hueDeg={RARITY_META[rarityOf(lc.id)].hue - 35} /><div className="pointer-events-none absolute inset-0 rounded-2xl" style={{ background: col, mixBlendMode: 'hue' }} /></div>
             <div className="max-w-full text-center text-[14px] font-bold leading-snug text-white" dir="rtl"><span className="font-display text-[18px] font-extrabold" style={{ color: col }}>{lc.title}</span>، {lc.text}</div>
-            <button className="rounded-full bg-[#2a1a66] px-5 py-1 text-[13px] font-black text-white">رجوع ✕</button>
+            <button className="rounded-full bg-white px-5 py-1 text-[13px] font-black text-[var(--c-panel2)]">رجوع ✕</button>
           </div>
         );
       })()}
@@ -364,7 +364,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
   }, [userWin]); // eslint-disable-line react-hooks/exhaustive-deps
   const hideBar = modalOpen || tradeOpen || cardsOpen || !!s.trade || drawer || prefsOpen || inspect !== null || confirmExit || bank.open;
   const toolbar = (() => {
-    const base = 'relative after:absolute after:-inset-x-1 after:-inset-y-5 after:content-[\'\'] flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[#4b32a0] bg-[#241255] px-3 text-[13px] font-black text-white shadow-[0_3px_0_var(--k-cdbff0)] transition-colors hover:bg-[#2a1a66] active:translate-y-[1px] active:shadow-none disabled:opacity-45';
+    const base = 'relative after:absolute after:-inset-x-1 after:-inset-y-5 after:content-[\'\'] flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[var(--k-d9cff2)] bg-[var(--k-f3f0ff)] px-3 text-[13px] font-black text-[var(--c-panel2)] shadow-[0_3px_0_var(--k-cdbff0)] transition-colors hover:bg-white active:translate-y-[1px] active:shadow-none disabled:opacity-45';
     const ic = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
     const mine = engine.ownedTiles(engine.human.idx).length;
     const heldN = (engine.human.held ?? []).length;
@@ -376,7 +376,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
         </button>
         <button onClick={() => setCardsOpen(true)} data-testid="my-cards-btn" title="كروتي: كروت اللاعب الحالي الأسطورية بس" className={base}>
           <svg {...ic}><rect x="5" y="3" width="12" height="17" rx="2.5" /><path d="M9 7h4M9 11h4" /><path d="M19 7v12a2 2 0 0 1-2 2" /></svg>كروتي
-          {heldN > 0 && <span className="grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[var(--c-gold)] px-0.5 text-[9px] font-black leading-none text-[#2a1a66]">{heldN}</span>}
+          {heldN > 0 && <span className="grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[var(--c-gold)] px-0.5 text-[9px] font-black leading-none text-[var(--c-brown)]">{heldN}</span>}
         </button>
         <button onClick={() => setDrawer(true)} title="لاعبك · عقاراتي · الأحداث" className={base}>
           <svg {...ic}><path d="M4 6h16M4 12h16M4 18h16" /></svg>القائمة
@@ -429,7 +429,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
       )}
 
       {/* مكان واحد ثابت لكل الإشعارات: وسط اللوحة الوسطى، فوق الرسمة، من غير ما يغطي أي بلاطة أو زرار */}
-      <div className="pointer-events-none absolute left-[66.8%] top-[31%] z-[36] flex w-[min(43%,520px)] -translate-x-1/2 flex-col items-center gap-2" dir="rtl">
+      <div className="pointer-events-none absolute left-[66.8%] top-[24%] z-[36] flex w-[min(43%,520px)] -translate-x-1/2 flex-col items-center gap-2" dir="rtl">
         {banner && !modalOpen && (
           <div key={s.banner!.id} className="a-slide-down flex items-center gap-2.5 rounded-2xl px-4 py-1.5 text-white shadow-xl ring-[3px] ring-white/80" style={{ background: `linear-gradient(135deg, ${skinOf(banner.color).dark}, ${skinOf(banner.color).deep})`, color: skinOf(banner.color).inkOnDeep }}>
             <Avatar id={banner.id} color={banner.color} size={34} />
@@ -459,11 +459,11 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
 
       {confirmExit && (
         <div className="a-fade absolute inset-0 z-[70] grid place-items-center bg-black/70 p-4" dir="rtl">
-          <div className="a-pop w-[min(380px,92%)] rounded-3xl border-4 border-[var(--c-panel)] bg-[#2a1a66] p-4 text-center text-white">
+          <div className="a-pop w-[min(380px,92%)] rounded-3xl border-4 border-[var(--c-panel)] bg-[var(--c-cream)] p-4 text-center text-[var(--c-ink)]">
             <div className="mb-2"><VoiceToggleButton /></div>
             <div className="text-[44px]">🚪</div>
             <h3 className="font-display text-2xl font-extrabold">تخرج من المباراة؟</h3>
-            <p className="mt-1 text-sm font-bold text-white/80">متقلقش، المباراة بتتحفظ وتقدر تكملها من نفس اللحظة.</p>
+            <p className="mt-1 text-sm font-bold text-[var(--c-violet)]">متقلقش، المباراة بتتحفظ وتقدر تكملها من نفس اللحظة.</p>
             <div className="mt-4 flex gap-3">
               <button onClick={onExit} className="btn-3d flex-1 rounded-2xl bg-gradient-to-b from-[var(--k-ff7a7a)] to-[var(--k-e03545)] py-2.5 font-black text-white shadow-[0_5px_0_var(--k-9c1626)]">اخرج</button>
               <button onClick={() => setConfirmExit(false)} className="btn-3d flex-1 rounded-2xl bg-gradient-to-b from-[var(--k-3acb6b)] to-[var(--k-1d9a45)] py-2.5 font-black text-white shadow-[0_5px_0_var(--k-0f6a2d)]">كمّل لعب</button>
@@ -489,7 +489,7 @@ function MatchView({ engine, onExit, onRestart, remote }: { engine: Engine; onEx
             <div className="text-[56px] leading-none">⏸</div>
             <h3 className="font-display text-[30px] font-extrabold">اللعبة متوقفة</h3>
             <p className="text-[14px] font-bold text-white/80">العدّادات والمزاد والصوت واقفين مكانهم، وهيكملوا من نفس النقطة.</p>
-            <button onClick={() => engine.resume()} className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[var(--k-ffd45e)] to-[var(--k-e5a000)] py-3 text-[20px] font-black text-[#2a1a66] shadow-[0_5px_0_var(--k-9a6a00)]">▶ استئناف</button>
+            <button onClick={() => engine.resume()} className="btn-3d w-full rounded-2xl bg-gradient-to-b from-[var(--k-ffd45e)] to-[var(--k-e5a000)] py-3 text-[20px] font-black text-[var(--c-brown)] shadow-[0_5px_0_var(--k-9a6a00)]">▶ استئناف</button>
           </div>
         </div>
       )}

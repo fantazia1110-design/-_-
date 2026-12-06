@@ -165,16 +165,16 @@ export function NoticeCardView({ card, kind = 'info', animate = true }: { card: 
   const tone = CARD_TONE[kind];
   const amt = card.amount !== undefined ? fmt(card.amount).split(' ') : null;
   return (
-    <div dir="rtl" className={`${animate ? 'a-slide-down ' : ''}flex w-full items-stretch overflow-hidden rounded-2xl bg-[#2a1a66] shadow-[0_6px_0_rgba(20,10,60,.28),0_10px_22px_rgba(20,10,60,.3)]`} style={{ border: `3px solid ${tone.b}` }}>
+    <div dir="rtl" className={`${animate ? 'a-slide-down ' : ''}flex w-full items-stretch overflow-hidden rounded-2xl bg-[var(--k-fffbf0)] shadow-[0_6px_0_rgba(20,10,60,.28),0_10px_22px_rgba(20,10,60,.3)]`} style={{ border: `3px solid ${tone.b}` }}>
       <div className="grid w-[62px] shrink-0 place-items-center text-[32px] leading-none" style={{ background: `linear-gradient(160deg, ${tone.a}, ${tone.b})`, boxShadow: 'inset -3px 0 0 rgba(255,255,255,.28)' }}>
         <span className="drop-shadow">{card.icon}</span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center px-3 py-1.5 leading-tight">
         <div className="flex items-center gap-1.5">
-          <span className="font-display text-[19px] font-extrabold text-white">{card.title}</span>
+          <span className="font-display text-[19px] font-extrabold text-[var(--c-ink)]">{card.title}</span>
           {card.who && !card.reason.includes(card.who) && <span className="rounded-full px-2 text-[11px] font-black text-white" style={{ background: tone.b }}>{card.who}</span>}
         </div>
-        <span className="text-[13px] font-bold leading-snug text-white/80">{card.reason}</span>
+        <span className="text-[13px] font-bold leading-snug text-[var(--k-5c5189)]">{card.reason}</span>
       </div>
       {amt && (
         <div className="flex shrink-0 flex-col items-center justify-center px-3 text-center" style={{ background: `${tone.a}22`, borderRight: `2px dashed ${tone.b}55` }}>
