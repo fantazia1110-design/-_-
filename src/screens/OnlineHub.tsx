@@ -90,7 +90,7 @@ function SignInGate({ o, icon, title, line }: { o: Props['o']; icon: OnlineIconN
   return (
     <Card tone="glass" className="my-auto p-5">
       <div className="flex flex-col items-center text-center">
-        <span className="grid h-24 w-24 place-items-center rounded-full ring-4 ring-[#f5b914]" style={{ background: 'var(--th-head-grad)', boxShadow: '0 8px 0 var(--g-night-25)' }}>
+        <span className="grid h-24 w-24 place-items-center rounded-full ring-4 ring-white/70" style={{ background: 'var(--th-head-grad)', boxShadow: '0 8px 0 var(--g-night-25)' }}>
           <OIcon name={icon} size={54} />
         </span>
         <h3 className="mt-3 text-[length:var(--g-fs-20)] font-black text-white">{title}</h3>
@@ -141,11 +141,11 @@ function MeTab({ o, say }: Props) {
         </div>
         <div className="relative mt-3 grid grid-cols-3 gap-2">
           {([['coin', 'العملات', fmt(p.coins)], ['crown', 'فوز', fmt(p.wins)], ['dice', 'مباريات', fmt(p.games)]] as [OnlineIconName, string, string][]).map(([ic, l, v]) => (
-            <div key={l} className="flex flex-col items-center rounded-2xl bg-[#1b1340] px-1 py-2 ring-1 ring-[rgba(245,185,20,0.45)]"><OIcon name={ic} size={30} /><b className="text-[length:var(--g-fs-17)] font-black leading-none text-[var(--k-ffe58a)]">{v}</b><span className="mt-0.5 text-[length:var(--g-fs-11)] font-bold text-white/85">{l}</span></div>
+            <div key={l} className="flex flex-col items-center rounded-2xl bg-[#1b1340] px-1 py-2 ring-1 ring-white"><OIcon name={ic} size={30} /><b className="text-[length:var(--g-fs-17)] font-black leading-none text-[var(--k-ffe58a)]">{v}</b><span className="mt-0.5 text-[length:var(--g-fs-11)] font-bold text-white/85">{l}</span></div>
           ))}
         </div>
         {o.signedIn && (
-          <div className="relative mt-3 flex items-center gap-2 rounded-2xl bg-[#1b1340] px-3 py-2 ring-1 ring-[rgba(245,185,20,0.45)]">
+          <div className="relative mt-3 flex items-center gap-2 rounded-2xl bg-[#1b1340] px-3 py-2 ring-1 ring-white">
             <div className="min-w-0 flex-1"><div className="text-[length:var(--g-fs-11)] font-bold text-white/85">كود صاحبك</div><b className="text-[length:var(--g-fs-20)] tracking-[.25em] text-[var(--k-ffe58a)]">{p.friendCode}</b></div>
             <Button size="xs" variant="gold" onClick={() => { sfx.click(); void copyCode(); }}><span className="flex items-center gap-1"><OIcon name="copy" size={16} />{copied ? 'اتنسخ' : 'انسخ'}</span></Button>
             <Button size="xs" variant="primary" onClick={() => void o.logout()}>خروج</Button>
@@ -155,7 +155,7 @@ function MeTab({ o, say }: Props) {
           <div className="relative mt-3 grid grid-cols-4 gap-2">
             {CHARS.map((c) => (
               <button key={c.id} type="button" onClick={() => void pickChar(c.id)}
-                className={`flex flex-col items-center gap-1 rounded-2xl bg-[#2a1a66] px-1 py-2 ring-2 transition ${p.charId === c.id ? 'ring-[var(--c-orange)] bg-[#2a1a66]' : 'ring-[rgba(245,185,20,0.45)]'}`}>
+                className={`flex flex-col items-center gap-1 rounded-2xl bg-[#2a1a66] px-1 py-2 ring-2 transition ${p.charId === c.id ? 'ring-[var(--c-orange)] bg-[#2a1a66]' : 'ring-white/35'}`}>
                 <Character id={c.id} crop="face" size={44} still />
                 <span className="text-[length:var(--g-fs-13)] font-black text-white">{c.name}</span>
                 {p.charId === c.id && <span className="text-[length:var(--g-fs-10)] font-black text-[var(--c-green2)]">شخصيتك</span>}
@@ -169,7 +169,7 @@ function MeTab({ o, say }: Props) {
         <Head icon="gift" right={<Chip color="var(--k-96550a)">{fmt(p.streak)} يوم ورا بعض</Chip>}>هدية الدخول اليومية</Head>
         <div className="grid grid-cols-7 gap-1.5">
           {DAILY_CYCLE.map((c, i) => (
-            <div key={i} className={`rounded-xl px-1 py-2 text-center text-[length:var(--g-fs-11)] font-black ring-2 ${i === day && st.ready ? 'bg-[var(--c-gold)] ring-[var(--c-orange)] a-glow' : i < (st.ready ? day : p.streak % 7 || 7) ? 'bg-[#2f7d52] ring-[var(--c-green2)]' : 'bg-[#2a1a66] ring-[rgba(245,185,20,0.45)]'}`}>
+            <div key={i} className={`rounded-xl px-1 py-2 text-center text-[length:var(--g-fs-11)] font-black ring-2 ${i === day && st.ready ? 'bg-[var(--c-gold)] ring-[var(--c-orange)] a-glow' : i < (st.ready ? day : p.streak % 7 || 7) ? 'bg-[#2f7d52] ring-[var(--c-green2)]' : 'bg-[#2a1a66] ring-white/35'}`}>
               <div>يوم {i + 1}</div><div className="flex justify-center"><IconCoin size={20} /></div><div>{fmt(c / 1000)}ك</div>
             </div>
           ))}
@@ -187,7 +187,7 @@ function MeTab({ o, say }: Props) {
             const pr = taskProgress(p, tasks, t.id);
             const can = !pr.claimed && pr.have >= pr.need;
             return (
-              <div key={t.id} className="flex items-center gap-2 rounded-2xl bg-[#2a1a66] px-3 py-2 ring-1 ring-[rgba(245,185,20,0.45)]">
+              <div key={t.id} className="flex items-center gap-2 rounded-2xl bg-[#2a1a66] px-3 py-2 ring-1 ring-white/35">
                 <OIcon name={TASK_ICON[t.id] ?? 'level'} size={34} />
                 <div className="min-w-0 flex-1"><div className="text-[length:var(--g-fs-14)] font-black text-white">{t.title}</div><div className="text-[length:var(--g-fs-12)] font-bold text-[#c9b6ff]">{t.desc}</div></div>
                 <Button size="xs" variant={can ? 'gold' : 'primary'} disabled={!can}
@@ -206,7 +206,7 @@ function MeTab({ o, say }: Props) {
           {PRIZES.map((z, zi) => {
             const done = p.claimedPrizes.includes(z.id), can = z.check(p);
             return (
-              <div key={z.id} className="flex items-center gap-2 rounded-2xl bg-[#2a1a66] px-3 py-2 ring-1 ring-[rgba(245,185,20,0.45)]">
+              <div key={z.id} className="flex items-center gap-2 rounded-2xl bg-[#2a1a66] px-3 py-2 ring-1 ring-white/35">
                 <OIcon name={PRIZE_ICON[zi % PRIZE_ICON.length]} size={34} />
                 <div className="min-w-0 flex-1"><div className="text-[length:var(--g-fs-14)] font-black text-white">{z.title}</div><div className="text-[length:var(--g-fs-12)] font-bold text-[#c9b6ff]">{z.desc}</div></div>
                 <Button size="xs" variant={can && !done ? 'gold' : 'primary'} disabled={done || !can}
@@ -237,7 +237,7 @@ function FriendsTab({ o, say }: Props) {
         <Head icon="friends">ضيف صاحب</Head>
         <div className="flex gap-2">
           <input dir="ltr" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 6))} placeholder="كود الصاحب"
-            className="min-w-0 flex-1 rounded-xl border-2 border-[#f5b914] bg-[#2a1a66] px-3 py-2 text-center text-[length:var(--g-fs-18)] font-black tracking-widest text-white" />
+            className="min-w-0 flex-1 rounded-xl border-2 border-white/60 bg-[#2a1a66] px-3 py-2 text-center text-[length:var(--g-fs-18)] font-black tracking-widest text-white" />
           <Button variant="gold" onClick={async () => { try { const f = await social.findByFriendCode(code); setFound(f); if (!f) say('مفيش لاعب بالكود ده'); } catch { say('حصلت مشكلة في البحث'); } }}>بحث</Button>
         </div>
         {found && (
@@ -312,13 +312,15 @@ const defaultCfg = (countryId = 'eg'): RoomCfg => ({ countryId, rounds: 30, endM
 const cfgOf = (r: OnlineRoomDoc): RoomCfg => r.cfg ?? defaultCfg();
 
 function Seg<T extends number | string | boolean>({ value, set, opts, disabled, cols }: { value: T; set: (v: T) => void; opts: [T, string][]; disabled?: boolean; cols?: number }) {
-  const equal = cols !== undefined;
+  const equal = cols !== undefined; /* شبكة متساوية لأزرار عدد اللاعبين بس */
   return (
     <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${cols ?? opts.length}, minmax(0,1fr))` }}>
       {opts.map(([v, l]) => (
         <button key={String(v)} tabIndex={disabled ? -1 : 0} onClick={() => { sfx.click(); set(v); }}
           aria-pressed={value === v}
-          className={`btn-3d rounded-xl font-black ${equal ? 'flex h-9 items-center justify-center whitespace-nowrap text-[length:var(--g-fs-13)]' : 'px-2 py-2 text-sm'} ${disabled ? 'pointer-events-none' : ''} ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-[var(--g-white-15)] text-white shadow-[0_4px_0_rgba(0,0,0,.35)]'} ${equal ? 'ring-2' : 'ring-1'} ${value === v ? 'ring-[var(--c-gold)]' : 'ring-[rgba(245,185,20,0.45)]'} ${disabled && value !== v ? 'opacity-50' : ''}`}>{l}</button>
+          className={equal
+            ? `btn-3d flex h-9 items-center justify-center whitespace-nowrap rounded-xl text-[length:var(--g-fs-13)] font-black ${disabled ? 'pointer-events-none' : ''} ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)] ring-2 ring-[var(--c-gold)]' : 'bg-[var(--g-white-15)] text-white shadow-[0_4px_0_rgba(0,0,0,.35)] ring-2 ring-[rgba(245,185,20,0.55)]'} ${disabled && value !== v ? 'opacity-50' : ''}`
+            : `btn-3d rounded-xl px-2 py-2 text-sm font-black ${disabled ? 'pointer-events-none' : ''} ${value === v ? 'bg-[var(--c-gold2)] text-[var(--c-brown)] shadow-[0_4px_0_var(--k-b27400)]' : 'bg-[var(--g-white-15)] text-white ring-1 ring-white/20'} ${disabled && value !== v ? 'opacity-50' : ''}`}>{l}</button>
       ))}
     </div>
   );
@@ -333,7 +335,7 @@ function CountryBlock({ countryId, onChange, readOnly }: { countryId: string; on
       <div className="flex flex-col gap-2">
         <Label>{readOnly ? 'الدولة (صاحب الغرفة بيحددها)' : 'اختر الدولة'}</Label>
         {readOnly
-          ? <div className="flex items-center gap-3 rounded-2xl bg-[#2a1a66] px-4 py-3 ring-1 ring-[rgba(245,185,20,0.45)]"><FlagBadge id={country.id} size={28} /><div><div className="text-[length:var(--g-fs-15)] font-black text-white">{country.nameAr}</div><div className="text-[length:var(--g-fs-11)] font-bold text-white/85">{country.currency.symbol} · {country.currency.nameAr}</div></div></div>
+          ? <div className="flex items-center gap-3 rounded-2xl bg-[#2a1a66] px-4 py-3 ring-1 ring-white"><FlagBadge id={country.id} size={28} /><div><div className="text-[length:var(--g-fs-15)] font-black text-white">{country.nameAr}</div><div className="text-[length:var(--g-fs-11)] font-bold text-white/85">{country.currency.symbol} · {country.currency.nameAr}</div></div></div>
           : <CountrySelect value={country.id} onChange={(c) => onChange?.(c.id)} ariaLabel="اختر الدولة" />}
       </div>
       <div className="flex min-h-0 flex-col gap-2">
@@ -453,9 +455,9 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
           const col = on ? (me?.color ?? c.color) : c.color;
           return (
             <button key={c.id} onClick={() => pickChar(c.id)} className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition"
-              style={{ background: on ? `linear-gradient(160deg, ${col}, ${c.dark})` : '#241255', boxShadow: on ? `0 0 0 4px #f5b914, 0 8px 0 ${c.dark}` : '0 0 0 2px rgba(245,185,20,.28)', transform: on ? 'translateY(-4px)' : undefined }}>
-              {on && <span className="absolute right-2 top-1.5 rounded-full bg-[#1b1340] px-2 text-[length:var(--g-fs-11)] font-black text-white ring-1 ring-[rgba(245,185,20,0.65)]">✔ مختار</span>}
-              {by && <span className="absolute left-2 top-1.5 max-w-[60%] truncate rounded-full bg-[#1b1340] px-2 text-[length:var(--g-fs-10-5)] font-black text-white ring-1 ring-[rgba(245,185,20,0.45)]">مع {by.name}</span>}
+              style={{ background: on ? `linear-gradient(160deg, ${col}, ${c.dark})` : '#241255', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` : '0 0 0 2px #4b32a0', transform: on ? 'translateY(-4px)' : undefined }}>
+              {on && <span className="absolute right-2 top-1.5 rounded-full bg-[#1b1340] px-2 text-[length:var(--g-fs-11)] font-black text-white ring-1 ring-white/60">✔ مختار</span>}
+              {by && <span className="absolute left-2 top-1.5 max-w-[60%] truncate rounded-full bg-[#1b1340] px-2 text-[length:var(--g-fs-10-5)] font-black text-white ring-1 ring-white/40">مع {by.name}</span>}
               <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
               <span className="font-display text-xl font-extrabold">{c.name}</span>
               <span className="text-[length:var(--g-fs-11)] font-bold leading-tight text-white">{c.bio}</span>
@@ -479,7 +481,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
       </div>
       <Card tone="glass" className="flex flex-col gap-2 p-4">
         {room.players.map((x) => (
-          <div key={x.uid} className="flex items-center gap-3 rounded-2xl bg-[#2a1a66] px-3 py-2 ring-1 ring-[rgba(245,185,20,0.45)]">
+          <div key={x.uid} className="flex items-center gap-3 rounded-2xl bg-[#2a1a66] px-3 py-2 ring-1 ring-white/12">
             <span className="rounded-full p-0.5" style={{ background: x.color ?? '#fff' }}><Face name={x.name} photo={x.photoURL} charId={x.charId} /></span>
             <span className="min-w-0 flex-1 truncate text-[length:var(--g-fs-14)] font-black text-white">{x.uid === room.hostId && <span className="ml-1 inline-block align-middle"><OIcon name="crown" size={20} /></span>}{x.name}{x.uid === p.uid ? ' (أنت)' : ''} <span className="text-[length:var(--g-fs-11)] font-bold text-white/85">· {CHARS.find((c) => c.id === x.charId)?.name}</span></span>
             <Chip color={x.ready || x.isBot ? 'var(--c-green)' : 'var(--k-6b5fa0)'}>{x.ready || x.isBot ? 'جاهز' : 'مش جاهز'}</Chip>

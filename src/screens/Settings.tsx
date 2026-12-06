@@ -45,7 +45,7 @@ function Level({
       />
       <span
         className="w-[34px] shrink-0 rounded-lg py-0 text-center text-[length:var(--g-fs-11)] font-black tabular-nums text-[var(--k-ffe27a)]"
-        style={{ background: 'rgba(255,210,63,.16)', boxShadow: 'inset 0 0 0 1px rgba(245,185,20,.45)' }}
+        style={{ background: 'rgba(255,210,63,.16)', boxShadow: 'inset 0 0 0 1px rgba(255,210,63,.38)' }}
       >
         {pct}%
       </span>
@@ -108,7 +108,7 @@ function Row({
   return (
     <div
       className="flex items-center justify-between gap-2.5 rounded-2xl px-2.5 py-2"
-      style={{ background: '#1b1340', boxShadow: 'inset 0 0 0 1px rgba(245,185,20,.22)' }}
+      style={{ background: '#1b1340', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.12)' }}
     >
       <div className="flex min-w-[92px] flex-1 items-center gap-2.5">
         <span
@@ -144,7 +144,7 @@ function Section({
   return (
     <section
       className="relative overflow-hidden rounded-[var(--g-r-24)] border-[3px] shadow-[0_5px_0_#120a2e,0_12px_22px_rgba(0,0,0,.4)]"
-      style={{ borderColor: '#f5b914', background: 'linear-gradient(180deg,#33207a 0%,#241457 100%)' }}
+      style={{ borderColor: 'rgba(255,210,63,.55)', background: 'linear-gradient(180deg,#33207a 0%,#241457 100%)' }}
     >
       <div
         className="relative flex items-center gap-2 px-3 py-1.5"
@@ -297,7 +297,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                   className="flex flex-col items-center gap-0.5 rounded-2xl px-0.5 pb-1 pt-1 transition-transform active:translate-y-[1px]"
                   style={{
                     background: on ? 'linear-gradient(180deg,rgba(255,210,63,.26),rgba(255,154,31,.14))' : '#1b1340',
-                    boxShadow: on ? 'inset 0 0 0 2.5px var(--c-gold)' : 'inset 0 0 0 1.5px rgba(245,185,20,.30)',
+                    boxShadow: on ? 'inset 0 0 0 2.5px var(--c-gold)' : 'inset 0 0 0 1.5px rgba(255,255,255,.20)',
                   }}
                   aria-pressed={on}
                 >

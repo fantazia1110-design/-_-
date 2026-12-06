@@ -76,7 +76,7 @@ export function QuickSearch({ room, myUid, onCancel, onEnter }: { room: OnlineRo
             <span key={i} className="absolute inset-0 rounded-full" style={{ border: `2px solid ${found ? 'var(--k-3acb6b)' : 'var(--c-gold)'}`, animation: found ? undefined : `qs-ring 3s ease-out ${i}s infinite`, opacity: found ? 0.35 : undefined }} />
           ))}
           {!found && <span className="absolute inset-3 rounded-full" style={{ background: 'conic-gradient(from 0deg, var(--g-rgb-255-210-63-45), var(--g-rgb-255-210-63-00) 35%)', animation: 'qs-sweep 2.2s linear infinite' }} />}
-          <span className="absolute inset-10 rounded-full bg-black/30 ring-2 ring-[rgba(245,185,20,0.45)]" />
+          <span className="absolute inset-10 rounded-full bg-black/30 ring-2 ring-white/20" />
           <div className="relative text-center">
             {found
               ? <div className="font-display text-[length:var(--g-fs-72)] font-extrabold leading-none text-[var(--k-3acb6b)]" style={{ animation: 'qs-found .5s both' }}>{count > 0 ? count : '▶'}</div>
@@ -93,13 +93,13 @@ export function QuickSearch({ room, myUid, onCancel, onEnter }: { room: OnlineRo
 
         {cfg && (
           <div className="flex flex-wrap justify-center gap-2 text-[length:var(--g-fs-11-5)] font-black text-white/80">
-            {[countryOf(cfg.countryId).nameAr, `${cfg.rounds} جولة`, `${room.maxPlayers} لاعبين`, 'تقسيط ومزادات'].map((t) => <span key={t} className="rounded-full bg-[var(--g-white-12)] px-3 py-1 ring-1 ring-[rgba(245,185,20,0.45)]">{t}</span>)}
+            {[countryOf(cfg.countryId).nameAr, `${cfg.rounds} جولة`, `${room.maxPlayers} لاعبين`, 'تقسيط ومزادات'].map((t) => <span key={t} className="rounded-full bg-[var(--g-white-12)] px-3 py-1 ring-1 ring-white/15">{t}</span>)}
           </div>
         )}
 
         {!found && (
           <>
-            <div key={tip} className="min-h-[56px] w-full rounded-2xl bg-[var(--g-white-10)] px-4 py-3 text-center ring-1 ring-[rgba(245,185,20,0.45)]" style={{ animation: 'qs-tip 5.5s ease both' }}>
+            <div key={tip} className="min-h-[56px] w-full rounded-2xl bg-[var(--g-white-10)] px-4 py-3 text-center ring-1 ring-white/15" style={{ animation: 'qs-tip 5.5s ease both' }}>
               <div className="text-[length:var(--g-fs-10-5)] font-black text-[var(--c-gold)]">نصيحة</div>
               <p className="mt-0.5 text-[length:var(--g-fs-13)] font-bold leading-snug text-white">{TIPS[tip]}</p>
             </div>
