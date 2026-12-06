@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Character } from '../art/Characters';
 import { Glyph } from '../art/OnlineIcons';
 import { Avatar, Button, Card, Chip, Dialog, IconButton } from '../ui/kit';
+import { CartoonBackdrop } from '../ui/CartoonBackdrop';
 import { AutoFitText } from '../ui/AutoFit';
 import { CHARS } from '../game/data';
 import type { CharId } from '../game/data';
@@ -29,14 +30,14 @@ function Requirements({ onClose }: { onClose: () => void }) {
   ];
   return (
     <Dialog dw={720} dh={470} z={60}>
-      <div dir="rtl" className="flex h-full w-full flex-col rounded-[var(--g-r-30)] border-[5px] border-[var(--th)] bg-[var(--c-cream)] p-5 text-[var(--c-ink)] shadow-[0_10px_0_var(--g-night-50)]">
+      <div dir="rtl" className="flex h-full w-full flex-col rounded-[var(--g-r-30)] border-[5px] border-[var(--th)] bg-[#2a1a66] p-5 text-white shadow-[0_10px_0_var(--g-night-50)]">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-[length:var(--g-fs-28)] font-extrabold">تشغيل الأونلاين، المتطلبات</h2>
           <button onClick={onClose} className="btn-3d grid h-9 w-9 place-items-center rounded-full bg-[var(--th)] text-lg font-black text-white">✕</button>
         </div>
         <div className="scroll-y mt-2 flex flex-1 flex-col gap-2 overflow-y-auto pl-1">
           {steps.map(([i, t]) => (
-            <div key={t} className="flex items-start gap-2 rounded-2xl bg-white px-3 py-2 ring-1 ring-[var(--c-lav)]">
+            <div key={t} className="flex items-start gap-2 rounded-2xl bg-[#2a1a66] px-3 py-2 ring-1 ring-white/35">
               <span className="text-[length:var(--g-fs-20)] leading-none">{i}</span>
               <span className="text-[length:var(--g-fs-13)] font-extrabold leading-snug">{t}</span>
             </div>
@@ -121,19 +122,15 @@ export function OnlineRoom({
   const state = STATE_TEXT[conn];
 
   return (
-    <div className="bg-app scroll-y relative h-full w-full overflow-x-hidden" dir="rtl">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {[[10, 16], [86, 22], [24, 82], [72, 70]].map(([x, y], i) => (
-          <span key={i} className="a-twinkle absolute text-lg" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.5}s` }}><Glyph name="star" size={16} /></span>
-        ))}
-      </div>
+    <div className="scroll-y relative h-full w-full overflow-x-hidden" dir="rtl" style={{ background: '#1c0733' }}>
+      <CartoonBackdrop />
 
       <div className="relative mx-auto flex min-h-full w-full max-w-[1080px] flex-col gap-3 p-3 sm:p-5">
         <div className="flex items-center gap-3">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-[length:var(--g-fs-32)] font-extrabold leading-none text-[var(--c-gold)] drop-shadow-[0_3px_0_var(--k-7a1fb3)]">اللعب أونلاين</h2>
-            <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/70">غرفة خاصة بكود، من 2 إلى 4 لاعبين</p>
+            <p className="text-[length:var(--g-fs-12)] font-extrabold text-white/85">غرفة خاصة بكود، من 2 إلى 4 لاعبين</p>
           </div>
           <span className="rounded-full px-3 py-1 text-[length:var(--g-fs-12)] font-black text-white shadow-[0_3px_0_var(--g-black-30)]" style={{ background: state.color }}>{state.text}</span>
         </div>
@@ -145,7 +142,7 @@ export function OnlineRoom({
               <span className="text-[length:var(--g-fs-26)]"><Glyph name="close" size={26} className="text-[var(--c-red)]" /></span>
               <div className="min-w-0 flex-1">
                 <div className="font-display text-[length:var(--g-fs-20)] font-extrabold text-[var(--c-gold)]">اللعب الجماعي غير متاح حاليًا</div>
-                <p className="mt-0.5 text-[length:var(--g-fs-12-5)] font-extrabold leading-snug text-white/85">
+                <p className="mt-0.5 text-[length:var(--g-fs-12-5)] font-extrabold leading-snug text-white">
                   اللعبة منشورة على GitHub Pages (استضافة ثابتة)، لا يمكنها استضافة خادم مباريات.
                   الواجهة والبروتوكول جاهزين في الكود، لكن <b>لا يوجد اتصال حقيقي</b>، ولذلك أزرار الإنشاء والانضمام والبدء معطّلة.
                 </p>
@@ -167,25 +164,25 @@ export function OnlineRoom({
               <div className="flex gap-2">
                 <input
                   value={name} onChange={(e) => setName(e.target.value.slice(0, 12))} placeholder="اسمك"
-                  className="min-w-0 flex-1 rounded-xl border-2 border-white/25 bg-[var(--g-light-95)] px-3 py-1.5 text-[length:var(--g-fs-15)] font-black text-[var(--c-ink)] outline-none focus:border-[var(--c-gold2)]"
+                  className="min-w-0 flex-1 rounded-xl border-2 border-white/25 bg-[#1b1340] px-3 py-1.5 text-[length:var(--g-fs-15)] font-black text-white outline-none focus:border-[var(--c-gold2)]"
                 />
                 <select
                   value={char} onChange={(e) => setChar(e.target.value as CharId)} aria-label="شخصيتك"
-                  className="rounded-xl border-2 border-white/25 bg-[var(--g-light-95)] px-2 py-1.5 text-[length:var(--g-fs-14)] font-black text-[var(--c-ink)] outline-none"
+                  className="rounded-xl border-2 border-white/25 bg-[#1b1340] px-2 py-1.5 text-[length:var(--g-fs-14)] font-black text-white outline-none"
                 >
                   {CHARS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
               <div className="mt-1 flex items-center gap-2">
                 <Avatar id={char} size={38} mood="cheer" still={false} />
-                <div className="text-[length:var(--g-fs-11-5)] font-bold text-white/70">هتظهر بالشخصية دي لأصحابك داخل الغرفة</div>
+                <div className="text-[length:var(--g-fs-11-5)] font-bold text-white/85">هتظهر بالشخصية دي لأصحابك داخل الغرفة</div>
               </div>
             </Card>
 
             <Card tone="glass" className="flex flex-col gap-2 p-3">
               <div className="text-sm font-black text-white">غرفة جديدة</div>
               <Button variant="gold" size="md" disabled={!configured} onClick={createRoom} className="w-full">إنشاء غرفة خاصة</Button>
-              <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">الكود بيتم توليده على الخادم لضمان إنه فريد، مش على المتصفح.</p>
+              <p className="text-[length:var(--g-fs-11)] font-bold text-white/85">الكود بيتم توليده على الخادم لضمان إنه فريد، مش على المتصفح.</p>
             </Card>
 
             <Card tone="glass" className="flex flex-col gap-2 p-3">
@@ -193,12 +190,12 @@ export function OnlineRoom({
               <div className="flex gap-2">
                 <input
                   value={joinCode} onChange={(e) => setJoinCode(normalizeRoomCode(e.target.value))} placeholder="ABC123" dir="ltr"
-                  className="min-w-0 flex-1 rounded-xl border-2 border-white/25 bg-[var(--g-light-95)] px-3 py-1.5 text-center font-mono text-[length:var(--g-fs-18)] font-black tracking-[4px] text-[var(--c-ink)] outline-none focus:border-[var(--c-gold2)] disabled:opacity-60"
+                  className="min-w-0 flex-1 rounded-xl border-2 border-white/25 bg-[#1b1340] px-3 py-1.5 text-center font-mono text-[length:var(--g-fs-18)] font-black tracking-[4px] text-white outline-none focus:border-[var(--c-gold2)] disabled:opacity-60"
                   disabled={!configured}
                 />
                 <Button variant="green" size="md" disabled={!configured || !isValidRoomCode(joinCode)} onClick={joinRoom} className="!px-4">دخول</Button>
               </div>
-              <p className="text-[length:var(--g-fs-11)] font-bold text-white/60">6 حروف/أرقام، من غير حروف ملتبسة (بدون O/0/I/1).</p>
+              <p className="text-[length:var(--g-fs-11)] font-bold text-white/85">6 حروف/أرقام، من غير حروف ملتبسة (بدون O/0/I/1).</p>
             </Card>
           </div>
 
@@ -211,21 +208,21 @@ export function OnlineRoom({
 
             <div className="flex flex-1 flex-col gap-2">
               {room ? room.players.map((p) => (
-                <div key={p.id} className="flex items-center gap-2 rounded-2xl bg-[var(--g-white-10)] px-2 py-1.5 ring-1 ring-white/15">
+                <div key={p.id} className="flex items-center gap-2 rounded-2xl bg-[#2a1a66] px-2 py-1.5 ring-1 ring-white">
                   <Avatar id={p.charId} size={34} />
                   <div className="min-w-0 flex-1 leading-tight">
                     <AutoFitText text={`${p.name}${p.id === youId ? ' (أنت)' : ''}`} max={14} min={10} className="font-black text-white" />
-                    <div className="text-[length:var(--g-fs-10-5)] font-bold text-white/60">{p.isBot ? 'كمبيوتر' : p.isHost ? 'صاحب الغرفة' : 'لاعب'}</div>
+                    <div className="text-[length:var(--g-fs-10-5)] font-bold text-white/85">{p.isBot ? 'كمبيوتر' : p.isHost ? 'صاحب الغرفة' : 'لاعب'}</div>
                   </div>
-                  <span className={`rounded-full px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ${p.isBot || p.ready ? 'bg-[var(--c-green2)] text-white' : 'bg-[var(--g-white-20)] text-white/80'}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-[length:var(--g-fs-10-5)] font-black ${p.isBot || p.ready ? 'bg-[var(--c-green2)] text-white' : 'bg-[#3b2796] text-white'}`}>
                     {p.isBot ? 'بوت' : p.ready ? 'جاهز' : 'مش جاهز'}
                   </span>
                 </div>
               )) : (
                 <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/20 p-4 text-center">
                   <span className="text-[length:var(--g-fs-38)] opacity-70"><Glyph name="users" size={38} /></span>
-                  <div className="text-[length:var(--g-fs-13)] font-black text-white/80">لا توجد غرفة بعد</div>
-                  <p className="text-[length:var(--g-fs-11-5)] font-bold leading-snug text-white/55">
+                  <div className="text-[length:var(--g-fs-13)] font-black text-white">لا توجد غرفة بعد</div>
+                  <p className="text-[length:var(--g-fs-11-5)] font-bold leading-snug text-white/85">
                     {configured ? 'اعمل غرفة أو انضم بكود، وهتلاقي اللاعبين هنا بحالة الجاهزية.' : 'مافيش بيانات وهمية، اللاعبون هيظهروا هنا فقط بعد اتصال حقيقي بالخادم.'}
                   </p>
                 </div>
@@ -239,7 +236,7 @@ export function OnlineRoom({
               <div className="flex items-center gap-1">
                 <select
                   value={botLevel} onChange={(e) => setBotLevel(e.target.value as BotLevel)} aria-label="مستوى البوت"
-                  className="rounded-lg bg-[var(--g-light-95)] px-1.5 py-1 text-[length:var(--g-fs-12)] font-black text-[var(--c-ink)]"
+                  className="rounded-lg bg-[#1b1340] px-1.5 py-1 text-[length:var(--g-fs-12)] font-black text-white"
                 >
                   {BOT_LEVELS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
@@ -252,7 +249,7 @@ export function OnlineRoom({
                 ابدأ المباراة
               </Button>
             </div>
-            <div className="text-[length:var(--g-fs-10-5)] font-bold text-white/50">
+            <div className="text-[length:var(--g-fs-10-5)] font-bold text-white/85">
               {!room ? 'ابدأ بعد إنشاء/الانضمام لغرفة على الخادم.' : !isHost ? 'صاحب الغرفة فقط هو اللي يبدأ.' : room.players.length < 2 ? 'محتاج لاعب تاني على الأقل.' : 'كل اللاعبين جاهزين، تقدر تبدأ.'}
             </div>
           </Card>
@@ -260,13 +257,13 @@ export function OnlineRoom({
 
         <div className="flex flex-wrap items-center gap-2 pb-1">
           <Chip color="var(--c-violet2)">مزامنة: النرد · الحركة · الشراء · الفلوس · الأدوار · الأحداث</Chip>
-          <span className="rounded-full bg-[var(--g-white-10)] px-2 py-0.5 font-mono text-[length:var(--g-fs-10-5)] font-bold text-white/60" dir="ltr">
+          <span className="rounded-full bg-[#2a1a66] px-2 py-0.5 font-mono text-[length:var(--g-fs-10-5)] font-bold text-white/85" dir="ltr">
             VITE_MULTIPLAYER_URL {MULTIPLAYER_URL ? `= ${MULTIPLAYER_URL}` : 'غير مضبوط'}
           </span>
         </div>
         <div className="flex items-center gap-1.5 pb-2">
           {CHARS.slice(0, 4).map((c) => <Character key={c.id} id={c.id} size={40} mood="idle" />)}
-          <span className="text-[length:var(--g-fs-11)] font-bold text-white/45">حد أقصى 4 لاعبين لكل غرفة</span>
+          <span className="text-[length:var(--g-fs-11)] font-bold text-white/85">حد أقصى 4 لاعبين لكل غرفة</span>
         </div>
       </div>
 
