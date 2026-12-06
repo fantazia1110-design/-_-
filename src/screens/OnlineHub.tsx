@@ -58,7 +58,7 @@ export function OnlineHub({ onBack, onStart, view = 'hub' }: { onBack: () => voi
   return (
     <div className="scroll-y absolute inset-0 overflow-x-hidden" dir="rtl" style={{ background: '#1c0733' }}>
       <CartoonBackdrop />
-      <div className="relative mx-auto flex min-h-full w-full max-w-[520px] flex-col gap-5 px-5 py-6 md:max-w-[860px]">
+      <div className="relative mx-auto flex min-h-full w-full max-w-[520px] flex-col gap-5 px-5 py-6 md:max-w-[860px] md:justify-center">
         <div className="flex items-center gap-2">
           <IconButton onClick={onBack} aria-label="رجوع">➜</IconButton>
           <h2 className="font-display min-w-0 flex-1 text-[length:var(--g-fs-24)] font-extrabold leading-none text-[var(--c-gold)] sm:text-[length:var(--g-fs-30)]">{VIEW_TITLE[view]}</h2>
@@ -124,7 +124,7 @@ function MeTab({ o, say }: Props) {
     <>
       {!o.signedIn && <SignInGate o={o} icon="profile" title="حسابك" line="سجّل دخولك عشان تحفظ تقدمك وعملاتك وتلعب مع صحابك من أي جهاز." />}
       <div className="relative overflow-hidden rounded-[var(--g-r-28)] border-[4px] border-[var(--k-ffc22e)] p-4 text-white shadow-[0_8px_0_var(--g-night-45)]" style={{ background: 'var(--th-head-grad)' }}>
-        <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[#2a1a66] blur-2xl" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"><div className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[#2a1a66] blur-2xl" /></div>
         <div className="relative flex items-center gap-3">
           <button type="button" onClick={() => { sfx.click(); setPicking((v) => !v); }} aria-label="غيّر شخصيتك" className="relative shrink-0">
             <span className="block rounded-full bg-gradient-to-b from-[var(--k-ffe58a)] to-[var(--k-d98a00)] p-0.5 shadow-[0_4px_0_var(--g-night-40)]"><Face name={p.name} photo={p.photoURL} size={72} charId={p.charId} /></span>
@@ -451,7 +451,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
           const col = on ? (me?.color ?? c.color) : c.color;
           return (
             <button key={c.id} onClick={() => pickChar(c.id)} className="btn-3d relative flex flex-col items-center rounded-3xl px-3 pb-3 pt-4 text-white transition"
-              style={{ background: on ? `linear-gradient(160deg, ${col}, ${c.dark})` : 'var(--g-white-08)', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` : '0 0 0 1.5px var(--g-white-20)', transform: on ? 'translateY(-4px)' : undefined }}>
+              style={{ background: on ? `linear-gradient(160deg, ${col}, ${c.dark})` : '#241255', boxShadow: on ? `0 0 0 4px var(--c-white), 0 8px 0 ${c.dark}` : '0 0 0 2px #4b32a0', transform: on ? 'translateY(-4px)' : undefined }}>
               {on && <span className="absolute -top-3 right-2 rounded-full bg-[#2a1a66] px-2 text-xs font-black text-white">✔ مختار</span>}
               {by && <span className="absolute -top-3 left-2 max-w-[60%] truncate rounded-full bg-[var(--c-panel)] px-2 text-[length:var(--g-fs-10-5)] font-black text-white ring-1 ring-white/40">مع {by.name}</span>}
               <Character id={c.id} mood={on ? 'cheer' : 'idle'} size={88} />
@@ -496,7 +496,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
         onChange={(m, c) => { void rooms.updateRoomSettings(room.code, p.uid, { maxPlayers: m, cfg: c }); }} />
       {isHost && MATCHMAKING && <Seg value={!!room.public} set={(v) => { void rooms.updateRoomSettings(room.code, p.uid, { public: v }); }} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
       <div className="h-2 shrink-0" aria-hidden />
-      <div className="sticky bottom-0 z-20 -mx-5 flex flex-col gap-2 px-5 pb-3 pt-4" style={{ background: 'var(--k-1a1040)', borderTop: '2px solid var(--g-white-014)' }}>
+      <div className="sticky bottom-0 z-20 -mx-5 flex flex-col gap-2 px-5 pb-3 pt-4" style={{ background: '#2a1a66', borderTop: '3px solid #4b32a0', boxShadow: '0 -8px 18px rgba(10,5,40,.45)' }}>
         {!isHost && <Button variant="gold" size="xl" glow onClick={() => void rooms.setReady(room.code, p.uid, !me?.ready)}>{me?.ready ? 'مش جاهز' : 'أنا جاهز'}</Button>}
         {isHost && <Button variant="gold" size="xl" glow shine disabled={!canStart} onClick={() => void rooms.startRoom(room.code, p.uid)}>ابدأ المباراة</Button>}
         <p className="text-center text-xs font-bold text-white/85">{isHost ? 'تبدأ المباراة لما كل اللاعبين يبقوا جاهزين' : 'اختار شخصيتك وادوس «أنا جاهز». المباراة بتبدأ لما صاحب الغرفة يبدأ'}</p>
@@ -536,7 +536,7 @@ function PlayTab({ o, say, onStart, quickOnly }: Props & { onStart: (s: SeatConf
               <CountryBlock countryId={cfg.countryId} onChange={(id) => setCfg({ ...cfg, countryId: id, startCash: countryOf(id).economy.startingBalance })} />
               <SettingsPanel max={max} cfg={cfg} onChange={(m, c) => { setMax(m); setCfg(c); }} />
               {MATCHMAKING && <Seg value={pub} set={setPub} opts={[[true, 'مفتوحة لأي لاعب'], [false, 'خاصة بالكود']]} />}
-              <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: 'var(--k-1a1040)', borderTop: '2px solid var(--g-white-014)' }}>
+              <div className="sticky bottom-0 z-20 -mx-5 px-5 pb-3 pt-4" style={{ background: '#2a1a66', borderTop: '3px solid #4b32a0', boxShadow: '0 -8px 18px rgba(10,5,40,.45)' }}>
                 <Button variant="gold" size="xl" glow shine className="w-full" disabled={busy} onClick={async () => { sfx.click(); setBusy(true); try { enter(await rooms.createRoom(named, char, [], { public: pub, maxPlayers: max, cfg })); setCreating(false); } catch (e) { err(e); } setBusy(false); }}>إنشاء الغرفة</Button>
               </div>
             </>
