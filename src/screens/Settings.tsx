@@ -41,12 +41,12 @@ function Level({
           /* الصفر من الشمال والامتلاء ناحية اليمين */
           direction: 'ltr',
           background: `linear-gradient(90deg,var(--c-gold) 0%,var(--c-orange) ${pct}%,#1b1340 ${pct}%,#1b1340 100%)`,
-          boxShadow: 'inset 0 0 0 2px #f5b914',
+          boxShadow: 'inset 0 0 0 2px #ffffff',
         }}
       />
       <span
         className="w-[34px] shrink-0 rounded-xl py-0 text-center text-[length:var(--g-fs-11)] font-black tabular-nums text-[var(--k-ffe27a)]"
-        style={{ background: 'rgba(255,210,63,.16)', boxShadow: 'inset 0 0 0 2px #f5b914' }}
+        style={{ background: 'rgba(255,210,63,.16)', boxShadow: 'inset 0 0 0 2px #ffffff' }}
       >
         {pct}%
       </span>
@@ -108,8 +108,8 @@ function Row({
 }) {
   return (
     <div
-      className="flex items-center justify-between gap-2.5 rounded-2xl px-2.5 py-2"
-      style={{ background: '#1b1340', boxShadow: 'inset 0 0 0 2px #f5b914' }}
+      className="flex items-center justify-between gap-3 rounded-2xl px-3 py-3"
+      style={{ background: '#1b1340', boxShadow: 'inset 0 0 0 2px #ffffff' }}
     >
       <div className="flex min-w-[92px] flex-1 items-center gap-2.5">
         <span
@@ -145,7 +145,7 @@ function Section({
   return (
     <section
       className="relative overflow-hidden rounded-3xl border-2 shadow-[0_5px_0_#120a2e,0_12px_22px_rgba(0,0,0,.4)]"
-      style={{ borderColor: '#f5b914', background: 'linear-gradient(180deg,#33207a 0%,#241457 100%)' }}
+      style={{ borderColor: '#ffffff', background: 'linear-gradient(180deg,#33207a 0%,#241457 100%)' }}
     >
       <div
         className="relative flex items-center gap-2 px-3 py-1.5"
@@ -163,7 +163,7 @@ function Section({
         <h2 className="relative text-[length:var(--g-fs-14)] font-black text-[var(--k-ffe27a)] drop-shadow-[0_1px_0_rgba(0,0,0,.35)]">{title}</h2>
         {note && <span className="relative mr-auto text-[length:var(--g-fs-10)] font-bold text-white/75">{note}</span>}
       </div>
-      <div className="flex flex-col gap-1.5 p-2">{children}</div>
+      <div className="flex flex-col gap-3 p-3">{children}</div>
     </section>
   );
 }
@@ -203,7 +203,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="bg-app scroll-y relative h-full w-full overflow-x-hidden" dir="rtl">
-      <div className="relative mx-auto flex min-h-full w-full max-w-[780px] flex-col gap-2.5 p-3 pb-6">
+      <div className="relative mx-auto flex min-h-full w-full max-w-[780px] flex-col gap-3 p-3 pb-6">
         {/* العنوان */}
         <div className="flex items-center justify-between gap-2">
           <button
@@ -234,7 +234,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           <Row icon={<Glyph name="sliders" size={16} />} title="مستوى المؤثرات" tint="var(--k-0e8f6b)">
             <Level label="مستوى المؤثرات" value={p.sfxVol} disabled={!p.sfxOn} onChange={(v) => up({ sfxVol: v })} />
           </Row>
-          <div className="mt-0.5 flex gap-1.5 rounded-2xl p-1.5" style={{ background: '#1b1340', boxShadow: 'inset 0 0 0 2px #f5b914' }}>
+          <div className="mt-0.5 flex gap-1.5 rounded-2xl p-1.5" style={{ background: '#1b1340', boxShadow: 'inset 0 0 0 2px #ffffff' }}>
             <Button variant="gold" size="sm" className="flex-1" onClick={testVoice}><span className="inline-flex items-center justify-center gap-1"><Glyph name="sound" size={16} />تجربة الأصوات</span></Button>
             <Button variant="dark" size="sm" className="flex-1" onClick={() => { sfx.buy(); setNote('اتسمّع مؤثر الشراء'); }}><span className="inline-flex items-center justify-center gap-1"><Glyph name="music" size={16} />تجربة المؤثر</span></Button>
           </div>
@@ -265,7 +265,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         {/* السرعة والحركة */}
         <Section icon={<Glyph name="bolt" size={16} />} title="السرعة والحركة">
           <Row icon={<Glyph name="clock" size={16} />} title="سرعة اللعب" hint="بتقصّر وقت حركة النرد والانتقالات" tint="var(--k-0e8f6b)">
-            <div className="flex gap-1 rounded-xl p-0.5" style={{ background: 'rgba(0,0,0,.28)', boxShadow: 'inset 0 0 0 2px #f5b914' }}>
+            <div className="flex gap-1 rounded-xl p-0.5" style={{ background: 'rgba(0,0,0,.28)', boxShadow: 'inset 0 0 0 2px #ffffff' }}>
               {([1, 1.4, 2] as Speed[]).map((s) => (
                 <button
                   key={s}
@@ -298,7 +298,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                   className="flex flex-col items-center gap-0.5 rounded-2xl px-0.5 pb-1 pt-1 transition-transform active:translate-y-[1px]"
                   style={{
                     background: on ? 'linear-gradient(180deg,rgba(255,210,63,.26),rgba(255,154,31,.14))' : '#1b1340',
-                    boxShadow: 'inset 0 0 0 2px #f5b914',
+                    boxShadow: on ? 'inset 0 0 0 2px #f5b914' : 'inset 0 0 0 2px #ffffff',
                   }}
                   aria-pressed={on}
                 >
