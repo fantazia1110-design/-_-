@@ -402,7 +402,7 @@ export function Setup({ mode, country, onBack, onStart }: {
                     {/* شريط الاسم: لون اللاعب الغامق + أبيض، نفس ستايل كارت اللاعب في اللوحة، وتباينه عالي على كل الألوان */}
                     <span className="flex w-full flex-col items-center gap-3 rounded-2xl p-3" style={{ background: sk.deep, boxShadow: `inset 0 0 0 2px ${pc}` }}>
                     <span className="font-display text-xl font-extrabold text-white">{names[i]?.trim() || c.name}</span>
-                    <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--g-white-18)] px-2 py-1.5 text-[length:var(--g-fs-11)] font-black text-white ring-2 ring-white shadow-[0_2px_0_rgba(0,0,0,.4)]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>اضغط لتغيير الشخصية</span>
+                    <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--g-white-18)] px-2 py-1.5 text-[length:var(--g-fs-11)] font-black text-white ring-2 ring-white whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,.4)]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>تغيير الشخصية</span>
                     </span>
                     <span className="w-full px-3"><input
                       value={names[i] ?? ''}
@@ -421,7 +421,7 @@ export function Setup({ mode, country, onBack, onStart }: {
               })}
               {Array.from({ length: Math.max(0, 4 - localChars.length) }).map((_, i) => (
                 <button key={`empty-${i}`} type="button" onClick={addSeat} aria-label="أضف لاعب"
-                  className="btn-3d relative grid min-h-[120px] place-items-center rounded-3xl border-2 border-dashed border-white/50 bg-[var(--g-white-08)] p-3 text-center transition hover:bg-[var(--g-white-15)] active:translate-y-[1px]">
+                  className="btn-3d relative grid min-h-[120px] place-items-center rounded-3xl border-2 border-dashed border-[#f5b914] bg-[#2b1a66] p-3 text-center transition hover:bg-[#3a2480] active:translate-y-[1px]">
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--c-gold2)] text-[26px] font-black leading-none text-[var(--c-brown)] shadow-[0_3px_0_var(--k-b27400)]">+</span>
                   <span className="absolute inset-x-0 bottom-3 text-[length:var(--g-fs-12)] font-black text-white">أضف لاعب</span>
                 </button>
